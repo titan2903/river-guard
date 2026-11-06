@@ -80,3 +80,35 @@ def test_api_kejadian_dan_status_tanpa_data_simulator(stack):
     assert all("tampilan" not in s for s in st.values())
     html = urllib.request.urlopen(f"http://localhost:{PORT}/").read().decode()
     assert "Command Center" in html
+
+
+def test_siklus_olah_live_tercatat_di_log():
+    """Satu lonjakan S1 pada kecepatan tinggi: tangki melewati fase olah sampai dikuras ke sungai."""
+    db = Path(__file__).parent / "_uji_siklus.sqlite"
+    db.unlink(missing_ok=True)
+    env = {"DB_PATH": str(db), "PATH": "/usr/bin"}
+    port = PORT + 1
+    procs = [subprocess.Popen([PY, "-m", "uvicorn", "app:app", "--port", str(port)], cwd=Path(__file__).parent, env=env,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL),
+             subprocess.Popen([PY, "-m", "riverguard_sim.node_mqtt", "--lokasi", "uji-olah", "--seed", "4"], cwd=SIM,
+                              env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)]
+    time.sleep(1.5)
+    procs.append(subprocess.Popen([PY, "-m", "riverguard_sim.sim_mqtt", "--skenario", "s1", "--lokasi", "uji-olah",
+                                   "--kecepatan", "300", "--durasi", "7200", "--l0", "10"], cwd=SIM, env=env,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+    try:
+        akhir, fase = time.time() + 60, []
+        while time.time() < akhir and "kuras_sungai" not in fase:
+            time.sleep(1)
+            log = json.load(urllib.request.urlopen(f"http://localhost:{port}/api/kejadian?limit=500"))
+            fase = [e["detail"]["fase"] for e in reversed(log) if e["jenis"] == "tangki" and e["lokasi"] == "uji-olah"]
+    finally:
+        for p in procs:
+            p.terminate(); p.wait()
+        db.unlink(missing_ok=True)
+        sys.path.insert(0, str(SIM))
+        from riverguard_sim.mqtt_io import hapus_retained, klien
+        c = klien("uji-bersih-olah", "localhost", 1883); c.loop_start(); time.sleep(0.3)
+        hapus_retained(c, "uji-olah"); c.loop_stop(); c.disconnect()
+    urut = [f for f in ("netralisasi", "koagulasi", "endap", "kuras_sungai") if f in fase]
+    assert urut == ["netralisasi", "koagulasi", "endap", "kuras_sungai"], fase

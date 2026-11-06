@@ -22,13 +22,18 @@ S11 = {
 }
 
 
-def _lonjakan(air):
-    return lambda t: air if MULAI <= t < MULAI + LAMA else AIR_NORMAL
+def _lonjakan(air, lama=LAMA):
+    return lambda t: air if MULAI <= t < MULAI + lama else AIR_NORMAL
+
+
+# S7: kejadian lebih lama dari kapasitas tangki: asam kuat 4 jam pada 1.200 m³/hari = 200 m³ > 150 m³ (asumsi)
+LAMA_S7 = 4 * 3600.0
 
 
 SKENARIO = {
     "normal": lambda t: AIR_NORMAL,
     "s1": _lonjakan(AIR_S1),
     "s2": _lonjakan(AIR_S2),
+    "s7": _lonjakan(AIR_S1, LAMA_S7),
     **{k: (lambda air: lambda t: air)(air) for k, (_, air) in S11.items()},
 }

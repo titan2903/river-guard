@@ -19,4 +19,4 @@ FastAPI (proposal §4.10): berlangganan topic MQTT perangkat, menyimpan state da
 
 Env: `MQTT_HOST` (localhost), `MQTT_PORT` (1883), `DB_PATH` (`kejadian.sqlite` di folder ini).
 
-Angka dan keputusan berasal dari topic perangkat `riverguard/v1/...`. Topic simulator `sim/v1/.../kebenaran` hanya dipakai untuk **warna tampilan** air di scene 3D. Busa (kamera/CV), pompa dosing, dan flok masih bernilai tetap sampai modulnya dibuat.
+Angka dan keputusan berasal dari topic perangkat `riverguard/v1/...`. Topic simulator `sim/v1/.../kebenaran` hanya dipakai untuk **warna tampilan** air di scene 3D. Pompa dosing dan flok di scene 3D mengikuti fase tangki (netralisasi → pompa basa; koagulasi → pompa PAC; koagulasi/endap → flok). Busa (kamera/CV) masih bernilai tetap. Log mencatat juga perubahan fase tangki dan alarm > 80%.

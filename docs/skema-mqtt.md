@@ -13,7 +13,7 @@ Skema ini dipakai oleh node sensor virtual sekarang dan oleh perangkat fisik pad
 | `riverguard/v1/{lokasi}/node/{node}/status` | node → broker | 1 / ya | `{"online":true,"ts":…}`. Last Will: `{"online":false}` |
 | `riverguard/v1/{lokasi}/gerbang/perintah` | pengendali → gerbang | 1 / tidak | `{"skema":"gerbang-perintah/1","ts":…,"target":"lepas"/"alih","sumber":"L0"/"L1"/"L2"/"operator","alasan":"…"}` |
 | `riverguard/v1/{lokasi}/gerbang/status` | gerbang → broker | 0 / ya | `{"skema":"gerbang-status/1","ts":…,"posisi":0.0–1.0,"target":"lepas"/"alih","sumber":"L1","l0":false}`. Posisi 0 = lepas ke sungai, 1 = alih ke karantina; `l0` = fail-safe sedang aktif |
-| `riverguard/v1/{lokasi}/tangki/status` | tangki → broker | 0 / ya | `{"skema":"tangki-status/1","ts":…,"isi_m3":…,"kapasitas_m3":150}` |
+| `riverguard/v1/{lokasi}/tangki/status` | tangki → broker | 0 / ya | `{"skema":"tangki-status/1","ts":…,"isi_m3":…,"kapasitas_m3":150,"fase":"menampung"/"netralisasi"/"koagulasi"/"endap"/"verifikasi"/"kuras_sungai"/"kuras_ipal","sisa_fase_s":…,"alarm":false,"keputusan":"lepas"/"tolak"/null,"dosis_al_mg_l":…,"basa_mmol_l":…,"uji_lab":false}`. `alarm` = isi > 80% (§4.3) |
 | `riverguard/v1/{lokasi}/jartest/hasil` | jar-test → broker | 1 / ya | `{"skema":"jartest-hasil/1","ts":…,"sampel":"…","kurva":[[HCl mmol/L, pH],…],"catatan":"…"}`. Sementara: titrasi asam kuat tanpa galat sampel (minggu 4 menambah galat) |
 | `sim/v1/{lokasi}/kebenaran` | simulator → node virtual | 0 / tidak | Ground truth simulator. **Hanya** untuk node virtual, evaluasi, dan warna tampilan scene 3D; angka dan keputusan di dashboard serta modul AI tidak boleh memakai topic ini |
 

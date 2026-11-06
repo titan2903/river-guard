@@ -67,6 +67,12 @@ def on_message(_c, _u, msg):
         g0 = lama.get("gerbang", {})
         if (g0.get("target"), g0.get("l0")) != (p.get("target"), p.get("l0")):
             catat(p["ts"], lokasi, "gerbang", {k: p.get(k) for k in ("target", "sumber", "l0")})
+    if jenis == "tangki/status":
+        t0 = lama.get("tangki", {})
+        if t0.get("fase") != p.get("fase"):
+            catat(p["ts"], lokasi, "tangki", {k: p.get(k) for k in ("fase", "isi_m3", "keputusan", "dosis_al_mg_l", "uji_lab")})
+        if p.get("alarm") and not t0.get("alarm"):
+            catat(p["ts"], lokasi, "alarm", {"pesan": "tangki > 80%: minta pabrik kurangi debit", "isi_m3": p.get("isi_m3")})
     if jenis == "gerbang/perintah" and lama.get("perintah", {}).get("target") != p.get("target"):
         catat(p["ts"], lokasi, "perintah", {k: p.get(k) for k in ("target", "sumber", "alasan")})
 
@@ -101,8 +107,8 @@ def ke_scene(s):
         "saluran": {"warna": tamp.get("saluran") or "#8f8a6a", "busa": 0},          # busa: kamera/CV belum ada
         "gerbang": {"posisi": g.get("posisi", 1.0)},
         "tangki": {"level": tk["isi_m3"] / tk["kapasitas_m3"] if tk else 0, "warna": tamp.get("tangki") or "#8f8a6a",
-                   "flok": 0},
-        "pompa": {"netralisasi": False, "pac": False},                              # dosing belum ada (minggu 3–4)
+                   "flok": 1 if tk.get("fase") in ("koagulasi", "endap") else 0},      # flok = representasi fase
+        "pompa": {"netralisasi": tk.get("fase") == "netralisasi", "pac": tk.get("fase") == "koagulasi"},
         "status": {"lapisan": "L0" if g.get("l0") else g.get("sumber", "-"), "keputusan": g.get("target", "-")},
     }
 

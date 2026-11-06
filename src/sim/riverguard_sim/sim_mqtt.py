@@ -31,11 +31,12 @@ def main(argv=None):
     ap.add_argument("--durasi", type=float, default=1200.0, help="detik simulasi")
     ap.add_argument("--lokasi", default="demo", help="diabaikan untuk s11")
     ap.add_argument("--l0", type=float, default=3.0, help="batas heartbeat L0, detik jam dinding")
+    ap.add_argument("--dosing", default="jartest", choices=["jartest", "pid"])
     ap.add_argument("--host", default="localhost")
     ap.add_argument("--port", type=int, default=1883)
     a = ap.parse_args(argv)
 
-    cfg = Konfigurasi(gerbang_awal="alih")  # posisi default gerbang = alih (L0, §4.4)
+    cfg = Konfigurasi(gerbang_awal="alih", olah_otomatis=True, metode_dosing=a.dosing)  # default gerbang = alih (L0, §4.4)
     pasangan = [(k, SKENARIO[k]) for k in S11] if a.skenario == "s11" else [(a.lokasi, SKENARIO[a.skenario])]
     lok = {n: Lokasi(n, s, cfg, a.l0) for n, s in pasangan}
 
@@ -87,8 +88,13 @@ def main(argv=None):
                 kirim(c, L.tp["gerbang_status"], {"skema": "gerbang-status/1", "ts": ts, "posisi": round(sim.posisi, 3),
                                                    "target": "alih" if sim.target >= 0.5 else "lepas",
                                                    "sumber": L.sumber_perintah, "l0": l0}, retain=True)
+                o = sim.kebenaran()["olah"]
                 kirim(c, L.tp["tangki_status"], {"skema": "tangki-status/1", "ts": ts, "isi_m3": round(sim.tangki_m3, 3),
-                                                  "kapasitas_m3": cfg.kapasitas_tangki_m3}, retain=True)
+                                                  "kapasitas_m3": cfg.kapasitas_tangki_m3, "fase": o["fase"],
+                                                  "sisa_fase_s": round(o["sisa_s"]), "alarm": o["alarm"],
+                                                  "keputusan": o["keputusan"], "dosis_al_mg_l": o["dosis_al_mg_l"],
+                                                  "basa_mmol_l": o["basa_mmol_l"] and round(o["basa_mmol_l"], 2),
+                                                  "uji_lab": o["uji_lab"]}, retain=True)
             time.sleep(cfg.dt / a.kecepatan)
     finally:
         print(json.dumps({n: {"t": round(L.sim.t, 1), **L.sim.total} for n, L in lok.items()}))

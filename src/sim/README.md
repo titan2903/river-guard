@@ -34,7 +34,10 @@ print(sim.total)   # sungai_m3, sungai_tidak_memenuhi_m3, tangki_m3, luapan_m3
 | `spektral.py` | Absorbansi campuran zat warna (Beer–Lambert, ε dari [R22]); sensor 8 kanal F1–F8 (pusat/FWHM AS7341 [R21]); Pt-Co acuan pada 455 nm (single wavelength, SNI 6989.80:2011); estimasi Pt-Co sensor dari F2/F3 | Bentuk respons kanal Gaussian dan sumber cahaya rata (datasheet hanya memberi kurva sebagai gambar); **skala absorbansi per unit Pt-Co = asumsi** dari kepekaan Hach 8025 dengan anggapan sel 2,54 cm |
 | `koagulasi.py` | Turbiditas sisa vs dosis PAC dan pH (interpolasi data R5 Fig. 1), penurunan alkalinitas oleh PAC (R4 Fig. 4) | Data air kaolin, bukan limbah tekstil; zat warna tersisih 30% × efisiensi, COD partikulat 40% (asumsi) |
 | `verifikasi.py` | Baku mutu per kelas debit [R2], kelas lolos/abu/gagal dengan k = 0,85, lab virtual (jeda 2,5–3 jam [R18]) | Galat lab 5% (asumsi) |
-| `olah.py` | Satu siklus olah batch: netralisasi → jar-test (dosis terendah yang memenuhi target [R6]) → sensor → verifikasi | Jar-test ideal tanpa galat sampel (minggu 4) |
+| `dosing.py` | Netralisasi tangki: jar-test (titrasi sub-sampel) + feedforward 90% + umpan balik (titrasi ulang), dan baseline PID pada pH terukur | Pompa maks 2 mmol/L/menit, pencampuran + sensor τ = 120 s, galat sampel 5% (satu faktor konsentrasi); PID disetel grid search pada S1 |
+| `olah.py` | Satu siklus olah batch: netralisasi → jar-test PAC pada sub-sampel (dosis terendah yang memenuhi target [R6]) → koagulasi (aduk 15,3 menit [R4], endap 10 menit [R5]) → sensor → verifikasi | Derau turbidimeter jar-test 5% |
+| `simulator.py` (siklus) | Fase tangki menampung → netralisasi → koagulasi → endap → verifikasi → kuras (sungai/IPAL); batch dibatalkan bila air baru masuk; alarm > 80%; metrik salah lepas, kembali ke IPAL, bahan kimia | Pompa kuras 100 m³/jam; olah dimulai setelah gerbang "lepas" 60 s |
+| `evaluasi.py` | Tabel evaluasi offline: `dosing` (RQ2), `s7`, `s10` | n = 20 seed untuk dosing |
 | `skenario.py` | `normal`, `s1` (asam kuat pH 2, 10 menit), `s2` (asam lemah ber-penyangga, pH awal 2), `s11-a/b/c` (tiga air pembanding) | Air normal pH 7,5 + karbonat 2 mmol/L, 20 NTU, 80 Pt-Co; S2 fosfat 50 mmol/L; S11 lihat kode |
 
 Semua komposisi dan parameter adalah **asumsi** untuk simulasi, bukan data pabrik. Kriteria "memenuhi" untuk metrik volume lolos saat ini hanya pH 6–9 dan suhu ≤ 38 °C [R2]. Sumber data literatur dan lisensinya: [`riverguard_sim/data/SUMBER.md`](riverguard_sim/data/SUMBER.md).
@@ -49,6 +52,29 @@ Semua komposisi dan parameter adalah **asumsi** untuk simulasi, bukan data pabri
 - Galat estimasi Pt-Co sensor (F2/F3) terhadap acuan 455 nm: −3% (MO), +4% (MB), +2% (RB5). Metilen biru 2 µmol/L hanya ±14 Pt-Co walau tampak biru: skala Pt-Co (455 nm) memang kurang mewakili warna biru (§4.6, [R20]).
 - Olah batch: S1 dan S2 dinetralkan lalu `lepas`; S2 butuh basa ±6× S1 (74 vs 12 mmol/L). S11-C `tolak` (COD 120 > 115 mg/L): koagulasi tidak cukup untuk COD dan zat warna terlarut, sesuai batasan §4.5.
 
+## Evaluasi RQ2: netralisasi (`python -m riverguard_sim.evaluasi dosing`)
+
+| Air | Metode | tercapai | menit_median | menit_maks | kimia_mmol_l | ph_maks_transien | ph_akhir |
+| :-- | :-- | --: | --: | --: | --: | --: | --: |
+| S1 asam kuat | jar-test + umpan balik (galat sampel 5%) | 20/20 | 50.5 | 63.0 | 11.8 | 7.48 | 7.43 |
+| S1 asam kuat | jar-test + umpan balik (galat sampel 15%) | 20/20 | 46.2 | 54.5 | 12.2 | 10.37 | 7.44 |
+| S1 asam kuat | PID (disetel pada S1) | 20/20 | 29.2 | 32.5 | 13.3 | 9.53 | 7.48 |
+| S2 asam lemah ber-penyangga | jar-test + umpan balik (galat sampel 5%) | 20/20 | 60.8 | 69.2 | 73.3 | 7.49 | 7.45 |
+| S2 asam lemah ber-penyangga | jar-test + umpan balik (galat sampel 15%) | 20/20 | 60.8 | 69.2 | 75.0 | 7.88 | 7.48 |
+| S2 asam lemah ber-penyangga | PID (disetel pada S1) | 20/20 | 234.3 | 235.2 | 69.4 | 7.32 | 7.32 |
+
+Di bawah asumsi model: pada air tanpa penyangga kuat (S1), PID yang disetel pada S1 lebih cepat (29 vs 50 menit median) karena jar-test + umpan balik menghabiskan waktu menunggu pembacaan stabil. Pada air ber-penyangga (S2), PID yang sama butuh ±234 menit, sedangkan jar-test ±61 menit; pemakaian bahan kimia setara (selisih < 10%). Galat sampel 15% membuat jar-test sempat melampaui target (pH transien 10,4 pada S1). Kesimpulan ini bergantung pada τ, laju pompa, dan penyetelan PID yang semuanya asumsi.
+
+## S7 dan S10 (`evaluasi s7`, `evaluasi s10`)
+
+| Air | Metode | lolos_tak_memenuhi_m3 | luapan_m3 | ditampung_m3 | dilepas_setelah_olah_m3 | salah_lepas_m3 | kembali_ipal_m3 | batch | alarm |
+| :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: |
+| S7 asam kuat 4 jam | tangki 150 m³ | 50.29 | 50.89 | 150.0 | 150.0 | 0.0 | 0.0 | 1 | 1 |
+| S7 asam kuat 4 jam | tangki 250 m³ | 0.0 | 0.0 | 200.9 | 200.9 | 0.0 | 0.0 | 1 | 1 |
+
+- S7: kejadian 4 jam (200 m³) melebihi tangki 150 m³; ±50 m³ air asam meluap ke sungai, alarm > 80% tercatat. Tangki 250 m³ menampung seluruhnya. Sistem tidak pernah melepas air belum terolah demi mengosongkan tangki; luapan adalah batas kapasitas fisik.
+- S10 (S1 dengan t90 pH × 1; 1,5; 2; 5; 10 dan galat sampel 5%/15%): 0 m³ lolos dan 0 m³ salah lepas pada seed yang diuji. Pada `tests/test_interlock.py`, fouling 10× dengan seed lain membuat sebagian lolos, jadi 10× berada di sekitar batas. Galat sampel tidak memengaruhi volume lolos; ia memengaruhi waktu dan bahan kimia olah.
+
 ## Belum ada (langkah berikutnya)
 
-Jar-test dengan galat sampel–tangki, pengendali umpan balik, baseline PID, dan siklus olah di simulator live (minggu 4). ADMI belum dihitung: tabel bobot spektrofotometri dan acuan putih (Allen dkk. 1973 / SM 2120 F) tidak ditemukan dalam sumber terbuka. Konduktivitas/TDS belum dimodelkan. Watchdog proses edge untuk L0 menunggu container edge (minggu 5).
+Generator citra dari scene 3D, CV, Edge AI (minggu 4–5); skenario S3–S6, S9; kurva RQ1 (salah lepas/tahan terhadap k). ADMI belum dihitung: tabel bobot spektrofotometri dan acuan putih (Allen dkk. 1973 / SM 2120 F) tidak ditemukan dalam sumber terbuka. Konduktivitas/TDS belum dimodelkan. Watchdog proses edge untuk L0 menunggu container edge (minggu 5).

@@ -58,6 +58,8 @@ function kartu(nama, s) {
     <tr><td>Warna (Pt-Co)</td><td class="v">${f(n.warna_ptco, 0)}</td></tr>
     <tr><td>COD online, estimasi (mg/L)</td><td class="v">${f(n.cod_mg_l, 0)}</td></tr>
     <tr><td>Gerbang</td><td class="v">${gerbang} ${g.posisi != null ? f(g.posisi * 100, 0) + '%' : ''}</td></tr>
+    <tr><td>Fase tangki</td><td class="v">${t?.fase ? esc(t.fase) + (t.sisa_fase_s ? ' · ' + f(t.sisa_fase_s / 60, 0) + ' mnt' : '') : '–'}
+      ${t?.alarm ? '<span class="badge bad">&gt; 80%</span>' : ''}${t?.keputusan ? ` <span class="badge ${t.keputusan === 'lepas' ? 'ok' : 'warn'}">${esc(t.keputusan)}${t.uji_lab ? ' · lab' : ''}</span>` : ''}</td></tr>
     <tr><td colspan="2">Tangki ${t ? f(t.isi_m3) + ' / ' + f(t.kapasitas_m3, 0) + ' m³' : '–'}
       <div class="bar" role="img" aria-label="Isi tangki ${f(isi, 0)} persen"><div style="width:${Math.min(100, isi)}%"></div></div></td></tr>
     ${s.perintah?.alasan ? `<tr><td colspan="2" class="muted">${esc(s.perintah.sumber)}: ${esc(s.perintah.alasan)}</td></tr>` : ''}
