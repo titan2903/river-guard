@@ -42,3 +42,6 @@ docs/references/Isian Form Mentoring*.md
 docs/references/Feedback Review*.md
 docs/proposal/Peer Review*.md
 feedback/
+
+# Build scene 3D
+src/scene3d/dist/

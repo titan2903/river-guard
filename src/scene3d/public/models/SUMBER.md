@@ -1,0 +1,7 @@
+# Sumber aset 3D
+
+Catat setiap file `.glb` di folder ini: pembuat/alat (Blender, blender-mcp, unduhan), lisensi, dan tanggal.
+
+| File | Dibuat dengan / sumber | Lisensi | Tanggal |
+| :-- | :-- | :-- | :-- |
+| gerbang.glb, tangki.glb, titik-ukur.glb, pompa.glb | `src/blender/buat-aset.py` (Blender 5.2.3, primitif bpy) | Dibuat tim sendiri; mengikuti lisensi repo (belum dipilih) | 2026-11-06 |
