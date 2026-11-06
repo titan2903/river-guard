@@ -15,7 +15,7 @@ RIVER-GUARD adalah lapis pencegahan di titik buang (*outfall*) IPAL industri tek
 
 Purwarupa dibuat **sepenuhnya virtual**: simulator fisika-kimia (Python), node sensor IoT virtual via MQTT, dashboard, dan visualisasi 3D (Three.js). Tidak ada perangkat fisik.
 
-**Status:** tahap proposal. Sudah ada: simulator inti (hidraulika + pH dengan penyangga), node sensor virtual, skema MQTT ([docs/skema-mqtt.md](docs/skema-mqtt.md)), dan scene 3D (masih memakai data mock). Belum: interlock L0/L1, backend, dashboard, jar-test, verifikasi, CV, dan Edge AI.
+**Status:** tahap proposal. Sudah ada: simulator inti (hidraulika + pH dengan penyangga), node sensor virtual, skema MQTT ([docs/skema-mqtt.md](docs/skema-mqtt.md)), interlock L1 + fail-safe L0, backend + dashboard 2D, dan scene 3D yang digerakkan data live (termasuk demo S11). Juga: sensor warna spektral 8 kanal, COD *online*, model koagulasi dari data literatur, dan verifikasi batch (zona abu-abu + laboratorium virtual). Belum: jar-test dengan galat sampel + umpan balik + PID, ADMI, CV, dan Edge AI.
 
 ## Struktur repo
 
@@ -25,7 +25,8 @@ docs/references/   Slide brainstorming (.pptx)
 src/diagrams/      Sumber diagram Mermaid (.mmd)
 src/scene3d/       Visualisasi 3D web (Three.js + React Three Fiber), lihat README di folder itu
 src/blender/       Skrip bpy pembangun aset 3D (.glb) untuk scene
-src/sim/           Simulator fisika-kimia, node sensor virtual, MQTT (lihat README di folder itu)
+src/sim/           Simulator fisika-kimia, node sensor virtual + interlock L1, fail-safe L0, MQTT
+src/backend/       Backend FastAPI (MQTT -> log kejadian SQLite -> dashboard + WebSocket)
 assets/diagrams/   Diagram hasil render (.jpg) yang dipakai proposal
 scripts/           Skrip build .tex/.pdf dan .docx dari proposal .md
 ```

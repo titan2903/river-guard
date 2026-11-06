@@ -1,6 +1,6 @@
 # Sumber aset 3D
 
-Catat setiap file `.glb` di folder ini: pembuat/alat (Blender, blender-mcp, unduhan), lisensi, dan tanggal.
+Catat setiap file `.glb` di folder ini: pembuat/alat (Blender, mcp-for-blender, unduhan), lisensi, dan tanggal.
 
 | File | Dibuat dengan / sumber | Lisensi | Tanggal |
 | :-- | :-- | :-- | :-- |

@@ -7,7 +7,8 @@ npm install
 npm run dev                                  # putar mock S1 (default)
 # http://localhost:5173/?demo=s11            # demo tiga air pembanding (S11)
 # http://localhost:5173/?mock=<nama>         # file lain di public/mock/
-# http://localhost:5173/?ws=ws://localhost:8000/ws   # state langsung dari backend
+# http://localhost:5173/?ws=ws://localhost:8000/ws/lokasi/demo        # live dari backend (src/backend)
+# http://localhost:5173/?demo=s11&ws=ws://localhost:8000/ws/s11
 npm run build                                # -> dist/
 ```
 

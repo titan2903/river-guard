@@ -14,17 +14,27 @@ def topik(lokasi):
         "gerbang_perintah": f"{root}/gerbang/perintah",
         "gerbang_status": f"{root}/gerbang/status",
         "tangki_status": f"{root}/tangki/status",
-        "kebenaran": f"sim/{V}/{lokasi}/kebenaran",   # hanya simulator -> node virtual & evaluasi
+        "jartest_hasil": f"{root}/jartest/hasil",
+        "kebenaran": f"sim/{V}/{lokasi}/kebenaran",   # hanya simulator -> node virtual, evaluasi, dan visual scene 3D
     }
 
 
-def klien(client_id, host, port, will=None):
+def klien(client_id, host, port, will=None, on_connect=None):
     c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=client_id)
     if will:
         topic, payload = will
         c.will_set(topic, json.dumps(payload), qos=1, retain=True)
+    if on_connect:
+        c.on_connect = on_connect  # dipasang sebelum connect: dipanggil ulang tiap reconnect (subscribe ulang)
     c.connect(host, port, keepalive=10)
     return c
+
+
+def hapus_retained(c, lokasi, node="ukur-01"):
+    """Kosongkan pesan retained satu lokasi (dipakai uji agar tidak meninggalkan lokasi palsu di dashboard)."""
+    tp = topik(lokasi)
+    for t in (tp["gerbang_status"], tp["tangki_status"], tp["jartest_hasil"], tp["status_node"](node)):
+        c.publish(t, b"", qos=1, retain=True).wait_for_publish(2)
 
 
 def kirim(c, topic, payload, qos=0, retain=False):

@@ -46,3 +46,4 @@ feedback/
 # Build scene 3D
 src/scene3d/dist/
 .pytest_cache/
+*.sqlite

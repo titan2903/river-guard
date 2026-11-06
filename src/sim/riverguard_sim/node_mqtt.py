@@ -1,52 +1,74 @@
 """Node sensor IoT virtual (proposal §4.8): baca kebenaran simulator, tambah karakteristik sensor,
-terbitkan telemetri dengan topic/payload yang sama dengan perangkat fisik.
+terbitkan telemetri dengan topic/payload yang sama dengan perangkat fisik. Interlock L1 berjalan di node ini.
 
-    python -m riverguard_sim.node_mqtt --node ukur-01
+    python -m riverguard_sim.node_mqtt --node ukur-01 --lokasi demo
+    python -m riverguard_sim.node_mqtt --lokasi s11-a,s11-b,s11-c
 """
 import argparse
 import json
 import time
 
+from .interlock import InterlockL1
 from .mqtt_io import kirim, klien, topik
 from .sensor import sensor_default
+from .spektral import ptco_dari_kanal
+
+KIRIM_ULANG = 20  # keputusan L1 dikirim ulang tiap N pesan (idempoten) agar gerbang pulih setelah L0
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--node", default="ukur-01")
-    ap.add_argument("--lokasi", default="demo")
+    ap.add_argument("--lokasi", default="demo", help="satu atau beberapa, dipisah koma")
     ap.add_argument("--host", default="localhost")
     ap.add_argument("--port", type=int, default=1883)
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--fouling", type=float, default=1.0, help="pengali t90 pH (S5/S10)")
     a = ap.parse_args(argv)
 
-    tp = topik(a.lokasi)
-    sensor = sensor_default(a.seed)
-    sensor["ph"].faktor_fouling = a.fouling
-    st = {"t": None, "seq": 0}
-    c = klien(a.node, a.host, a.port, will=(tp["status_node"](a.node), {"online": False}))
+    lok = {}
+    for i, n in enumerate(a.lokasi.split(",")):
+        sensor = sensor_default(None if a.seed is None else a.seed + 10 * i)
+        sensor["ph"].faktor_fouling = a.fouling
+        lok[n] = {"tp": topik(n), "sensor": sensor, "l1": InterlockL1(), "t": None, "seq": 0, "alasan": ""}
+    first = next(iter(lok.values()))["tp"]
 
     def on_connect(c, _u, _f, _rc, _p):
-        kirim(c, tp["status_node"](a.node), {"online": True, "ts": time.time()}, qos=1, retain=True)
-        c.subscribe(tp["kebenaran"])
+        for L in lok.values():
+            kirim(c, L["tp"]["status_node"](a.node), {"online": True, "ts": time.time()}, qos=1, retain=True)
+            c.subscribe(L["tp"]["kebenaran"])
 
     def on_message(c, _u, msg):
+        L = lok[msg.topic.split("/")[2]]
         k = json.loads(msg.payload)
-        dt = 0.0 if st["t"] is None else k["t"] - st["t"]
-        st["t"] = k["t"]
-        st["seq"] += 1
-        tu = k["titik_ukur"]
-        kirim(c, tp["telemetri"](a.node), {
-            "skema": "telemetri/1", "node": a.node, "ts": k["ts"], "seq": st["seq"],
-            "nilai": {
-                "ph": round(sensor["ph"].baca(tu["ph"], dt), 3),
-                "suhu_c": round(sensor["suhu"].baca(tu["suhu"], dt), 2),
-                "debit_m3_hari": round(sensor["debit"].baca(tu["debit_m3_hari"], dt), 1),
-            },
-        })
+        dt = 0.0 if L["t"] is None else k["t"] - L["t"]
+        L["t"] = k["t"]
+        L["seq"] += 1
+        tu, s = k["titik_ukur"], L["sensor"]
+        nilai = {
+            "ph": round(s["ph"].baca(tu["ph"], dt), 3),
+            "suhu_c": round(s["suhu"].baca(tu["suhu"], dt), 2),
+            "debit_m3_hari": round(s["debit"].baca(tu["debit_m3_hari"], dt), 1),
+            "turbiditas_ntu": round(s["turbiditas"].baca(tu["turbiditas_ntu"], dt), 1),
+            "cod_mg_l": round(s["cod"].baca(tu["cod_mg_l"], tu["warna_ptco"]), 1),   # estimasi sensor online
+        }
+        kanal = s["warna"].baca(tu["zat_warna"], dt)
+        nilai["warna_ptco"] = round(ptco_dari_kanal(kanal), 1)                     # estimasi dari F2/F3
+        nilai["spektral"] = {k: round(v, 4) for k, v in kanal.items()}              # transmitansi F1–F8
+        kirim(c, L["tp"]["telemetri"](a.node),
+              {"skema": "telemetri/1", "node": a.node, "ts": k["ts"], "seq": L["seq"], "nilai": nilai})
+        keputusan, alasan = L["l1"].proses(k["t"], nilai)
+        if keputusan:
+            L["alasan"] = alasan
+        if keputusan or (L["l1"].keputusan and L["seq"] % KIRIM_ULANG == 0):
+            kirim(c, L["tp"]["gerbang_perintah"], {"skema": "gerbang-perintah/1", "ts": k["ts"],
+                                                   "target": L["l1"].keputusan, "sumber": "L1",
+                                                   "alasan": L["alasan"]}, qos=1)
 
-    c.on_connect, c.on_message = on_connect, on_message
+    # shortcut: Last Will hanya untuk lokasi pertama (paho: satu will per klien); cukup selama node = satu proses
+    c = klien(f"{a.node}-{a.lokasi}", a.host, a.port, will=(first["status_node"](a.node), {"online": False}),
+              on_connect=on_connect)
+    c.on_message = on_message
     c.loop_forever()
 
 

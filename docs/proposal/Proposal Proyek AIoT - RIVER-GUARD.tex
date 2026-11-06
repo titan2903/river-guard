@@ -660,10 +660,10 @@ pada set uji.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.182}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.253}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.154}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.406}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.181}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.250}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.153}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.410}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Modul
@@ -683,10 +683,11 @@ morfologi (OpenCV) pada ROI saluran; klasifier ringan bila perlu &
 Ambang indeks warna tetap (L1) & Kamera \textbf{tidak} mengukur Pt-Co
 secara langsung. Di simulator, warna air dirender dari nilai warna
 model, lalu indeks warna dipetakan ke skala Pt-Co dengan kurva asumsi.
-Pemetaan ini \textbf{belum tervalidasi pada kamera nyata}. Skala Pt-Co
-dirancang untuk warna kuning--cokelat sehingga kurang mewakili warna
-biru, merah, dan hitam, sedangkan metode ADMI tidak bergantung pada
-corak {[}R20{]}. Karena itu keputusan warna memakai sensor spektral
+Pemetaan ini \textbf{belum tervalidasi pada kamera nyata}. Menurut APHA
+2120, metode Pt-Co ditujukan untuk air yang warnanya berasal dari bahan
+alami dan tidak berlaku untuk sebagian besar air limbah industri
+berwarna pekat, sedangkan metode ADMI mengukur warna tanpa bergantung
+pada corak {[}R20{]}. Karena itu keputusan warna memakai sensor spektral
 virtual (§4.8); kamera dipakai untuk busa dan sebagai pembanding. Uji
 memakai render dengan variasi pencahayaan dan sudut. YOLO hanya
 ditambahkan jika metode klasik terbukti tidak cukup; perhatikan lisensi
@@ -745,9 +746,17 @@ Visualisasi 3D hanya menampilkan state simulator ini.
   (biru), dan metil jingga (jingga) {[}R22{]}. Ketiganya dipilih untuk
   mewakili corak yang berbeda, bukan zat warna pabrik tertentu.
   Absorbansi campuran dihitung dengan Hukum Beer--Lambert. Nilai Pt-Co
-  dan ADMI acuan dihitung dari spektrum lengkap mengikuti metode APHA
-  2120 {[}R20{]}, sehingga galat estimasi sensor warna dapat diukur
-  langsung.
+  acuan dihitung dari spektrum model pada satu panjang gelombang (455
+  nm), mengikuti metode spektrofotometri SNI 6989.80:2011 (450--465 nm,
+  kurva kalibrasi linear terhadap larutan standar Pt-Co) {[}R23{]}; APHA
+  2120 (1992) hanya memuat metode Pt-Co secara visual {[}R20{]}. Faktor
+  kalibrasi (absorbansi per unit Pt-Co) di simulator masih
+  \textbf{asumsi} dan perlu diganti dengan hasil pengukuran larutan
+  standar Pt-Co di laboratorium. Indeks bergaya ADMI memerlukan tabel
+  bobot spektrofotometri dan acuan putih (APHA 2120 bagian ADMI; Allen
+  dkk. 1973) yang belum diperoleh, sehingga indeks ini belum dihitung
+  sampai sumber tersebut tersedia. Dengan nilai acuan ini, galat
+  estimasi sensor warna dapat diukur langsung.
 \item
   \textbf{COD:} nilai COD berasal dari model. Sensor COD \emph{online}
   virtual memberi estimasi dengan galat ±10\% (akurasi minimum sensor
@@ -848,11 +857,13 @@ MCP}\label{visualisasi-3d-dan-peran-mcp}
 \item
   \textbf{MCP (Model Context Protocol) dipakai hanya sebagai alat bantu
   produktivitas saat membuat aset}, bukan sebagai komponen runtime
-  ataupun sumber akurasi fisika. \texttt{blender-mcp} (proyek
-  open-source berlisensi MIT) memungkinkan LLM menjalankan skrip Python
-  di Blender untuk membangun geometri {[}R11{]}. Untuk Three.js,
-  terdapat beberapa server MCP komunitas dengan kematangan beragam;
-  pemilihannya dilakukan setelah uji coba.
+  ataupun sumber akurasi fisika. \texttt{mcp-for-blender} (sebelumnya
+  bernama \texttt{blender-mcp}; open-source berlisensi MIT) memungkinkan
+  LLM menjalankan skrip Python di Blender untuk membangun geometri
+  {[}R11{]}. Alat ini mengirim catatan pemakaian anonim kecuali
+  dimatikan dengan variabel lingkungan \texttt{DISABLE\_TELEMETRY=true}
+  {[}R11{]}. Untuk Three.js, terdapat beberapa server MCP komunitas
+  dengan kematangan beragam; pemilihannya dilakukan setelah uji coba.
 \item
   \textbf{Rencana cadangan:} jika alat MCP tidak stabil, aset dibuat
   dengan skrip \texttt{bpy} biasa atau primitif Three.js. Aset sederhana
@@ -1160,8 +1171,8 @@ otomasinya untuk konteks titik buang tekstil.
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.044}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.552}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.398}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.546}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.405}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 No
@@ -1179,11 +1190,12 @@ batas aman ditahan sebelum keluar, bukan sekadar dicatat. & SPARING
 berorientasi pada pelaporan dengan pemantauan setiap 1 jam {[}R1{]} \\
 2 & \textbf{Menutup celah parameter warna.} Sensor warna spektral
 memberi estimasi Pt-Co untuk kepatuhan dan indeks bergaya ADMI untuk
-warna yang bukan kuning--cokelat; kamera menambah deteksi busa. Di
-simulator keduanya virtual dan belum divalidasi pada alat nyata. & Warna
-(200 Pt-Co) termasuk baku mutu tekstil {[}R2{]}, tetapi tidak termasuk
-parameter SPARING tekstil (pH, COD, TSS, NH₃-N, debit) {[}R1{]}; skala
-Pt-Co kurang mewakili warna biru, merah, dan hitam {[}R20{]} \\
+corak yang jauh berbeda dari larutan standar Pt-Co; kamera menambah
+deteksi busa. Di simulator keduanya virtual dan belum divalidasi pada
+alat nyata. & Warna (200 Pt-Co) termasuk baku mutu tekstil {[}R2{]},
+tetapi tidak termasuk parameter SPARING tekstil (pH, COD, TSS, NH₃-N,
+debit) {[}R1{]}; metode Pt-Co tidak berlaku untuk sebagian besar air
+limbah industri berwarna pekat {[}R20{]} \\
 3 & \textbf{Dosis ditentukan per batch lewat jar-test otomatis}, bukan
 ditebak dari pH. & Kebutuhan penetral bergantung pada kapasitas
 penyangga; pada pH 3 yang sama, asam asetat butuh ±58× NaOH dibanding
@@ -1400,8 +1412,10 @@ virtual \& MQTT, AI/CV, dashboard \& 3D, dokumentasi.{]}}
   Kit V2, Rapid Online.
   \url{https://rapidonline.com/dfrobot-sen0161-v2-gravity-analog-ph-sensor-meter-kit-v2-75-0269}
 \item
-  \textbf{{[}R11{]}} ahujasid/blender-mcp (GitHub).
-  \url{https://github.com/ahujasid/blender-mcp/releases}
+  \textbf{{[}R11{]}} ahujasid/mcp-for-blender (GitHub), lisensi MIT;
+  sebelumnya bernama blender-mcp (paket PyPI \texttt{blender-mcp} kini
+  pembungkus \texttt{mcp-for-blender}). Diperiksa 6 November 2026 (versi
+  2.2.7). \url{https://github.com/ahujasid/mcp-for-blender}
 \item
   \textbf{{[}R12{]}} Gravity Analog TDS Sensor/Meter (SEN0244), The Pi
   Hut.
@@ -1457,6 +1471,10 @@ virtual \& MQTT, AI/CV, dashboard \& 3D, dokumentasi.{]}}
   EBT, MB, MO and RB5" (spektrum UV-Vis dan koefisien absorpsi; data
   mentah tersedia di Codeberg).
   \url{https://solarchemist.se/2022/08/06/spectrochemical-properties-dyes/}
+\item
+  \textbf{{[}R23{]}} Badan Standardisasi Nasional, SNI 6989.80:2011,
+  "Air dan air limbah -- Bagian 80: Cara uji warna secara
+  spektrofotometri".
 \end{itemize}
 
 \end{document}

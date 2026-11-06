@@ -6,6 +6,7 @@ Saluran dibagi sel 1 m dan langkah waktu dt = dx / v, sehingga tiap langkah air 
 from dataclasses import dataclass, asdict
 
 from .kimia import Air, campur, ph
+from .spektral import ptco_acuan
 
 
 @dataclass
@@ -87,7 +88,10 @@ class Simulator:
         air, ph_ = self.sel[self.i_sensor]
         return {
             "t": round(self.t, 3),
-            "titik_ukur": {"ph": ph_, "suhu": air.suhu, "debit_m3_hari": self.cfg.debit_m3_hari},
+            "titik_ukur": {"ph": ph_, "suhu": air.suhu, "debit_m3_hari": self.cfg.debit_m3_hari,
+                           "turbiditas_ntu": air.turbiditas_ntu, "warna_ptco": ptco_acuan(air.zat_warna), "zat_warna": air.zat_warna,
+                           "cod_mg_l": air.cod_mg_l, "tss_mg_l": air.tss_mg_l},
+            "tampilan": {"saluran": air.tampak, "tangki": self.tangki_air.tampak if self.tangki_air else None},
             "gerbang": {"posisi": self.posisi, "target": self.target},
             "tangki": {"isi_m3": self.tangki_m3, "kapasitas_m3": self.cfg.kapasitas_tangki_m3,
                        "ph": ph(self.tangki_air) if self.tangki_air else None},

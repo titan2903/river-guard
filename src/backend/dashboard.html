@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIVER-GUARD Dashboard</title>
+<style>
+  :root { --bg: #f4f6f8; --card: #ffffff; --text: #1f2933; --muted: #5f6b76; --line: #d5dbe1;
+          --ok: #1f7a3a; --warn: #a15c00; --bad: #b42318; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #15191d; --card: #1e242a; --text: #e3e8ed; --muted: #9aa6b2; --line: #333c45;
+      --ok: #4cc38a; --warn: #f0a83c; --bad: #f97066; color-scheme: dark; }
+  }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .muted { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin: 12px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .card h2 { font-size: 15px; margin: 0 0 8px; display: flex; justify-content: space-between; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 3px 4px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.v { text-align: right; font-variant-numeric: tabular-nums; }
+  .badge { padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid currentColor; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: var(--warn); }
+  .wrap { overflow-x: auto; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<h1>RIVER-GUARD · Command Center</h1>
+<div class="muted">Data dari topic MQTT perangkat (riverguard/v1). Sumber saat ini: simulator + node sensor virtual. Diperbarui tiap 1 s.
+  Scene 3D: <a href="http://localhost:5173/?ws=ws://localhost:8000/ws/lokasi/demo">tata letak (lokasi demo)</a> ·
+  <a href="http://localhost:5173/?demo=s11&amp;ws=ws://localhost:8000/ws/s11">tiga air (S11)</a></div>
+<div id="lokasi" class="grid"><div class="card muted">Menunggu data MQTT…</div></div>
+<div class="card wrap">
+  <h2>Log kejadian <span class="muted" style="font-weight:400">50 terakhir</span></h2>
+  <table><thead><tr><th>Waktu</th><th>Lokasi</th><th>Jenis</th><th>Detail</th></tr></thead><tbody id="log"></tbody></table>
+</div>
+<script>
+const esc = (s) => String(s ?? '–').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const f = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d) : '–')
+const jam = (ts) => new Date(ts * 1000).toLocaleTimeString('id-ID')
+
+function kartu(nama, s) {
+  const n = s.telemetri?.nilai ?? {}, g = s.gerbang ?? {}, t = s.tangki, node = s.node ?? {}
+  const online = node.online ? '<span class="badge ok">online</span>' : '<span class="badge bad">offline</span>'
+  const gerbang = g.l0 ? '<span class="badge bad">L0 · alih</span>'
+    : g.target === 'alih' ? `<span class="badge warn">alih · ${esc(g.sumber)}</span>`
+    : g.target === 'lepas' ? `<span class="badge ok">lepas · ${esc(g.sumber)}</span>` : '–'
+  const isi = t ? (100 * t.isi_m3 / t.kapasitas_m3) : 0
+  return `<div class="card"><h2>${esc(nama)} ${online}</h2><table>
+    <tr><td>pH</td><td class="v">${f(n.ph, 2)}</td></tr>
+    <tr><td>Suhu (°C)</td><td class="v">${f(n.suhu_c)}</td></tr>
+    <tr><td>Debit (m³/hari)</td><td class="v">${f(n.debit_m3_hari, 0)}</td></tr>
+    <tr><td>Turbiditas (NTU)</td><td class="v">${f(n.turbiditas_ntu)}</td></tr>
+    <tr><td>Warna (Pt-Co)</td><td class="v">${f(n.warna_ptco, 0)}</td></tr>
+    <tr><td>COD online, estimasi (mg/L)</td><td class="v">${f(n.cod_mg_l, 0)}</td></tr>
+    <tr><td>Gerbang</td><td class="v">${gerbang} ${g.posisi != null ? f(g.posisi * 100, 0) + '%' : ''}</td></tr>
+    <tr><td colspan="2">Tangki ${t ? f(t.isi_m3) + ' / ' + f(t.kapasitas_m3, 0) + ' m³' : '–'}
+      <div class="bar" role="img" aria-label="Isi tangki ${f(isi, 0)} persen"><div style="width:${Math.min(100, isi)}%"></div></div></td></tr>
+    ${s.perintah?.alasan ? `<tr><td colspan="2" class="muted">${esc(s.perintah.sumber)}: ${esc(s.perintah.alasan)}</td></tr>` : ''}
+  </table></div>`
+}
+
+async function segarkan() {
+  try {
+    const [st, log] = await Promise.all([fetch('/api/status').then((r) => r.json()), fetch('/api/kejadian').then((r) => r.json())])
+    const nama = Object.keys(st).sort()
+    if (nama.length) document.getElementById('lokasi').innerHTML = nama.map((k) => kartu(k, st[k])).join('')
+    document.getElementById('log').innerHTML = log.map((e) =>
+      `<tr><td>${jam(e.ts)}</td><td>${esc(e.lokasi)}</td><td>${esc(e.jenis)}</td><td>${esc(JSON.stringify(e.detail))}</td></tr>`).join('')
+  } catch (e) {
+    document.getElementById('lokasi').innerHTML = `<div class="card bad">Backend tidak terjangkau: ${esc(e.message)}</div>`
+  }
+}
+segarkan()
+setInterval(segarkan, 1000)
+</script>
+</body>
+</html>

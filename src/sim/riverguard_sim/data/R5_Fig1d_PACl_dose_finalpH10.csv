@@ -1,0 +1,21 @@
+# Wei et al. 2015 CJChE 23:1041 (R5) Fig. 1(d) p.1043 - residual turbidity & zeta potential vs PACl dose at FIXED FINAL pH 10; NOTE caption says RT=filled square, ZP=open circle but data/text show the reverse (open circle=RT left axis, filled square=ZP right axis), used here; kaolin 100 mg/L in Beijing tap water (alk 145 mgCaCO3/L, hardness 224, pH 7.2, 370 uS/cm); initial turbidity 68 NTU; PACl basicity OH/Al 1.35, 30% Al2O3 (powder, Nanning); dose as mg/L Al; rapid mix G 245/s 3 min; slow mix G 15/s 10 min; settling 10 min; 15+-1 C; sample 10 mm below surface; DIGITISED from vector figure coordinates in PDF (dose +-2%, RT +-0.1 NTU, ZP +-0.3 mV); dose levels appear to be multiples of 0.27 mg Al/L (=0.01 mmol/L); SYNTHETIC KAOLIN WATER (water-treatment study) not textile wastewater
+dose_Al_mgL,residual_turbidity_NTU,zeta_potential_mV
+0.249,18.40,-14.1
+0.804,1.15,-13.5
+1.32,0.50,-11.6
+2.13,0.35,-5.6
+5.37,0.26,-3.4
+8.09,0.37,-1.7
+13.5,0.29,-0.3
+21.6,0.54,2.5
+27,0.26,3.5
+29.7,0.26,
+35.1,0.27,3.9
+40.5,0.28,3.1
+54,0.48,3.5
+67.5,0.51,
+81,0.41,3.4
+94.5,0.42,
+108,0.31,3.1
+121,0.29,
+135,0.41,3.2

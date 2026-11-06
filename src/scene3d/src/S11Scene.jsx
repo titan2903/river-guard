@@ -71,7 +71,7 @@ export function TitrasiPanel({ state, theme: c }) {
           <span key={a.id}><span style={{ display: 'inline-block', width: 14, height: 3, background: LINE[a.id], verticalAlign: 'middle', marginRight: 4 }} />{a.id}</span>
         ))}
       </div>
-      <div style={{ opacity: 0.8, maxWidth: W }}>Kesetimbangan muatan, fosfat (pKa 7,2) dengan konsentrasi asumsi: A 10, B 0, C 1 mmol/L. Angka sensor = ilustrasi.</div>
+      <div style={{ opacity: 0.8, maxWidth: W }}>{state.catatan ?? 'Kesetimbangan muatan, fosfat (pKa 7,2) dengan konsentrasi asumsi: A 10, B 0, C 1 mmol/L. Angka sensor = ilustrasi.'}</div>
     </figure>
   )
 }

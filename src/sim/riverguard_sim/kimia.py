@@ -5,8 +5,11 @@ Air dinyatakan sebagai `Air`: `kuat` = kation kuat − anion kuat (mol/L ekuival
 sedangkan pH tidak; karena itu pH selalu dihitung ulang dari komposisi.
 
 Asumsi: 25 °C, larutan encer (aktivitas = konsentrasi), tanpa pertukaran CO₂ dengan udara.
+
+Turbiditas, COD, TSS, dan konsentrasi zat warna (µmol/L) dibawa sebagai besaran kekal yang bercampur linear
+(pengenceran). Warna Pt-Co dihitung dari spektrum zat warna (spektral.py). `tampak` hanya warna tampilan scene 3D.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 KW = 1e-14
 # pKa pada 25 °C (nilai buku teks; mis. CRC Handbook of Chemistry and Physics)
@@ -22,6 +25,11 @@ class Air:
     kuat: float = 0.0
     penyangga: dict = field(default_factory=dict)
     suhu: float = 28.0  # °C; hanya dibawa (pH dihitung pada 25 °C)
+    turbiditas_ntu: float = 0.0
+    zat_warna: dict = field(default_factory=dict)   # µmol/L, kunci = nama di data/epsilon_zat_warna.csv
+    tampak: str = "#8f8a6a"
+    cod_mg_l: float = 0.0
+    tss_mg_l: float = 0.0
 
 
 def _muatan_rata2(h, pkas):
@@ -57,9 +65,15 @@ def kuat_untuk_ph(target_ph: float, penyangga: dict) -> float:
     return _selisih(target_ph, 0.0, penyangga)
 
 
-def air_dengan_ph(target_ph: float, penyangga: dict | None = None, suhu: float = 28.0) -> Air:
+def air_dengan_ph(target_ph: float, penyangga: dict | None = None, **lain) -> Air:
     penyangga = dict(penyangga or {})
-    return Air(kuat_untuk_ph(target_ph, penyangga), penyangga, suhu)
+    return Air(kuat_untuk_ph(target_ph, penyangga), penyangga, **lain)
+
+
+def _rata_hex(bagian):
+    v = sum(vol for vol, _ in bagian)
+    rgb = [sum(vol * int(a.tampak[1 + 2 * i:3 + 2 * i], 16) for vol, a in bagian) / v for i in range(3)]
+    return "#" + "".join(f"{round(x):02x}" for x in rgb)
 
 
 def campur(bagian: list[tuple[float, Air]]) -> Air:
@@ -69,10 +83,19 @@ def campur(bagian: list[tuple[float, Air]]) -> Air:
     kuat = sum(vol * a.kuat for vol, a in bagian) / v
     names = {n for _, a in bagian for n in a.penyangga}
     peny = {n: sum(vol * a.penyangga.get(n, 0.0) for vol, a in bagian) / v for n in names}
-    suhu = sum(vol * a.suhu for vol, a in bagian) / v
-    return Air(kuat, peny, suhu)
+    rata = lambda f: sum(vol * getattr(a, f) for vol, a in bagian) / v
+    dyes = {n for _, a in bagian for n in a.zat_warna}
+    zw = {n: sum(vol * a.zat_warna.get(n, 0.0) for vol, a in bagian) / v for n in dyes}
+    return Air(kuat, peny, rata("suhu"), rata("turbiditas_ntu"), zw, _rata_hex(bagian),
+               rata("cod_mg_l"), rata("tss_mg_l"))
 
 
 def tambah_kuat(air: Air, mol_per_l: float) -> Air:
     """Tambah basa kuat (+) atau asam kuat (−), mol/L terhadap volume air; perubahan volume diabaikan."""
-    return Air(air.kuat + mol_per_l, air.penyangga, air.suhu)
+    return replace(air, kuat=air.kuat + mol_per_l)
+
+
+def kurva_titrasi(air: Air, maks_mmol_l=5.0, langkah=0.25):
+    """Jar-test virtual: pH setelah ditambah asam kuat 0..maks mmol/L. Sementara tanpa galat sampel (minggu 4)."""
+    n = round(maks_mmol_l / langkah)
+    return [[round(i * langkah, 3), round(ph(tambah_kuat(air, -i * langkah * 1e-3)), 3)] for i in range(n + 1)]

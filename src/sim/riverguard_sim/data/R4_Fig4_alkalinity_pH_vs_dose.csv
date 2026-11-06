@@ -1,0 +1,9 @@
+# Seneda et al. 2021 (R4) Figure 4A/4B p.287 - change in alkalinity (mg CaCO3/L) and change in pH vs Al3+ dose (mg/L as Al); synthetic water Table 3 (alk 36.64 mgCaCO3/L, pH 7.47); READ OFF FIGURE by eye (+-0.5 mg CaCO3/L; +-0.03 pH); product dose per mg Al: PAC-BB x11.0, PAC-AB x17.6, SA x12.6; DRINKING-WATER not textile wastewater
+dose_Al_mgL,dAlk_PACBB,dAlk_PACAB,dAlk_SA,dpH_PACBB,dpH_PACAB,dpH_SA
+0,0,0,0,0,0,0
+1,-0.5,0.0,-4.1,-0.25,-0.13,-0.15
+2,-2.1,-1.1,-9.2,-0.40,-0.30,-0.27
+3,-5.2,-3.6,-12.9,-0.54,-0.39,-0.52
+4,-8.2,-5.2,-18.0,-0.75,-0.45,-0.85
+5,-10.8,-7.2,-23.0,-0.92,-0.55,-1.21
+6,-12.3,-8.2,-26.2,-1.08,-0.64,-1.54

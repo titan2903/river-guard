@@ -8,49 +8,76 @@ import time
 
 import pytest
 
-from riverguard_sim.mqtt_io import kirim, klien, topik
+from riverguard_sim.mqtt_io import hapus_retained, klien, topik
 
 try:
     socket.create_connection(("localhost", 1883), timeout=0.5).close()
 except OSError:
     pytest.skip("broker MQTT tidak aktif", allow_module_level=True)
 
+PY = sys.executable
 
-def test_sim_node_telemetri_dan_perintah_gerbang():
-    tp = topik("uji")
-    got = {"telemetri": [], "gerbang": [], "status": []}
-    c = klien("uji-pengamat", "localhost", 1883)
-    c.on_message = lambda _c, _u, m: (
-        got["telemetri" if "telemetri" in m.topic else "gerbang" if "gerbang/status" in m.topic else "status"]
-        .append(json.loads(m.payload)))
-    c.subscribe([(tp["telemetri"]("ukur-uji"), 0), (tp["gerbang_status"], 0), (tp["status_node"]("ukur-uji"), 1)])
-    c.loop_start()
-    py = sys.executable
-    node = subprocess.Popen([py, "-m", "riverguard_sim.node_mqtt", "--node", "ukur-uji", "--lokasi", "uji", "--seed", "1"])
-    time.sleep(1)
-    sim = subprocess.Popen([py, "-m", "riverguard_sim.sim_mqtt", "--skenario", "s1", "--lokasi", "uji",
-                            "--kecepatan", "100", "--durasi", "400"], stdout=subprocess.PIPE, text=True)
+
+class Pengamat:
+    def __init__(self, lokasi):
+        tp = topik(lokasi)
+        self.lokasi = lokasi
+        self.telemetri, self.gerbang = [], []
+        self.c = klien(f"uji-{lokasi}", "localhost", 1883)
+        self.c.on_message = lambda _c, _u, m: m.payload and (
+            self.telemetri if m.topic.endswith("telemetri") else self.gerbang).append(json.loads(m.payload))
+        self.c.subscribe([(tp["telemetri"]("+"), 0), (tp["gerbang_status"], 0)])
+        self.c.loop_start()
+
+    def tunggu(self, cond, batas=20):
+        akhir = time.time() + batas
+        while time.time() < akhir:
+            if self.gerbang and cond(self.gerbang[-1]):
+                return self.gerbang[-1]
+            time.sleep(0.02)
+        raise AssertionError(f"timeout; status terakhir {self.gerbang[-1:] }")
+
+    def tutup(self):
+        time.sleep(0.3)  # biarkan Last Will node terkirim dulu
+        hapus_retained(self.c, self.lokasi)
+        self.c.loop_stop(); self.c.disconnect()
+
+
+def node(lokasi):
+    return subprocess.Popen([PY, "-m", "riverguard_sim.node_mqtt", "--lokasi", lokasi, "--seed", "1"])
+
+
+def sim(lokasi, skenario, durasi, kecepatan=50):
+    return subprocess.Popen([PY, "-m", "riverguard_sim.sim_mqtt", "--skenario", skenario, "--lokasi", lokasi,
+                             "--kecepatan", str(kecepatan), "--durasi", str(durasi)], stdout=subprocess.PIPE, text=True)
+
+
+def test_s1_live_l0_lalu_l1_lepas_lalu_l1_alih():
+    p, n = Pengamat("uji-s1"), node("uji-s1")
+    time.sleep(0.5)
+    s = sim("uji-s1", "s1", 400)
     try:
-        # tunggu pH terbaca asam, lalu kirim perintah alih seperti interlock L1 nanti
-        deadline = time.time() + 20
-        while time.time() < deadline and not any(m["nilai"]["ph"] < 4 for m in got["telemetri"]):
-            time.sleep(0.05)
-        kirim(c, tp["gerbang_perintah"], {"skema": "gerbang-perintah/1", "ts": time.time(),
-                                          "target": "alih", "sumber": "operator", "alasan": "uji"}, qos=1)
-        out, _ = sim.communicate(timeout=30)
+        assert p.tunggu(lambda g: True)["sumber"] in ("L0", "L1")      # mulai di posisi default alih
+        p.tunggu(lambda g: g["target"] == "lepas" and g["sumber"] == "L1")  # normal 60 s -> L1 lepas
+        p.tunggu(lambda g: g["target"] == "alih" and g["sumber"] == "L1" and g["posisi"] == 1.0)  # lonjakan
+        hasil = json.loads(s.communicate(timeout=30)[0])["uji-s1"]
     finally:
-        node.terminate(); node.wait()
-        time.sleep(0.5)
-        c.loop_stop(); c.disconnect()
+        n.terminate(); n.wait(); s.kill(); p.tutup()
+    assert min(m["nilai"]["ph"] for m in p.telemetri) < 3
+    assert hasil["sungai_tidak_memenuhi_m3"] < 0.05   # L = L_min: idealnya 0; ruang kecil untuk latensi broker
 
-    tel = got["telemetri"]
-    assert len(tel) > 100 and [m["seq"] for m in tel] == sorted(m["seq"] for m in tel)
-    assert tel[0]["skema"] == "telemetri/1" and set(tel[0]["nilai"]) == {"ph", "suhu_c", "debit_m3_hari"}
-    assert abs(tel[0]["nilai"]["ph"] - 7.5) < 0.2 and min(m["nilai"]["ph"] for m in tel) < 3
-    assert got["gerbang"][-1]["target"] == "alih" and got["gerbang"][-1]["posisi"] == 1.0
-    online = [m["online"] for m in got["status"]]  # pesan pertama bisa retained dari run sebelumnya
-    assert True in online and online[-1] is False      # online saat jalan, offline (LWT) setelah node mati
-    ringkas = json.loads(out)
-    # L = 31 m dirancang = L_min (§4.2): deteksi + aktuasi lebih cepat dari waktu tempuh 36 s titik ukur -> gerbang,
-    # jadi idealnya 0 m³ lolos; batas atas memberi ruang untuk latensi broker pada kecepatan 100x.
-    assert ringkas["sungai_tidak_memenuhi_m3"] < 0.1 * 1200 / 86400 * 600
+
+def test_s8_node_mati_l0_alih_lalu_pulih():
+    p, n = Pengamat("uji-s8"), node("uji-s8")
+    time.sleep(0.5)
+    s = sim("uji-s8", "normal", 3000, kecepatan=20)
+    try:
+        p.tunggu(lambda g: g["target"] == "lepas")
+        n.terminate(); n.wait()
+        mati = time.time()
+        g = p.tunggu(lambda g: g["l0"] and g["target"] == "alih", batas=6)
+        assert 3.0 <= time.time() - mati < 4.5 and g["sumber"] == "L0"   # N = 3 s
+        n = node("uji-s8")                                                  # node hidup lagi
+        p.tunggu(lambda g: not g["l0"] and g["target"] == "lepas" and g["sumber"] == "L1", batas=15)
+    finally:
+        n.terminate(); n.wait(); s.kill(); p.tutup()
