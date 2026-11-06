@@ -1,0 +1,9 @@
+flowchart LR
+    IPAL["IPAL pabrik"] --> S["Titik ukur S<br/>sensor + kamera"]
+    S -->|"saluran sepanjang L"| G{"Gerbang 3-arah G"}
+    G -->|normal| R["Sungai"]
+    G -->|alih| T["Tangki karantina T"]
+    T --> P["Netralisasi + koagulasi<br/>(dosis dari jar-test)"]
+    P --> V{"Verifikasi<br/>kriteria lepas"}
+    V -->|lolos| R
+    V -->|gagal| IPAL

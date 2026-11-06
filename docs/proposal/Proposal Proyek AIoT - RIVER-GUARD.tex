@@ -1,0 +1,1462 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  11pt,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{newunicodechar}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{₂}{\textsubscript{2}}
+\newunicodechar{₃}{\textsubscript{3}}
+\newunicodechar{₄}{\textsubscript{4}}
+\newunicodechar{₅}{\textsubscript{5}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newunicodechar{⁻}{\textsuperscript{\textminus}}
+\renewcommand{\contentsname}{Daftar Isi}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Proposal Proyek Inovasi IoT \& Edge AI},
+  pdfauthor={RIVER-GUARD},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Proposal Proyek Inovasi IoT \& Edge AI}
+\author{RIVER-GUARD}
+\date{}
+
+\begin{document}
+\maketitle
+
+{
+\setcounter{tocdepth}{3}
+\tableofcontents
+}
+\section{PROPOSAL PROYEK INOVASI IoT \& EDGE
+AI}\label{proposal-proyek-inovasi-iot-edge-ai}
+
+\subsection{RIVER-GUARD: Gerbang Titik Buang Air Limbah Tekstil Berbasis
+Sensor Multimodal, Edge AI, dan Jar-Test
+Otomatis}\label{river-guard-gerbang-titik-buang-air-limbah-tekstil-berbasis-sensor-multimodal-edge-ai-dan-jar-test-otomatis}
+
+\emph{Purwarupa sepenuhnya virtual: simulator fisika-kimia, node sensor
+IoT virtual, dan visualisasi 3D, tanpa perangkat fisik}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{1. Ringkasan Eksekutif}\label{ringkasan-eksekutif}
+
+Industri tekstil, termasuk batik dan pencelupan, menghasilkan air limbah
+yang tidak hanya bermasalah pada pH, tetapi juga pada \textbf{warna}.
+Baku mutu air limbah tekstil yang berlaku membatasi warna pada
+\textbf{200 Pt-Co} {[}R2{]}. Namun, parameter wajib Sistem Pemantauan
+Kualitas Air Limbah secara Terus Menerus dan Dalam Jaringan (SPARING)
+untuk industri tekstil hanya \textbf{pH, COD, TSS, amonia (NH₃-N), dan
+debit} {[}R1{]}. Artinya, ada parameter baku mutu yang tidak dipantau
+secara kontinu. Selain itu, SPARING berorientasi pada \textbf{pelaporan}
+dengan resolusi pemantauan 1 jam {[}R1{]}. SPARING tidak dirancang untuk
+\textbf{mencegah} air limbah yang gagal olah keluar dari titik buang.
+
+\textbf{RIVER-GUARD} mengusulkan lapis pencegahan tambahan di titik
+buang (\emph{outfall}) IPAL milik pabrik. Sistem ini ditujukan untuk
+kejadian \textbf{tidak disengaja} seperti gangguan proses (\emph{process
+upset}), kebocoran bahan kimia, atau kesalahan operasi IPAL. Cara
+kerjanya:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Membaca} air limbah secara multimodal: sensor pH,
+  konduktivitas/TDS, turbiditas, suhu, debit, dan COD \emph{online}
+  (estimasi), sensor warna spektral (estimasi Pt-Co dan indeks bergaya
+  ADMI), serta kamera untuk tutupan busa.
+\item
+  \textbf{Mengalihkan} aliran ke tangki karantina ketika salah satu
+  parameter keluar dari batas aman. Keputusan ini dibuat oleh
+  \textbf{interlock deterministik} sebagai lapis keselamatan utama,
+  ditambah \textbf{Edge AI} sebagai lapis deteksi tambahan.
+\item
+  \textbf{Mengolah} air di tangki karantina melalui netralisasi dan
+  koagulasi. Dosis ditentukan dengan \textbf{jar-test otomatis}, bukan
+  ditebak dari pH saja, karena kebutuhan bahan penetral sangat
+  bergantung pada kapasitas penyangga air limbah.
+\item
+  \textbf{Memverifikasi} sebelum air dilepas. Jika air memenuhi baku
+  mutu, air dilepas ke sungai. Jika tidak, air \textbf{dikembalikan ke
+  inlet IPAL}.
+\end{enumerate}
+
+Karena keterbatasan anggaran dan keselamatan (tidak mungkin menguji
+dengan limbah industri sungguhan), purwarupa dibangun \textbf{sepenuhnya
+virtual}: \textbf{simulator berbasis persamaan fisika-kimia},
+\textbf{node sensor IoT virtual} yang mengirim data melalui MQTT, dan
+visualisasi 3D. Tidak ada perangkat fisik. Skema \emph{topic/payload}
+MQTT dirancang sama dengan yang akan dipakai perangkat fisik, sehingga
+pada tahap lanjutan sumber data dapat diganti ke sensor nyata tanpa
+mengubah dashboard dan modul AI.
+
+Rincian ide inovasi dan keunikannya dijelaskan di §9.
+
+Luaran proyek:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Purwarupa}: simulator RIVER-GUARD (model fisika-kimia + node
+  sensor virtual + visualisasi 3D).
+\item
+  \textbf{Sistem aplikasi}: \emph{Command Center Dashboard} (telemetri,
+  status gerbang, status tangki, log kejadian).
+\item
+  \textbf{Metode}: arsitektur proteksi berlapis (interlock + Edge AI)
+  dan prosedur dosing berbasis jar-test otomatis, \textbf{dibandingkan
+  terhadap baseline} konvensional.
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{2. Latar Belakang dan Rumusan
+Masalah}\label{latar-belakang-dan-rumusan-masalah}
+
+\subsubsection{2.1 Latar Belakang}\label{latar-belakang}
+
+\textbf{a. Regulasi dan celah pemantauan.}
+
+\begin{itemize}
+\tightlist
+\item
+  Permen LHK No. P.93/MENLHK/SETJEN/KUM.1/8/2018 sebagaimana diubah
+  dengan Permen LHK No. P.80/MENLHK/SETJEN/KUM.1/10/2019 mewajibkan
+  SPARING bagi sejumlah sektor, termasuk \textbf{industri tekstil dengan
+  debit ≥ 1.000 m³/hari} {[}R1{]}.
+\item
+  Parameter SPARING untuk tekstil adalah pH, COD, TSS, amonia (NH₃-N),
+  dan debit, dengan pemantauan setiap 1 jam dan data harian dianggap
+  sahih bila minimal 85\% atau 20 data pembacaan sah {[}R1{]}.
+\item
+  Baku mutu air limbah tekstil kini diatur dalam \textbf{Permen LH/BPLH
+  No. 12 Tahun 2025}, yang mencabut ketentuan tekstil pada Permen LH No.
+  5/2014 jo. Permen LHK P.16/2019 {[}R2{]}. Baku mutu tersebut mencakup
+  antara lain pH 6--9, COD 115--150 mg/L, TSS 30--50 mg/L (tergantung
+  debit), dan \textbf{warna 200 Pt-Co} {[}R2{]}.
+\item
+  \textbf{Warna termasuk baku mutu tetapi tidak termasuk parameter
+  SPARING tekstil.} Di sinilah kamera berguna sebagai sensor tambahan
+  berbiaya rendah.
+\item
+  Sejak Oktober 2024, urusan lingkungan hidup ditangani oleh
+  \textbf{Kementerian Lingkungan Hidup/Badan Pengendalian Lingkungan
+  Hidup (KLH/BPLH)}, terpisah dari Kementerian Kehutanan {[}R3{]}.
+  Proposal ini merujuk ke nomenklatur tersebut.
+\end{itemize}
+
+\textbf{b. Keterbatasan sensor celup.}
+
+\begin{itemize}
+\tightlist
+\item
+  Sensor pH tidak melihat warna dan busa. Air limbah pewarna bisa ber-pH
+  netral tetapi tetap melampaui baku mutu warna.
+\item
+  Elektroda pH rentan \emph{fouling} (tertutup lendir, kerak, atau
+  biofilm). Besarnya pengaruh fouling bergantung pada kondisi lapangan,
+  sehingga di simulator dimodelkan sebagai variabel. Sensor kotor tidak
+  selalu rusak total; ia bisa \textbf{lambat} dan \textbf{menyimpang}.
+  Ini sulit dideteksi dengan pemeriksaan rentang nilai sederhana.
+\end{itemize}
+
+\textbf{c. Kebutuhan bahan penetral tidak dapat ditentukan dari pH
+saja.} Dua air limbah dengan pH yang sama bisa memerlukan dosis NaOH
+yang sangat berbeda. Contoh perhitungan kesetimbangan (bukan data
+lapangan):
+
+\begin{itemize}
+\tightlist
+\item
+  Larutan HCl pH 3 → perlu ±1 mmol NaOH per liter untuk mencapai pH 7.
+\item
+  Larutan asam asetat (pKa 4,76) pH 3 → konsentrasi total ±58 mmol/L,
+  sehingga perlu \textbf{±58 mmol NaOH per liter}, sekitar 58 kali lebih
+  banyak.
+\end{itemize}
+
+Karena kapasitas penyangga tidak diukur oleh sensor pH, model yang
+memprediksi dosis hanya dari pH akan gagal pada air limbah yang
+komposisinya berubah-ubah. Praktik pengolahan air menyelesaikan masalah
+ini dengan \textbf{jar-test}, yaitu menguji beberapa dosis pada sampel
+kecil lalu memilih dosis terendah yang memberi hasil memadai {[}R6{]}.
+
+\textbf{d. Koagulasi memerlukan pengendalian pH, tetapi PAC lebih
+toleran daripada tawas.} Literatur menunjukkan PAC (\emph{polyaluminium
+chloride}) umumnya mengonsumsi alkalinitas lebih sedikit dan menurunkan
+pH lebih sedikit dibanding tawas. Zona kerja PAC (netralisasi muatan dan
+\emph{sweep coagulation}) juga lebih lebar dalam rentang dosis dan pH
+{[}R4, R5{]}. pH optimum tetap bergantung pada matriks air, sehingga
+perlu ditentukan lewat jar-test, bukan ditetapkan di muka.
+
+\subsubsection{2.2 Rumusan Masalah}\label{rumusan-masalah}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{(Ketepatan keputusan)} Seberapa tepat gerbang titik buang
+  memutuskan \textbf{lepas atau tahan}? Diukur sebagai laju
+  \textbf{salah lepas} (air tidak memenuhi baku mutu tetapi dilepas),
+  laju \textbf{salah tahan} (air memenuhi baku mutu tetapi ditahan), dan
+  volume air tidak memenuhi baku mutu yang lolos per kejadian, terhadap
+  jarak sensor--gerbang, waktu respons sensor, galat sensor, dan margin
+  keputusan.
+\item
+  \textbf{(Kelayakan)} Berapa kapasitas tangki karantina, waktu siklus,
+  kebutuhan bahan kimia, dan perkiraan biaya operasional (bahan kimia,
+  uji laboratorium, pengelolaan sisa pereaksi B3) yang dibutuhkan IPAL
+  tekstil kecil--menengah (debit 100--1.200 m³/hari), baik dengan
+  laboratorium di lokasi maupun laboratorium luar? Apakah dosing
+  berbasis \textbf{jar-test otomatis + umpan balik} menekan pemakaian
+  bahan kimia dan waktu siklus dibanding kontrol PID biasa pada air
+  limbah dengan kapasitas penyangga bervariasi?
+\item
+  \textbf{(Pendukung)} Apakah deteksi multimodal (sensor + kamera)
+  dengan Edge AI \textbf{mendeteksi lebih cepat dan/atau lebih andal}
+  dibanding interlock ambang tetap, terutama untuk kasus busa, warna
+  yang tidak wajar tetapi di bawah ambang, dan sensor yang mengalami
+  \emph{drift} atau macet?
+\end{enumerate}
+
+Komposisi ini mengikuti masukan mentor Checkpoint 2: satu pertanyaan
+tentang ketepatan keputusan dan satu tentang kelayakan menjadi inti,
+sedangkan nilai tambah Edge AI menjadi pertanyaan pendukung.
+
+\subsubsection{2.3 Ruang Lingkup dan
+Batasan}\label{ruang-lingkup-dan-batasan}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Pengguna sasaran:} operator IPAL industri tekstil. Sistem
+  ditujukan untuk kejadian \textbf{tidak disengaja}. Deteksi pembuangan
+  ilegal yang disengaja (\emph{illicit discharge}) memerlukan pemantauan
+  independen di badan sungai dan \textbf{di luar ruang lingkup} proposal
+  ini.
+\item
+  \textbf{Lingkungan pengujian:} sepenuhnya di simulator. \textbf{Tidak
+  ada perangkat fisik dan tidak ada pengujian dengan limbah industri
+  sungguhan.} Parameter model diambil dari literatur dan dinyatakan
+  sebagai asumsi (§4.7).
+\item
+  \textbf{Parameter yang tidak diukur langsung:} BOD, logam (krom),
+  fenol, sulfida, amonia, serta minyak dan lemak tidak diukur oleh
+  sensor yang dimodelkan; COD hanya diestimasi oleh sensor
+  \emph{online}. Amonia termasuk parameter SPARING tekstil {[}R1{]},
+  tetapi tidak dimodelkan sebagai sensor di purwarupa ini. Pada
+  simulator, nilainya berasal dari model. Pada penerapan nyata,
+  parameter tersebut diperiksa berkala oleh laboratorium, dan batch yang
+  hasil sensornya mendekati ambang memerlukan \textbf{verifikasi
+  laboratorium (\emph{grab sample})} sebelum dilepas (§4.4).
+\item
+  \textbf{Hasil evaluasi pada simulator} menunjukkan kinerja relatif
+  terhadap baseline \textbf{di bawah asumsi model}, bukan jaminan
+  kinerja di lapangan.
+\item
+  \textbf{Kalibrasi sensor warna} hanya berlaku untuk zat warna yang
+  dimodelkan (§4.7). Tanpa sampel zat warna nyata dari pabrik, tidak ada
+  kalibrasi terhadap pengukuran laboratorium.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{3. Tujuan dan Luaran}\label{tujuan-dan-luaran}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.149}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.359}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.487}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Luaran
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Wujud
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Indikator capaian (terukur)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{1. Purwarupa} & Simulator RIVER-GUARD: model hidraulik saluran,
+kesetimbangan pH dengan penyangga, koagulasi/pengendapan, node sensor
+virtual, dan visualisasi 3D & Persamaan dan asumsi model terdokumentasi;
+visualisasi ≥ 30 FPS pada laptop uji (spesifikasi dicantumkan); node
+sensor virtual mengirim data lewat broker MQTT \\
+\textbf{2. Sistem aplikasi} & \emph{Command Center Dashboard} berbasis
+web & Menampilkan telemetri, status gerbang, isi tangki, dan log
+kejadian; sumber data dapat diganti (simulator ↔ perangkat fisik) tanpa
+perubahan kode karena skema MQTT sama \\
+\textbf{3. Metode} & Arsitektur proteksi berlapis + dosing jar-test
+otomatis & Hasil perbandingan terhadap baseline pada set skenario uji
+(§6), dilaporkan beserta batasannya \\
+\end{longtable}
+}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{4. Arsitektur dan
+Metodologi}\label{arsitektur-dan-metodologi}
+
+\subsubsection{4.1 Tata Letak Sistem}\label{tata-letak-sistem}
+
+\pandocbounded{\includegraphics[keepaspectratio]{../../assets/diagrams/diagram-tata-letak.jpg}}
+
+\subsubsection{4.2 Menentukan Jarak Sensor ke Gerbang (Pengganti Klaim
+"\textless{} 100
+ms")}\label{menentukan-jarak-sensor-ke-gerbang-pengganti-klaim-100-ms}
+
+Waktu inferensi AI di CPU hanya beberapa milidetik dan \textbf{bukan}
+faktor pembatas. Faktor pembatasnya adalah waktu respons sensor,
+interval pengukuran, dan waktu gerak pintu. Selama waktu tersebut air
+terus mengalir, sehingga titik ukur harus ditempatkan cukup jauh di hulu
+gerbang:
+
+\begin{verbatim}
+L_min = v × (t_sensor + t_sampling + t_proses + t_konfirmasi + t_aktuasi)
+\end{verbatim}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.196}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.380}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.419}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Simbol
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Arti
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Nilai di simulator
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+v & Kecepatan aliran di saluran & Variabel uji \\
+t\_sensor & Waktu respons sensor (t90) & Variabel; diperpanjang untuk
+mensimulasikan elektroda kotor \\
+t\_sampling & Interval pengukuran & 1 s (pengukuran internal; berbeda
+dengan interval pelaporan SPARING 1 jam) \\
+t\_proses & Inferensi + komunikasi MQTT & Diukur langsung (p95) \\
+t\_konfirmasi & Waktu konfirmasi deteksi sebelum gerbang bergerak (mis.
+beberapa pembacaan berturut-turut agar tidak memicu \emph{false alarm})
+& Variabel; lebih panjang untuk deteksi L2 berbasis kamera \\
+t\_aktuasi & Waktu pintu menutup penuh & Variabel; diambil dari
+datasheet aktuator yang dipilih \\
+\end{longtable}
+}
+
+\emph{Contoh dengan asumsi:} v = 0,8 m/s, t\_sensor = 15 s, t\_sampling
++ t\_proses ≈ 1 s, t\_konfirmasi = 3 s, t\_aktuasi = 20 s → L\_min ≈ 31
+m. Jika jarak tersebut tidak tersedia, alternatifnya adalah \textbf{bak
+penahan (\emph{holding sump})} yang waktu tinggalnya ≥ total waktu
+tunda.
+
+Metrik utama proteksi bukan "latensi", melainkan \textbf{volume air
+tidak memenuhi baku mutu yang lolos ke sungai per kejadian} sebagai
+fungsi L dan t\_sensor (lihat §6). Uji yang bermakna adalah saat kondisi
+\textbf{menyimpang dari asumsi desain}, misalnya t\_sensor sebenarnya
+membesar karena fouling, atau deteksi baru terjadi di L2. Simulator
+memungkinkan analisis sensitivitas ini.
+
+\subsubsection{4.3 Kapasitas Tangki
+Karantina}\label{kapasitas-tangki-karantina}
+
+\begin{verbatim}
+V_tangki ≥ Q_maks × t_kejadian_maks + V_sedang_diolah
+t_siklus = t_olah + t_verifikasi
+V_tunggu = Q × t_keputusan
+\end{verbatim}
+
+\emph{Contoh dengan asumsi:} pabrik berdebit 1.200 m³/hari (= 50 m³/jam;
+kategori \textgreater{} 1.000 m³/hari, wajib SPARING) yang mengalami
+kejadian 30 menit memerlukan \textbf{±25 m³} hanya untuk menampung satu
+kejadian. Selama satu siklus (pengadukan + flokulasi + pengendapan +
+verifikasi), tangki tidak bisa menampung kejadian berikutnya.
+
+\emph{Contoh menunggu hasil laboratorium:} jika gerbang tetap
+mengalihkan aliran sampai hasil COD laboratorium keluar (t\_keputusan ≈
+3 jam), volume yang ditahan adalah 50 m³/jam × 3 jam = \textbf{150 m³}
+pada debit 1.200 m³/hari, atau ±12,5 m³ pada debit 100 m³/hari. Karena
+itu uji laboratorium hanya dipakai untuk batch di zona abu-abu (§4.4),
+dan kebutuhan tangki terhadap debit dianalisis dalam RQ2 (kelayakan).
+Jika sampel dikirim ke laboratorium luar, hasilnya biasanya baru keluar
+dalam hitungan hari (masukan mentor Checkpoint 2), sehingga batch zona
+abu-abu tertahan jauh lebih lama; kasus ini juga dianalisis dalam RQ2.
+
+\textbf{Waktu verifikasi menentukan siklus.} Tidak semua parameter baku
+mutu bisa diperiksa sebelum air dilepas:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.209}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.519}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.267}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Kelompok parameter
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contoh
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Peran sebelum pelepasan
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Terukur sensor (menit) & pH, suhu, warna (sensor spektral),
+turbiditas/TSS (perkiraan), COD (estimasi sensor \emph{online}; akurasi
+minimum sensor COD SPARING ±10\% {[}R19{]}, dapat terganggu warna zat
+celup) & Syarat lepas dengan margin k (§4.4) \\
+Uji laboratorium cepat (jam) & COD metode refluks tertutup
+spektrofotometri: digestasi 2 jam pada 150 °C {[}R18{]}, ditambah
+pendinginan dan pembacaan; total ±2,5--3 jam bila diuji di lokasi, atau
+hitungan hari bila dikirim ke laboratorium luar. Sisa pereaksi menjadi
+limbah B3 & Hanya untuk batch di zona abu-abu (§4.4); menambah
+t\_verifikasi \\
+Uji laboratorium berkala & BOD₅ (inkubasi 5 hari), amonia (juga dipantau
+SPARING {[}R1{]}), fenol, krom, sulfida, minyak dan lemak &
+\textbf{Bukan} syarat lepas per batch; dipantau berkala oleh
+laboratorium \\
+\end{longtable}
+}
+
+Pembagian ini mengikuti masukan mentor Checkpoint 2 dan tetap merupakan
+asumsi desain yang perlu dikonfirmasi dengan laboratorium lingkungan dan
+regulator. Sensor COD \emph{online} virtual dikalibrasi berkala terhadap
+hasil laboratorium virtual, meniru ketentuan kalibrasi internal SPARING
+minimal sebulan sekali {[}R19{]}. t\_verifikasi dimasukkan ke t\_siklus,
+sehingga memengaruhi seberapa sering tangki penuh (S7).
+
+\textbf{Skenario tangki hampir penuh} (mis. \textgreater{} 80\%): alarm
+ke operator, sinyal permintaan pengurangan debit/penghentian proses ke
+pabrik, dan pencatatan kejadian. Sistem \textbf{tidak} melepas air belum
+terolah ke sungai demi mengosongkan tangki.
+
+\subsubsection{4.4 Logika Proteksi
+Berlapis}\label{logika-proteksi-berlapis}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.214}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.435}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.346}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Lapis
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Implementasi
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fungsi
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{L0 --- Fail-safe} & Posisi default gerbang = \textbf{alih ke
+karantina} jika daya hilang, \emph{heartbeat} MQTT putus \textgreater{}
+N detik (N = 3 s, asumsi desain), atau proses edge mati
+(\emph{watchdog}) & Kegagalan sistem tidak berujung pada pelepasan ke
+sungai \\
+\textbf{L1 --- Interlock deterministik} & Ambang tetap pada pH, suhu,
+turbiditas, dan indeks warna, terpisah dari model AI & Lapis keselamatan
+utama; sederhana dan dapat diaudit \\
+\textbf{L2 --- Edge AI} & Klasifikasi warna/busa (kamera), deteksi
+anomali multivariat, deteksi \emph{drift} sensor & Menangkap kasus yang
+tidak terdeteksi ambang tetap L1 (mis. busa, warna di bawah ambang
+tetapi tidak wajar, sensor macet) \\
+\end{longtable}
+}
+
+AI \textbf{tidak menggantikan} interlock; AI menambah cakupan deteksi.
+Keputusan alih = L0 \textbf{ATAU} L1 \textbf{ATAU} L2.
+
+\textbf{Tiga jenis ambang yang berbeda fungsi} (nilai baku mutu dari
+{[}R2{]}):
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.139}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.164}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.693}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Ambang
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fungsi
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Nilai
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Ambang alih (L1) & Kapan air ditahan & pH \textless{} 6,3 atau
+\textgreater{} 8,7 (margin 0,3 dari baku mutu 6--9; \textbf{asumsi
+desain}, dapat disetel) ; suhu \textgreater{} 38 °C {[}R2{]};
+turbiditas/indeks warna di atas ambang hasil kalibrasi \\
+Setpoint proses & Target di tangki karantina & pH optimum koagulasi
+\textbf{hasil jar-test} batch tersebut \\
+Kriteria lepas & Kapan air boleh ke sungai & Baku mutu acuan untuk IPAL
+sistem tersendiri {[}R2{]}: pH 6--9, suhu ≤ 38 °C, warna ≤ 200 Pt-Co;
+COD ≤ 150 / 125 / 115 mg/L dan TSS ≤ 50 / 40 / 30 mg/L untuk debit
+\textless{} 100 / 100--1.000 / \textgreater{} 1.000 m³/hari.
+\textbf{Lepas} hanya jika semua parameter gerbang (hasil sensor) ≤ k ×
+baku mutu, dengan k = 0,8--0,9 (untuk pH: di dalam rentang dengan
+margin). \textbf{Zona abu-abu} (k × baku mutu \textless{} nilai ≤ baku
+mutu): air tetap ditahan dan sampel diuji laboratorium. \textbf{Di atas
+baku mutu:} olah ulang atau kembali ke inlet IPAL. Di simulator
+diperiksa dengan \textbf{jeda dan galat ukur} sesuai kelompok parameter
+(§4.3), bukan dari \emph{ground truth} langsung \\
+\end{longtable}
+}
+
+Nilai k adalah asumsi desain dari masukan mentor Checkpoint 2. k yang
+lebih kecil menurunkan salah lepas, tetapi menaikkan salah tahan dan
+beban laboratorium; trade-off ini diukur pada RQ1 (§6.2). Lampiran I
+{[}R2{]} tidak menyebut kelas untuk debit tepat 100 atau 1.000 m³/hari;
+di simulator debit tersebut memakai kelas yang lebih ketat (asumsi).
+
+\subsubsection{4.5 Pengolahan di Tangki Karantina: Jar-Test
+Otomatis}\label{pengolahan-di-tangki-karantina-jar-test-otomatis}
+
+Tujuannya menentukan dosis \textbf{untuk batch yang sedang ditahan},
+bukan menebak dari pH.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Titrasi sampel kecil.} Sub-sampel (mis. 0,5--1 L) dititrasi
+  bertahap dengan NaOH atau H₂SO₄ encer sambil diukur pH-nya, sehingga
+  diperoleh \textbf{kurva titrasi batch tersebut}. Dosis penetral untuk
+  tangki = hasil titrasi × (V\_tangki / V\_sampel).
+\item
+  \textbf{Jar-test koagulan.} Beberapa dosis PAC diuji pada sub-sampel
+  yang sudah dinetralkan. Kamera menilai pembentukan flok, lalu
+  turbiditas dan indeks warna diukur setelah pengendapan. Dosis yang
+  dipilih adalah \textbf{dosis terendah yang memenuhi target} {[}R6{]}.
+\item
+  \textbf{Eksekusi di tangki dengan umpan balik.} Dosis hasil jar-test
+  diberikan sebagai dosis awal (\emph{feedforward}), lalu dikoreksi
+  bertahap oleh pengendali umpan balik: dosis kecil, aduk, tunggu, ukur.
+  Langkah ini menangani selisih antara sampel dan isi tangki.
+\item
+  \textbf{Pengadukan dirancang dengan gradien kecepatan G, bukan RPM.}
+  Nilai tipikal dari literatur: pengadukan cepat G ≈ 600--1.000 s⁻¹
+  selama puluhan detik; flokulasi bertahap dengan G menurun (mis. 80 →
+  40 → 20 s⁻¹) selama ±10--30 menit {[}R7, R8{]}. RPM aktual dihitung
+  dari geometri tangki dan impeller.
+\item
+  \textbf{Pengendapan dan verifikasi.} Waktu endap ditentukan dari hasil
+  jar-test (di simulator: variabel, diuji sensitivitasnya). Setelah itu
+  kriteria lepas (§4.4) diperiksa. Jika gagal, air dikembalikan ke inlet
+  IPAL.
+\end{enumerate}
+
+\textbf{Peran ML di sini terbatas dan jujur:} model regresi boleh
+dipakai untuk \textbf{mempersingkat jar-test} (mengusulkan rentang dosis
+awal dari fitur sensor + kurva titrasi parsial). Model ini dievaluasi
+terhadap jar-test penuh dan PID biasa (§6).
+
+\textbf{Batasan koagulasi:} koagulasi terutama menyisihkan fraksi
+tersuspensi dan koloid. Fraksi terlarut, termasuk sebagian pewarna dan
+COD terlarut, tidak tersisihkan seefektif itu. Karena itu ada jalur
+\textbf{kembali ke IPAL}: tangki karantina adalah penahan darurat, bukan
+pengganti IPAL.
+
+\textbf{Lumpur} hasil koagulasi dikumpulkan dan dikelola sesuai
+ketentuan pengelolaan limbah dalam PP No. 22 Tahun 2021 {[}R17{]}.
+Klasifikasinya (B3/non-B3) perlu dipastikan berdasarkan lampiran
+peraturan tersebut dan karakteristik lumpur. Sisa pereaksi uji COD
+laboratorium juga menjadi limbah B3 (masukan mentor Checkpoint 2) dan
+masuk ke perkiraan biaya operasional (RQ2).
+
+\textbf{Bahan kimia yang dimodelkan:} NaOH (basa), H₂SO₄ encer (asam),
+PAC (koagulan). Karena purwarupa virtual, tidak ada penanganan bahan
+kimia oleh tim.
+
+\subsubsection{4.6 Modul Deteksi (Edge AI)}\label{modul-deteksi-edge-ai}
+
+Setiap modul \textbf{wajib dibandingkan dengan baseline sederhana}.
+Model yang lebih kompleks hanya dipertahankan jika terbukti lebih baik
+pada set uji.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.182}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.253}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.154}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.406}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Modul
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Metode utama
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Baseline pembanding
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Catatan kejujuran
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{CV --- warna \& busa} & Segmentasi ruang warna HSV/LAB +
+morfologi (OpenCV) pada ROI saluran; klasifier ringan bila perlu &
+Ambang indeks warna tetap (L1) & Kamera \textbf{tidak} mengukur Pt-Co
+secara langsung. Di simulator, warna air dirender dari nilai warna
+model, lalu indeks warna dipetakan ke skala Pt-Co dengan kurva asumsi.
+Pemetaan ini \textbf{belum tervalidasi pada kamera nyata}. Skala Pt-Co
+dirancang untuk warna kuning--cokelat sehingga kurang mewakili warna
+biru, merah, dan hitam, sedangkan metode ADMI tidak bergantung pada
+corak {[}R20{]}. Karena itu keputusan warna memakai sensor spektral
+virtual (§4.8); kamera dipakai untuk busa dan sebagai pembanding. Uji
+memakai render dengan variasi pencahayaan dan sudut. YOLO hanya
+ditambahkan jika metode klasik terbukti tidak cukup; perhatikan lisensi
+Ultralytics (AGPL-3.0). \\
+\textbf{Deteksi anomali multivariat} & Isolation Forest / autoencoder
+kecil pada fitur pH, konduktivitas, turbiditas, suhu, debit, indeks
+warna & Ambang tetap per parameter (L1) & Nilai tambah diukur dari kasus
+yang tidak tertangkap L1 dan dari \emph{false alarm}. \\
+\textbf{Deteksi \emph{drift}/fouling sensor} & Konsistensi silang
+antar-sensor + pemantauan \textbf{waktu respons} terhadap perubahan
+bertahap & Aturan laju perubahan + rentang nilai & Waktu respons diukur
+dari reaksi sensor virtual terhadap perubahan bertahap; ambang "respons
+melambat" ditetapkan dari data simulator. \\
+\textbf{\emph{Soft-sensor} COD (opsional, P2)} & Regresi (mis. Random
+Forest/XGBoost) dari sensor murah + indeks warna & Regresi linear &
+Literatur menunjukkan estimasi COD dari pengukuran \emph{inline} standar
+layak tetapi tidak sempurna {[}R9{]}. Tanpa data COD nyata dari pabrik,
+modul ini \textbf{hanya mendemonstrasikan pipeline}, dan hasilnya tidak
+dipakai sebagai dasar keputusan lepas. \\
+\end{longtable}
+}
+
+\textbf{Deployment edge.} Model diekspor ke ONNX dan dijalankan dengan
+ONNX Runtime di dalam container dengan batas sumber daya eksplisit (mis.
+\texttt{-\/-cpus=1\ -\/-memory=1g}). Yang dilaporkan adalah latensi
+p50/p95 aktual. Tidak ada klaim kesetaraan dengan perangkat industri
+tertentu tanpa pengujian di perangkat tersebut.
+
+\subsubsection{4.7 Data dan Simulator}\label{data-dan-simulator}
+
+\textbf{Simulator fisika-kimia (Python)} adalah inti purwarupa.
+Visualisasi 3D hanya menampilkan state simulator ini.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Hidraulika:} aliran \emph{plug-flow} sederhana di saluran
+  sepanjang L dengan kecepatan v; gerbang dengan waktu aktuasi terbatas.
+\item
+  \textbf{pH:} kesetimbangan muatan dengan asam kuat + asam lemah
+  penyangga (jenis dan konsentrasi divariasikan per skenario), sehingga
+  kurva titrasi berbeda per batch.
+\item
+  \textbf{Koagulasi/pengendapan:} model semi-empiris sederhana
+  (penyisihan turbiditas/warna sebagai fungsi dosis, pH, dan waktu).
+  Parameternya \textbf{diambil dari data jar-test yang sudah terbit}
+  {[}R4, R5, R13{]} dan dinyatakan sebagai asumsi, disertai analisis
+  sensitivitas.
+\item
+  \textbf{Sensor virtual:} derau, \emph{drift}, dan waktu respons orde-1
+  yang bisa memburuk (fouling).
+\item
+  \textbf{Warna:} setiap zat warna diberi kurva koefisien absorpsi dari
+  data terbit. Data awal: Reactive Black 5 (zat warna reaktif tekstil,
+  hitam; data tersedia dalam campuran air--metanol), metilen biru
+  (biru), dan metil jingga (jingga) {[}R22{]}. Ketiganya dipilih untuk
+  mewakili corak yang berbeda, bukan zat warna pabrik tertentu.
+  Absorbansi campuran dihitung dengan Hukum Beer--Lambert. Nilai Pt-Co
+  dan ADMI acuan dihitung dari spektrum lengkap mengikuti metode APHA
+  2120 {[}R20{]}, sehingga galat estimasi sensor warna dapat diukur
+  langsung.
+\item
+  \textbf{COD:} nilai COD berasal dari model. Sensor COD \emph{online}
+  virtual memberi estimasi dengan galat ±10\% (akurasi minimum sensor
+  COD SPARING {[}R19{]}) ditambah bias akibat warna; hasil laboratorium
+  virtual diberi jeda ±3 jam (§4.3).
+\item
+  \textbf{Ketidaksesuaian sampel--tangki:} sub-sampel jar-test diberi
+  galat pengambilan sampel, pencampuran tangki tidak sempurna, derau pH
+  saat titrasi, dan jeda antara titrasi dan dosing. Tanpa ini, jar-test
+  di simulator akan "mengetahui" isi tangki dengan sempurna dan
+  perbandingannya dengan PID menjadi tidak adil.
+\end{itemize}
+
+\textbf{Pencegahan validasi sirkular:}
+
+\begin{itemize}
+\tightlist
+\item
+  Set uji dibangkitkan dengan \textbf{rentang parameter yang tidak
+  digunakan saat pelatihan} (jenis penyangga, tingkat derau, pencahayaan
+  kamera, tingkat fouling).
+\item
+  Set uji memakai komposisi kimia yang tidak dipakai saat merancang
+  pengendali (mis. jenis asam lemah lain atau penyangga ganda).
+\item
+  Semua asumsi model dicantumkan, dan hasil dibaca sebagai "kinerja di
+  bawah asumsi ini".
+\end{itemize}
+
+\subsubsection{4.8 Node Sensor IoT Virtual (Pengganti Perangkat
+Fisik)}\label{node-sensor-iot-virtual-pengganti-perangkat-fisik}
+
+Setiap titik ukur diwakili oleh proses perangkat lunak yang berperilaku
+seperti node IoT: membaca nilai dari simulator, menambahkan
+karakteristik sensor, lalu mengirim data lewat MQTT. Interlock L1
+dijalankan di node ini, terpisah dari model AI.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.243}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.438}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.313}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Sensor virtual
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Perilaku yang dimodelkan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Acuan karakteristik
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+pH & Derau, \emph{drift}, waktu respons orde-1 yang memburuk karena
+fouling, nilai macet & Sensor pH analog kelas lab (mis. DFRobot
+SEN0161-V2 {[}R10{]}) \\
+Konduktivitas/TDS & Derau, kompensasi suhu & Sensor TDS analog (mis.
+DFRobot SEN0244 {[}R12{]}) \\
+Turbiditas & Derau, nilai relatif & Sensor turbiditas analog \\
+Suhu & Derau kecil & Sensor suhu digital \\
+Warna (spektral) & Spektrum model dibaca pada 8 kanal cahaya tampak
+(pusat 415--680 nm) dengan lebar pita sesuai datasheet, ditambah derau
+dan \emph{drift}; keluaran estimasi Pt-Co (kepatuhan) dan indeks bergaya
+ADMI (kontrol internal) & Sensor spektral 8 kanal (mis. ams AS7341
+{[}R21{]}) \\
+COD \emph{online} & Estimasi dengan galat ±10\% dan bias warna;
+dikalibrasi berkala terhadap hasil laboratorium virtual & Spesifikasi
+akurasi sensor COD SPARING {[}R19{]} \\
+Kamera & Citra render dengan variasi pencahayaan dan busa &
+Webcam/kamera ESP32 \\
+Gerbang 3-arah & Waktu aktuasi terbatas, posisi default "alih" &
+Aktuator katup \\
+\end{longtable}
+}
+
+Topic dan payload MQTT ditetapkan sama dengan yang akan dipakai
+perangkat fisik, sehingga dashboard dan modul AI tidak membedakan sumber
+data. Validasi dengan perangkat fisik adalah \textbf{pekerjaan lanjutan}
+di luar proyek ini.
+
+\subsubsection{4.9 Visualisasi 3D dan Peran
+MCP}\label{visualisasi-3d-dan-peran-mcp}
+
+\begin{itemize}
+\tightlist
+\item
+  Scene 3D (saluran, gerbang, tangki, pompa dosing) ditampilkan di web
+  menggunakan Three.js / React Three Fiber. Animasi digerakkan oleh
+  state simulator melalui WebSocket.
+\item
+  \textbf{Demo tiga tangki pembanding (S11):} tiga tangki berdampingan
+  berisi air ber-penyangga pH netral, air bersih, dan air ber-pH
+  mendekati netral yang mengandung surfaktan dan zat warna. Scene
+  menampilkan pembacaan sensor dan keputusan gerbang tiap tangki. Demo
+  ini adalah versi virtual dari usulan mentor Checkpoint 2 (tiga wadah
+  fisik).
+\item
+  \textbf{MCP (Model Context Protocol) dipakai hanya sebagai alat bantu
+  produktivitas saat membuat aset}, bukan sebagai komponen runtime
+  ataupun sumber akurasi fisika. \texttt{blender-mcp} (proyek
+  open-source berlisensi MIT) memungkinkan LLM menjalankan skrip Python
+  di Blender untuk membangun geometri {[}R11{]}. Untuk Three.js,
+  terdapat beberapa server MCP komunitas dengan kematangan beragam;
+  pemilihannya dilakukan setelah uji coba.
+\item
+  \textbf{Rencana cadangan:} jika alat MCP tidak stabil, aset dibuat
+  dengan skrip \texttt{bpy} biasa atau primitif Three.js. Aset sederhana
+  sudah cukup untuk tujuan proyek.
+\item
+  Efek visual flok dan perubahan warna adalah \textbf{representasi}
+  state simulator, bukan simulasi fisika partikel.
+\end{itemize}
+
+\subsubsection{4.10 Arsitektur Perangkat
+Lunak}\label{arsitektur-perangkat-lunak}
+
+\pandocbounded{\includegraphics[keepaspectratio]{../../assets/diagrams/diagram-arsitektur-perangkat-lunak.jpg}}
+
+Alur keputusan proteksi berlapis (§4.4):
+
+\pandocbounded{\includegraphics[keepaspectratio]{../../assets/diagrams/diagram-proteksi-berlapis.jpg}}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{5. Rencana Anggaran dan
+Perangkat}\label{rencana-anggaran-dan-perangkat}
+
+\textbf{Perangkat lunak} (seluruhnya open-source / gratis): Python,
+OpenCV, scikit-learn, XGBoost, ONNX Runtime, Eclipse Mosquitto, FastAPI,
+Docker, React, Three.js, Blender.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.051}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.288}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.451}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.204}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+No
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Komponen
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Keterangan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Estimasi biaya (IDR)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Perangkat lunak & Open-source & 0 \\
+2 & Laptop pengembangan & Milik tim (spesifikasi dicantumkan untuk acuan
+FPS \& latensi) & 0 \\
+3 & Langganan/API LLM untuk MCP & \textbf{Opsional.} Hanya mempercepat
+pembuatan aset 3D; proyek tetap bisa selesai tanpa ini & {[}isi sesuai
+paket yang dipakai{]} \\
+& \textbf{Total} & & \textbf{0 (+ biaya opsional no. 3)} \\
+\end{longtable}
+}
+
+\emph{Karena purwarupa sepenuhnya virtual, tidak ada pembelian perangkat
+keras atau bahan kimia. Biaya no. 3 diisi sesuai paket yang benar-benar
+dipakai, dengan bukti tagihan.}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{6. Skenario Uji dan Metrik
+Evaluasi}\label{skenario-uji-dan-metrik-evaluasi}
+
+\subsubsection{6.1 Skenario Uji}\label{skenario-uji}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.066}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.478}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.452}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+No
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Skenario
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Yang diuji
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+S1 & Lonjakan asam kuat (mis. pH 2, 10 menit) & Proteksi L1, volume
+lolos vs L \\
+S2 & Lonjakan asam lemah ber-penyangga dengan pH awal sama dengan S1 &
+Dosing: jar-test vs PID vs ML \\
+S3 & Air limbah berwarna pekat, pH netral & Nilai tambah kamera
+dibanding sensor celup saja (ambang pH tidak mendeteksi) \\
+S4 & Busa deterjen & Deteksi busa \\
+S5 & \emph{Drift} sensor pH perlahan / respons melambat (fouling) &
+Deteksi drift sebelum terjadi salah baca \\
+S6 & Sensor pH macet (nilai beku) & Konsistensi silang \\
+S7 & Kejadian lebih lama dari kapasitas tangki & Penanganan tangki
+penuh \\
+S8 & Koneksi MQTT putus / proses edge mati & Fail-safe L0 \\
+S9 & Kondisi normal berkepanjangan (mis. 7 hari simulasi) & Tingkat
+\emph{false alarm} \\
+S10 & Model menyimpang dari asumsi desain: t\_sensor sebenarnya 1,5× dan
+2× nilai desain; galat sampel--tangki diperbesar & Ketahanan proteksi
+dan dosing di luar asumsi \\
+S11 & Tiga air pembanding: (A) air ber-penyangga pH netral, (B) air
+bersih, (C) air ber-pH mendekati netral dengan surfaktan dan zat warna &
+Pembacaan tiap air berbeda; B lolos, C ditahan (warna/busa/turbiditas),
+A lolos tetapi kurva titrasinya menunjukkan kebutuhan dosis jauh lebih
+besar bila diolah. Komposisi tiap air dinyatakan sebagai asumsi \\
+\end{longtable}
+}
+
+\subsubsection{6.2 Metrik}\label{metrik}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.165}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.409}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.421}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Area
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Metrik
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Target / kriteria
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Proteksi & Volume air tidak memenuhi baku mutu yang lolos per kejadian,
+sebagai kurva terhadap L, t\_sensor, dan lapis yang mendeteksi (L1/L2) &
+Pada kondisi desain, volume lolos harus 0 L (uji kewajaran
+implementasi). \textbf{Metrik utama} adalah kurva volume lolos pada S5
+dan S10 (t\_sensor \textgreater{} desain), dilaporkan apa adanya \\
+Ketepatan keputusan (RQ1) & Laju salah lepas dan salah tahan per batch
+terhadap margin k dan galat sensor; acuan: nilai sebenarnya di simulator
+& Salah lepas diusahakan mendekati 0; trade-off terhadap salah tahan dan
+jumlah uji laboratorium dilaporkan sebagai kurva \\
+Kelayakan (RQ2) & V\_tangki yang dibutuhkan, t\_siklus, bahan kimia per
+m³, dan perkiraan biaya operasional (bahan kimia, uji laboratorium,
+pengelolaan sisa pereaksi B3) pada debit 100--1.200 m³/hari, untuk
+t\_keputusan ±3 jam (laboratorium di lokasi) dan ≥ 1 hari (laboratorium
+luar) & Dilaporkan sebagai tabel/kurva; harga dicantumkan sumbernya.
+Biaya konstruksi tangki dilaporkan sebagai volume yang dibutuhkan, bukan
+rupiah, karena sangat bergantung pada lokasi \\
+Fail-safe & Posisi gerbang saat S8 & 100\% alih ke karantina (kriteria
+lulus/gagal) \\
+Deteksi & \emph{Time-to-detect}, \emph{missed detection rate},
+\emph{false alarm}/hari & Dibandingkan dengan baseline L1 saja; L2
+dianggap bernilai jika menangkap S4--S6 yang terlewat L1 \textbf{tanpa}
+menaikkan false alarm secara tidak wajar (batas disepakati sebelum
+pengujian) \\
+Drift & Waktu dari awal drift sampai terdeteksi; akurasi membedakan
+drift vs kejadian nyata & Dibandingkan baseline aturan \\
+Dosing & pH akhir, jumlah \emph{overshoot}, total bahan kimia, waktu
+sampai memenuhi kriteria lepas & Jar-test + umpan balik vs PID vs PID +
+\emph{feedforward} konduktivitas vs ML-only, pada batch dengan kapasitas
+penyangga berbeda dan galat sampel--tangki (S10) \\
+CV & Presisi/recall/F1 deteksi warna \& busa; galat indeks warna
+terhadap nilai warna model & Pada render dengan variasi pencahayaan yang
+tidak dipakai saat pelatihan; \emph{domain gap} ke kamera nyata
+dinyatakan sebagai batasan \\
+Warna (spektral) & Galat estimasi Pt-Co dan indeks bergaya ADMI terhadap
+nilai acuan dari spektrum model, per zat warna & Dilaporkan per zat
+warna; hanya berlaku untuk zat warna yang dimodelkan \\
+Tangki & Utilisasi maksimum pada S7 & Alarm berbunyi sebelum penuh \\
+Edge & Latensi inferensi p50/p95 pada container terbatas & Dilaporkan
+apa adanya beserta batas CPU/RAM \\
+Visualisasi & FPS pada laptop uji & ≥ 30 FPS (spesifikasi laptop
+dicantumkan) \\
+\end{longtable}
+}
+
+Setiap skenario dijalankan \textbf{20 kali dengan \emph{random seed}
+berbeda} (jumlah ditetapkan sebelum pengujian); hasil diringkas sebagai
+median dan rentang antarkuartil, bukan satu angka terbaik. Hasil
+negatif, misalnya model AI tidak lebih baik dari baseline, tetap
+dilaporkan.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{7. Jadwal (8 Minggu)}\label{jadwal-8-minggu}
+
+Prinsip: sistem \textbf{berjalan ujung-ke-ujung sejak minggu ke-2}
+(meski sederhana), lalu ditingkatkan bertahap. Integrasi tidak ditumpuk
+di akhir.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.095}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.759}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.141}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Minggu
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kegiatan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Prioritas
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Simulator inti (hidraulika + pH dengan penyangga); broker MQTT;
+skema \emph{topic/payload}; node sensor virtual & P0 \\
+2 & Interlock L1 + fail-safe L0; dashboard 2D minimal; \textbf{demo
+ujung-ke-ujung pertama} (S11: tiga air pembanding) & P0 \\
+3 & Model koagulasi semi-empiris dari data literatur; model verifikasi
+dengan jeda dan galat (zona abu-abu + laboratorium virtual); sensor
+warna spektral dan COD \emph{online} virtual; scene 3D dasar & P0/P1 \\
+4 & Prosedur jar-test otomatis + pengendali umpan balik di simulator;
+baseline PID; galat sampel--tangki; generator citra dari scene 3D &
+P0/P1 \\
+5 & Modul CV (HSV) dan deteksi anomali/drift; ekspor ONNX; uji container
+terbatas & P1 \\
+6 & ML usulan dosis awal; perbandingan terhadap baseline; (opsional)
+soft-sensor COD, YOLO & P1/P2 \\
+7 & Eksekusi skenario S1--S11; analisis sensitivitas L, t\_sensor,
+margin k, dan kapasitas tangki terhadap debit & P0 \\
+8 & Poles dashboard \& visual 3D; dokumentasi persamaan, asumsi, hasil,
+dan batasan & P0 \\
+\end{longtable}
+}
+
+\textbf{Prioritas:} P0 = wajib ada agar proyek dianggap selesai; P1 =
+penting; P2 = dikerjakan jika waktu cukup (soft-sensor COD, YOLO, WebGIS
+multi-titik, aset 3D detail via MCP).
+
+\textbf{Inti P0 adalah RQ1 (ketepatan keputusan) dan RQ2 (kelayakan,
+termasuk perbandingan dosing).} RQ3 (nilai tambah Edge AI) berstatus P1.
+
+\textbf{Kriteria minimum selesai:} simulator menjalankan S1, S2, S7, S8,
+S10, dan S11 ujung-ke-ujung; L0/L1 dan jar-test + umpan balik berjalan;
+laju salah lepas/salah tahan, kebutuhan tangki terhadap debit, dan
+perbandingan dosing terhadap baseline PID selesai dan dilaporkan;
+dashboard menampilkan status gerbang dan tangki.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{8. Analisis Risiko}\label{analisis-risiko}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.222}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.285}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.488}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Risiko
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Dampak
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mitigasi
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Model simulator tidak mewakili kondisi nyata & Hasil tidak dapat
+digeneralisasi & Parameter dari literatur; analisis sensitivitas; uji
+pada rentang parameter di luar data latih (S10); batasan dinyatakan \\
+Tidak ada validasi dengan perangkat atau limbah nyata & Klaim kinerja
+hanya berlaku di bawah asumsi model & Semua hasil dibaca sebagai
+"kinerja di bawah asumsi"; skema MQTT siap untuk perangkat fisik;
+validasi fisik dicatat sebagai pekerjaan lanjutan \\
+Data spektrum zat warna terbatas & Sensor warna hanya berlaku untuk zat
+warna yang dimodelkan & Mulai dari tiga zat warna berdata terbit
+{[}R22{]}; batasan dinyatakan; zat warna lain ditambahkan bila datanya
+ditemukan \\
+Alat MCP tidak stabil & Pembuatan aset 3D terlambat & Rencana cadangan
+skrip \texttt{bpy}/primitif Three.js; aset 3D berstatus P1, bukan P0 \\
+Scope melebar & Jadwal molor & Disiplin P0/P1/P2; demo ujung-ke-ujung
+sejak minggu 2 \\
+\end{longtable}
+}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{9. Ide Inovasi, Keunikan, dan Posisi terhadap Sistem yang
+Ada}\label{ide-inovasi-keunikan-dan-posisi-terhadap-sistem-yang-ada}
+
+\subsubsection{9.1 Ide Inovasi (Solusi yang
+Dikembangkan)}\label{ide-inovasi-solusi-yang-dikembangkan}
+
+RIVER-GUARD adalah \textbf{lapis pencegahan di titik buang IPAL industri
+tekstil}. Sistem ini tidak hanya mencatat kualitas air limbah, tetapi
+juga \textbf{bertindak} sebelum air keluar ke sungai. Siklus kerjanya:
+
+\pandocbounded{\includegraphics[keepaspectratio]{../../assets/diagrams/diagram-siklus-kerja.jpg}}
+
+Solusi ini diwujudkan sebagai \textbf{purwarupa virtual}: simulator
+fisika-kimia yang menggerakkan visualisasi 3D proses (saluran, gerbang,
+tangki, pompa dosing, flok), ditambah dashboard pemantauan dan modul
+Edge AI.
+
+\subsubsection{9.2 Keunikan}\label{keunikan}
+
+Keunikan RIVER-GUARD terletak pada \textbf{gabungan} komponen-komponen
+berikut. Sebagian komponen sudah dikenal dalam praktik IPAL (jar-test,
+interlock, kolam penahan darurat). Kebaruannya ada pada integrasi dan
+otomasinya untuk konteks titik buang tekstil.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.044}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.552}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.398}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+No
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Keunikan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Dasar / alasan
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & \textbf{Preventif, bukan hanya pelaporan.} Air yang tidak memenuhi
+batas aman ditahan sebelum keluar, bukan sekadar dicatat. & SPARING
+berorientasi pada pelaporan dengan pemantauan setiap 1 jam {[}R1{]} \\
+2 & \textbf{Menutup celah parameter warna.} Sensor warna spektral
+memberi estimasi Pt-Co untuk kepatuhan dan indeks bergaya ADMI untuk
+warna yang bukan kuning--cokelat; kamera menambah deteksi busa. Di
+simulator keduanya virtual dan belum divalidasi pada alat nyata. & Warna
+(200 Pt-Co) termasuk baku mutu tekstil {[}R2{]}, tetapi tidak termasuk
+parameter SPARING tekstil (pH, COD, TSS, NH₃-N, debit) {[}R1{]}; skala
+Pt-Co kurang mewakili warna biru, merah, dan hitam {[}R20{]} \\
+3 & \textbf{Dosis ditentukan per batch lewat jar-test otomatis}, bukan
+ditebak dari pH. & Kebutuhan penetral bergantung pada kapasitas
+penyangga; pada pH 3 yang sama, asam asetat butuh ±58× NaOH dibanding
+HCl (§2.1c). Jar-test adalah metode standar penentuan dosis koagulan dan
+pH koagulasi, dan perlu diulang setiap kali komposisi air limbah berubah
+{[}R6{]}; di sini diotomatisasi dan dihubungkan langsung ke tangki
+karantina. \\
+4 & \textbf{Proteksi berlapis: AI sebagai lapis tambahan, bukan
+pengganti.} Fail-safe (L0) dan interlock deterministik (L1) tetap
+menjadi lapis keselamatan utama; Edge AI (L2) menambah cakupan deteksi.
+& Model AI bisa salah atau mati; posisi default gerbang adalah "alih ke
+karantina" (§4.4) \\
+5 & \textbf{Memantau kesehatan sensor, bukan hanya nilainya.} Deteksi
+drift/fouling lewat konsistensi silang antar-sensor dan perubahan waktu
+respons elektroda. & Fouling dapat memperlambat dan menggeser pembacaan
+elektroda; perilakunya dimodelkan dan diuji pada skenario S5--S6
+(§6.1) \\
+6 & \textbf{Desain diturunkan dari fisika sistem.} Jarak sensor--gerbang
+(L\_min) dan volume tangki dihitung dari waktu respons sensor, waktu
+aktuasi, dan debit. Metrik utamanya adalah volume yang lolos ke sungai,
+bukan "latensi AI". & §4.2, §4.3 \\
+7 & \textbf{Jalur kembali ke IPAL.} Air karantina yang tetap gagal baku
+mutu setelah diolah tidak dilepas, tetapi dikembalikan ke inlet IPAL. &
+Koagulasi tidak menyisihkan semua fraksi terlarut (§4.5) \\
+8 & \textbf{Scene 3D sebagai penghasil data, bukan hanya tampilan.}
+Visualisasi 3D proses sudah ada pada karya lain {[}R13{]}; di sini scene
+yang sama juga dipakai untuk merender citra latih dan uji modul CV,
+sehingga skenario berbahaya (shock asam, tangki penuh, sensor rusak)
+bisa diuji tanpa limbah nyata. & Skenario S1--S10 (§6.1) \\
+\end{longtable}
+}
+
+\subsubsection{9.3 Perbandingan dengan Pendekatan yang
+Ada}\label{perbandingan-dengan-pendekatan-yang-ada}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.201}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.227}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.367}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Aspek
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pemantauan kontinu (SPARING)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pengalihan berbasis ambang saja
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{RIVER-GUARD}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Tujuan utama & Pelaporan kepatuhan & Menahan air di luar ambang &
+Menahan, mengolah, memverifikasi, lalu melepas atau mengembalikan ke
+IPAL \\
+Parameter warna \& busa & Tidak termasuk parameter tekstil {[}R1{]} &
+Umumnya tidak & Ya: warna via sensor spektral (Pt-Co + indeks bergaya
+ADMI), busa via kamera; belum divalidasi pada alat nyata \\
+Penanganan sensor kotor/drift & Bergantung pada jaminan mutu \&
+perawatan alat {[}R1{]} & Cek rentang nilai & Konsistensi silang +
+pemantauan waktu respons \\
+Penentuan dosis penetral & Tidak dalam lingkup & Tidak dalam lingkup /
+dosis tetap & Jar-test otomatis per batch + umpan balik \\
+Bukti kinerja & Data pemantauan & --- & Dibandingkan terhadap baseline
+pada skenario uji (§6) \\
+\end{longtable}
+}
+
+\textbf{Karya sejenis terdekat.} Setiap komponen RIVER-GUARD sudah
+pernah dikembangkan secara terpisah. Tabel berikut menunjukkan karya
+yang paling dekat dan perbedaannya. Ringkasan berasal dari abstrak;
+rincian pencarian ada di dokumen Tinjauan Pustaka RIVER-GUARD.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.205}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.382}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.408}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Karya
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Yang sudah dilakukan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Perbedaan RIVER-GUARD
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Jar-test otomatis IoT + 3D web {[}R13{]} & ESP32, sensor
+turbiditas/TDS/pH, motor loop tertutup, MQTT, visualisasi 3D Three.js;
+air baku PDAM (alum) & Air limbah tekstil di tangki karantina; titrasi
+kapasitas penyangga + uji dosis PAC; hasil jadi \emph{feedforward}
+pengendali. Catatan: {[}R13{]} perangkat fisik tervalidasi, sedangkan
+RIVER-GUARD sepenuhnya virtual \\
+Pemantauan outlet ETP tekstil {[}R14{]} & IoT + CNN video (status ETP) +
+kolorimetri warna air di luar outlet & Warna diestimasi ke Pt-Co dan
+ADMI lalu dipakai untuk keputusan gerbang, bukan hanya pemantauan \\
+APAH, IoT limbah industri {[}R15{]} & Sensor multi-parameter, katup
+otomatis, peringatan real-time; uji di 4 IPAL (termasuk tekstil) &
+Siklus karantina → olah → verifikasi → lepas/kembali ke inlet \\
+Kontrol pH adaptif limbah batik {[}R16{]} & Simulasi MRAC vs PI pada
+CSTR; MRAC lebih cepat, hemat penetral 0,61\% & RIVER-GUARD memakai PID
++ \emph{feedforward} jar-test; {[}R16{]} menjadi pembanding, bukan
+pesaing \\
+\end{longtable}
+}
+
+RIVER-GUARD \textbf{melengkapi}, tidak menggantikan, SPARING maupun alat
+ukur tersertifikasi. Data RIVER-GUARD tidak dimaksudkan sebagai data
+kepatuhan resmi.
+
+\subsubsection{9.4 Batas Klaim Kebaruan}\label{batas-klaim-kebaruan}
+
+\begin{itemize}
+\tightlist
+\item
+  Proposal ini \textbf{tidak mengklaim} sebagai sistem pertama di
+  Indonesia atau di dunia; klaim seperti itu memerlukan penelusuran
+  paten dan basis data yang lebih luas.
+\item
+  Tinjauan pustaka awal (OpenAlex, 3 November 2026) menemukan bahwa
+  setiap komponen sudah ada secara terpisah: pemantauan IoT dengan katup
+  otomatis {[}R15{]}, pemantauan warna air di outlet ETP tekstil
+  berbasis citra {[}R14{]}, jar-test otomatis dengan visualisasi 3D web
+  {[}R13{]}, dan kontrol pH adaptif untuk limbah batik {[}R16{]}.
+  \textbf{Jar-test otomatis, kamera warna, dan kontrol pH adaptif
+  masing-masing bukan kebaruan proyek ini.}
+\item
+  Dalam pencarian tersebut tidak ditemukan karya yang menggabungkan
+  pengalihan ke tangki karantina, jar-test per batch yang
+  memperhitungkan kapasitas penyangga, estimasi warna yang dipetakan ke
+  baku mutu Pt-Co (di proposal ini ditambah indeks bergaya ADMI), dan
+  pemantauan kesehatan sensor sebagai satu gerbang titik buang IPAL
+  tekstil. Kebaruan RIVER-GUARD dibatasi pada \textbf{integrasi}
+  tersebut.
+\item
+  Keunggulan setiap modul AI dibandingkan baseline baru akan diketahui
+  dari hasil pengujian (§6). Jika tidak lebih baik, hasil itu tetap
+  dilaporkan.
+\item
+  Batasan tinjauan: hanya judul dan abstrak; belum mencakup Scopus, IEEE
+  Xplore, Garuda/SINTA, basis paten, dan pedoman desain kolam penahan
+  darurat IPAL.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{10. Tim dan Pembagian Peran}\label{tim-dan-pembagian-peran}
+
+\emph{{[}Isi nama anggota dan peran: simulator \& kontrol, node sensor
+virtual \& MQTT, AI/CV, dashboard \& 3D, dokumentasi.{]}}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Daftar Rujukan}\label{daftar-rujukan}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{{[}R1{]}} Peraturan Menteri LHK No.
+  P.93/MENLHK/SETJEN/KUM.1/8/2018 tentang Pemantauan Kualitas Air Limbah
+  secara Terus Menerus dan Dalam Jaringan bagi Usaha dan/atau Kegiatan
+  (Berita Negara 2018 No. 1236), Pasal 2, Pasal 7, dan Lampiran.
+  \url{https://peraturan.go.id/files/bn1236-2018.pdf} --- diubah dengan
+  Permen LHK No. P.80/MENLHK/SETJEN/KUM.1/10/2019 (ditetapkan 18 Oktober
+  2019), Lampiran II (parameter per usaha/kegiatan) dan Lampiran III.
+  \url{https://peraturan.bpk.go.id/Download/156879/Permen\%20LHK\%20Nomor\%20\%2080\%20Tahun\%202019.pdf}
+\item
+  \textbf{{[}R2{]}} Peraturan Menteri Lingkungan Hidup/Kepala BPLH No.
+  12 Tahun 2025 tentang Baku Mutu Air Limbah bagi Usaha dan/atau
+  Kegiatan Tekstil, ditetapkan 4 September 2025, Lampiran I.
+  \url{https://wasdal.jakarta.go.id/asset/files/portal//Permen\%20LH\%20No\%2012\%20Tahun\%202025\%20tentang\%20Baku\%20Mutu\%20Air\%20Limbah\%20bagi\%20Usaha\%20dan\%20atau\%20Kegiatan\%20Tekstil.pdf}
+\item
+  \textbf{{[}R3{]}} Antara News, "KLHK dipisah jadi dua kementerian
+  baru", Oktober 2024.
+  \url{https://kalbar.antaranews.com/berita/602469/klhk-dipisah-jadi-dua-kementerian-baru}
+\item
+  \textbf{{[}R4{]}} Seneda, R. M., Garcia, G. F., \& Reis, A. G. dos
+  (2021). "Flocculation kinetics: a comparative study on the use of
+  polyaluminium chloride with high and low basicity and alum".
+  \emph{Engenharia Sanitária e Ambiental}, 26(2), 283--290.
+  \url{https://doi.org/10.1590/S1413-415220190297}
+\item
+  \textbf{{[}R5{]}} Wei, N., Zhang, Z., Liu, D., dkk. (2015).
+  "Coagulation behavior of polyaluminum chloride: Effects of pH and
+  coagulant dosage". \emph{Chinese Journal of Chemical Engineering},
+  23(6), 1041--1046. \url{https://doi.org/10.1016/j.cjche.2015.02.003}
+\item
+  \textbf{{[}R6{]}} Bureau of Indian Standards, IS 3025 (Part 50):2001
+  (Reaffirmed 2006), "Methods of Sampling and Test (Physical and
+  Chemical) for Water and Waste Water --- Part 50: Jar Test (Coagulation
+  Test)".
+  \url{https://archive.org/download/gov.law.is.3025.50.2001/is.3025.50.2001.pdf}
+\item
+  \textbf{{[}R7{]}} Virginia Administrative Code 12VAC5-590-871 (nilai
+  tipikal G dan T untuk pengadukan cepat \& flokulasi).
+  \url{https://law.lis.virginia.gov/admincode/title12/agency5/chapter590/section871/}
+\item
+  \textbf{{[}R8{]}} PNWS-AWWA, "Chemical Mixing: Nothing but a G Thing".
+  \url{https://pnws-awwa.org/wp-content/uploads/2024/06/Chemical-Mixing-Nothing-but-a-G-Thing.pdf}
+\item
+  \textbf{{[}R9{]}} Kern, P., Wolf, C., Gaida, D., dkk. (2014). "COD and
+  NH4-N estimation in the inflow of Wastewater Treatment Plants using
+  Machine Learning Techniques". \emph{2014 IEEE International Conference
+  on Automation Science and Engineering (CASE)}, 812--817.
+  \url{https://doi.org/10.1109/COASE.2014.6899419}
+\item
+  \textbf{{[}R10{]}} DFRobot SEN0161-V2 Gravity Analog pH Sensor/Meter
+  Kit V2, Rapid Online.
+  \url{https://rapidonline.com/dfrobot-sen0161-v2-gravity-analog-ph-sensor-meter-kit-v2-75-0269}
+\item
+  \textbf{{[}R11{]}} ahujasid/blender-mcp (GitHub).
+  \url{https://github.com/ahujasid/blender-mcp/releases}
+\item
+  \textbf{{[}R12{]}} Gravity Analog TDS Sensor/Meter (SEN0244), The Pi
+  Hut.
+  \url{https://thepihut.com/products/gravity-analog-tds-sensor-meter-for-arduino}
+\item
+  \textbf{{[}R13{]}} Toh-arlim, M., Sukaridhoto, S., Al Rasyid, M. U.
+  H., dkk. (2026). "Development of an Automated Jar Testing System Based
+  on the Internet of Things (IoT) with 3D Web Visualization".
+  \emph{JITEKI} (Universitas Ahmad Dahlan).
+  \url{https://journal.uad.ac.id/index.php/JITEKI/article/view/32077}
+  (DOI 10.26555/jiteki.v12i1.32077 belum terdaftar saat diperiksa)
+\item
+  \textbf{{[}R14{]}} Mridha, M. J. H., Hossain, M. S., Imran, S. M.,
+  dkk. (2025). "Real-Time ETP Outlet Monitoring Framework Leveraging
+  Environmental IoT, Colorimetry, and Learning Theory". \emph{IEEE
+  Access}. \url{https://doi.org/10.1109/ACCESS.2025.3576826}
+\item
+  \textbf{{[}R15{]}} Chavhan, N., Bhattad, R., Khot, S., dkk. (2025).
+  "APAH: An autonomous IoT driven real-time monitoring system for
+  industrial wastewater". \emph{Digital Chemical Engineering}.
+  \url{https://doi.org/10.1016/j.dche.2025.100217}
+\item
+  \textbf{{[}R16{]}} Nazuwatussya\textquotesingle diyah, Ekawati, E., \&
+  Pradipta, J. (2026). "Model Reference Adaptive Control for pH
+  Neutralization in Batik Wastewater Treatment". \emph{Jurnal Otomasi
+  Kontrol dan Instrumentasi}, 18(1).
+  \url{https://doi.org/10.5614/joki.2026.18.1.4}
+\item
+  \textbf{{[}R17{]}} Peraturan Pemerintah No. 22 Tahun 2021 tentang
+  Penyelenggaraan Perlindungan dan Pengelolaan Lingkungan Hidup.
+  \url{https://peraturan.bpk.go.id/Details/161852/pp-no-22-tahun-2021}
+\item
+  \textbf{{[}R18{]}} Badan Standardisasi Nasional, SNI 6989.2:2019, "Air
+  dan air limbah -- Bagian 2: Cara uji kebutuhan oksigen kimiawi
+  (\emph{chemical oxygen demand}/COD) dengan refluks tertutup secara
+  spektrofotometri".
+\item
+  \textbf{{[}R19{]}} Keputusan Menteri Lingkungan Hidup/Kepala BPLH No.
+  3441 Tahun 2025 tentang Standar Sistem Pemantauan Air Limbah secara
+  Terus Menerus dan Dalam Jaringan untuk Pemantauan Titik Penaatan Air
+  Limbah, ditetapkan 23 Desember 2025, Lampiran (spesifikasi sensor dan
+  kalibrasi internal). Salinan diberikan mentor pada Checkpoint 2.
+\item
+  \textbf{{[}R20{]}} APHA, AWWA, \& WEF, \emph{Standard Methods for the
+  Examination of Water and Wastewater}, Method 2120 Color (edisi 1992).
+  \url{https://law.resource.org/pub/us/cfr/ibr/002/apha.method.2120.1992.html}
+\item
+  \textbf{{[}R21{]}} ams OSRAM, "AS7341 11-Channel Multi-Spectral
+  Digital Sensor", Datasheet DS000504 v3-00 (2020).
+  \url{https://look.ams-osram.com/m/24266a3e584de4db/original/AS7341-DS000504.pdf}
+\item
+  \textbf{{[}R22{]}} Ahmed, T. (2022). "Spectrochemical data of the dyes
+  EBT, MB, MO and RB5" (spektrum UV-Vis dan koefisien absorpsi; data
+  mentah tersedia di Codeberg).
+  \url{https://solarchemist.se/2022/08/06/spectrochemical-properties-dyes/}
+\end{itemize}
+
+\end{document}

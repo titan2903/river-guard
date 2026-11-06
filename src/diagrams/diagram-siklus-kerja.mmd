@@ -1,0 +1,9 @@
+flowchart LR
+    A["Baca<br/>sensor + kamera"] --> B{"Memenuhi<br/>batas aman?"}
+    B -->|ya| R["Lepas ke sungai"]
+    B -->|tidak| C["Alihkan ke<br/>tangki karantina"]
+    C --> D["Jar-test otomatis<br/>tentukan dosis batch"]
+    D --> E["Netralisasi + koagulasi<br/>dengan umpan balik"]
+    E --> F{"Verifikasi<br/>baku mutu"}
+    F -->|lolos| R
+    F -->|gagal| G["Kembali ke inlet IPAL"]

@@ -1,0 +1,44 @@
+# Catatan pribadi (perintah sesi lokal, pesan grup)
+notes/
+
+# Sisa kompilasi LaTeX (.tex dan .pdf tetap di-commit)
+build/
+*.aux
+*.log
+*.toc
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node (mermaid-cli, pptxgenjs, dll.)
+node_modules/
+
+# Rahasia dan konfigurasi lokal
+.env
+.env.*
+*.pem
+*.key
+
+# File sementara editor/OS dan lock file Office
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.~lock.*#
+~$*
+.vscode/
+.idea/
+
+# Dokumen internal (mentoring, review, salinan regulasi) — repo akan dibuka publik
+docs/references/SALINAN*.pdf
+docs/references/Isian Form Mentoring*.md
+docs/references/Feedback Review*.md
+docs/proposal/Peer Review*.md
+feedback/

@@ -1,0 +1,8 @@
+flowchart LR
+    SIM["Simulator Python"] --> MQ["MQTT<br/>(Mosquitto)"]
+    ESP["Node ESP32 lab"] --> MQ
+    MQ --> EDGE["Edge container<br/>interlock + model ONNX"]
+    EDGE --> CMD["Perintah gerbang / dosing"]
+    MQ --> API["Backend FastAPI"]
+    API -->|WebSocket| UI["Dashboard React<br/>+ scene 3D"]
+    API --> LOG[("Log kejadian<br/>SQLite/CSV")]
