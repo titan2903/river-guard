@@ -37,7 +37,7 @@ print(sim.total)   # sungai_m3, sungai_tidak_memenuhi_m3, tangki_m3, luapan_m3
 | `dosing.py` | Netralisasi tangki: jar-test (titrasi sub-sampel) + feedforward 90% + umpan balik (titrasi ulang), dan baseline PID pada pH terukur | Pompa maks 2 mmol/L/menit, pencampuran + sensor τ = 120 s, galat sampel 5% (satu faktor konsentrasi); PID disetel grid search pada S1 |
 | `olah.py` | Satu siklus olah batch: netralisasi → jar-test PAC pada sub-sampel (dosis terendah yang memenuhi target [R6]) → koagulasi (aduk 15,3 menit [R4], endap 10 menit [R5]) → sensor → verifikasi | Derau turbidimeter jar-test 5% |
 | `simulator.py` (siklus) | Fase tangki menampung → netralisasi → koagulasi → endap → verifikasi → kuras (sungai/IPAL); batch dibatalkan bila air baru masuk; alarm > 80%; metrik salah lepas, kembali ke IPAL, bahan kimia | Pompa kuras 100 m³/jam; olah dimulai setelah gerbang "lepas" 60 s |
-| `evaluasi.py` | Tabel evaluasi offline: `dosing` (RQ2), `s7`, `s10` | n = 20 seed untuk dosing |
+| `evaluasi.py` | Tabel evaluasi offline: `dosing` (RQ2), `s7`, `s10`, `rq1`, `tangki` (RQ2) | n = 20 seed untuk dosing; 4.000 batch untuk RQ1 |
 | `skenario.py` | `normal`, `s1` (asam kuat pH 2, 10 menit), `s2` (asam lemah ber-penyangga, pH awal 2), `s11-a/b/c` (tiga air pembanding) | Air normal pH 7,5 + karbonat 2 mmol/L, 20 NTU, 80 Pt-Co; S2 fosfat 50 mmol/L; S11 lihat kode |
 
 Semua komposisi dan parameter adalah **asumsi** untuk simulasi, bukan data pabrik. Kriteria "memenuhi" untuk metrik volume lolos saat ini hanya pH 6–9 dan suhu ≤ 38 °C [R2]. Sumber data literatur dan lisensinya: [`riverguard_sim/data/SUMBER.md`](riverguard_sim/data/SUMBER.md).
@@ -75,6 +75,50 @@ Di bawah asumsi model: pada air tanpa penyangga kuat (S1), PID yang disetel pada
 - S7: kejadian 4 jam (200 m³) melebihi tangki 150 m³; ±50 m³ air asam meluap ke sungai, alarm > 80% tercatat. Tangki 250 m³ menampung seluruhnya. Sistem tidak pernah melepas air belum terolah demi mengosongkan tangki; luapan adalah batas kapasitas fisik.
 - S10 (S1 dengan t90 pH × 1; 1,5; 2; 5; 10 dan galat sampel 5%/15%): 0 m³ lolos dan 0 m³ salah lepas pada seed yang diuji. Pada `tests/test_interlock.py`, fouling 10× dengan seed lain membuat sebagian lolos, jadi 10× berada di sekitar batas. Galat sampel tidak memengaruhi volume lolos; ia memengaruhi waktu dan bahan kimia olah.
 
+## Evaluasi RQ1: ketepatan keputusan lepas (`evaluasi rq1`)
+
+4.000 batch hasil olah acak, debit 1.200 m³/hari (COD ≤ 115, TSS ≤ 30 mg/L, warna ≤ 200 Pt-Co, pH 6–9, suhu ≤ 38 °C [R2]). **Sebaran batch = asumsi** (tiap parameter independen, seragam 0,5–1,2 × baku mutu; pH 5,8–9,2; suhu 26–40 °C; zat warna campuran acak MO/RB5/MB), sengaja ditaruh di sekitar baku mutu. Hanya 27,1% batch yang memenuhi semua parameter. Salah lepas = % dari batch yang sebenarnya tidak memenuhi; salah tahan = % dari batch yang memenuhi. "Tanpa lab" = zona abu-abu langsung ditolak.
+
+| Galat | k | salah_lepas_% | salah_tahan_% | uji_lab_% | tanpa_lab_salah_lepas_% | tanpa_lab_salah_tahan_% | batch_memenuhi_% |
+| :-- | :-- | --: | --: | --: | --: | --: | --: |
+| COD σ 5%, TSS σ 15%, lab σ 5% | k = 0.7 | 1.34 | 30.2 | 27.3 | 0.0 | 99.8 | 27.1 |
+| COD σ 5%, TSS σ 15%, lab σ 5% | k = 0.8 | 1.75 | 28.1 | 25.8 | 0.07 | 94.5 | 27.1 |
+| COD σ 5%, TSS σ 15%, lab σ 5% | k = 0.85 | 2.02 | 27.1 | 23.3 | 0.24 | 85.8 | 27.1 |
+| COD σ 5%, TSS σ 15%, lab σ 5% | k = 0.9 | 2.54 | 28.2 | 19.6 | 0.65 | 73.1 | 27.1 |
+| COD σ 5%, TSS σ 15%, lab σ 5% | k = 1.0 | 6.51 | 17.6 | 5.2 | 5.31 | 32.8 | 27.1 |
+| COD σ 5%, TSS σ 15%, lab σ 2% | k = 0.7 | 1.06 | 22.3 | 27.3 | 0.0 | 99.8 | 27.1 |
+| COD σ 5%, TSS σ 15%, lab σ 2% | k = 0.8 | 1.41 | 22.4 | 25.8 | 0.07 | 94.5 | 27.1 |
+| COD σ 5%, TSS σ 15%, lab σ 2% | k = 0.85 | 1.75 | 22.5 | 23.3 | 0.24 | 85.8 | 27.1 |
+| COD σ 5%, TSS σ 15%, lab σ 2% | k = 0.9 | 2.23 | 22.4 | 19.6 | 0.65 | 73.1 | 27.1 |
+| COD σ 5%, TSS σ 15%, lab σ 2% | k = 1.0 | 6.51 | 17.6 | 5.2 | 5.31 | 32.8 | 27.1 |
+| COD σ 10%, TSS σ 25%, lab σ 5% | k = 0.7 | 2.61 | 35.8 | 27.4 | 0.0 | 99.6 | 27.1 |
+| COD σ 10%, TSS σ 25%, lab σ 5% | k = 0.8 | 3.05 | 34.8 | 25.6 | 0.24 | 93.7 | 27.1 |
+| COD σ 10%, TSS σ 25%, lab σ 5% | k = 0.85 | 3.6 | 35.7 | 23.2 | 0.75 | 86.1 | 27.1 |
+| COD σ 10%, TSS σ 25%, lab σ 5% | k = 0.9 | 4.29 | 35.0 | 19.4 | 1.78 | 74.6 | 27.1 |
+| COD σ 10%, TSS σ 25%, lab σ 5% | k = 1.0 | 9.67 | 25.4 | 5.3 | 7.85 | 39.2 | 27.1 |
+
+Di bawah asumsi ini:
+- Uji lab untuk zona abu-abu menurunkan salah tahan secara besar (pada k = 0,85: 86% → 27%) dengan harga salah lepas yang naik (0,24% → 2,0%) dan ±23% batch diuji lab. Salah lepas tambahan berasal dari batch yang nilainya sedikit di atas baku mutu tetapi terbaca lolos oleh lab yang juga punya galat; galat lab 2% hanya sedikit menurunkannya (1,75%). Galat lab adalah asumsi (presisi metode belum diambil dari SNI).
+- k yang lebih kecil menurunkan salah lepas dan menaikkan beban lab, seperti dugaan proposal §4.4. Tanpa lab, k = 0,7 hampir tidak pernah salah lepas, tetapi hampir semua batch yang memenuhi ikut ditahan.
+- Target proposal "salah lepas mendekati 0" baru tercapai pada kebijakan tanpa lab dengan k ≤ 0,8 (dengan salah tahan > 90%). Dengan lab, salah lepas 1–4% tergantung k dan galat.
+- Sebaran batch sangat memengaruhi angka absolut. Dengan data batch nyata dari pabrik, tabel ini harus dihitung ulang.
+
+## Evaluasi RQ2: kebutuhan tangki terhadap debit (`evaluasi tangki`)
+
+Satu kejadian asam kuat berdurasi D, tangki tak terbatas. "Rumus" = Q × t_kejadian (§4.3).
+
+| Debit | | 10 mnt: simulasi / rumus (m³) | 30 mnt: simulasi / rumus (m³) | 60 mnt: simulasi / rumus (m³) | 240 mnt: simulasi / rumus (m³) | tahan sampai lab 3 jam (m³) |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| 50 m³/hari |  | 0.4 / 0.3 | 1.1 / 1.0 | 2.1 / 2.1 | 8.4 / 8.3 | 6.2 |
+| 100 m³/hari |  | 0.8 / 0.7 | 2.2 / 2.1 | 4.2 / 4.2 | 16.7 / 16.7 | 12.5 |
+| 500 m³/hari |  | 3.8 / 3.5 | 10.8 / 10.4 | 21.2 / 20.8 | 83.7 / 83.3 | 62.5 |
+| 1200 m³/hari |  | 9.2 / 8.3 | 25.9 / 25.0 | 50.9 / 50.0 | 200.9 / 200.0 | 150.0 |
+| 3000 m³/hari |  | 23.0 / 20.8 | 64.7 / 62.5 | 127.2 / 125.0 | 502.2 / 500.0 | 375.0 |
+
+- Volume tertampung ≈ rumus + Q × ±65 s (jeda deteksi + konfirmasi L1 3 s + aktuasi + masa tahan 60 s sebelum gerbang kembali `lepas`). Jadi untuk ukuran tangki, rumus §4.3 cukup bila ditambah margin ±1–2 menit aliran.
+- Pada kebijakan saat ini, uji lab dilakukan pada isi tangki, bukan dengan menahan aliran, sehingga jeda lab (2,5–3 jam) tidak menambah volume tampung kejadian; ia memperpanjang t_siklus (S11-C: ±218 menit, termasuk 177 menit lab). Bila gerbang ditahan `alih` sampai hasil lab, kebutuhan tangki menjadi Q × 3 jam (kolom terakhir), contoh 150 m³ pada 1.200 m³/hari.
+- Kejadian kedua selama siklus olah membatalkan batch dan menambah isi tangki, sehingga ukuran tangki juga bergantung pada frekuensi kejadian (belum dianalisis: perlu data frekuensi kejadian pabrik).
+
 ## Belum ada (langkah berikutnya)
 
-Generator citra dari scene 3D, CV, Edge AI (minggu 4–5); skenario S3–S6, S9; kurva RQ1 (salah lepas/tahan terhadap k). ADMI belum dihitung: tabel bobot spektrofotometri dan acuan putih (Allen dkk. 1973 / SM 2120 F) tidak ditemukan dalam sumber terbuka. Konduktivitas/TDS belum dimodelkan. Watchdog proses edge untuk L0 menunggu container edge (minggu 5).
+Generator citra dari scene 3D, CV, Edge AI (minggu 4–5); skenario S3–S6, S9; analisis frekuensi kejadian terhadap ukuran tangki. ADMI belum dihitung: tabel bobot spektrofotometri dan acuan putih (Allen dkk. 1973 / SM 2120 F) tidak ditemukan dalam sumber terbuka. Konduktivitas/TDS belum dimodelkan. Watchdog proses edge untuk L0 menunggu container edge (minggu 5).

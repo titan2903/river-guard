@@ -15,7 +15,7 @@ RIVER-GUARD adalah lapis pencegahan di titik buang (*outfall*) IPAL industri tek
 
 Purwarupa dibuat **sepenuhnya virtual**: simulator fisika-kimia (Python), node sensor IoT virtual via MQTT, dashboard, dan visualisasi 3D (Three.js). Tidak ada perangkat fisik.
 
-**Status:** tahap proposal. Sudah ada: simulator inti (hidraulika + pH dengan penyangga), node sensor virtual, skema MQTT ([docs/skema-mqtt.md](docs/skema-mqtt.md)), interlock L1 + fail-safe L0, backend + dashboard 2D, dan scene 3D yang digerakkan data live (termasuk demo S11). Juga: sensor warna spektral 8 kanal, COD *online*, model koagulasi dari data literatur, dan verifikasi batch (zona abu-abu + laboratorium virtual). Juga: jar-test dengan galat sampel + umpan balik vs baseline PID, siklus olah tangki otomatis (live), skenario S7 dan S10. Belum: ADMI, CV, Edge AI, skenario S3–S6 dan S9, kurva RQ1.
+**Status:** tahap proposal. Sudah ada: simulator inti (hidraulika + pH dengan penyangga), node sensor virtual, skema MQTT ([docs/skema-mqtt.md](docs/skema-mqtt.md)), interlock L1 + fail-safe L0, backend + dashboard 2D, dan scene 3D yang digerakkan data live (termasuk demo S11). Juga: sensor warna spektral 8 kanal, COD *online*, model koagulasi dari data literatur, dan verifikasi batch (zona abu-abu + laboratorium virtual). Juga: jar-test dengan galat sampel + umpan balik vs baseline PID, siklus olah tangki otomatis (live), skenario S7 dan S10. Juga: evaluasi RQ1 (salah lepas/salah tahan/uji lab terhadap k) dan kebutuhan tangki terhadap debit, lihat [src/sim/README.md](src/sim/README.md). Belum: ADMI, CV, Edge AI, skenario S3–S6 dan S9.
 
 ## Struktur repo
 

@@ -3,6 +3,8 @@
     python -m riverguard_sim.evaluasi dosing      # RQ2: jar-test + umpan balik vs PID
     python -m riverguard_sim.evaluasi s7          # tangki penuh
     python -m riverguard_sim.evaluasi s10         # fouling sensor pH
+    python -m riverguard_sim.evaluasi rq1         # RQ1: salah lepas / salah tahan / uji lab vs k
+    python -m riverguard_sim.evaluasi tangki      # RQ2: kebutuhan tangki vs debit
 """
 import statistics as st
 import sys
@@ -87,5 +89,95 @@ def cetak(baris):
         print(f"| {a} | {m} | " + " | ".join(str(r[k]) for k in kol) + " |")
 
 
+
+
+# --- RQ1: ketepatan keputusan lepas ------------------------------------------------------------------------
+def batch_acak(rng, debit):
+    """Nilai SEBENARNYA satu batch setelah olah. ASUMSI sebaran (tanpa data pabrik): tiap parameter independen,
+    seragam 0,5–1,2 × baku mutu (COD, TSS, warna), pH seragam 5,8–9,2, suhu 26–40 °C; zat warna = campuran acak
+    MO/RB5/MB yang diskalakan ke Pt-Co sasaran. Sebaran ini sengaja menaruh banyak batch di sekitar baku mutu."""
+    from .spektral import ptco_acuan
+    from .verifikasi import baku_mutu
+    bm = baku_mutu(debit)
+    bobot = {n: rng.random() for n in ("MO", "RB5", "MB")}
+    satuan = ptco_acuan(bobot)
+    sasaran = rng.uniform(0.5, 1.2) * bm["warna_ptco"]
+    zw = {n: w * sasaran / satuan for n, w in bobot.items()}
+    return {"ph": rng.uniform(5.8, 9.2), "suhu_c": rng.uniform(26, 40), "warna_ptco": ptco_acuan(zw),
+            "cod_mg_l": rng.uniform(0.5, 1.2) * bm["cod_mg_l"], "tss_mg_l": rng.uniform(0.5, 1.2) * bm["tss_mg_l"]}, zw
+
+
+def baca_sensor(benar, zw, rng, galat_cod_sd, galat_tss_sd):
+    """Pembacaan sensor tangki sesuai model §4.8 (pH ±0,05; suhu ±0,2; warna dari sensor spektral F2/F3;
+    COD online dengan galat relatif + bias warna; TSS perkiraan dari turbiditas)."""
+    from .sensor import SensorCOD
+    from .spektral import SensorSpektral, ptco_dari_kanal
+    return {"ph": benar["ph"] + rng.gauss(0, 0.05), "suhu_c": benar["suhu_c"] + rng.gauss(0, 0.2),
+            "warna_ptco": ptco_dari_kanal(SensorSpektral(seed=rng.randrange(1 << 30)).baca(zw)),
+            "cod_mg_l": SensorCOD(galat_relatif_sd=galat_cod_sd, seed=rng.randrange(1 << 30)).baca(benar["cod_mg_l"], benar["warna_ptco"]),
+            "tss_mg_l": benar["tss_mg_l"] * (1 + rng.gauss(0, galat_tss_sd))}
+
+
+def rq1(n=4000, debit=1200.0, seed=7):
+    """Laju salah lepas (dari batch yang sebenarnya TIDAK memenuhi), salah tahan (dari batch yang memenuhi), dan
+    porsi batch yang diuji lab, terhadap k, galat sensor, dan galat lab. Batch yang sama dipakai untuk semua k."""
+    import random
+    from .verifikasi import KriteriaLepas, LabVirtual, keputusan_sensor, nilai_kelas, verifikasi
+    acuan = KriteriaLepas(k=1.0, margin_ph=0.0)
+    baris = []
+    for galat_cod, galat_tss, galat_lab, label in ((0.05, 0.15, 0.05, "COD σ 5%, TSS σ 15%, lab σ 5%"),
+                                                   (0.05, 0.15, 0.02, "COD σ 5%, TSS σ 15%, lab σ 2%"),
+                                                   (0.10, 0.25, 0.05, "COD σ 10%, TSS σ 25%, lab σ 5%")):
+        for k in (0.7, 0.8, 0.85, 0.9, 1.0):
+            rng = random.Random(seed)            # batch yang sama untuk semua k
+            lab = LabVirtual(galat_relatif_sd=galat_lab, seed=seed)
+            kr = KriteriaLepas(k=k)
+            c = dict(n=0, memenuhi=0, tidak=0, salah_lepas=0, salah_tahan=0, lab=0, salah_lepas_tanpa_lab=0, salah_tahan_tanpa_lab=0)
+            for _ in range(n):
+                benar, zw = batch_acak(rng, debit)
+                sensor = baca_sensor(benar, zw, rng, galat_cod, galat_tss)
+                ok = "gagal" not in nilai_kelas(benar, debit, acuan).values()
+                v = verifikasi(sensor, benar, debit, lab, kr)
+                lepas = v["keputusan"] == "lepas"
+                c["n"] += 1; c["memenuhi"] += ok; c["tidak"] += not ok
+                c["salah_lepas"] += lepas and not ok
+                c["salah_tahan"] += (not lepas) and ok
+                c["lab"] += v["hasil_lab"] is not None
+                # pembanding tanpa lab: zona abu-abu langsung ditolak
+                lepas_tl = keputusan_sensor(v["kelas_sensor"]) == "lepas"
+                c["salah_lepas_tanpa_lab"] += lepas_tl and not ok
+                c["salah_tahan_tanpa_lab"] += (not lepas_tl) and ok
+            baris.append((label, f"k = {k}", {
+                "salah_lepas_%": round(100 * c["salah_lepas"] / c["tidak"], 2),
+                "salah_tahan_%": round(100 * c["salah_tahan"] / c["memenuhi"], 1),
+                "uji_lab_%": round(100 * c["lab"] / c["n"], 1),
+                "tanpa_lab_salah_lepas_%": round(100 * c["salah_lepas_tanpa_lab"] / c["tidak"], 2),
+                "tanpa_lab_salah_tahan_%": round(100 * c["salah_tahan_tanpa_lab"] / c["memenuhi"], 1),
+                "batch_memenuhi_%": round(100 * c["memenuhi"] / c["n"], 1)}))
+    return baris
+
+
+# --- RQ2: kebutuhan tangki terhadap debit -----------------------------------------------------------------
+def tangki(debit_list=(50, 100, 500, 1200, 3000), durasi_menit=(10, 30, 60, 240)):
+    """Volume tertampung maksimum (simulasi, tangki tak terbatas) untuk satu kejadian asam kuat berdurasi D,
+    dibandingkan dengan rumus §4.3 V = Q × t_kejadian. Selisihnya = tambahan karena jeda deteksi, konfirmasi L1,
+    waktu aktuasi, dan masa tahan 60 s sebelum gerbang kembali 'lepas'. Kolom terakhir: bila gerbang ditahan
+    'alih' sampai hasil lab COD (t_keputusan ≈ 3 jam, §4.3), V = Q × 3 jam."""
+    from .simulator import Konfigurasi, jalankan
+    from .skenario import AIR_NORMAL, AIR_S1, MULAI
+    baris = []
+    for q in debit_list:
+        r = {}
+        for d in durasi_menit:
+            lama = d * 60
+            sumber = lambda t, lama=lama: AIR_S1 if MULAI <= t < MULAI + lama else AIR_NORMAL
+            cfg = Konfigurasi(debit_m3_hari=q, kapasitas_tangki_m3=1e9)
+            sim = jalankan(cfg, sumber, MULAI + lama + 400, kendali_l1(1))
+            r[f"{d} mnt: simulasi / rumus (m³)"] = f"{sim.total['tangki_m3']:.1f} / {q / 1440 * d:.1f}"
+        r["tahan sampai lab 3 jam (m³)"] = round(q / 24 * 3, 1)
+        baris.append((f"{q} m³/hari", "", r))
+    return baris
+
+
 if __name__ == "__main__":
-    cetak({"dosing": dosing, "s7": s7, "s10": s10}[sys.argv[1]]())
+    cetak({"dosing": dosing, "s7": s7, "s10": s10, "rq1": rq1, "tangki": tangki}[sys.argv[1]]())
