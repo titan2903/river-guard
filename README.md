@@ -1,0 +1,41 @@
+# RIVER-GUARD
+
+Gerbang titik buang air limbah tekstil berbasis sensor multimodal, Edge AI, dan jar-test otomatis.
+
+Proyek Kelompok 15, SUCOFINDO NextGen Initiative, tema **IoT Pembacaan Limbah**.
+
+## Ringkasan
+
+RIVER-GUARD adalah lapis pencegahan di titik buang (*outfall*) IPAL industri tekstil:
+
+1. **Baca** air limbah: pH, konduktivitas/TDS, turbiditas, suhu, debit, COD *online* (estimasi), sensor warna spektral (Pt-Co dan indeks bergaya ADMI), dan kamera untuk busa.
+2. **Alihkan** ke tangki karantina bila ada parameter di luar batas aman (fail-safe L0, interlock L1, Edge AI L2).
+3. **Olah** dengan netralisasi + koagulasi PAC, dosis dari jar-test otomatis per batch.
+4. **Verifikasi**: lepas ke sungai bila semua parameter ≤ k × baku mutu; zona abu-abu ditahan dan diuji laboratorium; gagal dikembalikan ke inlet IPAL.
+
+Purwarupa dibuat **sepenuhnya virtual**: simulator fisika-kimia (Python), node sensor IoT virtual via MQTT, dashboard, dan visualisasi 3D (Three.js). Tidak ada perangkat fisik.
+
+**Status:** tahap proposal. Implementasi simulator, dashboard, aset 3D, dan model AI belum dimulai.
+
+## Struktur repo
+
+```
+docs/proposal/     Proposal (.md sumber utama; .tex, .pdf, .docx hasil build) dan tinjauan pustaka
+docs/references/   Slide brainstorming (.pptx)
+src/diagrams/      Sumber diagram Mermaid (.mmd)
+assets/diagrams/   Diagram hasil render (.jpg) yang dipakai proposal
+scripts/           Skrip build .tex/.pdf dan .docx dari proposal .md
+```
+
+## Build dokumen proposal
+
+Edit hanya `docs/proposal/Proposal Proyek AIoT - RIVER-GUARD.md`, lalu jalankan:
+
+```bash
+./scripts/build-tex.sh    # -> .tex dan .pdf
+./scripts/build-docx.sh   # -> .docx (Daftar Isi terisi)
+```
+
+Kebutuhan: Python 3, [pandoc](https://pandoc.org/) 3.x (dicari juga di `~/bin`), `pdflatex` (TeX Live), dan `pdftotext`/`pdfinfo` (poppler-utils). Nomor halaman Daftar Isi `.docx` memakai konverter OnlyOffice (`/opt/onlyoffice/desktopeditors/converter/x2t`); tanpa itu nomor halaman diisi 0 dan perlu diperbarui di Word.
+
+Diagram di proposal memakai gambar jadi di `assets/diagrams/`. Jika sumber `.mmd` diubah, render ulang gambarnya dengan [mermaid-cli](https://github.com/mermaid-js/mermaid-cli) (`mmdc`).
