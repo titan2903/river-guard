@@ -1,0 +1,6 @@
+-r requirements-runtime.txt   # runtime edge (juga dipakai Dockerfile)
+# pengembangan: pelatihan + ekspor ONNX, uji
+scikit-learn==1.9.1
+skl2onnx==1.20.0
+onnx==1.23.2
+pytest==8.3.3

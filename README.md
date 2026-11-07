@@ -8,27 +8,43 @@ Proyek Kelompok 15, SUCOFINDO NextGen Initiative, tema **IoT Pembacaan Limbah**.
 
 RIVER-GUARD adalah lapis pencegahan di titik buang (*outfall*) IPAL industri tekstil:
 
-1. **Baca** air limbah: pH, konduktivitas/TDS, turbiditas, suhu, debit, COD *online* (estimasi), sensor warna spektral (Pt-Co dan indeks bergaya ADMI), dan kamera untuk busa.
+1. **Baca** air limbah: pH, konduktivitas/TDS, turbiditas, suhu, debit, COD *online* (estimasi), sensor warna spektral (Pt-Co dan absorbansi 8 kanal; indeks bergaya ADMI di proposal belum dihitung), dan kamera untuk busa.
 2. **Alihkan** ke tangki karantina bila ada parameter di luar batas aman (fail-safe L0, interlock L1, Edge AI L2).
 3. **Olah** dengan netralisasi + koagulasi PAC, dosis dari jar-test otomatis per batch.
 4. **Verifikasi**: lepas ke sungai bila semua parameter ≤ k × baku mutu; zona abu-abu ditahan dan diuji laboratorium; gagal dikembalikan ke inlet IPAL.
 
 Purwarupa dibuat **sepenuhnya virtual**: simulator fisika-kimia (Python), node sensor IoT virtual via MQTT, dashboard, dan visualisasi 3D (Three.js). Tidak ada perangkat fisik.
 
-**Status:** tahap proposal. Sudah ada: simulator inti (hidraulika + pH dengan penyangga), node sensor virtual, skema MQTT ([docs/skema-mqtt.md](docs/skema-mqtt.md)), interlock L1 + fail-safe L0, backend + dashboard 2D, dan scene 3D yang digerakkan data live (termasuk demo S11). Juga: sensor warna spektral 8 kanal, COD *online*, model koagulasi dari data literatur, dan verifikasi batch (zona abu-abu + laboratorium virtual). Juga: jar-test dengan galat sampel + umpan balik vs baseline PID, siklus olah tangki otomatis (live), skenario S7 dan S10. Juga: evaluasi RQ1 (salah lepas/salah tahan/uji lab terhadap k) dan kebutuhan tangki terhadap debit, lihat [src/sim/README.md](src/sim/README.md). Belum: ADMI, CV, Edge AI, skenario S3–S6 dan S9.
+**Status:** purwarupa virtual lengkap dan siap didemokan. Semua skenario S1–S11 berjalan, dan hasil evaluasinya ada di [docs/hasil-evaluasi.md](docs/hasil-evaluasi.md) (kinerja di bawah asumsi model, bukan kinerja lapangan). Komponennya:
+- Simulator fisika-kimia: hidraulika, pH dengan penyangga, konduktivitas dari ion, koagulasi dari data literatur, jar-test + umpan balik, verifikasi batch dengan lab virtual.
+- Node sensor virtual dengan L1 dan fail-safe L0 lewat MQTT ([docs/skema-mqtt.md](docs/skema-mqtt.md)).
+- Edge AI L2 di container terbatas: CV busa/warna dari kamera virtual, anomali multivariat (ONNX), deteksi drift/macet/fouling, dengan watchdog L0.
+- Backend + dashboard 2D, dan scene 3D dengan panel kendali skenario untuk presentasi.
+
+Yang belum dikerjakan: indeks ADMI, soft-sensor COD, WebGIS. Validasi dengan perangkat atau limbah nyata adalah pekerjaan lanjutan.
+
+## Demo (presentasi)
+
+```bash
+./scripts/demo.sh        # lalu buka http://localhost:8000/scene/
+```
+
+Persiapan, alur presentasi, klaim yang aman, dan penanganan masalah: [docs/panduan-demo.md](docs/panduan-demo.md). Tanpa backend/Docker, scene dapat memutar **rekaman keluaran simulator** (`?mock=demo-s1`).
 
 ## Struktur repo
 
 ```
 docs/proposal/     Proposal (.md sumber utama; .tex, .pdf, .docx hasil build) dan tinjauan pustaka
+docs/              Skema MQTT, hasil evaluasi, panduan demo
 docs/references/   Slide brainstorming (.pptx)
 src/diagrams/      Sumber diagram Mermaid (.mmd)
 src/scene3d/       Visualisasi 3D web (Three.js + React Three Fiber), lihat README di folder itu
 src/blender/       Skrip bpy pembangun aset 3D (.glb) untuk scene
 src/sim/           Simulator fisika-kimia, node sensor virtual + interlock L1, fail-safe L0, MQTT
+src/edge/          Edge AI L2: CV busa/warna, anomali (ONNX), drift/macet/fouling, ML dosis; container; lihat README
 src/backend/       Backend FastAPI (MQTT -> log kejadian SQLite -> dashboard + WebSocket)
 assets/diagrams/   Diagram hasil render (.jpg) yang dipakai proposal
-scripts/           Skrip build .tex/.pdf dan .docx dari proposal .md
+scripts/           Build dokumen proposal; demo.sh (jalankan seluruh demo), rekam-demo.py, ukur-fps.py
 ```
 
 ## Build dokumen proposal

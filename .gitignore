@@ -11,6 +11,12 @@ build/
 *.fls
 *.fdb_latexmk
 
+# Citra latih/uji CV hasil generator (dibangkitkan ulang dari seed)
+data/citra/
+
+# Model dosis (evaluasi saja; dibangkitkan ulang oleh riverguard_edge.dosis_ml)
+src/edge/riverguard_edge/model/dosis_*.onnx
+
 # Python
 __pycache__/
 *.py[cod]
@@ -44,6 +50,8 @@ docs/proposal/Peer Review*.md
 feedback/
 
 # Build scene 3D
-src/scene3d/dist/
 .pytest_cache/
 *.sqlite
+
+# Build scene 3D (npm run build; dibuat ulang oleh scripts/demo.sh bila belum ada)
+src/scene3d/dist/

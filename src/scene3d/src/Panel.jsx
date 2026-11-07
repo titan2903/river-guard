@@ -1,0 +1,165 @@
+import { KECEPATAN, REKAMAN, SKENARIO } from './skenario.js'
+
+const WARNA = { alih: '#d08a00', lepas: '#2e9e4f', L0: '#c62828', mati: '#6b7178' }
+const f = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d) : '–')
+
+export function Kotak({ c, judul, children, style }) {
+  return (
+    <section style={{ background: c.panel, border: `1px solid ${c.wall}`, borderRadius: 8, padding: '8px 10px', color: c.text,
+      fontSize: 12, lineHeight: 1.45, ...style }}>
+      {judul && <h2 style={{ fontSize: 12, margin: '0 0 4px', fontWeight: 700, letterSpacing: 0.2 }}>{judul}</h2>}
+      {children}
+    </section>
+  )
+}
+
+function Chip({ teks, warna }) {
+  return <span style={{ background: warna, color: '#fff', padding: '0 6px', borderRadius: 4, fontWeight: 600, whiteSpace: 'nowrap' }}>{teks}</span>
+}
+
+function Narasi({ id }) {
+  const sk = SKENARIO.find((s) => s.id === id)
+  return sk && (
+    <div style={{ marginTop: 6 }}>
+      <b>{sk.judul}</b><br />
+      <span style={{ opacity: 0.85 }}>Diuji:</span> {sk.uji}<br />
+      <span style={{ opacity: 0.85 }}>Perilaku yang dirancang:</span> {sk.amati}
+    </div>
+  )
+}
+
+export function Kendali({ c, demo, pilih, kecepatan, sibuk }) {
+  const aktif = demo?.skenario
+  return (
+    <Kotak c={c} judul="Skenario uji (simulasi live)">
+      <div role="group" aria-label="Pilih skenario" style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+        {SKENARIO.map((s) => (
+          <button key={s.id} onClick={() => pilih(s.id)} aria-pressed={aktif === s.id} disabled={sibuk} title={s.uji}
+            style={{ fontSize: 11, padding: '3px 7px', borderRadius: 5, cursor: 'pointer', border: `1px solid ${c.wall}`,
+              background: aktif === s.id ? c.text : 'transparent', color: aktif === s.id ? c.bg : c.text }}>
+            {s.id === 'normal' ? 'Normal' : s.id.toUpperCase()}
+          </button>
+        ))}
+      </div>
+      <div role="group" aria-label="Kecepatan simulasi" style={{ display: 'flex', gap: 4, marginTop: 6, alignItems: 'center' }}>
+        <span>Kecepatan:</span>
+        {KECEPATAN.map((k) => (
+          <button key={k} onClick={() => kecepatan(k)} aria-pressed={demo?.kecepatan === k}
+            style={{ fontSize: 11, padding: '2px 6px', borderRadius: 5, cursor: 'pointer', border: `1px solid ${c.wall}`,
+              background: demo?.kecepatan === k ? c.text : 'transparent', color: demo?.kecepatan === k ? c.bg : c.text }}>
+            {k}×
+          </button>
+        ))}
+      </div>
+      <Narasi id={aktif} />
+    </Kotak>
+  )
+}
+
+export function Rekaman({ c, demo }) {
+  return (
+    <Kotak c={c} judul="Mode rekaman (tanpa backend)">
+      Memutar rekaman keluaran simulator live. Untuk demo live: <code>scripts/demo.sh</code>, lalu buka <code>http://localhost:8000/scene/</code>.
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
+        {REKAMAN.map((id) => (
+          <a key={id} href={`?mock=demo-${id}`} aria-current={demo?.skenario === id}
+            style={{ fontSize: 11, padding: '3px 7px', borderRadius: 5, border: `1px solid ${c.wall}`, textDecoration: 'none',
+              background: demo?.skenario === id ? c.text : 'transparent', color: demo?.skenario === id ? c.bg : c.text }}>{id.toUpperCase()}</a>
+        ))}
+      </div>
+      <Narasi id={demo?.skenario} />
+    </Kotak>
+  )
+}
+
+function Lapis({ nama, target, aktif, alasan, c }) {
+  const w = aktif ? WARNA.L0 : WARNA[target] ?? WARNA.mati
+  return (
+    <div style={{ display: 'flex', gap: 6, alignItems: 'baseline', marginBottom: 2 }}>
+      <Chip teks={nama} warna={w} />
+      <span><b>{aktif ? 'AKTIF: paksa alih' : target ?? 'belum ada keputusan'}</b>{alasan ? ` · ${alasan}` : ''}</span>
+    </div>
+  )
+}
+
+export function Status({ c, s }) {
+  const { sensor: n = {}, gerbang: g = {}, lapis = {}, perangkat: p = {}, tangki: tk = {}, demo } = s
+  const L2 = lapis.L2 ?? {}
+  const umur = p.node?.umur_telemetri_s
+  return (
+    <>
+      <Kotak c={c} judul="Gerbang titik buang">
+        <div style={{ fontSize: 14, marginBottom: 4 }}>
+          <Chip teks={g.target === 'alih' ? 'ALIH → karantina' : g.target === 'lepas' ? 'LEPAS → sungai' : '–'}
+            warna={g.l0 ? WARNA.L0 : WARNA[g.target] ?? WARNA.mati} /> <span>sumber: <b>{g.l0 ? 'L0' : g.sumber ?? '–'}</b> · posisi {f(g.posisi * 100, 0)}%</span>
+        </div>
+        <Lapis c={c} nama="L0" aktif={lapis.L0?.aktif} target={lapis.L0?.aktif ? 'alih' : 'lepas'} alasan={lapis.L0?.aktif ? 'heartbeat node/edge hilang atau gerbang putus' : 'heartbeat normal'} />
+        <Lapis c={c} nama="L1" target={lapis.L1?.target} alasan={lapis.L1?.alasan} />
+        <Lapis c={c} nama="L2" target={L2.target} alasan={L2.alasan} />
+        {L2.alarm?.length > 0 && <div style={{ color: WARNA.alih, fontWeight: 600 }}>⚠ {L2.alarm.join('; ')}</div>}
+      </Kotak>
+      <Kotak c={c} judul={`Telemetri node sensor ${umur != null && umur > 3 ? `· TERPUTUS ${f(umur, 0)} s` : ''}`}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: 10 }}>
+          <span>pH</span><b>{f(n.ph, 2)}</b>
+          <span>Konduktivitas</span><b>{f(n.konduktivitas_us_cm, 0)} µS/cm</b>
+          <span>Turbiditas</span><b>{f(n.turbiditas_ntu, 1)} NTU</b>
+          <span>Warna (spektral)</span><b>{f(n.warna_ptco, 0)} Pt-Co</b>
+          <span>COD online (estimasi)</span><b>{f(n.cod_mg_l, 0)} mg/L</b>
+          <span>Suhu · debit</span><b>{f(n.suhu_c, 1)} °C · {f(n.debit_m3_hari, 0)} m³/hari</b>
+        </div>
+        <div style={{ marginTop: 4, opacity: 0.85 }}>
+          Sensor pH (L2): {L2.sensor_ph?.length ? <b style={{ color: WARNA.alih }}>{L2.sensor_ph.join(', ')}</b> : 'sehat'}
+          {L2.t90_ph_s != null && ` · t90 terukur ${f(L2.t90_ph_s, 0)} s`}
+          {L2.anomali && ` · skor anomali ${f(L2.anomali.skor, 3)} (ambang ${f(L2.anomali.ambang, 3)})`}
+        </div>
+        <div style={{ opacity: 0.75 }}>
+          node {p.node?.online ? 'online' : 'offline'} · edge {p.edge?.online && (p.edge.umur_s ?? 0) < 3 ? 'online' : 'offline'}
+          {L2.latensi_ms?.telemetri_p95 != null && ` · latensi L2 p95 ${f(L2.latensi_ms.telemetri_p95, 1)} ms`}
+        </div>
+      </Kotak>
+      <Kotak c={c} judul="Tangki karantina">
+        <div>Isi <b>{f(tk.isi_m3, 1)}</b> / {f(tk.kapasitas_m3, 0)} m³ ({f((s.tangki?.level ?? 0) * 100, 0)}%) {tk.alarm && <Chip teks="ALARM > 80%" warna={WARNA.L0} />}</div>
+        <div>Fase <b>{tk.fase ?? '–'}</b>{tk.fase !== 'menampung' && tk.sisa_fase_s ? ` · sisa ${f(tk.sisa_fase_s / 60, 0)} menit` : ''}</div>
+        {(tk.basa_mmol_l != null || tk.dosis_al_mg_l != null) && (
+          <div>Dosis jar-test: basa {f(tk.basa_mmol_l, 2)} mmol/L · PAC {f(tk.dosis_al_mg_l, 1)} mg Al/L
+            {tk.keputusan && <> · verifikasi <b>{tk.keputusan}</b>{tk.uji_lab ? ' (uji lab)' : ''}</>}</div>
+        )}
+      </Kotak>
+      {demo && (
+        <Kotak c={c} judul="Metrik simulator (nilai sebenarnya, bukan data perangkat)">
+          Air tidak memenuhi baku mutu yang lolos ke sungai: <b>{f(demo.lolos_m3, 2)} m³</b> · luapan tangki {f(demo.luapan_m3, 1)} m³
+        </Kotak>
+      )}
+    </>
+  )
+}
+
+const JENIS = { perintah: 'perintah', gerbang: 'gerbang', tangki: 'tangki', alarm: 'ALARM', l2: 'L2', node: 'node', edge: 'edge', demo: 'demo' }
+function ringkas(e) {
+  const d = e.detail
+  switch (e.jenis) {
+    case 'perintah': return `${d.sumber} → ${d.target}${d.alasan ? `: ${d.alasan}` : ''}`
+    case 'gerbang': return `target ${d.target} (${d.sumber})${d.l0 ? ' · L0 aktif' : ''}`
+    case 'tangki': return `fase ${d.fase}${d.keputusan ? ` · ${d.keputusan}` : ''}`
+    case 'l2': return `${d.keputusan ?? '–'}${d.sensor_ph?.length ? ` · sensor pH: ${d.sensor_ph.join(', ')}` : ''}${d.alarm?.length ? ` · ${d.alarm.join('; ')}` : ''}`
+    case 'node': case 'edge': return d.online ? 'online' : 'OFFLINE'
+    case 'demo': return `skenario ${d.skenario ?? '–'}${d.kecepatan ? ` · ${d.kecepatan}×` : ''}`
+    default: return d.pesan ?? JSON.stringify(d)
+  }
+}
+
+export function Log({ c, log = [] }) {
+  return (
+    <Kotak c={c} judul="Log kejadian skenario ini (backend; t = menit simulasi)" style={{ maxHeight: 190, overflow: 'auto' }}>
+      {log.length === 0 && <span style={{ opacity: 0.75 }}>belum ada</span>}
+      <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        {log.map((e, i) => (
+          <li key={i} style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <span style={{ opacity: 0.7, display: 'inline-block', minWidth: 52 }}>{e.t != null ? `t=${(e.t / 60).toFixed(1)}′` : ''}</span>
+            <b>{JENIS[e.jenis] ?? e.jenis}</b> {ringkas(e)}
+          </li>
+        ))}
+      </ol>
+    </Kotak>
+  )
+}

@@ -40,6 +40,8 @@ def sensor_default(seed=None):
         "turbiditas": SensorOrde1(t90=5, derau_sd=0.5, seed=None if seed is None else seed + 3),
         "warna": SensorSpektral(seed=None if seed is None else seed + 4),
         "cod": SensorCOD(seed=None if seed is None else seed + 5),
+        # konduktivitas (EC25, µS/cm): t90 dan derau = ASUMSI
+        "konduktivitas": SensorOrde1(t90=10, derau_sd=5, seed=None if seed is None else seed + 6),
     }
 
 

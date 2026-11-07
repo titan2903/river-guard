@@ -3,6 +3,13 @@
 
     python -m riverguard_sim.sim_mqtt --skenario s1 --kecepatan 10
     python -m riverguard_sim.sim_mqtt --skenario s11        # tiga lokasi: s11-a, s11-b, s11-c
+    python -m riverguard_sim.sim_mqtt --kontrol --watchdog-edge   # demo: jalan terus, skenario diganti lewat MQTT
+
+Gerbang menggabungkan perintah per sumber (L1, L2, operator): "alih" bila salah satu sumber terakhir meminta
+alih, "lepas" hanya bila semua sumber yang pernah mengirim perintah meminta lepas. L0 mengesampingkan semuanya.
+Mode --kontrol: topic sim/v1/{lokasi}/kontrol {"skenario": "s3", "kecepatan": 30} memulai ulang simulator dengan
+sumber air skenario.DEMO[...]["air"] (jam ts tetap maju, agar log dan L0 tidak mundur). Nama skenario ikut di
+topic kebenaran; node virtual memakainya untuk menerapkan gangguan sensor/jaringan.
 """
 import argparse
 import json
@@ -12,16 +19,43 @@ from .interlock import FailSafeL0
 from .kimia import kurva_titrasi
 from .mqtt_io import kirim, klien, topik
 from .simulator import Konfigurasi, Simulator
-from .skenario import S11, SKENARIO
+from .skenario import DEMO, S11, SKENARIO
 
 
 class Lokasi:
-    def __init__(self, nama, sumber, cfg, l0_batas_s):
-        self.nama, self.tp = nama, topik(nama)
-        self.sim = Simulator(cfg, sumber)
+    def __init__(self, nama, skenario, cfg, l0_batas_s, watchdog_edge=False, t0=None):
+        self.nama, self.tp, self.cfg = nama, topik(nama), cfg
         self.l0 = FailSafeL0(l0_batas_s)
+        self.l0_edge = FailSafeL0(l0_batas_s) if watchdog_edge else None   # watchdog proses edge (L2)
+        self.permintaan = {}           # sumber -> "alih"/"lepas" terakhir
         self.sumber_perintah = "L0"
-        self.l0_sebelumnya = None
+        self.ganti = None              # skenario baru dari topic kontrol (thread paho); dikerjakan di loop utama
+        self.t0 = time.time() if t0 is None else t0   # ts = t0 + waktu simulasi
+        self.skenario, self.sim = skenario, Simulator(cfg, SKENARIO[skenario])
+
+    def ganti_skenario(self, nama):
+        """Mulai ulang simulator dengan air skenario DEMO[nama]; jam ts tetap maju agar log dan L0 tidak mundur."""
+        self.t0 += self.sim.t
+        self.skenario, self.sim = nama, Simulator(self.cfg, SKENARIO[DEMO[nama]["air"]])
+        self.permintaan, self.ganti, self.sumber_perintah = {}, None, "reset"   # posisi awal gerbang = alih (L0)
+
+    def terhubung(self, ya):
+        for l0 in (self.l0, self.l0_edge):
+            if l0:
+                l0.terhubung = ya
+
+    def l0_aktif(self, now):
+        return self.l0.aktif(now) or (self.l0_edge is not None and self.l0_edge.aktif(now))
+
+    def gabung(self, now):
+        """Target gabungan semua sumber; None bila belum ada perintah."""
+        minta = dict(self.permintaan)   # salinan: thread paho bisa menambah sumber saat loop utama membaca
+        if not minta:
+            return None, None
+        alih = [s for s, v in minta.items() if v == "alih"]
+        if alih:
+            return "alih", "+".join(sorted(alih))
+        return ("lepas", "+".join(sorted(minta))) if not self.l0_aktif(now) else (None, None)
 
 
 def main(argv=None):
@@ -32,22 +66,27 @@ def main(argv=None):
     ap.add_argument("--lokasi", default="demo", help="diabaikan untuk s11")
     ap.add_argument("--l0", type=float, default=3.0, help="batas heartbeat L0, detik jam dinding")
     ap.add_argument("--dosing", default="jartest", choices=["jartest", "pid"])
+    ap.add_argument("--kontrol", action="store_true", help="jalan terus; skenario diganti lewat topic kontrol")
+    ap.add_argument("--watchdog-edge", action="store_true", help="L0 juga aktif bila heartbeat proses edge (L2) hilang")
     ap.add_argument("--host", default="localhost")
     ap.add_argument("--port", type=int, default=1883)
     a = ap.parse_args(argv)
 
     cfg = Konfigurasi(gerbang_awal="alih", olah_otomatis=True, metode_dosing=a.dosing)  # default gerbang = alih (L0, §4.4)
-    pasangan = [(k, SKENARIO[k]) for k in S11] if a.skenario == "s11" else [(a.lokasi, SKENARIO[a.skenario])]
-    lok = {n: Lokasi(n, s, cfg, a.l0) for n, s in pasangan}
+    pasangan = [(k, k) for k in S11] if a.skenario == "s11" else [(a.lokasi, a.skenario)]
+    t0 = time.time()
+    lok = {n: Lokasi(n, sk, cfg, a.l0, a.watchdog_edge, t0) for n, sk in pasangan}
+    kecepatan = [a.kecepatan]
 
     def on_connect(c, _u, _f, _rc, _p):
         for L in lok.values():
-            L.l0.terhubung = True
-            c.subscribe([(L.tp["gerbang_perintah"], 1), (L.tp["telemetri"]("+"), 0)])
+            L.terhubung(True)
+            c.subscribe([(L.tp["gerbang_perintah"], 1), (L.tp["telemetri"]("+"), 0), (L.tp["status_edge"]("+"), 0),
+                         (L.tp["kontrol"], 1)])
 
     def on_disconnect(*_):
         for L in lok.values():
-            L.l0.terhubung = False   # gerbang putus dari broker -> L0
+            L.terhubung(False)   # gerbang putus dari broker -> L0
 
     def on_message(_c, _u, msg):
         nama = msg.topic.split("/")[2]
@@ -57,16 +96,34 @@ def main(argv=None):
         if msg.topic.endswith("/telemetri"):
             L.l0.denyut(time.time())
             return
-        p = json.loads(msg.payload)
-        if p.get("target") == "alih" or (p.get("target") == "lepas" and not L.l0.aktif(time.time())):
-            L.sim.perintah_gerbang(p["target"])
-            L.sumber_perintah = p.get("sumber", "?")
+        try:
+            p = json.loads(msg.payload)
+        except ValueError:
+            return   # payload rusak / retained kosong
+        if not isinstance(p, dict):
+            return
+        if "/edge/" in msg.topic:
+            if L.l0_edge is not None and p.get("online"):
+                L.l0_edge.denyut(time.time())
+            return
+        if msg.topic == L.tp["kontrol"]:
+            if a.kontrol and p.get("skenario") in DEMO:
+                L.ganti = p["skenario"]          # dikerjakan di loop utama (bukan di thread paho)
+            # rentang sama dengan backend /api/demo; topic MQTT tetap divalidasi sendiri (batas kepercayaan simulator)
+            if a.kontrol and isinstance(p.get("kecepatan"), (int, float)) and 0.1 <= p["kecepatan"] <= 120:
+                kecepatan[0] = float(p["kecepatan"])
+            return
+        if p.get("target") in ("alih", "lepas"):
+            L.permintaan[str(p.get("sumber", "?"))] = p["target"]
+            target, sumber = L.gabung(time.time())
+            if target:
+                L.sim.perintah_gerbang(target)
+                L.sumber_perintah = sumber
 
     c = klien(f"sim-{a.skenario}-{a.lokasi}", a.host, a.port, on_connect=on_connect)
     c.on_message, c.on_disconnect = on_message, on_disconnect
     c.loop_start()
 
-    t0 = time.time()  # ts = jam simulasi: t0 + t_sim
     if a.skenario == "s11":
         for n, (sampel, air) in S11.items():
             kirim(c, lok[n].tp["jartest_hasil"], {"skema": "jartest-hasil/1", "ts": t0, "sampel": sampel,
@@ -74,17 +131,25 @@ def main(argv=None):
                                                    "catatan": "jar-test virtual: titrasi asam kuat, tanpa galat sampel"},
                   qos=1, retain=True)
     try:
-        while max(L.sim.t for L in lok.values()) < a.durasi:
+        while a.kontrol or max(L.sim.t for L in lok.values()) < a.durasi:
             now = time.time()
             for L in lok.values():
+                if L.ganti:
+                    L.ganti_skenario(L.ganti)
                 sim = L.sim
-                l0 = L.l0.aktif(now)
+                l0 = L.l0_aktif(now)
                 if l0:
                     sim.perintah_gerbang("alih")
                     L.sumber_perintah = "L0"
+                elif L.sumber_perintah == "L0":       # L0 pulih: kembali ke gabungan perintah terakhir
+                    target, sumber = L.gabung(now)
+                    if target:
+                        sim.perintah_gerbang(target)
+                        L.sumber_perintah = sumber
                 sim.langkah()
-                ts = round(t0 + sim.t, 3)
-                kirim(c, L.tp["kebenaran"], {"ts": ts, **sim.kebenaran()})
+                ts = round(L.t0 + sim.t, 3)
+                kirim(c, L.tp["kebenaran"], {"ts": ts, "skenario": L.skenario, "kecepatan": kecepatan[0],
+                                             **sim.kebenaran()})
                 kirim(c, L.tp["gerbang_status"], {"skema": "gerbang-status/1", "ts": ts, "posisi": round(sim.posisi, 3),
                                                    "target": "alih" if sim.target >= 0.5 else "lepas",
                                                    "sumber": L.sumber_perintah, "l0": l0}, retain=True)
@@ -95,7 +160,7 @@ def main(argv=None):
                                                   "keputusan": o["keputusan"], "dosis_al_mg_l": o["dosis_al_mg_l"],
                                                   "basa_mmol_l": o["basa_mmol_l"] and round(o["basa_mmol_l"], 2),
                                                   "uji_lab": o["uji_lab"]}, retain=True)
-            time.sleep(cfg.dt / a.kecepatan)
+            time.sleep(cfg.dt / kecepatan[0])
     finally:
         print(json.dumps({n: {"t": round(L.sim.t, 1), **L.sim.total} for n, L in lok.items()}))
         c.loop_stop()

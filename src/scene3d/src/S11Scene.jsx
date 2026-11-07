@@ -21,10 +21,10 @@ function Wadah({ x, a }) {
           <meshStandardMaterial color="#ffffff" transparent opacity={a.busa} roughness={1} />
         </mesh>
       )}
-      <LateHtml position={[0, 3.3, 0]} center distanceFactor={9}>
+      <LateHtml position={[0, 3.3, 0]} center distanceFactor={9} zIndexRange={[5, 0]}>
         <div style={{ background: '#000c', color: '#fff', padding: '6px 8px', borderRadius: 6, fontSize: 12, width: 190, lineHeight: 1.4 }}>
           <b>{a.id} · {a.nama}</b><br />
-          pH {a.sensor.ph.toFixed(1)} · {a.sensor.turbiditas_ntu} NTU · {a.sensor.warna_ptco} Pt-Co{a.busa > 0.2 ? ' · busa' : ''}<br />
+          pH {a.sensor.ph.toFixed(1)} · {a.sensor.turbiditas_ntu} NTU · {a.sensor.warna_ptco} Pt-Co<br />
           <span style={{ background: KEPUTUSAN[a.keputusan], padding: '0 6px', borderRadius: 4, fontWeight: 600 }}>{a.keputusan.toUpperCase()}</span>{' '}
           <span style={{ opacity: 0.85 }}>{a.alasan}</span>
         </div>
@@ -51,7 +51,7 @@ export function TitrasiPanel({ state, theme: c }) {
   const sx = (v) => P + (v / 5) * (W - P - 10)
   const sy = (ph) => H - P + 8 - ((ph - 2) / 6) * (H - P - 10)
   return (
-    <figure style={{ position: 'fixed', left: 8, bottom: 8, margin: 0, padding: 8, borderRadius: 8, background: c.bg, border: `1px solid ${c.wall}`, color: c.text, fontSize: 11 }}>
+    <figure style={{ position: 'fixed', zIndex: 10, left: 8, bottom: 8, margin: 0, padding: 8, borderRadius: 8, background: c.bg, border: `1px solid ${c.wall}`, color: c.text, fontSize: 11 }}>
       <figcaption style={{ fontWeight: 600, marginBottom: 2 }}>Kurva titrasi (jar-test virtual)</figcaption>
       <svg width={W} height={H + 14} role="img" aria-label="Kurva titrasi: pH air A turun paling lambat saat ditambah asam">
         {[2, 4, 6, 8].map((ph) => (

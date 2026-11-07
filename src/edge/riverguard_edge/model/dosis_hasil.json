@@ -1,0 +1,178 @@
+{
+ "galat_dosis": {
+  "latih/linear_sensor": {
+   "mape_%": 18.5,
+   "p90_ape_%": 60.0
+  },
+  "latih/gbr_sensor": {
+   "mape_%": 18.0,
+   "p90_ape_%": 59.9
+  },
+  "latih/gbr_parsial": {
+   "mape_%": 15.9,
+   "p90_ape_%": 50.8
+  },
+  "luar/linear_sensor": {
+   "mape_%": 37.7,
+   "p90_ape_%": 51.3
+  },
+  "luar/gbr_sensor": {
+   "mape_%": 46.5,
+   "p90_ape_%": 82.3
+  },
+  "luar/gbr_parsial": {
+   "mape_%": 38.8,
+   "p90_ape_%": 59.8
+  }
+ },
+ "tangki": {
+  "S1 (asam kuat)": {
+   "jar-test penuh + umpan balik": {
+    "tercapai": "20/20",
+    "menit_median": 50.5,
+    "kimia_mmol_l": 11.8,
+    "ph_maks_median": 7.43,
+    "langkah_titrasi_median": 56
+   },
+   "PID": {
+    "tercapai": "20/20",
+    "menit_median": 29.2,
+    "kimia_mmol_l": 13.3,
+    "ph_maks_median": 9.53,
+    "langkah_titrasi_median": 0
+   },
+   "FF linear (pH, konduktivitas) + PID": {
+    "tercapai": "20/20",
+    "menit_median": 58.5,
+    "kimia_mmol_l": 57.0,
+    "ph_maks_median": 12.29,
+    "langkah_titrasi_median": 0
+   },
+   "FF ML sensor + PID (ML-only)": {
+    "tercapai": "20/20",
+    "menit_median": 60.9,
+    "kimia_mmol_l": 58.9,
+    "ph_maks_median": 12.33,
+    "langkah_titrasi_median": 0
+   },
+   "FF ML + titrasi parsial 3 langkah + umpan balik": {
+    "tercapai": "20/20",
+    "menit_median": 66.6,
+    "kimia_mmol_l": 50.8,
+    "ph_maks_median": 12.24,
+    "langkah_titrasi_median": 92
+   }
+  },
+  "S2 (asam lemah ber-penyangga)": {
+   "jar-test penuh + umpan balik": {
+    "tercapai": "20/20",
+    "menit_median": 60.8,
+    "kimia_mmol_l": 73.3,
+    "ph_maks_median": 7.45,
+    "langkah_titrasi_median": 327
+   },
+   "PID": {
+    "tercapai": "20/20",
+    "menit_median": 234.3,
+    "kimia_mmol_l": 69.4,
+    "ph_maks_median": 7.32,
+    "langkah_titrasi_median": 0
+   },
+   "FF linear (pH, konduktivitas) + PID": {
+    "tercapai": "20/20",
+    "menit_median": 224.0,
+    "kimia_mmol_l": 69.4,
+    "ph_maks_median": 7.32,
+    "langkah_titrasi_median": 0
+   },
+   "FF ML sensor + PID (ML-only)": {
+    "tercapai": "20/20",
+    "menit_median": 225.2,
+    "kimia_mmol_l": 69.4,
+    "ph_maks_median": 7.32,
+    "langkah_titrasi_median": 0
+   },
+   "FF ML + titrasi parsial 3 langkah + umpan balik": {
+    "tercapai": "20/20",
+    "menit_median": 69.0,
+    "kimia_mmol_l": 73.5,
+    "ph_maks_median": 7.46,
+    "langkah_titrasi_median": 184
+   }
+  },
+  "batch acak, dalam rentang latih": {
+   "jar-test penuh + umpan balik": {
+    "tercapai": "30/30",
+    "menit_median": 34.8,
+    "kimia_mmol_l": 21.5,
+    "ph_maks_median": 7.47,
+    "langkah_titrasi_median": 91
+   },
+   "PID": {
+    "tercapai": "30/30",
+    "menit_median": 90.6,
+    "kimia_mmol_l": 20.4,
+    "ph_maks_median": 7.34,
+    "langkah_titrasi_median": 0
+   },
+   "FF linear (pH, konduktivitas) + PID": {
+    "tercapai": "30/30",
+    "menit_median": 45.7,
+    "kimia_mmol_l": 23.5,
+    "ph_maks_median": 7.35,
+    "langkah_titrasi_median": 0
+   },
+   "FF ML sensor + PID (ML-only)": {
+    "tercapai": "30/30",
+    "menit_median": 44.7,
+    "kimia_mmol_l": 23.3,
+    "ph_maks_median": 7.35,
+    "langkah_titrasi_median": 0
+   },
+   "FF ML + titrasi parsial 3 langkah + umpan balik": {
+    "tercapai": "30/30",
+    "menit_median": 38.9,
+    "kimia_mmol_l": 22.9,
+    "ph_maks_median": 7.48,
+    "langkah_titrasi_median": 18
+   }
+  },
+  "batch acak, di luar rentang latih": {
+   "jar-test penuh + umpan balik": {
+    "tercapai": "30/30",
+    "menit_median": 48.2,
+    "kimia_mmol_l": 49.8,
+    "ph_maks_median": 7.46,
+    "langkah_titrasi_median": 220
+   },
+   "PID": {
+    "tercapai": "26/30",
+    "menit_median": 202.3,
+    "kimia_mmol_l": 46.0,
+    "ph_maks_median": 7.32,
+    "langkah_titrasi_median": 0
+   },
+   "FF linear (pH, konduktivitas) + PID": {
+    "tercapai": "29/30",
+    "menit_median": 158.2,
+    "kimia_mmol_l": 46.2,
+    "ph_maks_median": 7.32,
+    "langkah_titrasi_median": 0
+   },
+   "FF ML sensor + PID (ML-only)": {
+    "tercapai": "27/30",
+    "menit_median": 185.8,
+    "kimia_mmol_l": 46.1,
+    "ph_maks_median": 7.32,
+    "langkah_titrasi_median": 0
+   },
+   "FF ML + titrasi parsial 3 langkah + umpan balik": {
+    "tercapai": "30/30",
+    "menit_median": 55.0,
+    "kimia_mmol_l": 49.5,
+    "ph_maks_median": 7.46,
+    "langkah_titrasi_median": 100
+   }
+  }
+ }
+}

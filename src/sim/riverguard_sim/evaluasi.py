@@ -5,6 +5,7 @@
     python -m riverguard_sim.evaluasi s10         # fouling sensor pH
     python -m riverguard_sim.evaluasi rq1         # RQ1: salah lepas / salah tahan / uji lab vs k
     python -m riverguard_sim.evaluasi tangki      # RQ2: kebutuhan tangki vs debit
+    python -m riverguard_sim.evaluasi sensitivitas  # volume lolos vs L dan t_sensor (fouling)
 """
 import statistics as st
 import sys
@@ -179,5 +180,27 @@ def tangki(debit_list=(50, 100, 500, 1200, 3000), durasi_menit=(10, 30, 60, 240)
     return baris
 
 
+# --- Sensitivitas proteksi: volume lolos vs L dan t_sensor (§6.2 baris Proteksi, metrik utama) -------------
+def sensitivitas(L_list=(10.0, 20.0, 31.0, 45.0), fouling=(1.0, 2.0, 5.0, 10.0), n=N):
+    """Volume air tidak memenuhi baku mutu yang lolos ke sungai per kejadian (median dan maks dari n seed), untuk
+    lonjakan asam kuat pH 2 (S1) dan lonjakan ringan pH 5,5 (dekat ambang L1 6,3). t90 desain pH = 15 s; L = 31 m
+    adalah contoh L_min §4.2. Hanya proteksi (tanpa siklus olah)."""
+    from .kimia import air_dengan_ph
+    from .simulator import Konfigurasi, jalankan
+    from .skenario import AIR_NORMAL, DASAR, LAMA, MULAI, UMUM
+    ringan = air_dengan_ph(5.5, DASAR, **UMUM)
+    baris = []
+    for nama, air in (("S1 pH 2", AIR_S1), ("lonjakan pH 5,5", ringan)):
+        for L in L_list:
+            r = {}
+            for f in fouling:
+                sumber = lambda t: air if MULAI <= t < MULAI + LAMA else AIR_NORMAL
+                v = [jalankan(Konfigurasi(L=L, seed=s), sumber, MULAI + LAMA + 300, kendali_l1(s, f)).total["sungai_tidak_memenuhi_m3"]
+                     for s in range(n)]
+                r[f"t90 × {f:g}"] = f"{st.median(v):.2f} (maks {max(v):.2f})"
+            baris.append((nama, f"L = {L:g} m", r))
+    return baris
+
+
 if __name__ == "__main__":
-    cetak({"dosing": dosing, "s7": s7, "s10": s10, "rq1": rq1, "tangki": tangki}[sys.argv[1]]())
+    cetak({"dosing": dosing, "s7": s7, "s10": s10, "rq1": rq1, "tangki": tangki, "sensitivitas": sensitivitas}[sys.argv[1]]())

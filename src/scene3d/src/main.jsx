@@ -1,43 +1,83 @@
-import { Suspense } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import Scene from './Scene.jsx'
 import S11Scene, { TitrasiPanel } from './S11Scene.jsx'
-import { useSimState } from './useSimState.js'
+import { API, LOKASI, useSimState } from './useSimState.js'
 import { useTheme } from './theme.js'
+import Citra from './Citra.jsx'
+import KameraVirtual from './Kamera.jsx'
+import { Kendali, Log, Rekaman, Status } from './Panel.jsx'
 
-const S11 = new URLSearchParams(location.search).get('demo') === 's11'
-const VIEW = S11 ? { cam: [0, 6, 10], target: [0, 1, 0] } : { cam: [0, 28, 34], target: [0, 0, 4] }
+const P = new URLSearchParams(location.search)
+const S11 = P.get('demo') === 's11'
+const VIEW = S11 ? { cam: [0, 6, 10], target: [0, 1, 0] } : { cam: [3, 30, 38], target: [5, 0, 3] }
+
+// FPS rata-rata per detik (metrik visualisasi §6.2: ≥ 30 FPS pada laptop uji)
+function HitungFps({ lapor }) {
+  const n = useRef(0), t0 = useRef(performance.now())
+  useFrame(() => {
+    n.current++
+    const dt = performance.now() - t0.current
+    if (dt >= 1000) { lapor(Math.round((n.current * 1000) / dt)); n.current = 0; t0.current = performance.now() }
+  })
+  return null
+}
+
+const kirim = (path, body) => fetch(`${API}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
 function App() {
-  const { state, source } = useSimState()
+  const { state, putus, live, source } = useSimState()
   const { theme, mode, next } = useTheme()
+  const [panel, setPanel] = useState(true)
+  const [fps, setFps] = useState(null)
+  const [sibuk, setSibuk] = useState(false)
+  useEffect(() => { window.__fps = fps }, [fps])   // dibaca skrip pengukur FPS (scripts/ukur-fps.py)
+  const c = { ...theme, panel: `${theme.bg}e8` }
+  const pilih = (skenario) => { setSibuk(true); kirim(`/api/demo/${LOKASI}`, { skenario }).finally(() => setTimeout(() => setSibuk(false), 800)) }
+  const kecepatan = (k) => kirim(`/api/demo/${LOKASI}`, { kecepatan: k })
+  const tombol = { padding: '6px 12px', fontSize: 13, cursor: 'pointer', borderRadius: 6, border: `1px solid ${theme.wall}`, background: theme.bg, color: theme.text }
   return (
     <>
       <Canvas camera={{ position: VIEW.cam, fov: 45 }} shadows>
         <color attach="background" args={[theme.bg]} />
         <ambientLight intensity={theme.light} />
         <directionalLight position={[20, 30, 10]} intensity={1.2} castShadow shadow-bias={-0.0005} shadow-mapSize={[2048, 2048]} />
-        <Suspense fallback={null}>{state && (S11 ? <S11Scene state={state} theme={theme} /> : <Scene state={state} theme={theme} />)}</Suspense>
+        <Suspense fallback={null}>{state && (S11 ? state.s11 && <S11Scene state={state} theme={theme} /> : <Scene state={state} theme={theme} />)}</Suspense>
         <OrbitControls target={VIEW.target} />
+        <HitungFps lapor={setFps} />
       </Canvas>
-      <div style={{ position: 'fixed', top: 8, left: 8, color: theme.text, fontSize: 13 }}>
-        RIVER-GUARD · sumber: {source} · t = {state?.t ?? '-'} s ·{' '}
-        <a href="?" style={{ color: theme.text, fontWeight: S11 ? 400 : 700 }}>Tata letak (S1)</a> ·{' '}
-        <a href="?demo=s11" style={{ color: theme.text, fontWeight: S11 ? 700 : 400 }}>Tiga air (S11)</a>
-      </div>
+
+      <header style={{ position: 'fixed', zIndex: 10, top: 8, left: 8, right: 8, display: 'flex', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none' }}>
+        <b style={{ fontSize: 15 }}>RIVER-GUARD</b>
+        <span>purwarupa virtual · {source}{putus ? ' · TERPUTUS, menyambung ulang…' : ''} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'} · {fps ?? '–'} FPS</span>
+        <span style={{ flex: 1 }} />
+        <span style={{ pointerEvents: 'auto', display: 'flex', gap: 6 }}>
+          <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} style={{ ...tombol, textDecoration: 'none', fontWeight: S11 ? 400 : 700 }}>Tata letak</a>
+          <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} style={{ ...tombol, textDecoration: 'none', fontWeight: S11 ? 700 : 400 }}>Tiga air (S11)</a>
+          <button onClick={() => setPanel(!panel)} aria-pressed={panel} style={tombol}>Panel</button>
+          <button onClick={next} aria-label={`Tema: ${mode}. Klik untuk ganti`} style={tombol}>Tema: {mode}</button>
+        </span>
+      </header>
+
+      {panel && !S11 && state && (
+        <>
+          <aside style={{ position: 'fixed', zIndex: 10, top: 48, left: 8, width: 330, maxHeight: 'calc(100vh - 56px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {live ? <Kendali c={c} demo={state.demo} pilih={pilih} kecepatan={kecepatan} sibuk={sibuk} />
+              : <Rekaman c={c} demo={state.demo} />}
+            <Log c={c} log={state.log} />
+          </aside>
+          <aside style={{ position: 'fixed', zIndex: 10, top: 48, right: 8, width: 330, maxHeight: 'calc(100vh - 56px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <Status c={c} s={state} />
+            <KameraVirtual state={state} api={live ? API : null} lokasi={LOKASI} theme={c} hasil={state.lapis?.L2?.kamera} />
+          </aside>
+        </>
+      )}
       {S11 && state?.s11 && <TitrasiPanel state={state} theme={theme} />}
-      <button
-        onClick={next}
-        aria-label={`Tema: ${mode}. Klik untuk ganti`}
-        style={{ position: 'fixed', top: 8, right: 8, padding: '6px 12px', fontSize: 13, cursor: 'pointer', borderRadius: 6,
-          border: `1px solid ${theme.wall}`, background: theme.bg, color: theme.text }}
-      >
-        Tema: {mode}
-      </button>
     </>
   )
 }
 
-createRoot(document.getElementById('root')).render(<App />)
+const CITRA = P.has('citra') // generator citra CV, lihat scripts/render-citra.mjs
+createRoot(document.getElementById('root')).render(CITRA ? <Citra /> : <App />)

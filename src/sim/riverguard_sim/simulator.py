@@ -11,8 +11,9 @@ sebelum fase kuras, batch dibatalkan dan diulang setelah aliran kembali normal (
 """
 from dataclasses import dataclass
 
-from .kimia import Air, campur, ph
+from .kimia import Air, campur, konduktivitas_us_cm, ph
 from .spektral import ptco_acuan
+from .tampilan import ALBEDO_DASAR, srgb
 from .verifikasi import KriteriaLepas, nilai_kelas
 
 AMBANG_ALARM = 0.8   # isi tangki > 80% -> alarm operator + permintaan pengurangan debit (§4.3)
@@ -185,8 +186,11 @@ class Simulator:
             "t": round(self.t, 3),
             "titik_ukur": {"ph": ph_, "suhu": air.suhu, "debit_m3_hari": self.cfg.debit_m3_hari,
                            "turbiditas_ntu": air.turbiditas_ntu, "warna_ptco": ptco_acuan(air.zat_warna),
+                           "konduktivitas_us_cm": konduktivitas_us_cm(air), "busa": air.busa,
                            "zat_warna": air.zat_warna, "cod_mg_l": air.cod_mg_l, "tss_mg_l": air.tss_mg_l},
-            "tampilan": {"saluran": air.tampak, "tangki": self.tangki_air.tampak if self.tangki_air else None},
+            # warna tampak dari spektrum zat warna (tampilan.py); busa = tutupan permukaan. Hanya untuk scene 3D.
+            "tampilan": {"saluran": srgb(air.zat_warna, albedo=ALBEDO_DASAR), "busa": air.busa,
+                         "tangki": srgb(self.tangki_air.zat_warna, albedo=ALBEDO_DASAR) if self.tangki_air else None},
             "gerbang": {"posisi": self.posisi, "target": self.target},
             "tangki": {"isi_m3": self.tangki_m3, "kapasitas_m3": self.cfg.kapasitas_tangki_m3,
                        "ph": ph(self.tangki_air) if self.tangki_air else None},

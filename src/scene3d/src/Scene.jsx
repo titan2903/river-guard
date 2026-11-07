@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Matrix4 } from 'three'
 import { useFrame } from '@react-three/fiber'
 import { Html, useGLTF } from '@react-three/drei'
 
 // Satuan scene: 1 unit = 1 m. Tata letak mengikuti diagram-tata-letak.mmd; ukuran = contoh di proposal §4.2–4.3.
 const L = 31            // panjang saluran titik ukur -> gerbang (contoh L_min §4.2)
-const X_SENSOR = -L / 2 + 2
+export const X_SENSOR = -L / 2 + 2
 const X_GATE = L / 2
 const TANK = { r: 3, h: 5.3, pos: [X_GATE, -0.3, 12] } // ±150 m³ (contoh V_tunggu §4.3)
 export const BASE = -0.3       // dasar saluran = tanah; titik asal model .glb ada di dasarnya
@@ -25,9 +26,12 @@ export function Model({ name, ...props }) {
 }
 ['gerbang', 'tangki', 'titik-ukur', 'pompa'].forEach((n) => useGLTF.preload(url(n)))
 
+// Kamera virtual dan generator citra merender Scene tanpa label HTML (label bukan bagian dunia 3D).
+export const LabelCtx = createContext(true)
 export function Label({ position, children }) {
+  if (!useContext(LabelCtx)) return null
   return (
-    <LateHtml position={position} center distanceFactor={30}>
+    <LateHtml position={position} center distanceFactor={30} zIndexRange={[5, 0]}>
       <div style={{ background: '#000a', color: '#fff', padding: '2px 6px', borderRadius: 4, fontSize: 12, whiteSpace: 'nowrap' }}>{children}</div>
     </LateHtml>
   )
@@ -48,6 +52,35 @@ function Channel({ from, to, z = 0, color, wall }) {
       <mesh receiveShadow><boxGeometry args={[len, 0.6, 1.6]} /><meshStandardMaterial color={wall} /></mesh>
       <mesh position={[0, 0.31, 0]}><boxGeometry args={[len, 0.02, 1.2]} /><meshStandardMaterial color={color} transparent opacity={0.85} /></mesh>
     </group>
+  )
+}
+
+// Busa = representasi state (§4.9). Permukaan air di depan kamera S dibagi sel 0,1 m; round(busa × N) sel
+// (dipilih acak dengan seed) diberi gumpalan putih, jadi fraksi sel berbusa = label busa (selisih ≤ 1/N).
+export const ROI = { x0: X_SENSOR + 0.5, x1: X_SENSOR + 10.5, z0: -0.6, z1: 0.6, sel: 0.1 }  // seluruh air yang terlihat kamera S
+const NX = Math.round((ROI.x1 - ROI.x0) / ROI.sel), NZ = Math.round((ROI.z1 - ROI.z0) / ROI.sel)
+function acak(seed) { // mulberry32
+  return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32 }
+}
+function Foam({ busa, seed = 1 }) {
+  const ref = useRef()
+  const n = Math.round(busa * NX * NZ)
+  useLayoutEffect(() => {
+    if (!n) return
+    const r = acak(seed), m = new Matrix4()
+    const sel = [...Array(NX * NZ).keys()]
+    for (let i = sel.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [sel[i], sel[j]] = [sel[j], sel[i]] }
+    sel.slice(0, n).forEach((c, i) => {
+      const x = ROI.x0 + (c % NX + 0.5) * ROI.sel, z = ROI.z0 + (Math.floor(c / NX) + 0.5) * ROI.sel
+      const s = 0.8 + 0.5 * r()
+      ref.current.setMatrixAt(i, m.makeScale(s, 0.4, s).setPosition(x + (r() - 0.5) * 0.03, 0.33, z + (r() - 0.5) * 0.03))
+    })
+    ref.current.instanceMatrix.needsUpdate = true
+  }, [n, seed])
+  return n > 0 && (
+    <instancedMesh key={n} ref={ref} args={[null, null, n]}>
+      <sphereGeometry args={[0.065, 10, 6]} /><meshStandardMaterial color="#f4f4f0" roughness={0.9} />
+    </instancedMesh>
   )
 }
 
@@ -110,9 +143,10 @@ export default function Scene({ state: s, theme: c }) {
       <mesh position={[-L / 2 - 3, 1, 0]}><boxGeometry args={[4, 2.6, 4]} /><meshStandardMaterial color={c.building} /></mesh>
       <Label position={[-L / 2 - 3, 3, 0]}>IPAL pabrik</Label>
       <Channel from={-L / 2 - 1} to={X_GATE - 0.9} color={s.saluran.warna} wall={c.wall} />
+      <Foam busa={s.saluran.busa} seed={s.saluran.seed} />
       <Model name="titik-ukur" position={[X_SENSOR, BASE, -1.1]} />
       <Label position={[X_SENSOR, 3, -1.1]}>
-        S · pH {s.sensor.ph.toFixed(1)} · {s.sensor.turbiditas_ntu} NTU · {s.sensor.warna_ptco} Pt-Co{s.saluran.busa > 0.2 ? ' · busa' : ''}
+        S · pH {s.sensor.ph.toFixed(1)} · {s.sensor.turbiditas_ntu} NTU · {s.sensor.warna_ptco} Pt-Co
       </Label>
 
       <Gate posisi={s.gerbang.posisi} />

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({ plugins: [react()] })
+// base relatif: build bisa disajikan backend di /scene/ maupun dari folder lain
+export default defineConfig({ plugins: [react()], base: './' })

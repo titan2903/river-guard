@@ -47,6 +47,6 @@ def test_galat_estimasi_ptco_sensor_terukur(zw):
 
 
 def test_skala_skenario():
-    assert 60 < ptco_acuan(AIR_NORMAL.zat_warna) < 100      # air normal ≈ 80 Pt-Co (< 160 ambang L1)
+    assert 60 < ptco_acuan(AIR_NORMAL.zat_warna) < 100      # air normal ≈ 70 Pt-Co (< 160 ambang L1)
     assert ptco_acuan(S11["s11-c"][1].zat_warna) > 200       # S11-C di atas baku mutu
     assert ptco_acuan(S11["s11-b"][1].zat_warna) < 10

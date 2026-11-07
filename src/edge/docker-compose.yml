@@ -1,0 +1,12 @@
+# Edge L2 dengan batas sumber daya eksplisit (proposal §4.6: mis. --cpus=1 --memory=1g).
+#   docker compose up -d --build                      # node L2 untuk lokasi demo
+#   docker compose run --rm --entrypoint python edge -m riverguard_edge.bench   # latensi p50/p95 di container
+services:
+  edge:
+    build: .
+    network_mode: host            # broker di localhost:1883 (src/sim/docker-compose.yml)
+    # hanya lokasi demo: model anomali dilatih pada air normal pabrik (asumsi), bukan air pembanding S11
+    command: ["--lokasi", "demo"]
+    cpus: 1.0
+    mem_limit: 1g
+    restart: unless-stopped

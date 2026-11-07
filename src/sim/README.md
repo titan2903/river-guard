@@ -11,7 +11,11 @@ docker compose up -d                                   # Mosquitto 2.0.22 di loc
 .venv/bin/python -m riverguard_sim.node_mqtt --lokasi demo,s11-a,s11-b,s11-c &  # node sensor virtual + L1
 .venv/bin/python -m riverguard_sim.sim_mqtt --skenario s1 --lokasi demo --kecepatan 10 &
 .venv/bin/python -m riverguard_sim.sim_mqtt --skenario s11 --kecepatan 10 &
-# lalu backend (src/backend) dan scene 3D (src/scene3d)
+# lalu backend (src/backend) dan scene 3D (src/scene3d); seluruh demo sekaligus: scripts/demo.sh
+
+# mode demo: jalan terus, skenario diganti lewat topic sim/v1/{lokasi}/kontrol (scene 3D / POST /api/demo);
+# --watchdog-edge: L0 juga aktif bila heartbeat edge L2 hilang
+.venv/bin/python -m riverguard_sim.sim_mqtt --kontrol --watchdog-edge --lokasi demo --skenario normal --kecepatan 20
 ```
 
 Mode offline (tanpa MQTT, untuk evaluasi cepat):
@@ -27,9 +31,9 @@ print(sim.total)   # sungai_m3, sungai_tidak_memenuhi_m3, tangki_m3, luapan_m3
 
 | Modul | Isi | Asumsi utama |
 | :-- | :-- | :-- |
-| `kimia.py` | pH dari kesetimbangan muatan; asam/basa kuat + penyangga poliprotik (fosfat, karbonat, asetat); pencampuran kekal | 25 °C, aktivitas = konsentrasi, tanpa pertukaran CO₂ |
+| `kimia.py` | pH dari kesetimbangan muatan; asam/basa kuat + penyangga poliprotik (fosfat, karbonat, asetat); pencampuran kekal; ion Na⁺/Cl⁻ dicatat (garam hasil netralisasi); konduktivitas EC25 = Σ Λ⁰·c (Kohlrausch) | 25 °C, aktivitas = konsentrasi, tanpa pertukaran CO₂; konduktivitas tanpa koreksi kekuatan ion (terlalu tinggi pada larutan pekat); garam latar 10 mmol/L (asumsi) |
 | `simulator.py` | Saluran plug-flow (sel 1 m, dt = dx/v), gerbang dengan waktu aktuasi, tangki karantina tercampur sempurna, luapan saat penuh, volume tidak memenuhi baku mutu yang lolos ke sungai | L = 31 m, v = 0,8 m/s, t_aktuasi = 20 s, debit 1.200 m³/hari, tangki 150 m³ (contoh proposal §4.2–4.3) |
-| `sensor.py` | Respons orde-1 (t90), derau, drift, fouling (pengali t90), nilai macet; sensor COD *online* ±10% [R19] + bias warna + kalibrasi terhadap lab | pH t90 = 15 s (contoh §4.2); ±10% dibaca sebagai ±2σ; bias warna 0,02 mg/L per Pt-Co (asumsi) |
+| `sensor.py` | Respons orde-1 (t90), derau, drift, fouling (pengali t90), nilai macet; sensor konduktivitas; sensor COD *online* ±10% [R19] + bias warna + kalibrasi terhadap lab | pH t90 = 15 s (contoh §4.2); konduktivitas t90 = 10 s, derau 5 µS/cm (asumsi); ±10% dibaca sebagai ±2σ; bias warna 0,02 mg/L per Pt-Co (asumsi) |
 | `interlock.py` | L1: ambang tetap pH 6,3–8,7, suhu 38 °C, turbiditas 50 NTU, warna 160 Pt-Co; konfirmasi 3 s; kembali `lepas` setelah normal 60 s. L0: heartbeat > 3 s atau gerbang putus -> `alih` | Ambang turbiditas = asumsi (belum dikalibrasi ke TSS); warna 160 = 0,8 × 200 Pt-Co; tahan 60 s > waktu tempuh 36 s |
 | `spektral.py` | Absorbansi campuran zat warna (Beer–Lambert, ε dari [R22]); sensor 8 kanal F1–F8 (pusat/FWHM AS7341 [R21]); Pt-Co acuan pada 455 nm (single wavelength, SNI 6989.80:2011); estimasi Pt-Co sensor dari F2/F3 | Bentuk respons kanal Gaussian dan sumber cahaya rata (datasheet hanya memberi kurva sebagai gambar); **skala absorbansi per unit Pt-Co = asumsi** dari kepekaan Hach 8025 dengan anggapan sel 2,54 cm |
 | `koagulasi.py` | Turbiditas sisa vs dosis PAC dan pH (interpolasi data R5 Fig. 1), penurunan alkalinitas oleh PAC (R4 Fig. 4) | Data air kaolin, bukan limbah tekstil; zat warna tersisih 30% × efisiensi, COD partikulat 40% (asumsi) |
@@ -37,8 +41,10 @@ print(sim.total)   # sungai_m3, sungai_tidak_memenuhi_m3, tangki_m3, luapan_m3
 | `dosing.py` | Netralisasi tangki: jar-test (titrasi sub-sampel) + feedforward 90% + umpan balik (titrasi ulang), dan baseline PID pada pH terukur | Pompa maks 2 mmol/L/menit, pencampuran + sensor τ = 120 s, galat sampel 5% (satu faktor konsentrasi); PID disetel grid search pada S1 |
 | `olah.py` | Satu siklus olah batch: netralisasi → jar-test PAC pada sub-sampel (dosis terendah yang memenuhi target [R6]) → koagulasi (aduk 15,3 menit [R4], endap 10 menit [R5]) → sensor → verifikasi | Derau turbidimeter jar-test 5% |
 | `simulator.py` (siklus) | Fase tangki menampung → netralisasi → koagulasi → endap → verifikasi → kuras (sungai/IPAL); batch dibatalkan bila air baru masuk; alarm > 80%; metrik salah lepas, kembali ke IPAL, bahan kimia | Pompa kuras 100 m³/jam; olah dimulai setelah gerbang "lepas" 60 s |
-| `evaluasi.py` | Tabel evaluasi offline: `dosing` (RQ2), `s7`, `s10`, `rq1`, `tangki` (RQ2) | n = 20 seed untuk dosing; 4.000 batch untuk RQ1 |
-| `skenario.py` | `normal`, `s1` (asam kuat pH 2, 10 menit), `s2` (asam lemah ber-penyangga, pH awal 2), `s11-a/b/c` (tiga air pembanding) | Air normal pH 7,5 + karbonat 2 mmol/L, 20 NTU, 80 Pt-Co; S2 fosfat 50 mmol/L; S11 lihat kode |
+| `evaluasi.py` | Tabel evaluasi offline: `dosing` (RQ2), `s7`, `s10`, `rq1`, `tangki` (RQ2), `sensitivitas` (volume lolos vs L dan t_sensor) | n = 20 seed untuk dosing; 4.000 batch untuk RQ1 |
+| `tampilan.py` | Warna tampak air (sRGB) dari spektrum zat warna: T(λ) → XYZ (CIE 1931 2°) → sRGB, dan ΔE*ab terhadap air bening; hanya untuk citra/tampilan/label CV, bukan nilai ukur | Cahaya equal-energy; kedalaman air terlihat 10 cm |
+| `dataset_citra.py` | Daftar sampel citra CV (`sampel.json`) + label nilai sebenarnya (`label.csv`): zat warna, Pt-Co acuan, warna, ΔE*ab terhadap air bening, busa, cahaya, sudut kamera; set uji di luar rentang cahaya/sudut latih | Konsentrasi maks = absorbansi puncak 0,2/cm; 50% sampel tanpa busa; 25% uji |
+| `skenario.py` | `normal`, `s1` (asam kuat pH 2, 10 menit), `s2` (asam lemah ber-penyangga, pH awal 2), `s3` (metilen biru 2 µmol/L, pH normal), `s4` (busa 50%), `s7`, `s11-a/b/c`; `normal_bervariasi(seed)` (variasi alami lambat); `DEMO` (skenario live + gangguan sensor/jaringan S5, S5b, S6, S8 pada node virtual) | Air normal pH 7,5 + karbonat 2 mmol/L, garam 10 mmol/L, 20 NTU, ±70 Pt-Co; S2 fosfat 50 mmol/L; variasi normal dan nilai gangguan demo = asumsi |
 
 Semua komposisi dan parameter adalah **asumsi** untuk simulasi, bukan data pabrik. Kriteria "memenuhi" untuk metrik volume lolos saat ini hanya pH 6–9 dan suhu ≤ 38 °C [R2]. Sumber data literatur dan lisensinya: [`riverguard_sim/data/SUMBER.md`](riverguard_sim/data/SUMBER.md).
 
@@ -119,6 +125,33 @@ Satu kejadian asam kuat berdurasi D, tangki tak terbatas. "Rumus" = Q × t_kejad
 - Pada kebijakan saat ini, uji lab dilakukan pada isi tangki, bukan dengan menahan aliran, sehingga jeda lab (2,5–3 jam) tidak menambah volume tampung kejadian; ia memperpanjang t_siklus (S11-C: ±218 menit, termasuk 177 menit lab). Bila gerbang ditahan `alih` sampai hasil lab, kebutuhan tangki menjadi Q × 3 jam (kolom terakhir), contoh 150 m³ pada 1.200 m³/hari.
 - Kejadian kedua selama siklus olah membatalkan batch dan menambah isi tangki, sehingga ukuran tangki juga bergantung pada frekuensi kejadian (belum dianalisis: perlu data frekuensi kejadian pabrik).
 
+## Citra latih/uji CV (generator dari scene 3D)
+
+```bash
+.venv/bin/python -m riverguard_sim.dataset_citra --n 400 --seed 1 --keluar ../../data/citra
+cd ../scene3d && npm run citra -- ../../data/citra       # -> data/citra/img/<id>.png (320×240)
+```
+
+`data/citra/` tidak di-commit (dapat dibangkitkan ulang dari seed). Batasan: warna air = warna transmisi × albedo dasar beton 0,6 (asumsi), tanpa model hamburan turbiditas; busa = gumpalan putih pada sel 0,1 m, label `busa` = fraksi sel berbusa di permukaan air depan kamera. Hasil CV pada citra ini **tidak** berlaku langsung untuk kamera nyata (*domain gap*, §6.2).
+
+## Sensitivitas proteksi (`evaluasi sensitivitas`)
+
+Volume air tidak memenuhi baku mutu yang lolos ke sungai per kejadian (m³, median dan maks dari 20 seed), sebagai fungsi panjang saluran L dan pengali t90 sensor pH (t90 desain 15 s). Hanya proteksi L1, tanpa siklus olah.
+
+| Air | L | t90 × 1 | t90 × 2 | t90 × 5 | t90 × 10 |
+| :-- | :-- | --: | --: | --: | --: |
+| S1 pH 2 | 10 m | 0,08 (0,08) | 0,10 (0,10) | 0,16 (0,16) | 0,27 (0,29) |
+| S1 pH 2 | 20 m | 0,00 (0,00) | 0,01 (0,01) | 0,03 (0,03) | 0,10 (0,11) |
+| S1 pH 2 | 31 m | 0,00 (0,00) | 0,00 (0,00) | 0,00 (0,00) | 0,00 (0,01) |
+| S1 pH 2 | 45 m | 0,00 (0,00) | 0,00 (0,00) | 0,00 (0,00) | 0,00 (0,00) |
+| lonjakan pH 5,5 | 10 m | 0,13 (0,15) | 0,22 (0,23) | 0,48 (0,49) | 0,89 (0,93) |
+| lonjakan pH 5,5 | 20 m | 0,02 (0,02) | 0,06 (0,07) | 0,30 (0,32) | 0,72 (0,76) |
+| lonjakan pH 5,5 | 31 m | 0,00 (0,00) | 0,00 (0,00) | 0,11 (0,13) | 0,53 (0,56) |
+| lonjakan pH 5,5 | 45 m | 0,00 (0,00) | 0,00 (0,00) | 0,00 (0,00) | 0,29 (0,32) |
+
+- Pada L = 31 m (contoh L_min §4.2), tidak ada yang lolos sampai t90 × 2 untuk kedua jenis lonjakan.
+- Lonjakan ringan (dekat ambang L1 6,3) lebih rentan terhadap fouling daripada lonjakan besar, karena ambang baru terlewati setelah sebagian besar respons sensor berjalan. Rumus L_min dengan t_sensor = t90 tidak konservatif untuk lonjakan ringan bila t90 sebenarnya ≥ 5× desain.
+
 ## Belum ada (langkah berikutnya)
 
-Generator citra dari scene 3D, CV, Edge AI (minggu 4–5); skenario S3–S6, S9; analisis frekuensi kejadian terhadap ukuran tangki. ADMI belum dihitung: tabel bobot spektrofotometri dan acuan putih (Allen dkk. 1973 / SM 2120 F) tidak ditemukan dalam sumber terbuka. Konduktivitas/TDS belum dimodelkan. Watchdog proses edge untuk L0 menunggu container edge (minggu 5).
+ADMI belum dihitung: tabel bobot spektrofotometri dan acuan putih (Allen dkk. 1973 / SM 2120 F) tidak ditemukan dalam sumber terbuka. Konduktivitas dihitung tanpa koreksi kekuatan ion dan tanpa pengaruh suhu. Ukuran tangki terhadap frekuensi kejadian belum dianalisis, karena perlu data frekuensi kejadian pabrik. Evaluasi Edge AI (S3–S6, S9) ada di `src/edge`, dan ringkasan semua hasil di `docs/hasil-evaluasi.md`.

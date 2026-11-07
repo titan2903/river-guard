@@ -26,3 +26,15 @@ def test_campur_air_dan_asam_kuat_tidak_linear_pada_ph():
     netral = Air()
     c = campur([(1, asam), (9, netral)])
     assert abs(ph(c) - 3.0) < 0.01  # pengenceran 10x -> pH 3, bukan rata-rata (2+7*9)/10
+
+
+def test_konduktivitas_ion():
+    from riverguard_sim.kimia import konduktivitas_us_cm
+    assert abs(konduktivitas_us_cm(Air()) - 0.055) < 0.005               # air murni 25 °C
+    assert abs(konduktivitas_us_cm(Air(garam=1e-3)) - 126.2) < 0.5      # NaCl 1 mM: Λ⁰ Na⁺ + Cl⁻
+    asam = Air(kuat=-1e-3)
+    netral = tambah_kuat(asam, 1e-3)                                      # HCl + NaOH -> NaCl, pH 7
+    assert abs(ph(netral) - 7.0) < 1e-6 and abs(netral.garam - 1e-3) < 1e-12
+    assert konduktivitas_us_cm(asam) > 3 * konduktivitas_us_cm(netral)   # H⁺ jauh lebih konduktif dari Na⁺
+    c = campur([(1, asam), (1, Air(kuat=1e-3))])                          # asam + basa bercampur -> garam
+    assert abs(c.kuat) < 1e-15 and abs(c.garam - 5e-4) < 1e-12

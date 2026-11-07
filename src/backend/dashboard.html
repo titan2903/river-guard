@@ -55,6 +55,7 @@ function kartu(nama, s) {
     <tr><td>Suhu (°C)</td><td class="v">${f(n.suhu_c)}</td></tr>
     <tr><td>Debit (m³/hari)</td><td class="v">${f(n.debit_m3_hari, 0)}</td></tr>
     <tr><td>Turbiditas (NTU)</td><td class="v">${f(n.turbiditas_ntu)}</td></tr>
+    <tr><td>Konduktivitas (µS/cm)</td><td class="v">${f(n.konduktivitas_us_cm, 0)}</td></tr>
     <tr><td>Warna (Pt-Co)</td><td class="v">${f(n.warna_ptco, 0)}</td></tr>
     <tr><td>COD online, estimasi (mg/L)</td><td class="v">${f(n.cod_mg_l, 0)}</td></tr>
     <tr><td>Gerbang</td><td class="v">${gerbang} ${g.posisi != null ? f(g.posisi * 100, 0) + '%' : ''}</td></tr>
@@ -62,7 +63,8 @@ function kartu(nama, s) {
       ${t?.alarm ? '<span class="badge bad">&gt; 80%</span>' : ''}${t?.keputusan ? ` <span class="badge ${t.keputusan === 'lepas' ? 'ok' : 'warn'}">${esc(t.keputusan)}${t.uji_lab ? ' · lab' : ''}</span>` : ''}</td></tr>
     <tr><td colspan="2">Tangki ${t ? f(t.isi_m3) + ' / ' + f(t.kapasitas_m3, 0) + ' m³' : '–'}
       <div class="bar" role="img" aria-label="Isi tangki ${f(isi, 0)} persen"><div style="width:${Math.min(100, isi)}%"></div></div></td></tr>
-    ${s.perintah?.alasan ? `<tr><td colspan="2" class="muted">${esc(s.perintah.sumber)}: ${esc(s.perintah.alasan)}</td></tr>` : ''}
+    ${Object.values(s.perintah ?? {}).filter((p) => p.alasan).map((p) => `<tr><td colspan="2" class="muted">${esc(p.sumber)} → ${esc(p.target)}: ${esc(p.alasan)}</td></tr>`).join('')}
+    ${s.l2?.alarm?.length ? `<tr><td colspan="2"><span class="badge warn">L2</span> ${esc(s.l2.alarm.join('; '))}</td></tr>` : ''}
   </table></div>`
 }
 

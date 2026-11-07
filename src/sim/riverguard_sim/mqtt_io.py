@@ -15,6 +15,11 @@ def topik(lokasi):
         "gerbang_status": f"{root}/gerbang/status",
         "tangki_status": f"{root}/tangki/status",
         "jartest_hasil": f"{root}/jartest/hasil",
+        "l2_status": f"{root}/l2/status",
+        "status_edge": lambda node: f"{root}/edge/{node}/status",
+        "kamera": lambda node: f"{root}/kamera/{node}/citra",
+        # kendali demo (hanya simulator): ganti skenario (skenario.DEMO); gangguan sensor diterapkan node virtual
+        "kontrol": f"sim/{V}/{lokasi}/kontrol",
         "kebenaran": f"sim/{V}/{lokasi}/kebenaran",   # hanya simulator -> node virtual, evaluasi, dan visual scene 3D
     }
 

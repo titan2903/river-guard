@@ -33,6 +33,7 @@ class HasilDosing:
     tercapai: bool
     jejak: list = field(default_factory=list)   # (t, pH tangki, pH terukur)
     air: Air = None
+    langkah_titrasi: int = 0                      # jumlah penambahan titran pada sub-sampel (jar-test)
 
 
 class Tangki:
@@ -73,7 +74,7 @@ def ambil_sampel(air: Air, galat_sd: float, rng) -> Air:
     pengenceran, dan pencampuran tangki yang tidak sempurna). pH sampel ≈ pH tangki, tetapi dosis hasil titrasi
     ikut menyimpang sebesar galat tersebut."""
     g = 1 + rng.gauss(0, galat_sd)
-    return replace(air, kuat=air.kuat * g, penyangga={n: c * g for n, c in air.penyangga.items()})
+    return replace(air, kuat=air.kuat * g, garam=air.garam * g, penyangga={n: c * g for n, c in air.penyangga.items()})
 
 
 def titrasi(sampel: Air, target: float, rng, langkah_mmol=0.25, maks_mmol=150.0):
@@ -90,17 +91,32 @@ def titrasi(sampel: Air, target: float, rng, langkah_mmol=0.25, maks_mmol=150.0)
     return d
 
 
-def jartest_umpan_balik(air: Air, target=7.5, galat_sampel=0.05, seed=None, maks_koreksi=6,
-                       porsi_ff=0.9) -> HasilDosing:
-    rng = random.Random(seed)
-    tk = Tangki(air, seed=rng.randrange(1 << 30))
-    dosis = titrasi(ambil_sampel(air, galat_sampel, rng), target, rng)
-    # 1. feedforward: dosis jar-test penuh dengan laju maksimum
-    sisa = dosis * porsi_ff   # sisanya didekati umpan balik (menghindari overshoot pada kurva curam)
+def beri_dosis(tk: Tangki, dosis_mmol_l: float):
+    """Berikan dosis (mmol/L; + basa / − asam) secepat laju pompa maksimum mengizinkan."""
+    sisa = dosis_mmol_l
     while abs(sisa) > 1e-9 and tk.t < BATAS_WAKTU:
         u = math.copysign(min(R_MAKS, abs(sisa) * 60 / DT), sisa)
         tk.langkah(u)
         sisa -= u * DT / 60
+
+
+def _langkah(dosis, langkah_mmol=0.25):
+    return math.ceil(abs(dosis) / langkah_mmol)
+
+
+def jartest_umpan_balik(air: Air, target=7.5, galat_sampel=0.05, seed=None, maks_koreksi=6,
+                       porsi_ff=0.9, dosis_awal=None, nama="jar-test + umpan balik") -> HasilDosing:
+    """dosis_awal = None: dosis feedforward dari titrasi penuh sub-sampel. Bila diberikan (mis. usulan ML),
+    titrasi awal dilewati; umpan balik tetap memakai titrasi ulang sub-sampel tangki."""
+    rng = random.Random(seed)
+    tk = Tangki(air, seed=rng.randrange(1 << 30))
+    if dosis_awal is None:
+        dosis = titrasi(ambil_sampel(air, galat_sampel, rng), target, rng)
+        n_titrasi = _langkah(dosis)
+    else:
+        dosis, n_titrasi = dosis_awal, 0
+    # 1. feedforward: dosis jar-test penuh dengan laju maksimum
+    beri_dosis(tk, dosis * porsi_ff)   # sisanya didekati umpan balik (menghindari overshoot pada kurva curam)
     # 2. umpan balik: aduk-tunggu-ukur; bila belum dalam toleransi, titrasi ulang sub-sampel tangki (dengan galat
     #    sampel yang sama) dan berikan 90% dosis koreksinya
     for _ in range(maks_koreksi):
@@ -109,14 +125,14 @@ def jartest_umpan_balik(air: Air, target=7.5, galat_sampel=0.05, seed=None, maks
         e = target - tk.baca()
         if abs(e) <= TOLERANSI / 2:
             break
-        sisa = 0.9 * titrasi(ambil_sampel(tk.air, galat_sampel, rng), target, rng)
-        while abs(sisa) > 1e-9 and tk.t < BATAS_WAKTU:
-            u = math.copysign(min(R_MAKS, abs(sisa) * 60 / DT), sisa)
-            tk.langkah(u)
-            sisa -= u * DT / 60
+        koreksi = titrasi(ambil_sampel(tk.air, galat_sampel, rng), target, rng)
+        n_titrasi += _langkah(koreksi)
+        beri_dosis(tk, 0.9 * koreksi)
     for _ in range(int(4 * TAU_S / DT)):
         tk.langkah(0)
-    return tk.hasil("jar-test + umpan balik", target)
+    h = tk.hasil(nama, target)
+    h.langkah_titrasi = n_titrasi
+    return h
 
 
 @dataclass
@@ -128,10 +144,12 @@ class GainPID:
     kd: float = 0.0
 
 
-def pid(air: Air, target=7.5, gain: GainPID = GainPID(), seed=None, stabil_s=600.0) -> HasilDosing:
+def pid(air: Air, target=7.5, gain: GainPID = GainPID(), seed=None, stabil_s=600.0, dosis_awal=0.0) -> HasilDosing:
     """Baseline: PID pada pH terukur, tanpa informasi kapasitas penyangga. Berhenti bila |e| ≤ toleransi
-    selama stabil_s, atau batas waktu."""
+    selama stabil_s, atau batas waktu. dosis_awal ≠ 0: feedforward 90% × dosis_awal (sama dengan jar-test; mis. dari regresi
+    konduktivitas atau ML) diberikan dulu dengan laju maksimum, lalu PID mengoreksi."""
     tk = Tangki(air, seed=seed)
+    beri_dosis(tk, dosis_awal * 0.9)
     integ, e_lalu, ok_sejak = 0.0, None, None
     while tk.t < BATAS_WAKTU:
         e = target - tk.baca()

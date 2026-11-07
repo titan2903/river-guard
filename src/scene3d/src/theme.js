@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-const THEMES = {
+export const THEMES = {
   dark: { bg: '#1b1f24', ground: '#2a3036', text: '#cfd6dd', wall: '#6b7178', building: '#56606a', empty: '#3a4047', light: 0.5 },
   light: { bg: '#eef1f4', ground: '#c9d0d6', text: '#1f2933', wall: '#8b939b', building: '#9aa3ab', empty: '#b4bcc3', light: 0.9 },
 }
