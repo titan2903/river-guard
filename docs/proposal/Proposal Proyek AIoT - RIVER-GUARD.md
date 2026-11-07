@@ -296,7 +296,7 @@ flowchart TD
 | S8 | Koneksi MQTT putus / proses edge mati | Fail-safe L0 |
 | S9 | Kondisi normal berkepanjangan (mis. 7 hari simulasi) | Tingkat *false alarm* |
 | S10 | Model menyimpang dari asumsi desain: t_sensor sebenarnya 1,5× dan 2× nilai desain; galat sampel–tangki diperbesar | Ketahanan proteksi dan dosing di luar asumsi |
-| S11 | Tiga air pembanding: (A) air ber-penyangga pH netral, (B) air bersih, (C) air ber-pH mendekati netral dengan surfaktan dan zat warna | Pembacaan tiap air berbeda; B lolos, C ditahan (warna/busa/turbiditas), A lolos tetapi kurva titrasinya menunjukkan kebutuhan dosis jauh lebih besar bila diolah. Komposisi tiap air dinyatakan sebagai asumsi |
+| S11 | Tiga air pembanding: (A) air ber-penyangga pH netral, (B) air bersih, (C) air ber-pH mendekati netral dengan surfaktan dan zat warna | Pembacaan tiap air berbeda; B lolos, C ditahan oleh L1 karena warna (pada komposisi asumsi ini turbiditas C di bawah ambang L1 dan busa tidak dipakai L1), A lolos tetapi kurva titrasinya menunjukkan kebutuhan dosis jauh lebih besar bila diolah. Komposisi tiap air dinyatakan sebagai asumsi |
 
 ### 6.2 Metrik
 

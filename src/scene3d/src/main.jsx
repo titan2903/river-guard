@@ -38,6 +38,7 @@ function App() {
   const pilih = (skenario) => { setSibuk(true); kirim(`/api/demo/${LOKASI}`, { skenario }).finally(() => setTimeout(() => setSibuk(false), 800)) }
   const kecepatan = (k) => kirim(`/api/demo/${LOKASI}`, { kecepatan: k })
   const tombol = { padding: '6px 12px', fontSize: 13, cursor: 'pointer', borderRadius: 6, border: `1px solid ${theme.wall}`, background: theme.bg, color: theme.text }
+  const aktifTab = { background: theme.text, color: theme.bg, fontWeight: 700 }   // sama dengan tombol aktif di panel
   return (
     <>
       <Canvas camera={{ position: VIEW.cam, fov: 45 }} shadows>
@@ -54,8 +55,8 @@ function App() {
         <span>purwarupa virtual · {source}{putus ? ' · TERPUTUS, menyambung ulang…' : ''} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'} · {fps ?? '–'} FPS</span>
         <span style={{ flex: 1 }} />
         <span style={{ pointerEvents: 'auto', display: 'flex', gap: 6 }}>
-          <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} style={{ ...tombol, textDecoration: 'none', fontWeight: S11 ? 400 : 700 }}>Tata letak</a>
-          <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} style={{ ...tombol, textDecoration: 'none', fontWeight: S11 ? 700 : 400 }}>Tiga air (S11)</a>
+          <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} aria-current={S11 ? undefined : 'page'} style={{ ...tombol, ...(S11 ? {} : aktifTab), textDecoration: 'none' }}>Saluran (S1–S8)</a>
+          <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} aria-current={S11 ? 'page' : undefined} style={{ ...tombol, ...(S11 ? aktifTab : {}), textDecoration: 'none' }}>Tiga air (S11)</a>
           <button onClick={() => setPanel(!panel)} aria-pressed={panel} style={tombol}>Panel</button>
           <button onClick={next} aria-label={`Tema: ${mode}. Klik untuk ganti`} style={tombol}>Tema: {mode}</button>
         </span>

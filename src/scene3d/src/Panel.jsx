@@ -51,6 +51,7 @@ export function Kendali({ c, demo, pilih, kecepatan, sibuk }) {
           </button>
         ))}
       </div>
+      <div style={{ marginTop: 6, opacity: 0.8 }}>S11 (tiga air pembanding) ada di tab <b>Tiga air (S11)</b> di atas.</div>
       <Narasi id={aktif} />
     </Kotak>
   )
@@ -67,6 +68,7 @@ export function Rekaman({ c, demo }) {
               background: demo?.skenario === id ? c.text : 'transparent', color: demo?.skenario === id ? c.bg : c.text }}>{id.toUpperCase()}</a>
         ))}
       </div>
+      <div style={{ marginTop: 6, opacity: 0.8 }}>S11 (tiga air pembanding) ada di tab <b>Tiga air (S11)</b> di atas.</div>
       <Narasi id={demo?.skenario} />
     </Kotak>
   )

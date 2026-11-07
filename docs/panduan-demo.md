@@ -22,10 +22,10 @@ Uji cepat: `./scripts/demo.sh`, lalu buka `http://localhost:8000/scene/` dan kli
 | Halaman | Isi |
 | :-- | :-- |
 | `http://localhost:8000/scene/` | Scene 3D + panel kendali skenario, status L0/L1/L2, tangki, log, kamera virtual |
-| `http://localhost:8000/scene/?demo=s11` | Tiga air pembanding (S11) + kurva titrasi |
+| `http://localhost:8000/scene/?demo=s11` | Tiga air pembanding (S11) + kurva titrasi (tab **Tiga air (S11)** di header) |
 | `http://localhost:8000/` | Dashboard 2D (Command Center) |
 
-Biarkan tab scene terbuka. Kamera virtual di panel kanan bawah mengirim citra tiap 1 detik ke Edge AI; tanpa tab ini, L2 tidak punya citra kamera (S4). Tombol **Panel** menyembunyikan panel untuk menampilkan 3D penuh. Tombol **Tema** mengganti terang/gelap.
+Biarkan tab scene terbuka. Kamera virtual di panel kanan bawah mengirim citra tiap 1 detik ke Edge AI; tanpa tab ini, L2 tidak punya citra kamera (S4). Dua tab di kanan atas memilih tampilan: **Saluran (S1–S8)** (saluran, gerbang, tangki, panel skenario) dan **Tiga air (S11)**; tab yang aktif berlatar gelap. Tombol **Panel** menyembunyikan panel untuk menampilkan 3D penuh. Tombol **Tema** mengganti terang/gelap.
 
 ## 3. Alur presentasi yang disarankan (±10 menit)
 
@@ -38,7 +38,7 @@ Biarkan tab scene terbuka. Kamera virtual di panel kanan bawah mengirim citra ti
 | 5 | S6 | 20× | t = 3 menit: pH membeku; L2 "macet" → `alih` + alarm kalibrasi | "Sensor yang macet tetap di rentang normal, sehingga ambang biasa tidak menangkapnya." |
 | 6 | S8 | 20× | t = 3 menit: telemetri berhenti 20 s; L0 `alih` ±3 s; pulih otomatis | "Fail-safe: bila komunikasi putus, gerbang default ke karantina." |
 | 7 | S7 | 60× | Tangki naik, alarm > 80%, lalu luapan | "Kapasitas tangki adalah batas fisik; ukurannya harus dihitung dari debit dan durasi kejadian." |
-| 8 | `?demo=s11` | – | A/B lepas, C tahan; kurva titrasi A jauh lebih landai | "pH sama tidak berarti dosis sama: inilah alasan jar-test." |
+| 8 | Tab **Tiga air (S11)** | – | A/B lepas, C tahan (L1: warna ±233 Pt-Co > 160); kurva titrasi A jauh lebih landai | "pH sama tidak berarti dosis sama: inilah alasan jar-test." |
 
 Opsional: S2 (dosis basa ±6× S1, lihat panel tangki), S5 (drift +1 pH/jam, perlu ±1 menit pada 60×), S5B (fouling: L1 bereaksi lebih lambat; pada L = 31 m volume lolos tetap ±0; L2 memberi alarm perawatan setelah lonjakan).
 
