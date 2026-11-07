@@ -30,7 +30,11 @@ ROI = (0.70, 0.98, 0.36, 0.50)      # (y0, y1, x0, x1) fraksi citra; default bil
 # Kandidat ROI di bagian bawah citra (air terdekat). Pilihan akhir = galat tutupan busa terkecil pada set LATIH.
 KANDIDAT_ROI = [(y0, 0.98, x0, x0 + w) for y0 in (0.60, 0.70, 0.80) for x0 in (0.30, 0.36, 0.42) for w in (0.08, 0.14)]
 T_BUSA = np.round(np.arange(0.40, 0.70, 0.01), 2)
-ROOT = Path(__file__).resolve().parents[3]
+
+
+def _root():
+    """Root repo; hanya untuk evaluasi (di container edge, cv.py tidak berada di dalam repo)."""
+    return Path(__file__).resolve().parents[3]
 
 
 def _normal(img_bgr):
@@ -137,7 +141,7 @@ def evaluasi(data: Path, keluar: Path) -> dict:
 
 def _render(folder: Path):
     """Render citra sampel.json di folder lewat scene 3D (Chrome headless, src/scene3d/scripts/render-citra.mjs)."""
-    subprocess.run(["npm", "run", "-s", "citra", "--", str(folder)], cwd=ROOT / "src" / "scene3d", check=True,
+    subprocess.run(["npm", "run", "-s", "citra", "--", str(folder)], cwd=_root() / "src" / "scene3d", check=True,
                    stdout=subprocess.DEVNULL)
 
 
@@ -150,7 +154,7 @@ def evaluasi_seeds(n=20, n_citra=400):
     """§6.2: n dataset independen (seed 0..n-1), masing-masing dilatih + diuji; ringkasan median (IQR) set uji."""
     from . import offline  # noqa: F401  (memasang path src/sim)
     from riverguard_sim.dataset_citra import buat, tulis
-    kerja = ROOT / "data" / "citra-seeds"
+    kerja = _root() / "data" / "citra-seeds"
     hs = []
     for seed in range(n):
         d = kerja / str(seed)
@@ -174,7 +178,7 @@ def evaluasi_deret(model: Path, seed=1, hari=1.0, selang_s=60.0):
     """Alarm salah kamera (§6.2 'false alarm/hari'): deret citra air normal tanpa busa, cahaya mengikuti siklus harian."""
     from . import offline  # noqa: F401
     from riverguard_sim.dataset_citra import deret, tulis
-    d = ROOT / "data" / "citra-deret"
+    d = _root() / "data" / "citra-deret"
     tulis(deret(seed, hari, selang_s), d)
     _render(d)
     baris, img = _muat(d)

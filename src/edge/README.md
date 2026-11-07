@@ -51,7 +51,7 @@ Masukan bench sintetis (biaya komputasi tidak bergantung pada nilainya). Saat li
 
 ## Anomali multivariat (ONNX)
 
-Dilatih pada air normal bervariasi (`skenario.normal_bervariasi`, asumsi) lewat sensor virtual, dengan seed latih 1000–1009. Ambang = skor minimum pada validasi (seed 2000–2004) − 0,01, ditetapkan sebelum pengujian. Hasil pada seed uji 0–19 (`evaluasi_l2`): S3 (warna biru di bawah ambang Pt-Co) 20/20 terdeteksi, sedangkan L1 0/20. Model ini **tidak** menandai S1 (pH 2): Isolation Forest tidak memberi skor lebih ekstrem untuk nilai jauh di luar rentang latih, jadi S1 ditangani L1. S9 (7 hari): 4/20 run punya ≥ 1 alarm salah (maks 0,29 per hari).
+Dilatih pada air normal bervariasi (`skenario.normal_bervariasi`, asumsi) lewat sensor virtual, dengan seed latih 1000–1009. Ambang = skor minimum pada validasi (seed 2000–2004) − 0,01, ditetapkan sebelum pengujian. Hasil pada seed uji 0–19 (`evaluasi_l2`): S3 (warna biru di bawah ambang Pt-Co) 20/20 terdeteksi, sedangkan L1 0/20. Model ini **tidak** menandai S1 (pH 2): Isolation Forest tidak memberi skor lebih ekstrem untuk nilai jauh di luar rentang latih, jadi S1 ditangani L1. S9 (7 hari): 4/20 run punya ≥ 1 alarm salah (maks 0,14 per hari).
 
 ## ML usulan dosis (RQ2)
 
@@ -63,16 +63,25 @@ Metode klasik OpenCV, tanpa jaringan saraf: white balance gray-world, ROI tetap 
 
 Label (dari simulator, `label.csv`): tutupan busa dan **ΔE*ab warna model terhadap air bening**. "Warna tidak wajar" = ΔE > ΔE air MO pada 160 Pt-Co (39,5); "ada busa" = tutupan > 0,2. Kedua ambang = asumsi. ΔE dipakai, bukan Pt-Co, karena Pt-Co tidak mewakili corak biru/merah dan campuran gelap [R20].
 
-Hasil (400 citra, seed 1; set uji = cahaya dan geser kamera di luar rentang latih):
+Hasil pada set uji, **20 dataset independen** (seed 0–19, tiap seed 400 citra: 300 latih, 100 uji; cahaya dan geser kamera uji di luar rentang latih), median (IQR), `cv --seeds 20`:
 
-| Set | Busa MAE | Deteksi busa P / R / F1 | ΔE MAE | Warna tidak wajar P / R / F1 | Pembanding L1 160 Pt-Co P / R / F1 | Latensi p50 / p95 |
-| :-- | --: | :-- | --: | :-- | :-- | :-- |
-| latih (300) | 0,043 | 0,95 / 0,92 / 0,94 | 3,4 | 0,98 / 0,98 / 0,98 | 0,98 / 0,66 / 0,79 | 2,0 / 2,1 ms |
-| uji (100) | 0,049 | 0,95 / 0,90 / 0,92 | 5,8 | 0,98 / 0,95 / 0,97 | 0,92 / 0,58 / 0,71 | 2,2 / 2,4 ms |
+| Metrik (set uji) | Median (IQR) |
+| :-- | :-- |
+| Galat tutupan busa (MAE) | 0,061 (0,044–0,077) |
+| Deteksi busa P / R / F1 | 0,88 / 0,93 / **0,90 (0,83–0,92)** |
+| Galat ΔE (MAE) | 5,7 (4,9–6,8) |
+| "Warna tidak wajar" F1 | 0,97 (0,96–0,98) |
+| Pembanding L1 160 Pt-Co (sensor ideal) F1 | 0,74 (0,72–0,78) |
+
+Model demo (`model/cv.json`, seed 1): ROI terpilih (0,60–0,98; 0,42–0,56), set uji F1 busa 0,96, latensi 1,5 / 2,2 ms (p50/p95).
+
+Deteksi live dan alarm salah:
+- **Time-to-detect** (`scripts/ukur-kamera.py`, S4 pada 1×, 5 ulangan): perintah L2 `alih` 1,26 s median (maks 2,51 s) setelah busa muncul. Batas bawahnya periode telemetri 1,25 s, karena keputusan L2 dievaluasi saat telemetri datang.
+- **Alarm salah** (`cv --deret`): 0 dari 1.440 citra air normal (1 hari, 1 citra/menit, cahaya mengikuti siklus harian 0,4–1,6×, di luar rentang latih). Busa terdeteksi maks 0,7%; ΔE maks 33,6 (ambang 39,5).
 
 Cara membaca:
 - Pembanding L1 memakai Pt-Co acuan tanpa galat (sensor ideal). Recall-nya rendah karena air biru (MB/RB5) dan sebagian campuran tetap di bawah 160 Pt-Co walau ΔE-nya besar. Ini **mengikuti definisi label ΔE yang kita pilih**, jadi bukan bukti bahwa kamera lebih baik dari sensor spektral; keputusan warna tetap dari sensor spektral (§4.8).
-- Satu seed (400 citra, 100 uji), satu set uji. Pengulangan 20 seed (§6.2) **belum** dilakukan untuk CV.
+- F1 busa 20 seed (0,90) lebih rendah daripada model demo (0,96): angka satu seed tidak mewakili sebaran.
 - ROI dan ambang dipilih hanya dari set latih. Versi sebelumnya memilih ROI dengan melihat rentang geser kamera set uji; ini sudah diperbaiki.
 - Citra render: tanpa hamburan turbiditas, pantulan, atau derau kamera. Angka ini **tidak** berlaku untuk kamera nyata (domain gap, §6.2).
 - Latensi CV di atas diukur di laptop tanpa batas CPU; latensi di container terbatas ada di bagian Container.

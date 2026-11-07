@@ -34,7 +34,7 @@ Biarkan tab scene terbuka. Kamera virtual di panel kanan bawah mengirim citra ti
 | 1 | Normal | 20× | Gerbang `lepas`, L1/L2 normal | "Air normal dilepas ke sungai; ketiga lapis proteksi aktif." |
 | 2 | S1 | 20× → 60× | ±6 detik setelah t = 2 menit: L1 `alih`. Tangki terisi, lalu fase olah. Metrik simulator: 0 m³ lolos | "Di bawah asumsi model, deteksi dan aktuasi selesai sebelum air asam mencapai gerbang (L = 31 m)." |
 | 3 | S3 | 20× | L1 tetap `lepas` (Pt-Co ±84 < 160), L2 `alih`: anomali spektral. Kamera: ΔE tinggi | "Warna biru tidak terbaca oleh skala Pt-Co; lapis L2 menangkapnya dari kanal spektral." |
-| 4 | S4 | 20× | Busa terlihat di saluran dan di kamera virtual; CV L2 ±50% → `alih` | "Kamera virtual dan CV L2 mendeteksi busa; pada citra uji F1 0,92." |
+| 4 | S4 | 20× | Busa terlihat di saluran dan di kamera virtual; CV L2 ±50% → `alih` | "Kamera virtual dan CV L2 mendeteksi busa; pada citra uji F1 0,90 (20 seed); live ±1,3 s." |
 | 5 | S6 | 20× | t = 3 menit: pH membeku; L2 "macet" → `alih` + alarm kalibrasi | "Sensor yang macet tetap di rentang normal, sehingga ambang biasa tidak menangkapnya." |
 | 6 | S8 | 20× | t = 3 menit: telemetri berhenti 20 s; L0 `alih` ±3 s; pulih otomatis | "Fail-safe: bila komunikasi putus, gerbang default ke karantina." |
 | 7 | S7 | 60× | Tangki naik, alarm > 80%, lalu luapan | "Kapasitas tangki adalah batas fisik; ukurannya harus dihitung dari debit dan durasi kejadian." |

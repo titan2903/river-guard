@@ -194,7 +194,7 @@ def sensitivitas(L_list=(10.0, 20.0, 31.0, 45.0), fouling=(1.0, 2.0, 5.0, 10.0),
         for L in L_list:
             r = {}
             for f in fouling:
-                sumber = lambda t: air if MULAI <= t < MULAI + LAMA else AIR_NORMAL
+                sumber = lambda t, air=air: air if MULAI <= t < MULAI + LAMA else AIR_NORMAL
                 v = [jalankan(Konfigurasi(L=L, seed=s), sumber, MULAI + LAMA + 300, kendali_l1(s, f)).total["sungai_tidak_memenuhi_m3"]
                      for s in range(n)]
                 r[f"t90 × {f:g}"] = f"{st.median(v):.2f} (maks {max(v):.2f})"

@@ -25,3 +25,16 @@ def test_busa_dan_warna_tahan_cahaya():
 def test_prf():
     r = prf([1, 1, 0, 0], [1, 0, 1, 0])
     assert r["presisi"] == 0.5 and r["recall"] == 0.5 and r["f1"] == 0.5
+
+
+def test_modul_runtime_dapat_diimpor_di_container():
+    """Container edge hanya berisi /app/riverguard_edge (Dockerfile): impor tidak boleh bergantung pada struktur repo.
+    Memakai image yang sudah di-build (docker compose build); dilewati bila Docker/image tidak ada."""
+    import shutil
+    import subprocess
+    import pytest
+    if not shutil.which("docker") or subprocess.run(["docker", "image", "inspect", "edge-edge"], capture_output=True).returncode:
+        pytest.skip("image edge-edge belum ada")
+    r = subprocess.run(["docker", "run", "--rm", "--entrypoint", "python", "edge-edge", "-c",
+                        "import riverguard_edge.node_l2, riverguard_edge.bench"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr

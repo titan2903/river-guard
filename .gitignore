@@ -11,8 +11,8 @@ build/
 *.fls
 *.fdb_latexmk
 
-# Citra latih/uji CV hasil generator (dibangkitkan ulang dari seed)
-data/citra/
+# Citra latih/uji CV, deret, dan 20 seed hasil generator (dibangkitkan ulang dari seed)
+data/
 
 # Model dosis (evaluasi saja; dibangkitkan ulang oleh riverguard_edge.dosis_ml)
 src/edge/riverguard_edge/model/dosis_*.onnx
