@@ -4,6 +4,10 @@
     python -m riverguard_sim.evaluasi s7          # tangki penuh
     python -m riverguard_sim.evaluasi s10         # fouling sensor pH
     python -m riverguard_sim.evaluasi rq1         # RQ1: salah lepas / salah tahan / uji lab vs k
+    python -m riverguard_sim.evaluasi matriks     # RQ1: confusion matrix lepas/tahan (jumlah batch)
+    python -m riverguard_sim.evaluasi sampel      # lapis 3: ≥ 20 sampel bernilai diketahui per parameter (virtual)
+    python -m riverguard_sim.evaluasi keputusan   # RQ2: tangki untuk COD sensor online vs lab
+    python -m riverguard_sim.evaluasi siklus      # RQ2: batch lolos siklus pertama, waktu sampai lepas
     python -m riverguard_sim.evaluasi tangki      # RQ2: kebutuhan tangki vs debit
     python -m riverguard_sim.evaluasi sensitivitas  # volume lolos vs L dan t_sensor (fouling)
 """
@@ -119,35 +123,45 @@ def baca_sensor(benar, zw, rng, galat_cod_sd, galat_tss_sd):
             "tss_mg_l": benar["tss_mg_l"] * (1 + rng.gauss(0, galat_tss_sd))}
 
 
-def rq1(n=4000, debit=1200.0, seed=7):
-    """Laju salah lepas (dari batch yang sebenarnya TIDAK memenuhi), salah tahan (dari batch yang memenuhi), dan
-    porsi batch yang diuji lab, terhadap k, galat sensor, dan galat lab. Batch yang sama dipakai untuk semua k."""
+def _rq1_hitung(k, galat_cod, galat_tss, galat_lab, n=4000, debit=1200.0, seed=7):
+    """Hitungan per batch untuk satu k. Batch yang sama (seed) untuk semua k. 'tahan' = tidak dilepas
+    (zona abu-abu yang gagal lab, olah ulang, atau kembali ke IPAL)."""
     import random
     from .verifikasi import KriteriaLepas, LabVirtual, keputusan_sensor, nilai_kelas, verifikasi
     acuan = KriteriaLepas(k=1.0, margin_ph=0.0)
+    rng = random.Random(seed)
+    lab = LabVirtual(galat_relatif_sd=galat_lab, seed=seed)
+    kr = KriteriaLepas(k=k)
+    c = dict(n=0, memenuhi=0, tidak=0, salah_lepas=0, salah_tahan=0, lab=0, salah_lepas_tanpa_lab=0, salah_tahan_tanpa_lab=0)
+    for _ in range(n):
+        benar, zw = batch_acak(rng, debit)
+        sensor = baca_sensor(benar, zw, rng, galat_cod, galat_tss)
+        ok = "gagal" not in nilai_kelas(benar, debit, acuan).values()
+        v = verifikasi(sensor, benar, debit, lab, kr)
+        lepas = v["keputusan"] == "lepas"
+        c["n"] += 1; c["memenuhi"] += ok; c["tidak"] += not ok
+        c["salah_lepas"] += lepas and not ok
+        c["salah_tahan"] += (not lepas) and ok
+        c["lab"] += v["hasil_lab"] is not None
+        # pembanding tanpa lab: zona abu-abu langsung ditolak
+        lepas_tl = keputusan_sensor(v["kelas_sensor"]) == "lepas"
+        c["salah_lepas_tanpa_lab"] += lepas_tl and not ok
+        c["salah_tahan_tanpa_lab"] += (not lepas_tl) and ok
+    return c
+
+
+GALAT_RQ1 = ((0.05, 0.15, 0.05, "COD σ 5%, TSS σ 15%, lab σ 5%"),
+             (0.05, 0.15, 0.02, "COD σ 5%, TSS σ 15%, lab σ 2%"),
+             (0.10, 0.25, 0.05, "COD σ 10%, TSS σ 25%, lab σ 5%"))
+
+
+def rq1(n=4000, debit=1200.0, seed=7):
+    """Laju salah lepas (dari batch yang sebenarnya TIDAK memenuhi), salah tahan (dari batch yang memenuhi), dan
+    porsi batch yang diuji lab, terhadap k, galat sensor, dan galat lab. Batch yang sama dipakai untuk semua k."""
     baris = []
-    for galat_cod, galat_tss, galat_lab, label in ((0.05, 0.15, 0.05, "COD σ 5%, TSS σ 15%, lab σ 5%"),
-                                                   (0.05, 0.15, 0.02, "COD σ 5%, TSS σ 15%, lab σ 2%"),
-                                                   (0.10, 0.25, 0.05, "COD σ 10%, TSS σ 25%, lab σ 5%")):
+    for galat_cod, galat_tss, galat_lab, label in GALAT_RQ1:
         for k in (0.7, 0.8, 0.85, 0.9, 1.0):
-            rng = random.Random(seed)            # batch yang sama untuk semua k
-            lab = LabVirtual(galat_relatif_sd=galat_lab, seed=seed)
-            kr = KriteriaLepas(k=k)
-            c = dict(n=0, memenuhi=0, tidak=0, salah_lepas=0, salah_tahan=0, lab=0, salah_lepas_tanpa_lab=0, salah_tahan_tanpa_lab=0)
-            for _ in range(n):
-                benar, zw = batch_acak(rng, debit)
-                sensor = baca_sensor(benar, zw, rng, galat_cod, galat_tss)
-                ok = "gagal" not in nilai_kelas(benar, debit, acuan).values()
-                v = verifikasi(sensor, benar, debit, lab, kr)
-                lepas = v["keputusan"] == "lepas"
-                c["n"] += 1; c["memenuhi"] += ok; c["tidak"] += not ok
-                c["salah_lepas"] += lepas and not ok
-                c["salah_tahan"] += (not lepas) and ok
-                c["lab"] += v["hasil_lab"] is not None
-                # pembanding tanpa lab: zona abu-abu langsung ditolak
-                lepas_tl = keputusan_sensor(v["kelas_sensor"]) == "lepas"
-                c["salah_lepas_tanpa_lab"] += lepas_tl and not ok
-                c["salah_tahan_tanpa_lab"] += (not lepas_tl) and ok
+            c = _rq1_hitung(k, galat_cod, galat_tss, galat_lab, n, debit, seed)
             baris.append((label, f"k = {k}", {
                 "salah_lepas_%": round(100 * c["salah_lepas"] / c["tidak"], 2),
                 "salah_tahan_%": round(100 * c["salah_tahan"] / c["memenuhi"], 1),
@@ -155,6 +169,65 @@ def rq1(n=4000, debit=1200.0, seed=7):
                 "tanpa_lab_salah_lepas_%": round(100 * c["salah_lepas_tanpa_lab"] / c["tidak"], 2),
                 "tanpa_lab_salah_tahan_%": round(100 * c["salah_tahan_tanpa_lab"] / c["memenuhi"], 1),
                 "batch_memenuhi_%": round(100 * c["memenuhi"] / c["n"], 1)}))
+    return baris
+
+
+def matriks(n=4000, debit=1200.0, seed=7, k_list=(0.8, 0.85, 0.9)):
+    """Confusion matrix keputusan lepas/tahan (jumlah batch) terhadap kondisi sebenarnya, galat dasar
+    (COD σ 5%, TSS σ 15%, lab σ 5%). Lepas palsu = dilepas padahal sebenarnya TIDAK memenuhi baku mutu."""
+    galat_cod, galat_tss, galat_lab, _ = GALAT_RQ1[0]
+    baris = []
+    for k in k_list:
+        c = _rq1_hitung(k, galat_cod, galat_tss, galat_lab, n, debit, seed)
+        for nama, sl, stn in (("dengan lab", c["salah_lepas"], c["salah_tahan"]),
+                              ("tanpa lab", c["salah_lepas_tanpa_lab"], c["salah_tahan_tanpa_lab"])):
+            baris.append((f"k = {k}", nama, {
+                "lepas & memenuhi": c["memenuhi"] - stn, "lepas palsu": sl,
+                "tahan palsu": stn, "tahan & tidak memenuhi": c["tidak"] - sl,
+                "lepas_palsu_%": round(100 * sl / c["tidak"], 2), "tahan_palsu_%": round(100 * stn / c["memenuhi"], 1)}))
+    return baris
+
+
+# --- Lapis 3: sampel buatan bernilai diketahui (virtual) ---------------------------------------------------------
+def sampel_diketahui(n=20, debit=1200.0, seed=11, k=0.85):
+    """n sampel bernilai diketahui per parameter (setara uji bench larutan standar, tetapi VIRTUAL), dibaca sekali
+    oleh model sensor tangki yang sama dengan baca_sensor/olah_batch. Melaporkan galat dan kesesuaian kelas
+    lolos/abu/gagal (§4.4) antara bacaan sensor dan nilai sebenarnya. Untuk pH, suhu, TSS, dan COD, galat hanya
+    mengulang derau yang diasumsikan model; untuk warna, galat juga memuat efek lebar pita kanal per zat warna."""
+    import random
+    from .sensor import SensorCOD
+    from .spektral import SensorSpektral, ptco_acuan, ptco_dari_kanal
+    from .verifikasi import KriteriaLepas, baku_mutu, kelas_parameter
+    rng, bm, kr = random.Random(seed), baku_mutu(debit), KriteriaLepas(k=k)
+
+    def lin(a, b):
+        return [a + (b - a) * i / (n - 1) for i in range(n)]
+
+    uji = []   # (parameter, label, [(benar, bacaan)])
+    uji.append(("ph", "pH 5,5–9,5", [(v, v + rng.gauss(0, 0.05)) for v in lin(5.5, 9.5)]))
+    uji.append(("suhu_c", "suhu 30–42 °C", [(v, v + rng.gauss(0, 0.2)) for v in lin(30, 42)]))
+    uji.append(("tss_mg_l", f"TSS 0,5–1,2 × {bm['tss_mg_l']} mg/L", [(v, v * (1 + rng.gauss(0, 0.15)))
+                                                                      for v in lin(0.5 * bm["tss_mg_l"], 1.2 * bm["tss_mg_l"])]))
+    for w in (0.0, 150.0):   # setara KHP (tanpa warna) dan KHP + zat warna 150 Pt-Co
+        uji.append(("cod_mg_l", f"COD 0,5–1,2 × {bm['cod_mg_l']} mg/L, warna {w:g} Pt-Co",
+                    [(v, SensorCOD(seed=rng.randrange(1 << 30)).baca(v, w)) for v in lin(0.5 * bm["cod_mg_l"], 1.2 * bm["cod_mg_l"])]))
+    for zat in ("MO", "RB5", "MB"):
+        satuan = ptco_acuan({zat: 1.0})
+        pasangan = []
+        for target in lin(40, 300):
+            zw = {zat: target / satuan}
+            pasangan.append((ptco_acuan(zw), ptco_dari_kanal(SensorSpektral(seed=rng.randrange(1 << 30)).baca(zw))))
+        uji.append(("warna_ptco", f"warna {zat} 40–300 Pt-Co", pasangan))
+    baris = []
+    for nama, label, ps in uji:
+        e = [b - a for a, b in ps]
+        rel = [abs(b - a) / a for a, b in ps if a]
+        kelas = [(kelas_parameter(nama, a, bm[nama], kr), kelas_parameter(nama, b, bm[nama], kr)) for a, b in ps]
+        baris.append((label, f"n = {len(ps)}", {
+            "bias_median": round(st.median(e), 2), "galat_abs_maks": round(max(map(abs, e)), 2),
+            "galat_rel_median_%": round(100 * st.median(rel), 1),
+            "kelas_sama": f"{sum(a == b for a, b in kelas)}/{len(kelas)}",
+            "sensor_lolos_padahal_gagal": sum(b == "lolos" and a == "gagal" for a, b in kelas)}))
     return baris
 
 
@@ -177,6 +250,50 @@ def tangki(debit_list=(50, 100, 500, 1200, 3000), durasi_menit=(10, 30, 60, 240)
             r[f"{d} mnt: simulasi / rumus (m³)"] = f"{sim.total['tangki_m3']:.1f} / {q / 1440 * d:.1f}"
         r["tahan sampai lab 3 jam (m³)"] = round(q / 24 * 3, 1)
         baris.append((f"{q} m³/hari", "", r))
+    return baris
+
+
+T_ONLINE_S = 60 + 120    # SK 3441 [R19] §6.2.9: waktu respons ≤ 60 s; data dikirim tiap 2 menit -> ±3 menit (pembulatan = ASUMSI)
+T_LAB_LUAR_S = 2 * 86400  # "hitungan hari" (masukan mentor); 2 hari = ASUMSI
+
+
+def tangki_keputusan(debit_list=(100, 500, 1000, 1200), t_kejadian_menit=30):
+    """Volume tangki untuk dua cara kerja gerbang (§4.3), dari rumus V = Q × t (tanpa cadangan):
+    (a) alih hanya saat kejadian: V ≈ Q × (t_kejadian + ±65 s jeda deteksi/aktuasi/masa tahan, dari `tangki`);
+        verifikasi isi tangki memperpanjang t_siklus, bukan V;
+    (b) tahan setiap batch sampai keputusan: V = Q × t_keputusan, dengan COD dari sensor online (±3 menit)
+        atau dari lab (3 jam di lokasi; 2 hari lab luar). Pada (b) aliran tidak berhenti selama uji, sehingga
+        tangki pengisian dan tangki uji harus terpisah (tidak dihitung di sini)."""
+    baris = []
+    for q in debit_list:
+        qs = q / 86400
+        baris.append((f"{q} m³/hari", "", {
+            f"(a) kejadian {t_kejadian_menit} mnt": round(qs * (t_kejadian_menit * 60 + 65), 1),
+            "(b) COD sensor online ±3 mnt": round(qs * T_ONLINE_S, 1),
+            "(b) COD lab lokasi 3 jam": round(qs * 3 * 3600, 1),
+            "(b) COD lab luar 2 hari": round(qs * T_LAB_LUAR_S, 0)}))
+    return baris
+
+
+# --- Siklus olah: waktu sampai memenuhi kriteria dan batch lolos siklus pertama -------------------------------
+def siklus(n=N, debit=1200.0):
+    """Satu siklus olah_batch (netralisasi -> jar-test PAC -> koagulasi -> endap -> verifikasi) per batch, n seed per
+    air. 'Lolos siklus pertama' = keputusan verifikasi 'lepas' setelah satu siklus (tanpa olah ulang); 'tolak' =
+    kembali ke inlet IPAL. Waktu = t_siklus (termasuk jeda lab bila zona abu-abu)."""
+    from .olah import olah_batch
+    from .skenario import AIR_S3, S11
+    baris = []
+    for nama, air in (("S1 asam kuat", AIR_S1), ("S2 asam lemah ber-penyangga", AIR_S2), ("S3 zat warna biru", AIR_S3),
+                      ("S11-C surfaktan + zat warna", S11["s11-c"][1])):
+        for metode in ("jartest", "pid"):
+            hs = [olah_batch(air, debit, seed=s, metode=metode) for s in range(n)]
+            kep = [h.verifikasi["keputusan"] for h in hs]
+            lolos = [h.t_siklus_s / 60 for h in hs if h.verifikasi["keputusan"] == "lepas"]
+            baris.append((nama, "jar-test + umpan balik" if metode == "jartest" else "PID", {
+                "lolos_siklus_1": f"{kep.count('lepas')}/{n}", "lewat_lab": sum(h.verifikasi["hasil_lab"] is not None for h in hs),
+                "kembali_ipal": kep.count("tolak"),
+                "menit_sampai_lepas_median": round(st.median(lolos), 1) if lolos else "–",
+                "menit_siklus_median": round(st.median(h.t_siklus_s / 60 for h in hs), 1)}))
     return baris
 
 
@@ -203,4 +320,5 @@ def sensitivitas(L_list=(10.0, 20.0, 31.0, 45.0), fouling=(1.0, 2.0, 5.0, 10.0),
 
 
 if __name__ == "__main__":
-    cetak({"dosing": dosing, "s7": s7, "s10": s10, "rq1": rq1, "tangki": tangki, "sensitivitas": sensitivitas}[sys.argv[1]]())
+    cetak({"dosing": dosing, "s7": s7, "s10": s10, "rq1": rq1, "matriks": matriks, "sampel": sampel_diketahui,
+           "tangki": tangki, "keputusan": tangki_keputusan, "siklus": siklus, "sensitivitas": sensitivitas}[sys.argv[1]]())

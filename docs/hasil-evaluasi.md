@@ -4,6 +4,17 @@ Semua angka di bawah ini adalah **kinerja di bawah asumsi model simulator**, buk
 
 Diukur pada laptop pengembangan: Intel Core i7-1165G7 (8 utas), Intel Iris Xe, RAM 14 GiB, Linux.
 
+## Empat lapis pengujian (masukan mentor Checkpoint 2)
+
+Validasi tidak memakai limbah nyata. Hasilnya hanya membuktikan **logika sistem di bawah asumsi model**, bukan kinerja lapangan.
+
+| Lapis | Isi | Di dokumen ini |
+| :-- | :-- | :-- |
+| 1. Parameter dari literatur | Baku mutu [R2], kurva absorpsi zat warna [R22], kanal AS7341 [R21], koagulasi PAC [R4, R5], Λ⁰ konduktivitas, waktu respons SPARING [R19]; asumsi ditandai | Tabel parameter simulator, proposal §4.7 |
+| 2. Simulasi kondisi realistis | Derau, *drift*, fouling, macet, variasi debit dan air normal, galat sampel–tangki | Ringkasan S1–S10, RQ3 |
+| 3. Sampel buatan bernilai diketahui (virtual) | 20 sampel per parameter, dibaca model sensor | Bagian "Sampel bernilai diketahui" |
+| 4. Keputusan tahan/lepas | Confusion matrix terhadap nilai sebenarnya simulator; target lepas palsu = 0 | RQ1 |
+
 ## Ringkasan per skenario (§6.1)
 
 | No | Skenario | Hasil utama | Sumber |
@@ -19,15 +30,74 @@ Diukur pada laptop pengembangan: Intel Core i7-1165G7 (8 utas), Intel Iris Xe, R
 | S8 | Node mati / koneksi putus | L0 memaksa `alih` 3–4,5 s setelah telemetri berhenti; proses edge mati → watchdog L0 aktif | `sim: tests`, live `test_backend.py` |
 | S9 | Normal bervariasi 7 hari | Alarm salah L1: 0/20 run. L2 (sensor + anomali): **4/20 run** punya ≥ 1 alarm salah, maks 0,14 per hari (median 0). Kamera: 0 alarm salah pada 1.440 citra air normal (1 hari, cahaya siklus harian 0,4–1,6×) | `edge: evaluasi_l2 s9`, `cv --deret` |
 | S10 | t_sensor 1,5× dan 2×; galat sampel diperbesar | 0 m³ lolos pada L = 31 m untuk S1 dan untuk lonjakan ringan pH 5,5 (t90 × 2). Galat sampel 15%: jar-test sempat melampaui target (pH transien 10,4 pada S1) | `sim: evaluasi sensitivitas`, `evaluasi dosing` |
-| S11 | Tiga air pembanding | A dan B `lepas`, C `tahan` (warna ±232 Pt-Co > 160). pH setelah 1 mmol/L HCl: A 6,8; B 3,0 | `sim: tests`, live `test_backend.py` |
+| S11 | Tiga air pembanding | A dan B `lepas`, C `tahan` (warna ±232 Pt-Co > 160). pH setelah 1 mmol/L HCl: A 6,8; B 3,0. Bila C diolah: 16/20 kembali ke IPAL, **4/20 dilepas setelah uji lab padahal COD sebenarnya 115,0–115,4 mg/L** (baku mutu 115; lepas palsu akibat galat lab 5%, lihat RQ1) | `sim: tests`, `evaluasi siklus`, live `test_backend.py` |
 
 ## RQ1: ketepatan keputusan lepas
 
 Dari `sim: evaluasi rq1` (4.000 batch acak di sekitar baku mutu, sebaran asumsi; tabel lengkap di `src/sim/README.md`). Pada k = 0,85, galat COD 5%, TSS 15%, lab 5%: salah lepas 2,0%, salah tahan 27,1%, 23% batch diuji lab. Tanpa lab: salah lepas 0,24%, salah tahan 85,8%. Target "salah lepas mendekati 0" hanya tercapai tanpa lab dengan k ≤ 0,8, dengan harga salah tahan > 90%.
 
+**Confusion matrix keputusan** (`sim: evaluasi matriks`, 4.000 batch yang sama untuk semua baris, galat COD 5%, TSS 15%, lab 5%; debit 1.200 m³/hari). "Lepas palsu" = dilepas padahal sebenarnya tidak memenuhi baku mutu; "tahan palsu" = ditahan padahal memenuhi. Dari 4.000 batch, 1.083 sebenarnya memenuhi dan 2.917 tidak (sebaran sengaja ditaruh di sekitar baku mutu).
+
+| k | Zona abu-abu | Lepas & memenuhi | **Lepas palsu** | Tahan palsu | Tahan & tidak memenuhi | Lepas palsu (% dari yang tidak memenuhi) | Tahan palsu (% dari yang memenuhi) |
+| :-- | :-- | --: | --: | --: | --: | --: | --: |
+| 0,8 | uji lab | 779 | 51 | 304 | 2.866 | 1,75% | 28,1% |
+| 0,8 | langsung ditolak | 60 | 2 | 1.023 | 2.915 | 0,07% | 94,5% |
+| 0,85 | uji lab | 789 | 59 | 294 | 2.858 | 2,02% | 27,1% |
+| 0,85 | langsung ditolak | 154 | 7 | 929 | 2.910 | 0,24% | 85,8% |
+| 0,9 | uji lab | 778 | 74 | 305 | 2.843 | 2,54% | 28,2% |
+| 0,9 | langsung ditolak | 291 | 19 | 792 | 2.898 | 0,65% | 73,1% |
+
+Cara membaca:
+- **Target mentor "nol lepas palsu" belum tercapai** pada kebijakan mana pun di tabel ini. Yang paling dekat (2 dari 2.917) menahan 94,5% batch yang sebenarnya memenuhi.
+- Sebagian besar lepas palsu berasal dari **uji lab**: lab virtual bergalat 5% dan hasilnya dibandingkan langsung dengan baku mutu tanpa margin. Contoh nyata di simulator: S11-C (COD sebenarnya 115,0–115,4 mg/L) lolos lab pada 4 dari 20 batch. Mengurangi galat lab ke 2% hanya sedikit menurunkannya (2,02% → 1,75% pada k = 0,85; `evaluasi rq1`, tabel lengkap di `src/sim/README.md`). Memberi margin ketidakpastian lab pada keputusan lab **belum diuji**.
+- Sebaran batch adalah asumsi dan sengaja padat di sekitar baku mutu, sehingga persentase ini lebih tinggi daripada yang diharapkan pada IPAL yang biasanya jauh di bawah baku mutu. Angka ini tidak boleh dibaca sebagai laju kejadian di lapangan.
+
+## Sampel bernilai diketahui (lapis 3, virtual)
+
+`sim: evaluasi sampel`. 20 sampel per parameter dengan nilai sebenarnya diketahui, merata pada rentang yang memotong ambang lolos/abu/gagal, dibaca sekali oleh model sensor tangki yang sama dengan verifikasi batch. Setara uji bench larutan standar (KHP untuk COD, larutan zat warna untuk warna), tetapi **virtual**: untuk pH, suhu, TSS, dan COD, galatnya hanya mengulang derau yang diasumsikan model. Untuk warna, galat juga memuat efek lebar pita kanal sensor per zat warna. Kelas = lolos (≤ 0,85 × baku mutu) / abu-abu / gagal (> baku mutu), debit 1.200 m³/hari.
+
+| Parameter | n | Bias median | Galat absolut maks | Galat relatif median | Kelas sama dengan nilai sebenarnya | Sensor "lolos" padahal "gagal" |
+| :-- | --: | --: | --: | --: | --: | --: |
+| pH 5,5–9,5 | 20 | 0,00 | 0,13 | 0,5% | 19/20 | 0 |
+| Suhu 30–42 °C | 20 | 0,01 °C | 0,66 °C | 0,3% | 20/20 | 0 |
+| TSS 15–36 mg/L | 20 | 0,52 mg/L | 6,69 mg/L | 9,2% | 18/20 | 0 |
+| COD 57,5–138 mg/L, tanpa warna (setara KHP) | 20 | 0,84 mg/L | 11,2 mg/L | 2,5% | 17/20 | 0 |
+| COD 57,5–138 mg/L + warna 150 Pt-Co | 20 | 2,82 mg/L | 11,2 mg/L | 2,7% | 19/20 | 0 |
+| Warna MO 40–300 Pt-Co | 20 | −4,6 Pt-Co | 13,3 Pt-Co | 2,9% | 19/20 | 0 |
+| Warna RB5 40–300 Pt-Co | 20 | 3,1 Pt-Co | 5,6 Pt-Co | 1,8% | 20/20 | 0 |
+| Warna MB 40–300 Pt-Co | 20 | 7,5 Pt-Co | 14,4 Pt-Co | 4,6% | 20/20 | 0 |
+
+Tidak ada sampel "gagal" yang terbaca "lolos". Satu sampel TSS "lolos" terbaca "gagal" (tahan palsu; galat TSS 15%); kelas lain yang berbeda hanya bergeser satu tingkat di sekitar batas. Bias warna berbeda tanda per zat warna (MO negatif, MB positif) karena Pt-Co diestimasi dari interpolasi kanal 445 dan 480 nm. Ini alasan kalibrasi harus per zat warna. **Uji bench fisik dengan KHP dan larutan zat warna belum dilakukan.**
+
 ## RQ2: kelayakan
 
 **Tangki** (`sim: evaluasi tangki`): volume tertampung ≈ Q × t_kejadian + Q × ±65 s. Contoh 1.200 m³/hari, kejadian 60 menit: 50,9 m³ (rumus 50,0). Bila gerbang ditahan sampai hasil lab COD 3 jam: Q × 3 jam = 150 m³.
+
+**Tangki untuk dua sumber hasil COD** (`sim: evaluasi keputusan`; rumus V = Q × t, tanpa cadangan). (a) Gerbang hanya mengalihkan saat kejadian: verifikasi isi tangki memperpanjang siklus, bukan volume. (b) Setiap batch ditahan sampai keputusan: volume = debit × waktu sampai keputusan. Waktu COD sensor online ±3 menit = waktu respons ≤ 60 s + selang data 2 menit menurut standar SPARING [R19] (pembulatan = asumsi). Lab luar 2 hari = asumsi ("hitungan hari").
+
+| Debit | (a) Kejadian 30 menit | (b) COD sensor online ±3 menit | (b) COD lab di lokasi 3 jam | (b) COD lab luar 2 hari |
+| :-- | --: | --: | --: | --: |
+| 100 m³/hari | 2,2 m³ | 0,2 m³ | 12,5 m³ | 200 m³ |
+| 500 m³/hari | 10,8 m³ | 1,0 m³ | 62,5 m³ | 1.000 m³ |
+| 1.000 m³/hari | 21,6 m³ | 2,1 m³ | 125 m³ | 2.000 m³ |
+| 1.200 m³/hari | 25,9 m³ | 2,5 m³ | 150 m³ | 2.400 m³ |
+
+Pada cara (b), aliran tidak berhenti selama uji, jadi tangki pengisian dan tangki uji harus terpisah; jumlah dan ukuran tangki ganda belum dihitung. Sensor online membuat tangki per batch kecil, tetapi hasilnya hanya estimasi (galat dan bias warna, §4.7 proposal), sehingga batch zona abu-abu tetap perlu lab.
+
+**Siklus olah: lolos siklus pertama dan waktu sampai lepas** (`sim: evaluasi siklus`, 20 seed per air, debit 1.200 m³/hari). Satu siklus = netralisasi → jar-test PAC → koagulasi → endap → verifikasi (+ lab bila zona abu-abu). Tidak ada olah ulang: batch yang gagal kembali ke inlet IPAL.
+
+| Air | Netralisasi | Lolos siklus pertama | Lewat uji lab | Kembali ke IPAL | Menit sampai lepas (median) |
+| :-- | :-- | --: | --: | --: | --: |
+| S1 asam kuat | jar-test + umpan balik | 20/20 | 0 | 0 | 71,7 |
+| S1 asam kuat | PID | 20/20 | 0 | 0 | 54,5 |
+| S2 asam lemah ber-penyangga | jar-test + umpan balik | 20/20 | 0 | 0 | 86,0 |
+| S2 asam lemah ber-penyangga | PID | 20/20 | 0 | 0 | 259,6 |
+| S3 zat warna biru | jar-test + umpan balik | 20/20 | 0 | 0 | 41,5 |
+| S3 zat warna biru | PID | 20/20 | 0 | 0 | 35,5 |
+| S11-C surfaktan + zat warna | jar-test + umpan balik | 4/20 | 7 | 16 | 205,1 |
+| S11-C surfaktan + zat warna | PID | 4/20 | 7 | 16 | 199,1 |
+
+Keempat batch S11-C yang "lolos" adalah lepas palsu (lihat RQ1). Komposisi air hanya empat jenis dan semuanya asumsi; persentase lolos siklus pertama untuk sebaran air pabrik belum bisa dihitung tanpa data pabrik.
 
 **Dosing** (`edge: dosis_ml`). Model ML diekspor ke ONNX dan dijalankan dengan ONNX Runtime. Batch acak: penyangga fosfat/asetat/karbonat, pH 2–5; set uji tambahan memakai **asam format** (jenis penyangga yang tidak ada di data latih, §4.7); komposisinya asumsi. Median (IQR).
 
@@ -68,6 +138,37 @@ Cara membaca:
 - PID gagal 4/30 pada batch di luar rentang latih (batas waktu 4 jam) dan lambat pada air ber-penyangga.
 - **Hasil negatif ML pada penyangga jenis lain (format):** semua dosis dari model (linear, ML sensor, ML + titrasi parsial) berlebihan, pH tangki naik sampai ±11,7 (median), sedangkan jar-test penuh tetap 7,45. Model dosis tidak boleh dipakai pada komposisi di luar data latihnya.
 - **Hasil negatif ML:** pada batch di luar rentang latih, FF linear + PID (29/30, 158 menit) lebih baik daripada FF ML sensor + PID (27/30, 186 menit). Pada S2, keduanya hampir sama dengan PID biasa (±224 menit), karena dosis feedforward dari sensor saja terlalu kecil untuk air ber-penyangga.
+
+**Uji berpasangan** (`edge: dosis_ml berpasangan`). Semua metode dijalankan pada batch dan *seed* yang sama, sehingga dibandingkan per batch dengan uji Wilcoxon signed-rank dua sisi terhadap jar-test penuh. Selisih = metode − jar-test (positif = lebih lama atau lebih boros). Batch yang tidak tercapai dihitung dengan waktu = batas 4 jam. Ada 40 uji; dengan koreksi Bonferroni batas p menjadi 0,00125.
+
+| Kasus | Metode | Selisih waktu (menit), p | Selisih bahan kimia (mmol/L), p |
+| :-- | :-- | :-- | :-- |
+| S1 | PID | −19,6, p < 0,001 | +1,4, p < 0,001 |
+| S1 | FF linear + PID | +8,4, p < 0,001 | +45,1, p < 0,001 |
+| S1 | FF ML sensor + PID | +11,2, p < 0,001 | +48,7, p < 0,001 |
+| S1 | FF ML + titrasi parsial | +20,2, p < 0,001 | +39,3, p < 0,001 |
+| S2 | PID | +173,5, p < 0,001 | −3,8, p < 0,001 |
+| S2 | FF linear + PID | +163,2, p < 0,001 | −3,8, p < 0,001 |
+| S2 | FF ML sensor + PID | +164,4, p < 0,001 | −3,8, p < 0,001 |
+| S2 | FF ML + titrasi parsial | +8,1, p < 0,001 | +0,2, p = 0,231 |
+| Dalam rentang latih | PID | +57,0, p < 0,001 | −1,3, p < 0,001 |
+| Dalam rentang latih | FF linear + PID | +11,7, p = 0,005* | −1,3, p = 0,855 |
+| Dalam rentang latih | FF ML sensor + PID | +11,9, p = 0,010* | −1,1, p = 0,855 |
+| Dalam rentang latih | FF ML + titrasi parsial | +0,2, p = 0,007* | +0,2, p = 0,019* |
+| Di luar rentang latih | PID | +153,2, p < 0,001 | −3,4, p < 0,001 |
+| Di luar rentang latih | FF linear + PID | +108,1, p < 0,001 | −3,4, p < 0,001 |
+| Di luar rentang latih | FF ML sensor + PID | +128,2, p < 0,001 | −3,4, p < 0,001 |
+| Di luar rentang latih | FF ML + titrasi parsial | +7,8, p = 0,002* | 0,0, p = 0,318 |
+| Penyangga format | PID | −13,4, p < 0,001 | +0,6, p < 0,001 |
+| Penyangga format | FF linear + PID | −10,3, p < 0,001 | +13,5, p < 0,001 |
+| Penyangga format | FF ML sensor + PID | −7,1, p = 0,001 | +14,4, p < 0,001 |
+| Penyangga format | FF ML + titrasi parsial | +10,7, p < 0,001 | +14,4, p < 0,001 |
+
+\* tidak bermakna setelah koreksi Bonferroni. Tabel lengkap (n, jumlah batch dengan metode lebih kecil) di `src/edge/README.md`.
+
+- Jar-test penuh **lebih cepat** daripada PID pada air ber-penyangga fosfat/asetat (S2 dan batch acak fosfat/asetat, 57–174 menit per batch, bermakna). PID lebih cepat pada asam kuat tanpa penyangga (S1) dan pada penyangga format, tetapi melampaui target (pH maks median 9,5 dan 8,8, tabel di atas).
+- Selisih bahan kimia jar-test vs PID kecil (1–4 mmol/L). Pada air ber-penyangga fosfat/asetat jar-test sedikit lebih boros; kemungkinan karena jar-test mencapai pH 7,45 sedangkan PID berhenti di pH ±7,32 (masih dalam toleransi ±0,2 dari target 7,5).
+- Pada batch dalam rentang latih, perbedaan jar-test vs FF + PID dan vs ML + titrasi parsial **tidak bermakna** setelah koreksi.
 
 ## RQ3: nilai tambah Edge AI (L2)
 
@@ -112,3 +213,5 @@ Target §6.2 (≥ 30 FPS pada laptop uji) terpenuhi pada laptop ini. Laptop lain
 8. CV: ROI dan ambang dipilih dari set latih; alarm salah kamera diukur pada satu deret 1 hari (satu seed). *Time-to-detect* kamera live dibatasi periode telemetri 1,25 s, karena keputusan L2 dievaluasi saat telemetri datang.
 9. Jenis penyangga lain yang diuji untuk dosing hanya satu (asam format).
 10. Versi evaluator L2 sebelumnya punya logika keputusan sendiri yang berbeda dari node live (pewaktu "normal 60 s" tidak direset saat masalah muncul lagi), sehingga alarm salah S9 terhitung berlebih (maks 0,29/hari). Kini evaluator dan node memakai `keputusan.py` yang sama.
+11. Lepas palsu RQ1 belum nol (2,0% pada k = 0,85 dengan lab). Sumber utamanya galat lab terhadap batch yang sangat dekat baku mutu.
+12. "Sampel bernilai diketahui" adalah sampel virtual. Uji bench fisik (KHP, larutan zat warna, n ≥ 20) dan validasi warna dengan sampel nyata belum dilakukan.

@@ -41,7 +41,7 @@ print(sim.total)   # sungai_m3, sungai_tidak_memenuhi_m3, tangki_m3, luapan_m3
 | `dosing.py` | Netralisasi tangki: jar-test (titrasi sub-sampel) + feedforward 90% + umpan balik (titrasi ulang), dan baseline PID pada pH terukur | Pompa maks 2 mmol/L/menit, pencampuran + sensor τ = 120 s, galat sampel 5% (satu faktor konsentrasi); PID disetel grid search pada S1 |
 | `olah.py` | Satu siklus olah batch: netralisasi → jar-test PAC pada sub-sampel (dosis terendah yang memenuhi target [R6]) → koagulasi (aduk 15,3 menit [R4], endap 10 menit [R5]) → sensor → verifikasi | Derau turbidimeter jar-test 5% |
 | `simulator.py` (siklus) | Fase tangki menampung → netralisasi → koagulasi → endap → verifikasi → kuras (sungai/IPAL); batch dibatalkan bila air baru masuk; alarm > 80%; metrik salah lepas, kembali ke IPAL, bahan kimia | Pompa kuras 100 m³/jam; olah dimulai setelah gerbang "lepas" 60 s |
-| `evaluasi.py` | Tabel evaluasi offline: `dosing` (RQ2), `s7`, `s10`, `rq1`, `tangki` (RQ2), `sensitivitas` (volume lolos vs L dan t_sensor) | n = 20 seed untuk dosing; 4.000 batch untuk RQ1 |
+| `evaluasi.py` | Tabel evaluasi offline: `dosing` (RQ2), `s7`, `s10`, `rq1`, `matriks` (confusion matrix RQ1), `sampel` (20 sampel bernilai diketahui per parameter), `tangki`, `keputusan` (tangki: COD sensor online vs lab), `siklus` (lolos siklus pertama), `sensitivitas` (volume lolos vs L dan t_sensor) | n = 20 seed untuk dosing; 4.000 batch untuk RQ1 |
 | `tampilan.py` | Warna tampak air (sRGB) dari spektrum zat warna: T(λ) → XYZ (CIE 1931 2°) → sRGB, dan ΔE*ab terhadap air bening; hanya untuk citra/tampilan/label CV, bukan nilai ukur | Cahaya equal-energy; kedalaman air terlihat 10 cm |
 | `dataset_citra.py` | Daftar sampel citra CV (`sampel.json`) + label nilai sebenarnya (`label.csv`): zat warna, Pt-Co acuan, warna, ΔE*ab terhadap air bening, busa, cahaya, sudut kamera; set uji di luar rentang cahaya/sudut latih | Konsentrasi maks = absorbansi puncak 0,2/cm; 50% sampel tanpa busa; 25% uji |
 | `skenario.py` | `normal`, `s1` (asam kuat pH 2, 10 menit), `s2` (asam lemah ber-penyangga, pH awal 2), `s3` (metilen biru 2 µmol/L, pH normal), `s4` (busa 50%), `s7`, `s11-a/b/c`; `normal_bervariasi(seed)` (variasi alami lambat); `DEMO` (skenario live + gangguan sensor/jaringan S5, S5b, S6, S8 pada node virtual) | Air normal pH 7,5 + karbonat 2 mmol/L, garam 10 mmol/L, 20 NTU, ±70 Pt-Co; S2 fosfat 50 mmol/L; variasi normal dan nilai gangguan demo = asumsi |
@@ -108,6 +108,20 @@ Di bawah asumsi ini:
 - k yang lebih kecil menurunkan salah lepas dan menaikkan beban lab, seperti dugaan proposal §4.4. Tanpa lab, k = 0,7 hampir tidak pernah salah lepas, tetapi hampir semua batch yang memenuhi ikut ditahan.
 - Target proposal "salah lepas mendekati 0" baru tercapai pada kebijakan tanpa lab dengan k ≤ 0,8 (dengan salah tahan > 90%). Dengan lab, salah lepas 1–4% tergantung k dan galat.
 - Sebaran batch sangat memengaruhi angka absolut. Dengan data batch nyata dari pabrik, tabel ini harus dihitung ulang.
+
+## Confusion matrix, sampel bernilai diketahui, tangki per sumber COD, siklus pertama
+
+```bash
+.venv/bin/python -m riverguard_sim.evaluasi matriks     # jumlah batch lepas/tahan vs memenuhi/tidak, k = 0,8 / 0,85 / 0,9 (±1 s)
+.venv/bin/python -m riverguard_sim.evaluasi sampel      # 20 sampel per parameter, galat + kesesuaian kelas (±1 s)
+.venv/bin/python -m riverguard_sim.evaluasi keputusan   # V = Q × t untuk kejadian 30 menit, COD online ±3 menit, lab 3 jam, lab luar 2 hari
+.venv/bin/python -m riverguard_sim.evaluasi siklus      # olah_batch S1, S2, S3, S11-C × jar-test/PID, 20 seed (±15 s)
+```
+
+Tabel hasil dan cara membacanya ada di `docs/hasil-evaluasi.md` (RQ1, "Sampel bernilai diketahui", RQ2). Catatan:
+- `matriks` memakai batch dan galat yang sama dengan baris "COD σ 5%, TSS σ 15%, lab σ 5%" pada `rq1` (diuji di `tests/test_evaluasi.py`).
+- `sampel` adalah analog virtual uji bench larutan standar. Untuk pH, suhu, TSS, dan COD, galatnya hanya derau yang diasumsikan model; untuk warna, galat juga memuat efek lebar pita kanal sensor.
+- `siklus`: S11-C lolos 4/20 setelah uji lab padahal COD sebenarnya 115,0–115,4 mg/L (> 115): lepas palsu karena galat lab 5% dan keputusan lab tanpa margin.
 
 ## Evaluasi RQ2: kebutuhan tangki terhadap debit (`evaluasi tangki`)
 

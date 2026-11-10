@@ -1,6 +1,7 @@
 """ML usulan dosis netralisasi (proposal §4.5 "mempersingkat jar-test"; RQ2 §6.2 baris Dosing), diekspor ke ONNX.
 
     python -m riverguard_edge.dosis_ml          # latih, ekspor model/dosis_*.onnx, evaluasi -> tabel Markdown
+    python -m riverguard_edge.dosis_ml berpasangan   # uji Wilcoxon berpasangan vs jar-test (tanpa melatih ulang)
 
 Target = dosis basa (mmol/L) agar batch mencapai pH 7,5, dihitung dari kimia simulator (kesetimbangan muatan).
 Fitur yang dapat diukur online:
@@ -108,10 +109,17 @@ def evaluasi(n_dosis=400, n_tangki=30):
             ape = np.abs(p - y) / np.maximum(y, 1e-6)
             out["galat_dosis"][(rentang, nama)] = {"mape_%": round(float(np.median(ape) * 100), 1),
                                                    "p90_ape_%": round(float(np.percentile(ape, 90) * 100), 1)}
+    out["tangki"] = {k: {m: _ringkas(hs) for m, hs in ms.items()} for k, ms in hasil_tangki(usul, n_tangki).items()}
+    return out
+
+
+def hasil_tangki(usul, n_tangki=30):
+    """Hasil per batch {kasus: {metode: [HasilDosing]}}. Semua metode memakai batch dan seed yang sama -> berpasangan."""
     kasus = {"S1 (asam kuat)": [AIR_S1] * 20, "S2 (asam lemah ber-penyangga)": [AIR_S2] * 20}
     for i, rentang in enumerate(RENTANG):
         rng = random.Random(900 + i)
         kasus[f"batch acak, {LABEL[rentang]}"] = [batch_acak(rng, rentang) for _ in range(n_tangki)]
+    out = {}
     for nama_kasus, airs in kasus.items():
         rng = random.Random(5)
         metode = {
@@ -123,8 +131,39 @@ def evaluasi(n_dosis=400, n_tangki=30):
                 lambda a, s, rng=rng: pid(a, seed=s, dosis_awal=usul["gbr_sensor"](fitur(a, rng, parsial=False))),
             "FF ML + titrasi parsial 3 langkah + umpan balik": lambda a, s, rng=rng: _parsial(a, s, usul["gbr_parsial"], rng),
         }
-        out["tangki"][nama_kasus] = {m: _ringkas([f(a, s) for s, a in enumerate(airs)]) for m, f in metode.items()}
+        out[nama_kasus] = {m: [f(a, s) for s, a in enumerate(airs)] for m, f in metode.items()}
     return out
+
+
+ACUAN = "jar-test penuh + umpan balik"
+
+
+def berpasangan(hasil):
+    """Uji Wilcoxon signed-rank (dua sisi) per kasus: tiap metode vs jar-test penuh pada batch yang sama.
+    Selisih = metode − jar-test (positif = metode lebih lama / lebih boros). Batch yang tidak tercapai ikut dengan
+    waktu = batas waktu (konservatif terhadap metode yang gagal)."""
+    from scipy.stats import wilcoxon
+    baris = []
+    for k, ms in hasil.items():
+        ref = ms[ACUAN]
+        for m, hs in ms.items():
+            if m == ACUAN:
+                continue
+            for besaran, f in (("waktu (menit)", lambda h: h.waktu_s / 60), ("bahan kimia (mmol/L)", lambda h: h.basa_mmol_l + h.asam_mmol_l)):
+                d = [f(h) - f(r) for h, r in zip(hs, ref)]
+                p = wilcoxon(d).pvalue if any(abs(x) > 1e-9 for x in d) else 1.0
+                baris.append({"kasus": k, "metode": m, "besaran": besaran, "n": len(d), "selisih_median": round(st.median(d), 1),
+                              "metode_lebih_kecil": sum(x < 0 for x in d), "p": float(p)})
+    return baris
+
+
+def markdown_berpasangan(baris):
+    s = ["| Kasus | Metode (vs jar-test penuh) | Besaran | n | Selisih median | Metode lebih kecil | p (Wilcoxon) |",
+         "| :-- | :-- | :-- | --: | --: | --: | --: |"]
+    for b in baris:
+        p = "< 0,001" if b["p"] < 0.001 else f"{b['p']:.3f}".replace(".", ",")
+        s.append(f"| {b['kasus']} | {b['metode']} | {b['besaran']} | {b['n']} | {b['selisih_median']} | {b['metode_lebih_kecil']}/{b['n']} | {p} |")
+    return "\n".join(s)
 
 
 def _parsial(a, s, u, rng):
@@ -148,6 +187,12 @@ def markdown(hasil):
 
 
 if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["berpasangan"]:      # tanpa melatih ulang: memakai model ONNX yang sudah diekspor
+        b = berpasangan(hasil_tangki({n: Usulan(n) for n in ("linear_sensor", "gbr_sensor", "gbr_parsial")}))
+        print(markdown_berpasangan(b))
+        (MODEL / "dosis_berpasangan.json").write_text(json.dumps(b, indent=1, ensure_ascii=False))
+        sys.exit()
     latih()
     h = evaluasi()
     print("Median (IQR); langkah titrasi = median\n")

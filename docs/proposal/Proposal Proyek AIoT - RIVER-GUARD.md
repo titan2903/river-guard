@@ -8,7 +8,7 @@
 
 ## 1. Ringkasan Eksekutif
 
-Industri tekstil, termasuk batik dan pencelupan, menghasilkan air limbah yang tidak hanya bermasalah pada pH, tetapi juga pada **warna**. Baku mutu air limbah tekstil yang berlaku membatasi warna pada **200 Pt-Co** [R2]. Namun, parameter wajib Sistem Pemantauan Kualitas Air Limbah secara Terus Menerus dan Dalam Jaringan (SPARING) untuk industri tekstil hanya **pH, COD, TSS, amonia (NH₃-N), dan debit** [R1]. Artinya, ada parameter baku mutu yang tidak dipantau secara kontinu. Selain itu, SPARING berorientasi pada **pelaporan** dengan resolusi pemantauan 1 jam [R1]. SPARING tidak dirancang untuk **mencegah** air limbah yang gagal olah keluar dari titik buang.
+Industri tekstil, termasuk batik dan pencelupan, menghasilkan air limbah yang tidak hanya bermasalah pada pH, tetapi juga pada **warna**. Baku mutu air limbah tekstil yang berlaku membatasi warna pada **200 Pt-Co** [R2]. Namun, parameter wajib Sistem Pemantauan Kualitas Air Limbah secara Terus Menerus dan Dalam Jaringan (SPARING) untuk industri tekstil hanya **pH, COD, TSS, amonia (NH₃-N), dan debit** [R1]. Artinya, ada parameter baku mutu yang tidak dipantau secara kontinu. Selain itu, SPARING berorientasi pada **pelaporan** dengan resolusi pemantauan 1 jam [R1]. SPARING tidak dirancang untuk **mencegah** air limbah yang gagal olah keluar dari titik buang. Singkatnya: **SPARING mencatat pelanggaran, RIVER-GUARD mencegahnya** (§2.1).
 
 **RIVER-GUARD** mengusulkan lapis pencegahan tambahan di titik buang (*outfall*) IPAL milik pabrik. Sistem ini ditujukan untuk kejadian **tidak disengaja** seperti gangguan proses (*process upset*), kebocoran bahan kimia, atau kesalahan operasi IPAL. Cara kerjanya:
 
@@ -38,6 +38,8 @@ Luaran proyek:
 - Baku mutu air limbah tekstil kini diatur dalam **Permen LH/BPLH No. 12 Tahun 2025**, yang mencabut ketentuan tekstil pada Permen LH No. 5/2014 jo. Permen LHK P.16/2019 [R2]. Baku mutu tersebut mencakup antara lain pH 6–9, COD 115–150 mg/L, TSS 30–50 mg/L (tergantung debit), dan **warna 200 Pt-Co** [R2].
 - **Warna termasuk baku mutu tetapi tidak termasuk parameter SPARING tekstil.** Di sinilah kamera berguna sebagai sensor tambahan berbiaya rendah.
 - Sejak Oktober 2024, urusan lingkungan hidup ditangani oleh **Kementerian Lingkungan Hidup/Badan Pengendalian Lingkungan Hidup (KLH/BPLH)**, terpisah dari Kementerian Kehutanan [R3]. Proposal ini merujuk ke nomenklatur tersebut.
+
+**Pembeda dari SPARING: mencatat vs mencegah.** SPARING mengukur pH, COD, TSS, amonia, dan debit, dengan pemantauan setiap 1 jam untuk pelaporan kepatuhan [R1]. Ketika SPARING mencatat nilai di atas baku mutu, air tersebut **sudah keluar** ke badan air; catatan itu menjadi bukti pelanggaran, bukan pencegahnya. RIVER-GUARD bekerja di titik buang **sebelum** gerbang: pembacaan sensor diputuskan dalam hitungan detik, aliran yang tidak aman dialihkan ke tangki karantina, diolah, lalu diverifikasi sebelum dilepas atau dikembalikan ke inlet IPAL. RIVER-GUARD juga membaca warna, yang termasuk baku mutu tetapi tidak dipantau SPARING tekstil. RIVER-GUARD **melengkapi**, tidak menggantikan, SPARING: kewajiban SPARING tetap berlaku, dan data RIVER-GUARD tidak dimaksudkan sebagai data kepatuhan resmi.
 
 **b. Keterbatasan sensor celup.**
 - Sensor pH tidak melihat warna dan busa. Air limbah pewarna bisa ber-pH netral tetapi tetap melampaui baku mutu warna.
@@ -130,6 +132,17 @@ V_tunggu = Q × t_keputusan
 
 *Contoh menunggu hasil laboratorium:* jika gerbang tetap mengalihkan aliran sampai hasil COD laboratorium keluar (t_keputusan ≈ 3 jam), volume yang ditahan adalah 50 m³/jam × 3 jam = **150 m³** pada debit 1.200 m³/hari, atau ±12,5 m³ pada debit 100 m³/hari. Karena itu uji laboratorium hanya dipakai untuk batch di zona abu-abu (§4.4), dan kebutuhan tangki terhadap debit dianalisis dalam RQ2 (kelayakan). Jika sampel dikirim ke laboratorium luar, hasilnya biasanya baru keluar dalam hitungan hari (masukan mentor Checkpoint 2), sehingga batch zona abu-abu tertahan jauh lebih lama; kasus ini juga dianalisis dalam RQ2.
 
+**Ukuran tangki menurut sumber hasil COD.** Ada dua cara kerja gerbang. (a) Gerbang hanya mengalihkan saat kejadian; isi tangki diverifikasi setelahnya, sehingga waktu verifikasi memperpanjang siklus, bukan volume. (b) Setiap batch ditahan sampai keputusan; volume = debit × waktu sampai keputusan. Waktu keputusan dengan COD sensor *online* diambil ±3 menit: waktu respons alat SPARING ≤ 60 detik dan data dikirim setiap 2 menit [R19]; pembulatannya asumsi. Lab luar 2 hari adalah asumsi untuk "hitungan hari". Nilai tanpa cadangan:
+
+| Debit | (a) Kejadian 30 menit | (b) COD sensor *online* ±3 menit | (b) COD lab di lokasi 3 jam | (b) COD lab luar 2 hari |
+| :-- | --: | --: | --: | --: |
+| 100 m³/hari | 2,2 m³ | 0,2 m³ | 12,5 m³ | 200 m³ |
+| 500 m³/hari | 10,8 m³ | 1,0 m³ | 62,5 m³ | 1.000 m³ |
+| 1.000 m³/hari | 21,6 m³ | 2,1 m³ | 125 m³ | 2.000 m³ |
+| 1.200 m³/hari | 25,9 m³ | 2,5 m³ | 150 m³ | 2.400 m³ |
+
+Kolom (a) memakai Q × (30 menit + ±65 detik jeda deteksi, aktuasi, dan masa tahan gerbang, hasil simulator). Pada cara (b), aliran tidak berhenti selama uji, sehingga tangki pengisian dan tangki uji harus terpisah; jumlah dan ukurannya belum dihitung. COD sensor *online* hanya estimasi (galat dan bias warna, §4.7), sehingga batch zona abu-abu tetap memerlukan lab. Tabel ini dihasilkan ulang oleh `python -m riverguard_sim.evaluasi keputusan`.
+
 **Waktu verifikasi menentukan siklus.** Tidak semua parameter baku mutu bisa diperiksa sebelum air dilepas:
 
 | Kelompok parameter | Contoh | Peran sebelum pelepasan |
@@ -161,6 +174,19 @@ AI **tidak menggantikan** interlock; AI menambah cakupan deteksi. Keputusan alih
 | Kriteria lepas | Kapan air boleh ke sungai | Baku mutu acuan untuk IPAL sistem tersendiri [R2]: pH 6–9, suhu ≤ 38 °C, warna ≤ 200 Pt-Co; COD ≤ 150 / 125 / 115 mg/L dan TSS ≤ 50 / 40 / 30 mg/L untuk debit < 100 / 100–1.000 / > 1.000 m³/hari. **Lepas** hanya jika semua parameter gerbang (hasil sensor) ≤ k × baku mutu, dengan k = 0,8–0,9 (untuk pH: di dalam rentang dengan margin). **Zona abu-abu** (k × baku mutu < nilai ≤ baku mutu): air tetap ditahan dan sampel diuji laboratorium. **Di atas baku mutu:** olah ulang atau kembali ke inlet IPAL. Di simulator diperiksa dengan **jeda dan galat ukur** sesuai kelompok parameter (§4.3), bukan dari *ground truth* langsung |
 
 Nilai k adalah asumsi desain dari masukan mentor Checkpoint 2. k yang lebih kecil menurunkan salah lepas, tetapi menaikkan salah tahan dan beban laboratorium; trade-off ini diukur pada RQ1 (§6.2). Lampiran I [R2] tidak menyebut kelas untuk debit tepat 100 atau 1.000 m³/hari; di simulator debit tersebut memakai kelas yang lebih ketat (asumsi).
+
+**Gerbang per batch dan verifikasi berkala beserta margin keamanan.** Tabel ini sama dengan logika verifikasi di simulator (`verifikasi.py`) pada k = 0,85. Margin keamanan = selisih antara batas lepas langsung dan baku mutu: 15% untuk parameter berbatas atas, 0,3 satuan pH di kedua sisi.
+
+| Parameter | Baku mutu [R2] | Lepas langsung (margin) | Zona abu-abu: tahan + uji lab | Tolak: olah ulang / kembali ke inlet IPAL | Diukur dengan | Waktu hasil |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| pH | 6–9 | 6,3–8,7 (±0,3) | 6,0–6,3 atau 8,7–9,0 | < 6 atau > 9 | Sensor pH | Detik |
+| Suhu | ≤ 38 °C | ≤ 32,3 °C (15%) | 32,3–38 °C | > 38 °C | Sensor suhu | Detik |
+| Warna | ≤ 200 Pt-Co | ≤ 170 Pt-Co (15%) | 170–200 Pt-Co | > 200 Pt-Co | Sensor spektral (estimasi, §4.11) | Detik |
+| COD | ≤ 150 / 125 / 115 mg/L | ≤ 127,5 / 106,3 / 97,8 mg/L (15%) | Sampai baku mutu | Di atas baku mutu | Sensor *online* (estimasi); konfirmasi lab | Menit; lab 2,5–3 jam |
+| TSS | ≤ 50 / 40 / 30 mg/L | ≤ 42,5 / 34 / 25,5 mg/L (15%) | Sampai baku mutu | Di atas baku mutu | Perkiraan dari turbiditas; konfirmasi lab | Menit; lab (di simulator: jeda sama dengan COD) |
+| BOD₅, amonia, fenol, krom, sulfida, minyak dan lemak | Sesuai Lampiran I [R2] | **Bukan syarat lepas per batch** | – | – | Laboratorium berkala | BOD₅ 5 hari; lainnya bergantung metode |
+
+Tiga nilai COD dan TSS berlaku untuk debit < 100 / 100–1.000 / > 1.000 m³/hari. Hasil lab dibandingkan langsung dengan baku mutu tanpa margin. Pada simulator, kebijakan ini masih menghasilkan lepas palsu ±2% pada batch yang sangat dekat baku mutu, karena hasil lab juga bergalat (RQ1, §6.2). Frekuensi uji berkala belum ditetapkan di proposal ini; frekuensinya perlu disepakati dengan laboratorium dan disesuaikan dengan persetujuan teknis pembuangan air limbah pabrik.
 
 ### 4.5 Pengolahan di Tangki Karantina: Jar-Test Otomatis
 
@@ -203,6 +229,28 @@ Setiap modul **wajib dibandingkan dengan baseline sederhana**. Model yang lebih 
 - **Warna:** setiap zat warna diberi kurva koefisien absorpsi dari data terbit. Data awal: Reactive Black 5 (zat warna reaktif tekstil, hitam; data tersedia dalam campuran air–metanol), metilen biru (biru), dan metil jingga (jingga) [R22]. Ketiganya dipilih untuk mewakili corak yang berbeda, bukan zat warna pabrik tertentu. Absorbansi campuran dihitung dengan Hukum Beer–Lambert. Nilai Pt-Co acuan dihitung dari spektrum model pada satu panjang gelombang (455 nm), mengikuti metode spektrofotometri SNI 6989.80:2011 (450–465 nm, kurva kalibrasi linear terhadap larutan standar Pt-Co) [R23]; APHA 2120 (1992) hanya memuat metode Pt-Co secara visual [R20]. Faktor kalibrasi (absorbansi per unit Pt-Co) di simulator masih **asumsi** dan perlu diganti dengan hasil pengukuran larutan standar Pt-Co di laboratorium. Indeks bergaya ADMI memerlukan tabel bobot spektrofotometri dan acuan putih (APHA 2120 bagian ADMI; Allen dkk. 1973) yang belum diperoleh, sehingga indeks ini belum dihitung sampai sumber tersebut tersedia. Dengan nilai acuan ini, galat estimasi sensor warna dapat diukur langsung.
 - **COD:** nilai COD berasal dari model. Sensor COD *online* virtual memberi estimasi dengan galat ±10% (akurasi minimum sensor COD SPARING [R19]) ditambah bias akibat warna; hasil laboratorium virtual diberi jeda ±3 jam (§4.3).
 - **Ketidaksesuaian sampel–tangki:** sub-sampel jar-test diberi galat pengambilan sampel, pencampuran tangki tidak sempurna, derau pH saat titrasi, dan jeda antara titrasi dan dosing. Tanpa ini, jar-test di simulator akan "mengetahui" isi tangki dengan sempurna dan perbandingannya dengan PID menjadi tidak adil.
+
+**Tabel parameter simulator.** Semua nilai bertanda "asumsi" belum berasal dari data pabrik dan diuji sensitivitasnya bila memengaruhi keputusan.
+
+| Kelompok | Parameter | Nilai / rentang | Distribusi | Sumber |
+| :-- | :-- | :-- | :-- | :-- |
+| Saluran & gerbang | Panjang L, kecepatan v, waktu aktuasi | 31 m (uji 10–45 m), 0,8 m/s, 20 s | Tetap per run | Contoh desain §4.2 (asumsi) |
+| Debit | Q; derau sensor debit | 1.200 m³/hari (uji 50–3.000); σ 12 m³/hari | Tetap; Gauss | Contoh §4.3; derau asumsi |
+| Air normal | pH; turbiditas; zat warna MO; suhu; garam latar; COD; TSS | 7,5 ± 0,3; 20 ± 6 NTU; 0,8 ± 0,2 µmol/L (±70 Pt-Co); 28 ± 1,5 °C; 10 mmol/L ± 15%; 70 mg/L; 18 mg/L | Jumlah tiga sinusoid berperiode 1–8 jam, fase acak per *seed* (S9) | Asumsi, di bawah 0,8 × baku mutu [R2] |
+| Kimia | pKa penyangga, Kw; konduktivitas molar batas Λ⁰ | Nilai 25 °C | Tetap | Buku teks (CRC); aqion/phreeqc.dat; tanpa koreksi kekuatan ion (asumsi) |
+| Skenario | S1: pH 2 selama 10 menit; S2: S1 + fosfat 50 mmol/L; alkalinitas karbonat 2 mmol/L | Tetap | Tetap | Asumsi (§6.1) |
+| Batch dosing | Fosfat, asetat, karbonat, pH awal | Latih: 0–30, 0–10, 0,5–4 mmol/L, pH 2–5. Uji di luar rentang: fosfat 30–60, asetat 10–20 mmol/L. Uji jenis lain: asam format 5–30 mmol/L | Seragam | Asumsi |
+| Batch RQ1 | COD, TSS, warna; pH; suhu | 0,5–1,2 × baku mutu; 5,8–9,2; 26–40 °C; campuran MO/RB5/MB acak | Seragam, independen; sengaja padat di sekitar baku mutu | Asumsi |
+| Warna | Koefisien absorpsi ε(λ) MO, MB, RB5; Pt-Co acuan | Grid 380–780 nm; A(455 nm) / faktor skala | Tetap | [R22]; SNI 6989.80 [R23]; faktor skala asumsi (perlu standar Pt-Co) |
+| Sensor spektral | 8 kanal (pusat 415–680 nm, FWHM 26–52 nm); derau transmitansi | Sesuai datasheet; σ 0,002 | Bentuk kanal Gauss; derau Gauss | [R21]; bentuk kanal dan derau asumsi |
+| Sensor pH | t90; derau saluran / tangki; *drift*, fouling, macet | 15 s; σ 0,02 / 0,05; per skenario | Orde-1; Gauss | t90 contoh §4.2; [R10]; derau asumsi |
+| Sensor lain | Suhu σ 0,1 °C (tangki 0,2); turbiditas σ 0,5 NTU; konduktivitas σ 5 µS/cm, t90 10 s | – | Gauss | Asumsi |
+| COD *online* | Galat relatif; bias warna | σ 5% (±10% = 2σ); 0,02 mg/L per Pt-Co | Gauss; linear | Akurasi SPARING [R19]; bias asumsi |
+| TSS | Perkiraan dari turbiditas, galat relatif | σ 15% | Gauss | Asumsi (belum ada korelasi TSS–NTU) |
+| Lab virtual | Jeda; galat relatif | 2,5–3 jam; σ 5% (pembanding 2%) | Seragam; Gauss | Digestasi 2 jam [R18]; galat asumsi |
+| Koagulasi PAC | Fraksi turbiditas tersisa f(dosis, pH); konsumsi alkalinitas; fraksi zat warna dan COD partikulat yang tersisih | Data jar-test terbit; 0,3 dan 0,4 | Interpolasi; tetap | [R5], [R4]; dua fraksi terakhir asumsi |
+| Jar-test & dosing | Galat sampel–tangki; derau pH; laju dosis maks; waktu campur | σ 5% (S10: 15%); σ 0,03; 2 mmol/L per menit; τ 120 s | Gauss; tetap | Asumsi |
+| Citra kamera | Intensitas cahaya; rona; geser kamera; tutupan busa | Latih 0,7–1,3; uji 0,4–0,7 dan 1,3–1,6; geser latih 0–0,3 m, uji 0,3–0,6 m; busa 0,05–0,6 pada 50% citra | Seragam | Asumsi (uji di luar rentang latih) |
 
 **Pencegahan validasi sirkular:**
 - Set uji dibangkitkan dengan **rentang parameter yang tidak digunakan saat pelatihan** (jenis penyangga, tingkat derau, pencahayaan kamera, tingkat fouling).
@@ -263,6 +311,27 @@ flowchart TD
 ```
 
 
+### 4.11 Metode Pengukuran Warna
+
+**Mengapa Pt-Co tetap dipakai.** Baku mutu warna air limbah tekstil dinyatakan dalam satuan Pt-Co (200 Pt-Co) [R2], sehingga keputusan kepatuhan harus dilaporkan dalam satuan ini. Nilai Pt-Co acuan dihitung secara spektrofotometri pada 455 nm, mengikuti SNI 6989.80:2011 (450–465 nm, kurva kalibrasi linear terhadap larutan standar Pt-Co) [R23].
+
+**Mengapa perlu pendekatan spektral.** Skala Pt-Co dirancang untuk warna kuning–cokelat dari bahan alami dan tidak berlaku untuk sebagian besar air limbah industri berwarna pekat [R20]. Zat warna biru seperti metilen biru hampir tidak menyerap di 455 nm: pada skenario S3, air yang jelas biru hanya bernilai ±84 Pt-Co, di bawah ambang L1 160 Pt-Co. Karena itu sensor membaca 8 kanal cahaya tampak (415–680 nm) [R21]. Keluarannya estimasi Pt-Co untuk kepatuhan, sedangkan kanal lengkapnya dipakai L2 untuk mendeteksi corak yang tidak wajar. Indeks bergaya ADMI memerlukan tabel bobot dan acuan putih (APHA 2120 bagian ADMI) yang belum diperoleh, sehingga **belum dihitung**.
+
+**Rencana kalibrasi (tahap lanjut, belum dilakukan; memerlukan sampel dan alat fisik):**
+
+| Langkah | Bahan | Rentang | Jumlah sampel | Keluaran |
+| :-- | :-- | :-- | :-- | :-- |
+| 1. Skala Pt-Co | Larutan standar Pt-Co 500 dan pengencerannya, diukur dengan spektrofotometer laboratorium | 0–500 Pt-Co | ≥ 5 titik konsentrasi | Faktor absorbansi per unit Pt-Co pada 455 nm, menggantikan faktor asumsi di simulator; linearitas mengacu batas r ≥ 0,995 untuk alat SPARING [R19] |
+| 2. Kurva per zat warna | Zat warna yang benar-benar dipakai pabrik, masing-masing dilarutkan | ±40–300 Pt-Co (memotong ambang 160 dan 200 Pt-Co) | ≥ 20 per zat warna | Pembacaan sensor spektral vs Pt-Co spektrofotometer; galat dan bias per zat warna |
+| 3. Validasi | Sampel campuran dan sampel air limbah nyata yang tidak dipakai di langkah 2 | Sesuai sampel | ≥ 20 | Galat estimasi dan kesesuaian keputusan lolos/abu-abu/gagal |
+
+**Uji virtual yang sudah dilakukan.** Langkah 2 diulang secara virtual pada 20 konsentrasi per zat warna (MO, RB5, MB). Bias estimasi Pt-Co berbeda tanda per zat warna, karena Pt-Co diestimasi dari interpolasi kanal 445 dan 480 nm (hasil di dokumen hasil evaluasi). Ini menjadi alasan kalibrasi dilakukan per zat warna.
+
+**Batasan.**
+- Kalibrasi hanya berlaku untuk zat warna yang dikalibrasi. Zat warna baru atau campuran yang berbeda memerlukan kalibrasi ulang.
+- Di simulator, kekeruhan tidak memengaruhi pembacaan spektral (asumsi). Di lapangan, partikel tersuspensi ikut melemahkan cahaya, sehingga kemungkinan diperlukan penyaringan sampel atau koreksi blanko.
+- Hasil virtual tidak menggantikan validasi dengan sampel nyata.
+
 ---
 
 ## 5. Rencana Anggaran dan Perangkat
@@ -303,8 +372,8 @@ flowchart TD
 | Area | Metrik | Target / kriteria |
 | :-- | :-- | :-- |
 | Proteksi | Volume air tidak memenuhi baku mutu yang lolos per kejadian, sebagai kurva terhadap L, t_sensor, dan lapis yang mendeteksi (L1/L2) | Pada kondisi desain, volume lolos harus 0 L (uji kewajaran implementasi). **Metrik utama** adalah kurva volume lolos pada S5 dan S10 (t_sensor > desain), dilaporkan apa adanya |
-| Ketepatan keputusan (RQ1) | Laju salah lepas dan salah tahan per batch terhadap margin k dan galat sensor; acuan: nilai sebenarnya di simulator | Salah lepas diusahakan mendekati 0; trade-off terhadap salah tahan dan jumlah uji laboratorium dilaporkan sebagai kurva |
-| Kelayakan (RQ2) | V_tangki yang dibutuhkan, t_siklus, bahan kimia per m³, dan perkiraan biaya operasional (bahan kimia, uji laboratorium, pengelolaan sisa pereaksi B3) pada debit 100–1.200 m³/hari, untuk t_keputusan ±3 jam (laboratorium di lokasi) dan ≥ 1 hari (laboratorium luar) | Dilaporkan sebagai tabel/kurva; harga dicantumkan sumbernya. Biaya konstruksi tangki dilaporkan sebagai volume yang dibutuhkan, bukan rupiah, karena sangat bergantung pada lokasi |
+| Ketepatan keputusan (RQ1) | Laju salah lepas dan salah tahan per batch terhadap margin k dan galat sensor; acuan: nilai sebenarnya di simulator. Disajikan sebagai **confusion matrix** keputusan lepas/tahan (jumlah batch) dengan metrik **lepas palsu** | Target: **nol lepas palsu** (masukan mentor). Bila tidak tercapai, dilaporkan apa adanya beserta trade-off terhadap salah tahan dan jumlah uji laboratorium |
+| Kelayakan (RQ2) | V_tangki yang dibutuhkan, t_siklus, bahan kimia per m³, dan perkiraan biaya operasional (bahan kimia, uji laboratorium, pengelolaan sisa pereaksi B3) pada debit 100–1.200 m³/hari, untuk t_keputusan ±3 menit (COD sensor *online*), ±3 jam (laboratorium di lokasi), dan ≥ 1 hari (laboratorium luar); **persentase batch lolos siklus pertama** dan waktu sampai memenuhi kriteria lepas | Dilaporkan sebagai tabel/kurva; harga dicantumkan sumbernya. Biaya konstruksi tangki dilaporkan sebagai volume yang dibutuhkan, bukan rupiah, karena sangat bergantung pada lokasi |
 | Fail-safe | Posisi gerbang saat S8 | 100% alih ke karantina (kriteria lulus/gagal) |
 | Deteksi | *Time-to-detect*, *missed detection rate*, *false alarm*/hari | Dibandingkan dengan baseline L1 saja; L2 dianggap bernilai jika menangkap S4–S6 yang terlewat L1 **tanpa** menaikkan false alarm secara tidak wajar (batas disepakati sebelum pengujian) |
 | Drift | Waktu dari awal drift sampai terdeteksi; akurasi membedakan drift vs kejadian nyata | Dibandingkan baseline aturan |
@@ -315,7 +384,18 @@ flowchart TD
 | Edge | Latensi inferensi p50/p95 pada container terbatas | Dilaporkan apa adanya beserta batas CPU/RAM |
 | Visualisasi | FPS pada laptop uji | ≥ 30 FPS (spesifikasi laptop dicantumkan) |
 
-Setiap skenario dijalankan **20 kali dengan *random seed* berbeda** (jumlah ditetapkan sebelum pengujian); hasil diringkas sebagai median dan rentang antarkuartil, bukan satu angka terbaik. Hasil negatif, misalnya model AI tidak lebih baik dari baseline, tetap dilaporkan.
+Setiap skenario dijalankan **20 kali dengan *random seed* berbeda** (jumlah ditetapkan sebelum pengujian); hasil diringkas sebagai median dan rentang antarkuartil, bukan satu angka terbaik. Metode yang dibandingkan dijalankan pada batch dan *seed* yang sama, sehingga perbedaannya diuji **berpasangan** (uji Wilcoxon signed-rank) dengan koreksi Bonferroni untuk banyak perbandingan. Hasil negatif, misalnya model AI tidak lebih baik dari baseline, tetap dilaporkan.
+
+### 6.3 Empat Lapis Pengujian
+
+Validasi simulator tidak memakai limbah nyata (masukan mentor Checkpoint 2). Hasilnya hanya membuktikan **logika sistem di bawah asumsi model**, bukan kinerja lapangan.
+
+| Lapis | Isi | Kriteria |
+| :-- | :-- | :-- |
+| 1. Parameter dari literatur | Setiap parameter model punya rentang, distribusi, dan sumber (tabel parameter, §4.7); yang tidak bersumber ditandai asumsi | Tidak ada parameter tanpa sumber atau tanda asumsi |
+| 2. Simulasi kondisi realistis | Derau, *drift*, fouling, sensor macet, variasi debit dan air normal, galat sampel–tangki (S1–S10) | Metrik §6.2, 20 *seed* per skenario |
+| 3. Sampel buatan bernilai diketahui | Minimal 20 sampel per parameter dengan nilai sebenarnya diketahui, dibaca model sensor (analog virtual uji bench larutan standar KHP dan larutan zat warna). Uji bench fisik direncanakan sebagai tahap lanjut (§4.11) | Galat dan kesesuaian kelas lolos/abu-abu/gagal; tidak ada sampel gagal yang terbaca lolos |
+| 4. Keputusan tahan/lepas | Confusion matrix keputusan terhadap nilai sebenarnya simulator (RQ1) | Nol lepas palsu |
 
 ---
 
