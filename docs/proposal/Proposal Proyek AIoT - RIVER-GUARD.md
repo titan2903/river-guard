@@ -19,7 +19,7 @@ Industri tekstil, termasuk batik dan pencelupan, menghasilkan air limbah yang ti
 
 Karena keterbatasan anggaran dan keselamatan (tidak mungkin menguji dengan limbah industri sungguhan), purwarupa dibangun **sepenuhnya virtual**: **simulator berbasis persamaan fisika-kimia**, **node sensor IoT virtual** yang mengirim data melalui MQTT, dan visualisasi 3D. Tidak ada perangkat fisik. Skema *topic/payload* MQTT dirancang sama dengan yang akan dipakai perangkat fisik, sehingga pada tahap lanjutan sumber data dapat diganti ke sensor nyata tanpa mengubah dashboard dan modul AI.
 
-Rincian ide inovasi dan keunikannya dijelaskan di §9.
+Rincian ide inovasi dan keunikannya dijelaskan di §9. Pengguna, pembayar, estimasi biaya, dan risiko sanksi yang dicegah dibahas di §10.
 
 Luaran proyek:
 1. **Purwarupa**: simulator RIVER-GUARD (model fisika-kimia + node sensor virtual + visualisasi 3D).
@@ -61,7 +61,7 @@ Literatur menunjukkan PAC (*polyaluminium chloride*) umumnya mengonsumsi alkalin
 2. **(Kelayakan)** Berapa kapasitas tangki karantina, waktu siklus, kebutuhan bahan kimia, dan perkiraan biaya operasional (bahan kimia, uji laboratorium, pengelolaan sisa pereaksi B3) yang dibutuhkan IPAL tekstil kecil–menengah (debit 100–1.200 m³/hari), baik dengan laboratorium di lokasi maupun laboratorium luar? Apakah dosing berbasis **jar-test otomatis + umpan balik** menekan pemakaian bahan kimia dan waktu siklus dibanding kontrol PID biasa pada air limbah dengan kapasitas penyangga bervariasi?
 3. **(Pendukung)** Apakah deteksi multimodal (sensor + kamera) dengan Edge AI **mendeteksi lebih cepat dan/atau lebih andal** dibanding interlock ambang tetap, terutama untuk kasus busa, warna yang tidak wajar tetapi di bawah ambang, dan sensor yang mengalami *drift* atau macet?
 
-Komposisi ini mengikuti masukan mentor Checkpoint 2: satu pertanyaan tentang ketepatan keputusan dan satu tentang kelayakan menjadi inti, sedangkan nilai tambah Edge AI menjadi pertanyaan pendukung.
+Komposisi ini mengikuti masukan mentor Checkpoint 2: satu pertanyaan tentang ketepatan keputusan dan satu tentang kelayakan menjadi inti, sedangkan nilai tambah Edge AI menjadi pertanyaan pendukung. Metrik pengolahan yang disarankan mentor, yaitu **waktu sampai memenuhi kriteria lepas** dan **persentase batch yang lolos pada siklus olah pertama**, diukur dalam RQ2 (§6.2). RQ3 tetap menjadi pertanyaan pendukung tentang nilai tambah Edge AI.
 
 ### 2.3 Ruang Lingkup dan Batasan
 
@@ -373,7 +373,7 @@ flowchart TD
 | :-- | :-- | :-- |
 | Proteksi | Volume air tidak memenuhi baku mutu yang lolos per kejadian, sebagai kurva terhadap L, t_sensor, dan lapis yang mendeteksi (L1/L2) | Pada kondisi desain, volume lolos harus 0 L (uji kewajaran implementasi). **Metrik utama** adalah kurva volume lolos pada S5 dan S10 (t_sensor > desain), dilaporkan apa adanya |
 | Ketepatan keputusan (RQ1) | Laju salah lepas dan salah tahan per batch terhadap margin k dan galat sensor; acuan: nilai sebenarnya di simulator. Disajikan sebagai **confusion matrix** keputusan lepas/tahan (jumlah batch) dengan metrik **lepas palsu** | Target: **nol lepas palsu** (masukan mentor). Bila tidak tercapai, dilaporkan apa adanya beserta trade-off terhadap salah tahan dan jumlah uji laboratorium |
-| Kelayakan (RQ2) | V_tangki yang dibutuhkan, t_siklus, bahan kimia per m³, dan perkiraan biaya operasional (bahan kimia, uji laboratorium, pengelolaan sisa pereaksi B3) pada debit 100–1.200 m³/hari, untuk t_keputusan ±3 menit (COD sensor *online*), ±3 jam (laboratorium di lokasi), dan ≥ 1 hari (laboratorium luar); **persentase batch lolos siklus pertama** dan waktu sampai memenuhi kriteria lepas | Dilaporkan sebagai tabel/kurva; harga dicantumkan sumbernya. Biaya konstruksi tangki dilaporkan sebagai volume yang dibutuhkan, bukan rupiah, karena sangat bergantung pada lokasi |
+| Kelayakan (RQ2) | V_tangki yang dibutuhkan, t_siklus, bahan kimia per m³, dan perkiraan biaya operasional (bahan kimia, uji laboratorium, pengelolaan sisa pereaksi B3) pada debit 100–1.200 m³/hari, untuk t_keputusan ±3 menit (COD sensor *online*), ±3 jam (laboratorium di lokasi), dan ≥ 1 hari (laboratorium luar); **persentase batch lolos siklus pertama** dan waktu sampai memenuhi kriteria lepas | Dilaporkan sebagai tabel/kurva; harga dicantumkan sumbernya. Biaya konstruksi tangki dilaporkan terutama sebagai volume yang dibutuhkan, karena sangat bergantung pada lokasi; estimasi rupiah perangkat (harga listing) ada di §10 |
 | Fail-safe | Posisi gerbang saat S8 | 100% alih ke karantina (kriteria lulus/gagal) |
 | Deteksi | *Time-to-detect*, *missed detection rate*, *false alarm*/hari | Dibandingkan dengan baseline L1 saja; L2 dianggap bernilai jika menangkap S4–S6 yang terlewat L1 **tanpa** menaikkan false alarm secara tidak wajar (batas disepakati sebelum pengujian) |
 | Drift | Waktu dari awal drift sampai terdeteksi; akurasi membedakan drift vs kejadian nyata | Dibandingkan baseline aturan |
@@ -500,7 +500,89 @@ RIVER-GUARD **melengkapi**, tidak menggantikan, SPARING maupun alat ukur tersert
 
 ---
 
-## 10. Tim dan Pembagian Peran
+## 10. Model Bisnis dan Jasa
+
+Bab ini menjawab masukan mentor Checkpoint 2 bahwa kelemahan utama proposal ada pada nilai bisnis. Semua harga adalah **harga listing marketplace atau vendor pada 11 November 2026**, bukan penawaran resmi, dan belum termasuk PPN, ongkos kirim, instalasi, serta pekerjaan sipil. Rincian dan tautan setiap harga ada di dokumen pendamping `docs/estimasi-biaya.md` di repositori proyek.
+
+### 10.1 Pengguna, Pembayar, dan Nilai
+
+| Pihak | Peran | Kepentingan |
+| :-- | :-- | :-- |
+| Operator IPAL pabrik tekstil kecil–menengah (100–1.200 m³/hari) | **Pengguna** | Peringatan dan pengalihan otomatis saat *upset*; prosedur dosis per batch; log kejadian |
+| Pemilik/manajemen pabrik (penanggung jawab usaha) | **Pembayar** | Sanksi administratif dikenakan kepada penanggung jawab usaha dan/atau kegiatan [R27]; menghindari denda, penghentian produksi, dan gugatan |
+| Laboratorium terakreditasi | Mitra jasa | Uji batch zona abu-abu, uji berkala, kalibrasi sensor terhadap hasil lab |
+| Penyedia jasa SPARING dan pengujian lingkungan | Mitra jasa / kanal | Sebagai contoh, SUCOFINDO mencantumkan layanan pengujian air limbah dan konsultasi SPARING di situs resminya [R33] |
+| Regulator (KLH/BPLH, DLH) | Bukan pembayar | Data RIVER-GUARD **bukan** data kepatuhan resmi; kewajiban SPARING tetap berlaku |
+
+**Nilai yang dijual adalah pencegahan.** SPARING mencatat pelanggaran setelah air keluar (§2.1). RIVER-GUARD mengurangi kemungkinan air yang tidak memenuhi baku mutu keluar sama sekali. Nilai ekonominya adalah risiko sanksi yang dihindari (§10.2), sebanding dengan biaya sistem (§10.3) dan biaya per kejadian (§10.4).
+
+### 10.2 Risiko yang Dihindari
+
+| Risiko | Ketentuan | Besaran |
+| :-- | :-- | :-- |
+| Denda administratif | Dikenakan **bersamaan** dengan paksaan pemerintah untuk perbuatan yang melampaui Baku Mutu Air Limbah, tanpa didahului teguran (Permen LH/BPLH 6/2026 Pasal 43 huruf c [R27]; PP 22/2021 Pasal 514 [R26]) | Rumus Lampiran VII [R27]; paling banyak Rp3 miliar per pelanggaran (Pasal 44 ayat (2)) |
+| Paksaan pemerintah | Dapat berupa penghentian sementara kegiatan produksi, penutupan saluran pembuangan air limbah, atau penghentian sementara usaha (Pasal 40 ayat (3) [R27]; UU 32/2009 Pasal 80 [R24]) | Kerugian produksi bergantung pada pabrik (tidak dihitung) |
+| Pembekuan / pencabutan izin | Bila paksaan pemerintah tidak dilaksanakan atau denda tidak dilunasi (Pasal 56 [R27]) | – |
+| Pidana | UU 32/2009 Pasal 100 [R24], disesuaikan UU 1/2026 [R28]: penjara paling lama 3 tahun dan/atau denda paling banyak kategori III; hanya bila sanksi administratif tidak dipatuhi atau pelanggaran berulang (ayat (2)) | Kategori III = Rp50 juta [R29]; ketentuan korporasi perlu dikonfirmasi ahli hukum |
+| Gugatan perdata | Kasus pabrik tekstil: PT Kamarga Kurnia Textile Industry, Cimahi [R30]; PT Soedali Sejahtera, Pasuruan, yang sebelumnya tidak menjalankan sepenuhnya sanksi administratif DLH [R31] | Ganti rugi Rp4,25 miliar (2020) dan Rp48,03 miliar (2024, dalam proses banding) |
+
+**Contoh perhitungan denda (hipotetis).** Rumus Lampiran VII [R27]: untuk COD, denda = (konsentrasi aktual − baku mutu) / 1000 × debit × Rp50.000/kg × W; untuk warna 200–600 Pt-Co, denda = Rp12.500/m³ × debit × W. W = 30 hari bila pelanggaran ditemukan dari contoh uji pengawas, atau lama pelanggaran sebenarnya bila dari data pemantauan terus-menerus. Pada IPAL 1.200 m³/hari dengan COD 200 mg/L (baku mutu 115) dan warna 400 Pt-Co:
+
+| Parameter | Perhitungan | Denda |
+| :-- | :-- | --: |
+| COD | 102 kg/hari × Rp50.000 × 30 hari | Rp153.000.000 |
+| Warna | Rp12.500 × 1.200 m³/hari × 30 hari | Rp450.000.000 |
+| **Total** | | **Rp603.000.000** |
+
+Contoh ini menunjukkan bahwa **warna**, parameter yang tidak dipantau SPARING tekstil, dapat menjadi komponen denda terbesar. Angka ini bukan kasus nyata; dalam satu kejadian nyata denda bergantung pada hasil uji, debit, dan lama pelanggaran.
+
+### 10.3 Estimasi CAPEX (Satu Titik Buang, Indikatif)
+
+Untuk debit 1.200 m³/hari dengan tangki untuk satu kejadian 30 menit (±25 m³, §4.3):
+
+| Komponen | Rentang harga listing |
+| :-- | --: |
+| Tangki karantina 25–30 m³ (FRP atau PE) | Rp85 juta – Rp148 juta |
+| Sensor *online*: pH, konduktivitas, turbiditas, suhu, COD UV254, warna spektral AS7341, flowmeter DN100 | Rp101 juta – Rp169 juta |
+| Jar tester 6 spindle (manual, sebagai pendekatan) dan 3 pompa dosing | Rp34 juta – Rp56 juta |
+| Komputer edge dan kamera | Rp4 juta – Rp6 juta |
+| **Subtotal komponen berharga rupiah** | **±Rp224 juta – Rp379 juta** |
+| Gerbang 3-arah DN100 elektrik (*flanged*) | US$2.124,78 (vendor luar negeri; tidak dikonversi) |
+
+**Belum termasuk:** pekerjaan sipil dan perpipaan, pompa pengosongan, panel listrik, rumah dan pembersih sensor, instalasi, PPN, dan ongkos kirim. Jar-test otomatis belum tersedia sebagai produk jadi, sehingga harga jar tester manual dipakai sebagai pendekatan. Pabrik berdebit ≥ 1.000 m³/hari sudah wajib memasang SPARING [R1]; apakah sensornya dapat dipakai bersama oleh gerbang belum diperiksa. Bila gerbang menahan setiap batch sampai hasil lab 3 jam, tangki menjadi ±150 m³ (§4.3), dan harganya tidak ditemukan.
+
+### 10.4 Biaya per Kejadian
+
+| Butir | Biaya per batch 25 m³ |
+| :-- | --: |
+| Penetral S1 (asam kuat pH 2): 11,8 kg NaOH (hasil simulator), NaOH Rp16.400–27.840/kg | ±Rp194.000 – Rp329.000 |
+| Penetral S2 (asam lemah ber-penyangga): 73,3 kg NaOH | ±Rp1,2 juta – Rp2,0 juta |
+| Uji COD laboratorium untuk batch zona abu-abu, per sampel [R34] | Rp37.000 – Rp120.000 |
+
+PAC, listrik, tenaga kerja, dan pengelolaan lumpur belum dihitung.
+
+### 10.5 Potensi Jasa
+
+1. **Penjualan dan pemasangan sistem** (CAPEX dibayar pabrik), disesuaikan dengan debit dan durasi kejadian (§4.3).
+2. **Layanan berkala**: kalibrasi sensor terhadap hasil laboratorium (meniru ketentuan kalibrasi internal SPARING minimal sebulan sekali [R19]), perawatan sensor, dan pembaruan model deteksi.
+3. **Layanan verifikasi laboratorium** untuk batch zona abu-abu dan uji berkala (BOD₅, amonia, fenol, krom, sulfida, minyak dan lemak), bekerja sama dengan laboratorium terakreditasi.
+4. **Integrasi dengan layanan SPARING** yang sudah ada di pasar, sehingga satu penyedia menangani pelaporan (SPARING) dan pencegahan (RIVER-GUARD). Ini peluang, bukan kerja sama yang sudah ada.
+
+Harga layanan berkala belum ditetapkan.
+
+### 10.6 Kelayakan dan Data yang Masih Dibutuhkan
+
+Biaya perangkat ±Rp224–379 juta (di luar gerbang dan pekerjaan sipil) berada pada orde yang sama dengan **satu** contoh denda administratif di atas (Rp603 juta), sedangkan biaya penetral per kejadian hanya ratusan ribu sampai ±Rp2 juta. Namun **masa balik modal belum dapat dihitung**, karena bergantung pada data yang belum dimiliki:
+- **Frekuensi *upset*** di IPAL tekstil kecil–menengah. Direncanakan wawancara 2–3 operator IPAL (masukan mentor).
+- Biaya pekerjaan sipil, perpipaan, dan harga lokal gerbang DN100–DN150.
+- Kerugian akibat penghentian produksi bila dikenai paksaan pemerintah.
+- Kemungkinan memakai bersama sensor SPARING yang sudah terpasang.
+
+Tanpa data tersebut, bab ini hanya menunjukkan **orde besaran** biaya dan risiko, bukan kelayakan finansial.
+
+---
+
+## 11. Tim dan Pembagian Peran
 
 *[Isi nama anggota dan peran: simulator & kontrol, node sensor virtual & MQTT, AI/CV, dashboard & 3D, dokumentasi.]*
 
@@ -531,3 +613,14 @@ RIVER-GUARD **melengkapi**, tidak menggantikan, SPARING maupun alat ukur tersert
 - **[R21]** ams OSRAM, "AS7341 11-Channel Multi-Spectral Digital Sensor", Datasheet DS000504 v3-00 (2020). https://look.ams-osram.com/m/24266a3e584de4db/original/AS7341-DS000504.pdf
 - **[R22]** Ahmed, T. (2022). "Spectrochemical data of the dyes EBT, MB, MO and RB5" (spektrum UV-Vis dan koefisien absorpsi; data mentah tersedia di Codeberg). https://solarchemist.se/2022/08/06/spectrochemical-properties-dyes/
 - **[R23]** Badan Standardisasi Nasional, SNI 6989.80:2011, "Air dan air limbah – Bagian 80: Cara uji warna secara spektrofotometri".
+- **[R24]** Undang-Undang No. 32 Tahun 2009 tentang Perlindungan dan Pengelolaan Lingkungan Hidup (Pasal 80, 100). https://peraturan.bpk.go.id/Details/38771/uu-no-32-tahun-2009
+- **[R25]** Undang-Undang No. 6 Tahun 2023 tentang Penetapan Perppu No. 2 Tahun 2022 tentang Cipta Kerja menjadi Undang-Undang (Pasal 22: Pasal 82A–82C UU 32/2009). https://peraturan.bpk.go.id/Details/246523/uu-no-6-tahun-2023
+- **[R26]** Peraturan Pemerintah No. 22 Tahun 2021 tentang Penyelenggaraan Perlindungan dan Pengelolaan Lingkungan Hidup (Pasal 514, 517). https://peraturan.bpk.go.id/Details/161852/pp-no-22-tahun-2021
+- **[R27]** Peraturan Menteri Lingkungan Hidup/Kepala BPLH No. 6 Tahun 2026 tentang Pengawasan dan Sanksi Administratif Bidang Lingkungan Hidup (Pasal 38–46, 56; Lampiran VII), mencabut Permen LHK No. 14 Tahun 2024. https://peraturan.bpk.go.id/Details/351291/permen-lhbplh-no-6-tahun-2026
+- **[R28]** Undang-Undang No. 1 Tahun 2026 tentang Penyesuaian Pidana (Lampiran I nomor 70). https://peraturan.bpk.go.id/Details/337869/uu-no-1-tahun-2026
+- **[R29]** Undang-Undang No. 1 Tahun 2023 tentang Kitab Undang-Undang Hukum Pidana (Pasal 79). https://peraturan.bpk.go.id/Details/234935/uu-no-1-tahun-2023
+- **[R30]** Jabar Ekspres (26 Februari 2020), "Pabrik tekstil di Cimahi terbukti buang limbah, PN Bale Bandung putuskan bayar ganti rugi Rp4,2 miliar". https://jabarekspres.com/berita/2020/02/26/pabrik-tekstil-di-cimahi-terbukti-buang-limbah-pn-bale-bandung-putuskan-bayar-ganti-rugi-rp-42-miliar/
+- **[R31]** Radar Bromo (21 September 2024), "Pabrik tekstil di Pandaan disanksi bayar Rp48 miliar setelah divonis cemari lingkungan"; Mongabay Indonesia (3 Oktober 2024). https://radarbromo.jawapos.com/pandaan/1005110883/pabrik-tekstil-di-pandaan-disanksi-bayar-rp-48-miliar-setelah-divonis-cemari-lingkungan ; https://www.mongabay.co.id/2024/10/03/cemari-lingkungan-perusahaan-tekstil-di-pasuruan-dihukum-rp48-miliar-kasus-lainnya/
+- **[R32]** Mongabay Indonesia (31 Oktober 2025), "Setahun Kementerian Lingkungan: penegakan hukum, industri nikel jadi sorotan". http://mongabay.co.id/2025/10/31/setahun-kementerian-lingkungan-penegakan-hukum-industri-nikel-jadi-sorotan/
+- **[R33]** PT SUCOFINDO, halaman layanan Pengujian dan Analisis serta Konsultasi (Sparing), diakses 11 November 2026. https://sucofindo.co.id/id/layanan/pengujian-dan-analisis ; https://sucofindo.co.id/id/layanan/konsultasi
+- **[R34]** Tarif uji COD air limbah: BTAM Cipta Karya Kementerian PUPR, https://btamciptakarya.pu.go.id/daftarlayanan/3 ; Balai Labkesmas Palembang (tarif PNBP, PMK 45/2024), https://labkesmas-palembang.go.id/tarif_layanan (diakses 11 November 2026).
