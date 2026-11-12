@@ -350,10 +350,11 @@ flowchart TD
 | :-- | :-- | :-- | :-- |
 | 1 | Perangkat lunak | Open-source | 0 |
 | 2 | Laptop pengembangan | Milik tim (spesifikasi dicantumkan untuk acuan FPS & latensi) | 0 |
-| 3 | Langganan/API LLM untuk MCP | **Opsional.** Hanya mempercepat pembuatan aset 3D; proyek tetap bisa selesai tanpa ini | [isi sesuai paket yang dipakai] |
-| | **Total** | | **0 (+ biaya opsional no. 3)** |
+| 3 | Virtual Private Server | Untuk deployment simulasi 3D | 95.000 |
+| 4 | Langganan/API LLM untuk MCP | **Opsional.** Hanya mempercepat pembuatan aset 3D; proyek tetap bisa selesai tanpa ini | 325.000 |
+| | **Total** | | **420.000** |
 
-*Karena purwarupa sepenuhnya virtual, tidak ada pembelian perangkat keras atau bahan kimia. Biaya no. 3 diisi sesuai paket yang benar-benar dipakai, dengan bukti tagihan.*
+*Karena purwarupa sepenuhnya virtual, tidak ada pembelian perangkat keras atau bahan kimia. Biaya no. 3 dan 4 sesuai paket yang benar-benar dipakai, dengan bukti tagihan.*
 
 ---
 

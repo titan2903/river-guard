@@ -2,7 +2,7 @@
 
 Dokumen ini memuat sumber setiap angka di Bab 10 "Model Bisnis dan Jasa". Semua harga adalah **harga listing yang tampil pada 11 November 2026** di marketplace atau situs vendor. Harga ini bukan penawaran resmi, berubah setiap hari, dan kecuali disebut lain belum termasuk PPN, ongkos kirim, instalasi, dan pekerjaan sipil. Halaman Tokopedia ("TP-find") adalah halaman hasil pencarian `https://www.tokopedia.com/find/<kata-kunci>`; isinya bisa berbeda saat dibuka ulang.
 
-Purwarupa RIVER-GUARD sepenuhnya virtual (§5 proposal, biaya 0). Estimasi ini untuk **pemasangan hipotetis** di satu IPAL tekstil berdebit 1.200 m³/hari dengan tangki karantina untuk satu kejadian 30 menit (±25 m³, §4.3).
+Purwarupa RIVER-GUARD sepenuhnya virtual (§5 proposal: tanpa perangkat keras dan bahan kimia; biaya Rp420.000 untuk VPS dan langganan LLM). Estimasi ini untuk **pemasangan hipotetis** di satu IPAL tekstil berdebit 1.200 m³/hari dengan tangki karantina untuk satu kejadian 30 menit (±25 m³, §4.3).
 
 ## 1. Estimasi CAPEX perangkat (satu titik buang)
 
