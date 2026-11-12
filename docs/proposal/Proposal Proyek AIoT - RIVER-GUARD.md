@@ -35,7 +35,7 @@ Luaran proyek:
 **a. Regulasi dan celah pemantauan.**
 - Permen LHK No. P.93/MENLHK/SETJEN/KUM.1/8/2018 sebagaimana diubah dengan Permen LHK No. P.80/MENLHK/SETJEN/KUM.1/10/2019 mewajibkan SPARING bagi sejumlah sektor, termasuk **industri tekstil dengan debit ≥ 1.000 m³/hari** [R1].
 - Parameter SPARING untuk tekstil adalah pH, COD, TSS, amonia (NH₃-N), dan debit, dengan pemantauan setiap 1 jam dan data harian dianggap sahih bila minimal 85% atau 20 data pembacaan sah [R1].
-- Baku mutu air limbah tekstil kini diatur dalam **Permen LH/BPLH No. 12 Tahun 2025**, yang mencabut ketentuan tekstil pada Permen LH No. 5/2014 jo. Permen LHK P.16/2019 [R2]. Baku mutu tersebut mencakup antara lain pH 6–9, COD 115–150 mg/L, TSS 30–50 mg/L (tergantung debit), dan **warna 200 Pt-Co** [R2].
+- Baku mutu air limbah tekstil kini diatur dalam **Permen LH/BPLH No. 12 Tahun 2025**, yang mencabut ketentuan tekstil pada Permen LH No. 5/2014 jo. Permen LHK P.16/2019 [R2]. Baku mutu tersebut mencakup antara lain pH 6–9, COD 115–150 mg/L, TSS 30–50 mg/L (tergantung debit), dan **warna 200 Pt-Co** [R2]. Peraturan ini berlaku sejak diundangkan pada 9 September 2025, tetapi usaha tekstil yang sudah memiliki Persetujuan Lingkungan dan/atau SPPL diberi waktu paling lama 2 tahun untuk menyesuaikan diri (Pasal 4) [R2]. Sampai sekitar September 2027, sebagian pabrik masih bisa berada dalam masa penyesuaian.
 - **Warna termasuk baku mutu tetapi tidak termasuk parameter SPARING tekstil.** Di sinilah kamera berguna sebagai sensor tambahan berbiaya rendah.
 - Sejak Oktober 2024, urusan lingkungan hidup ditangani oleh **Kementerian Lingkungan Hidup/Badan Pengendalian Lingkungan Hidup (KLH/BPLH)**, terpisah dari Kementerian Kehutanan [R3]. Proposal ini merujuk ke nomenklatur tersebut.
 
@@ -152,6 +152,12 @@ Kolom (a) memakai Q × (30 menit + ±65 detik jeda deteksi, aktuasi, dan masa ta
 | Uji laboratorium berkala | BOD₅ (inkubasi 5 hari), amonia (juga dipantau SPARING [R1]), fenol, krom, sulfida, minyak dan lemak | **Bukan** syarat lepas per batch; dipantau berkala oleh laboratorium |
 
 Pembagian ini mengikuti masukan mentor Checkpoint 2 dan tetap merupakan asumsi desain yang perlu dikonfirmasi dengan laboratorium lingkungan dan regulator. Sensor COD *online* virtual dikalibrasi berkala terhadap hasil laboratorium virtual, meniru ketentuan kalibrasi internal SPARING minimal sebulan sekali [R19]. t_verifikasi dimasukkan ke t_siklus, sehingga memengaruhi seberapa sering tangki penuh (S7).
+
+**Batas estimasi COD *online*.** Estimasi COD dari absorbansi UV sudah diuji pada limbah tekstil, tetapi ada tiga batas yang memengaruhi desain gerbang:
+
+- **Rentang validasi.** Pada limbah *printing* dan *dyeing*, estimasi COD dari spektrum UV divalidasi terhadap metode dikromat hanya pada COD 0–360 mg/L dan pH 2,45–9,22. Akurasinya dipengaruhi besar COD, pH, dan padatan tersuspensi [R36]. Ambang lepas COD (97,8–127,5 mg/L) masih di dalam rentang itu. Batch karantina ber-COD tinggi dan limbah pencelupan reaktif ber-pH di atas 9,2 berada di luar rentang, sehingga pemasangan nyata memerlukan kalibrasi lokal terhadap hasil lab di tiap pabrik, pengenceran untuk batch ber-COD tinggi, dan kompensasi kekeruhan.
+- **Satu panjang gelombang vs spektrum penuh.** Untuk limbah pewarna, kalibrasi *partial least squares* (PLS) atas spektrum UV-Vis penuh dikembangkan karena metode satu panjang gelombang seperti UV254 kurang memadai [R37]. Simulator saat ini memodelkan sensor COD dengan galat ±10% ditambah bias warna (§4.7). Asumsi ini belum diuji dengan data nyata. Untuk pemasangan nyata, probe UV-Vis spektral dengan kalibrasi PLS lebih sesuai daripada sensor UV254 tunggal.
+- **COD yang tidak terbaca UV.** Kanji dan PVA dari proses penganjian (*sizing*) menyerap UV sangat lemah, sehingga bagian COD ini tidak terbaca oleh estimasi UV maupun UV-Vis. Pada pabrik dengan proses penganjian atau penghilangan kanji (*desizing*), porsi COD ini perlu dipastikan lewat uji lab berkala, dan margin k untuk COD mungkin perlu lebih ketat.
 
 **Skenario tangki hampir penuh** (mis. > 80%): alarm ke operator, sinyal permintaan pengurangan debit/penghentian proses ke pabrik, dan pencatatan kejadian. Sistem **tidak** melepas air belum terolah ke sungai demi mengosongkan tangki.
 
@@ -493,7 +499,7 @@ RIVER-GUARD **melengkapi**, tidak menggantikan, SPARING maupun alat ukur tersert
 ### 9.4 Batas Klaim Kebaruan
 
 - Proposal ini **tidak mengklaim** sebagai sistem pertama di Indonesia atau di dunia; klaim seperti itu memerlukan penelusuran paten dan basis data yang lebih luas.
-- Tinjauan pustaka awal (OpenAlex, 3 November 2026) menemukan bahwa setiap komponen sudah ada secara terpisah: pemantauan IoT dengan katup otomatis [R15], pemantauan warna air di outlet ETP tekstil berbasis citra [R14], jar-test otomatis dengan visualisasi 3D web [R13], dan kontrol pH adaptif untuk limbah batik [R16]. **Jar-test otomatis, kamera warna, dan kontrol pH adaptif masing-masing bukan kebaruan proyek ini.**
+- Tinjauan pustaka awal (OpenAlex, 3 November 2026) menemukan bahwa setiap komponen sudah ada secara terpisah: pemantauan IoT dengan katup otomatis [R15], pemantauan warna air di outlet ETP tekstil berbasis citra [R14], jar-test otomatis dengan visualisasi 3D web [R13], dan kontrol pH adaptif untuk limbah batik [R16]. Penelusuran lanjutan (12 November 2026) menemukan sistem jar-test otomatis berbasis PLC Siemens S7-1200 untuk pengolahan air minum yang menjalankan pengisian, koreksi pH, pengadukan, dosis koagulan dan flokulan, pengendapan, hingga pengambilan sampel tanpa campur tangan manusia [R38]. **Jar-test otomatis, kamera warna, dan kontrol pH adaptif masing-masing bukan kebaruan proyek ini.**
 - Dalam pencarian tersebut tidak ditemukan karya yang menggabungkan pengalihan ke tangki karantina, jar-test per batch yang memperhitungkan kapasitas penyangga, estimasi warna yang dipetakan ke baku mutu Pt-Co (di proposal ini ditambah indeks bergaya ADMI), dan pemantauan kesehatan sensor sebagai satu gerbang titik buang IPAL tekstil. Kebaruan RIVER-GUARD dibatasi pada **integrasi** tersebut.
 - Keunggulan setiap modul AI dibandingkan baseline baru akan diketahui dari hasil pengujian (§6). Jika tidak lebih baik, hasil itu tetap dilaporkan.
 - Batasan tinjauan: hanya judul dan abstrak; belum mencakup Scopus, IEEE Xplore, Garuda/SINTA, basis paten, dan pedoman desain kolam penahan darurat IPAL.
@@ -526,6 +532,15 @@ Bab ini menjawab masukan mentor Checkpoint 2 bahwa kelemahan utama proposal ada 
 | Pidana | UU 32/2009 Pasal 100 [R24], disesuaikan UU 1/2026 [R28]: penjara paling lama 3 tahun dan/atau denda paling banyak kategori III; hanya bila sanksi administratif tidak dipatuhi atau pelanggaran berulang (ayat (2)) | Kategori III = Rp50 juta [R29]; ketentuan korporasi perlu dikonfirmasi ahli hukum |
 | Gugatan perdata | Kasus pabrik tekstil: PT Kamarga Kurnia Textile Industry, Cimahi [R30]; PT Soedali Sejahtera, Pasuruan, yang sebelumnya tidak menjalankan sepenuhnya sanksi administratif DLH [R31] | Ganti rugi Rp4,25 miliar (2020) dan Rp48,03 miliar (2024, dalam proses banding) |
 
+**Dasar rumus denda.** Rumus yang sama dengan Lampiran VII [R27] juga ditetapkan di tingkat peraturan pemerintah, yaitu PP 36/2024 tentang Jenis dan Tarif atas Jenis PNBP. Pasal 9 PP tersebut menetapkan denda = ((A − B) × C × D) × TD untuk parameter berbasis beban, dan C × D × TD untuk warna, coliform, pH, dan suhu, dengan A = konsentrasi aktual, B = baku mutu, C = debit, dan D = lama pelanggaran. Tarifnya tercantum di Lampiran XII.A.1 [R35]. Tarif warna bertingkat menurut hasil uji:
+
+| Warna hasil uji | Tarif denda |
+| :-- | --: |
+| > 200 s.d. 600 Pt-Co | Rp12.500/m³ |
+| > 600 s.d. 1.000 Pt-Co | Rp25.000/m³ |
+| > 1.000 s.d. 1.400 Pt-Co | Rp37.500/m³ |
+| > 1.400 Pt-Co | Rp50.000/m³ |
+
 **Contoh perhitungan denda (hipotetis).** Rumus Lampiran VII [R27]: untuk COD, denda = (konsentrasi aktual − baku mutu) / 1000 × debit × Rp50.000/kg × W; untuk warna 200–600 Pt-Co, denda = Rp12.500/m³ × debit × W. W = 30 hari bila pelanggaran ditemukan dari contoh uji pengawas, atau lama pelanggaran sebenarnya bila dari data pemantauan terus-menerus. Pada IPAL 1.200 m³/hari dengan COD 200 mg/L (baku mutu 115) dan warna 400 Pt-Co:
 
 | Parameter | Perhitungan | Denda |
@@ -534,7 +549,7 @@ Bab ini menjawab masukan mentor Checkpoint 2 bahwa kelemahan utama proposal ada 
 | Warna | Rp12.500 × 1.200 m³/hari × 30 hari | Rp450.000.000 |
 | **Total** | | **Rp603.000.000** |
 
-Contoh ini menunjukkan bahwa **warna**, parameter yang tidak dipantau SPARING tekstil, dapat menjadi komponen denda terbesar. Angka ini bukan kasus nyata; dalam satu kejadian nyata denda bergantung pada hasil uji, debit, dan lama pelanggaran.
+Contoh ini menunjukkan bahwa **warna**, parameter yang tidak dipantau SPARING tekstil, dapat menjadi komponen denda terbesar. Contoh ini memakai tingkat tarif terendah. Bila warna yang terukur 800 Pt-Co, tarifnya menjadi Rp25.000/m³ dan denda warna pada debit serta lama yang sama menjadi Rp900.000.000. Angka ini bukan kasus nyata; dalam satu kejadian nyata denda bergantung pada hasil uji, debit, dan lama pelanggaran.
 
 ### 10.3 Estimasi CAPEX (Satu Titik Buang, Indikatif)
 
@@ -591,7 +606,7 @@ Tanpa data tersebut, bab ini hanya menunjukkan **orde besaran** biaya dan risiko
 ## Daftar Rujukan
 
 - **[R1]** Peraturan Menteri LHK No. P.93/MENLHK/SETJEN/KUM.1/8/2018 tentang Pemantauan Kualitas Air Limbah secara Terus Menerus dan Dalam Jaringan bagi Usaha dan/atau Kegiatan (Berita Negara 2018 No. 1236), Pasal 2, Pasal 7, dan Lampiran. https://peraturan.go.id/files/bn1236-2018.pdf — diubah dengan Permen LHK No. P.80/MENLHK/SETJEN/KUM.1/10/2019 (ditetapkan 18 Oktober 2019), Lampiran II (parameter per usaha/kegiatan) dan Lampiran III. https://peraturan.bpk.go.id/Download/156879/Permen%20LHK%20Nomor%20%2080%20Tahun%202019.pdf
-- **[R2]** Peraturan Menteri Lingkungan Hidup/Kepala BPLH No. 12 Tahun 2025 tentang Baku Mutu Air Limbah bagi Usaha dan/atau Kegiatan Tekstil, ditetapkan 4 September 2025, Lampiran I. https://wasdal.jakarta.go.id/asset/files/portal//Permen%20LH%20No%2012%20Tahun%202025%20tentang%20Baku%20Mutu%20Air%20Limbah%20bagi%20Usaha%20dan%20atau%20Kegiatan%20Tekstil.pdf
+- **[R2]** Peraturan Menteri Lingkungan Hidup/Kepala BPLH No. 12 Tahun 2025 tentang Baku Mutu Air Limbah bagi Usaha dan/atau Kegiatan Tekstil, ditetapkan 4 September 2025, Pasal 4 dan Lampiran I; diundangkan 9 September 2025 (BN 2025 No. 679). https://peraturan.bpk.go.id/Details/345623/permen-lhbplh-no-12-tahun-2025 ; salinan: https://wasdal.jakarta.go.id/asset/files/portal//Permen%20LH%20No%2012%20Tahun%202025%20tentang%20Baku%20Mutu%20Air%20Limbah%20bagi%20Usaha%20dan%20atau%20Kegiatan%20Tekstil.pdf
 - **[R3]** Antara News, "KLHK dipisah jadi dua kementerian baru", Oktober 2024. https://kalbar.antaranews.com/berita/602469/klhk-dipisah-jadi-dua-kementerian-baru
 - **[R4]** Seneda, R. M., Garcia, G. F., & Reis, A. G. dos (2021). "Flocculation kinetics: a comparative study on the use of polyaluminium chloride with high and low basicity and alum". *Engenharia Sanitária e Ambiental*, 26(2), 283–290. https://doi.org/10.1590/S1413-415220190297
 - **[R5]** Wei, N., Zhang, Z., Liu, D., dkk. (2015). "Coagulation behavior of polyaluminum chloride: Effects of pH and coagulant dosage". *Chinese Journal of Chemical Engineering*, 23(6), 1041–1046. https://doi.org/10.1016/j.cjche.2015.02.003
@@ -624,3 +639,7 @@ Tanpa data tersebut, bab ini hanya menunjukkan **orde besaran** biaya dan risiko
 - **[R32]** Mongabay Indonesia (31 Oktober 2025), "Setahun Kementerian Lingkungan: penegakan hukum, industri nikel jadi sorotan". http://mongabay.co.id/2025/10/31/setahun-kementerian-lingkungan-penegakan-hukum-industri-nikel-jadi-sorotan/
 - **[R33]** PT SUCOFINDO, halaman layanan Pengujian dan Analisis serta Konsultasi (Sparing), diakses 11 November 2026. https://sucofindo.co.id/id/layanan/pengujian-dan-analisis ; https://sucofindo.co.id/id/layanan/konsultasi
 - **[R34]** Tarif uji COD air limbah: BTAM Cipta Karya Kementerian PUPR, https://btamciptakarya.pu.go.id/daftarlayanan/3 ; Balai Labkesmas Palembang (tarif PNBP, PMK 45/2024), https://labkesmas-palembang.go.id/tarif_layanan (diakses 11 November 2026).
+- **[R35]** Peraturan Pemerintah No. 36 Tahun 2024 tentang Jenis dan Tarif atas Jenis Penerimaan Negara Bukan Pajak yang Berlaku pada Kementerian Lingkungan Hidup dan Kehutanan (Pasal 9; Lampiran XII.A.1). https://sipnbp.phl.kehutanan.go.id/v2/peraturan/PP_Nomor_36_Tahun_2024.pdf
+- **[R36]** Kong, H., & Wu, H. (2009). "A Rapid Determination Method of Chemical Oxygen Demand in Printing and Dyeing Wastewater Using Ultraviolet Spectroscopy". *Water Environment Research*, 81(11), 2381–2386. https://doi.org/10.2175/106143009X426059
+- **[R37]** Mai, W., Zhang, J.-F., Zhao, X.-M., Li, Z., & Xu, Z.-W. (2017). "Partial Least Squares Regression Calibration of an Ultraviolet-Visible Spectrophotometer for Measurements of Chemical Oxygen Demand in Dye Wastewater". *Journal of Applied Spectroscopy*, 84(5), 804–810. https://doi.org/10.1007/s10812-017-0548-6
+- **[R38]** Calderón, A., & González, I. (2017). "Some Hardware and Instrumentation Aspects of the Development of an Automation System for Jar Tests in Drinking Water Treatment". *Sensors*, 17(10), 2305. https://doi.org/10.3390/s17102305

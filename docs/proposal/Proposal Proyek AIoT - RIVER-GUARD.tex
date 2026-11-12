@@ -216,7 +216,12 @@ Masalah}\label{latar-belakang-dan-rumusan-masalah}
   No. 12 Tahun 2025}, yang mencabut ketentuan tekstil pada Permen LH No.
   5/2014 jo. Permen LHK P.16/2019 {[}R2{]}. Baku mutu tersebut mencakup
   antara lain pH 6--9, COD 115--150 mg/L, TSS 30--50 mg/L (tergantung
-  debit), dan \textbf{warna 200 Pt-Co} {[}R2{]}.
+  debit), dan \textbf{warna 200 Pt-Co} {[}R2{]}. Peraturan ini berlaku
+  sejak diundangkan pada 9 September 2025, tetapi usaha tekstil yang
+  sudah memiliki Persetujuan Lingkungan dan/atau SPPL diberi waktu
+  paling lama 2 tahun untuk menyesuaikan diri (Pasal 4) {[}R2{]}. Sampai
+  sekitar September 2027, sebagian pabrik masih bisa berada dalam masa
+  penyesuaian.
 \item
   \textbf{Warna termasuk baku mutu tetapi tidak termasuk parameter
   SPARING tekstil.} Di sinilah kamera berguna sebagai sensor tambahan
@@ -577,6 +582,39 @@ regulator. Sensor COD \emph{online} virtual dikalibrasi berkala terhadap
 hasil laboratorium virtual, meniru ketentuan kalibrasi internal SPARING
 minimal sebulan sekali {[}R19{]}. t\_verifikasi dimasukkan ke t\_siklus,
 sehingga memengaruhi seberapa sering tangki penuh (S7).
+
+\textbf{Batas estimasi COD \emph{online}.} Estimasi COD dari absorbansi
+UV sudah diuji pada limbah tekstil, tetapi ada tiga batas yang
+memengaruhi desain gerbang:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Rentang validasi.} Pada limbah \emph{printing} dan
+  \emph{dyeing}, estimasi COD dari spektrum UV divalidasi terhadap
+  metode dikromat hanya pada COD 0--360 mg/L dan pH 2,45--9,22.
+  Akurasinya dipengaruhi besar COD, pH, dan padatan tersuspensi
+  {[}R36{]}. Ambang lepas COD (97,8--127,5 mg/L) masih di dalam rentang
+  itu. Batch karantina ber-COD tinggi dan limbah pencelupan reaktif
+  ber-pH di atas 9,2 berada di luar rentang, sehingga pemasangan nyata
+  memerlukan kalibrasi lokal terhadap hasil lab di tiap pabrik,
+  pengenceran untuk batch ber-COD tinggi, dan kompensasi kekeruhan.
+\item
+  \textbf{Satu panjang gelombang vs spektrum penuh.} Untuk limbah
+  pewarna, kalibrasi \emph{partial least squares} (PLS) atas spektrum
+  UV-Vis penuh dikembangkan karena metode satu panjang gelombang seperti
+  UV254 kurang memadai {[}R37{]}. Simulator saat ini memodelkan sensor
+  COD dengan galat ±10\% ditambah bias warna (§4.7). Asumsi ini belum
+  diuji dengan data nyata. Untuk pemasangan nyata, probe UV-Vis spektral
+  dengan kalibrasi PLS lebih sesuai daripada sensor UV254 tunggal.
+\item
+  \textbf{COD yang tidak terbaca UV.} Kanji dan PVA dari proses
+  penganjian (\emph{sizing}) menyerap UV sangat lemah, sehingga bagian
+  COD ini tidak terbaca oleh estimasi UV maupun UV-Vis. Pada pabrik
+  dengan proses penganjian atau penghilangan kanji (\emph{desizing}),
+  porsi COD ini perlu dipastikan lewat uji lab berkala, dan margin k
+  untuk COD mungkin perlu lebih ketat.
+\end{itemize}
 
 \textbf{Skenario tangki hampir penuh} (mis. \textgreater{} 80\%): alarm
 ke operator, sinyal permintaan pengurangan debit/penghentian proses ke
@@ -1674,8 +1712,12 @@ kepatuhan resmi.
   otomatis {[}R15{]}, pemantauan warna air di outlet ETP tekstil
   berbasis citra {[}R14{]}, jar-test otomatis dengan visualisasi 3D web
   {[}R13{]}, dan kontrol pH adaptif untuk limbah batik {[}R16{]}.
-  \textbf{Jar-test otomatis, kamera warna, dan kontrol pH adaptif
-  masing-masing bukan kebaruan proyek ini.}
+  Penelusuran lanjutan (12 November 2026) menemukan sistem jar-test
+  otomatis berbasis PLC Siemens S7-1200 untuk pengolahan air minum yang
+  menjalankan pengisian, koreksi pH, pengadukan, dosis koagulan dan
+  flokulan, pengendapan, hingga pengambilan sampel tanpa campur tangan
+  manusia {[}R38{]}. \textbf{Jar-test otomatis, kamera warna, dan
+  kontrol pH adaptif masing-masing bukan kebaruan proyek ini.}
 \item
   Dalam pencarian tersebut tidak ditemukan karya yang menggabungkan
   pengalihan ke tangki karantina, jar-test per batch yang
@@ -1792,6 +1834,30 @@ dalam proses banding) \\
 \end{longtable}
 }
 
+\textbf{Dasar rumus denda.} Rumus yang sama dengan Lampiran VII
+{[}R27{]} juga ditetapkan di tingkat peraturan pemerintah, yaitu PP
+36/2024 tentang Jenis dan Tarif atas Jenis PNBP. Pasal 9 PP tersebut
+menetapkan denda = ((A − B) × C × D) × TD untuk parameter berbasis
+beban, dan C × D × TD untuk warna, coliform, pH, dan suhu, dengan A =
+konsentrasi aktual, B = baku mutu, C = debit, dan D = lama pelanggaran.
+Tarifnya tercantum di Lampiran XII.A.1 {[}R35{]}. Tarif warna bertingkat
+menurut hasil uji:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lr@{}}
+\toprule\noalign{}
+Warna hasil uji & Tarif denda \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textgreater{} 200 s.d. 600 Pt-Co & Rp12.500/m³ \\
+\textgreater{} 600 s.d. 1.000 Pt-Co & Rp25.000/m³ \\
+\textgreater{} 1.000 s.d. 1.400 Pt-Co & Rp37.500/m³ \\
+\textgreater{} 1.400 Pt-Co & Rp50.000/m³ \\
+\end{longtable}
+}
+
 \textbf{Contoh perhitungan denda (hipotetis).} Rumus Lampiran VII
 {[}R27{]}: untuk COD, denda = (konsentrasi aktual − baku mutu) / 1000 ×
 debit × Rp50.000/kg × W; untuk warna 200--600 Pt-Co, denda = Rp12.500/m³
@@ -1815,9 +1881,12 @@ Warna & Rp12.500 × 1.200 m³/hari × 30 hari & Rp450.000.000 \\
 }
 
 Contoh ini menunjukkan bahwa \textbf{warna}, parameter yang tidak
-dipantau SPARING tekstil, dapat menjadi komponen denda terbesar. Angka
-ini bukan kasus nyata; dalam satu kejadian nyata denda bergantung pada
-hasil uji, debit, dan lama pelanggaran.
+dipantau SPARING tekstil, dapat menjadi komponen denda terbesar. Contoh
+ini memakai tingkat tarif terendah. Bila warna yang terukur 800 Pt-Co,
+tarifnya menjadi Rp25.000/m³ dan denda warna pada debit serta lama yang
+sama menjadi Rp900.000.000. Angka ini bukan kasus nyata; dalam satu
+kejadian nyata denda bergantung pada hasil uji, debit, dan lama
+pelanggaran.
 
 \subsubsection{10.3 Estimasi CAPEX (Satu Titik Buang,
 Indikatif)}\label{estimasi-capex-satu-titik-buang-indikatif}
@@ -1964,7 +2033,10 @@ virtual \& MQTT, AI/CV, dashboard \& 3D, dokumentasi.{]}}
 \item
   \textbf{{[}R2{]}} Peraturan Menteri Lingkungan Hidup/Kepala BPLH No.
   12 Tahun 2025 tentang Baku Mutu Air Limbah bagi Usaha dan/atau
-  Kegiatan Tekstil, ditetapkan 4 September 2025, Lampiran I.
+  Kegiatan Tekstil, ditetapkan 4 September 2025, Pasal 4 dan Lampiran I;
+  diundangkan 9 September 2025 (BN 2025 No. 679).
+  \url{https://peraturan.bpk.go.id/Details/345623/permen-lhbplh-no-12-tahun-2025}
+  ; salinan:
   \url{https://wasdal.jakarta.go.id/asset/files/portal//Permen\%20LH\%20No\%2012\%20Tahun\%202025\%20tentang\%20Baku\%20Mutu\%20Air\%20Limbah\%20bagi\%20Usaha\%20dan\%20atau\%20Kegiatan\%20Tekstil.pdf}
 \item
   \textbf{{[}R3{]}} Antara News, "KLHK dipisah jadi dua kementerian
@@ -2124,6 +2196,29 @@ virtual \& MQTT, AI/CV, dashboard \& 3D, dokumentasi.{]}}
   Labkesmas Palembang (tarif PNBP, PMK 45/2024),
   \url{https://labkesmas-palembang.go.id/tarif_layanan} (diakses 11
   November 2026).
+\item
+  \textbf{{[}R35{]}} Peraturan Pemerintah No. 36 Tahun 2024 tentang
+  Jenis dan Tarif atas Jenis Penerimaan Negara Bukan Pajak yang Berlaku
+  pada Kementerian Lingkungan Hidup dan Kehutanan (Pasal 9; Lampiran
+  XII.A.1).
+  \url{https://sipnbp.phl.kehutanan.go.id/v2/peraturan/PP_Nomor_36_Tahun_2024.pdf}
+\item
+  \textbf{{[}R36{]}} Kong, H., \& Wu, H. (2009). "A Rapid Determination
+  Method of Chemical Oxygen Demand in Printing and Dyeing Wastewater
+  Using Ultraviolet Spectroscopy". \emph{Water Environment Research},
+  81(11), 2381--2386. \url{https://doi.org/10.2175/106143009X426059}
+\item
+  \textbf{{[}R37{]}} Mai, W., Zhang, J.-F., Zhao, X.-M., Li, Z., \& Xu,
+  Z.-W. (2017). "Partial Least Squares Regression Calibration of an
+  Ultraviolet-Visible Spectrophotometer for Measurements of Chemical
+  Oxygen Demand in Dye Wastewater". \emph{Journal of Applied
+  Spectroscopy}, 84(5), 804--810.
+  \url{https://doi.org/10.1007/s10812-017-0548-6}
+\item
+  \textbf{{[}R38{]}} Calderón, A., \& González, I. (2017). "Some
+  Hardware and Instrumentation Aspects of the Development of an
+  Automation System for Jar Tests in Drinking Water Treatment".
+  \emph{Sensors}, 17(10), 2305. \url{https://doi.org/10.3390/s17102305}
 \end{itemize}
 
 \end{document}

@@ -55,3 +55,6 @@ feedback/
 
 # Build scene 3D (npm run build; dibuat ulang oleh scripts/demo.sh bila belum ada)
 src/scene3d/dist/
+
+# Agents
+.claude/

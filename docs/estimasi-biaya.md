@@ -98,8 +98,9 @@ Biaya PAC tidak dihitung, karena dosis di simulator dinyatakan dalam mg Al/L sed
 
 **Rumus denda** (Permen LH/BPLH 6/2026 Lampiran VII [R27], diperiksa langsung pada PDF resmi):
 - Parameter kualitas: DA = UBP × TD × W, dengan UBP (kg) = (konsentrasi aktual − baku mutu, mg/L) / 1000 × debit (m³/hari). Tarif TD antara lain COD Rp50.000/kg dan TSS Rp20.000/kg.
-- Parameter khusus (warna, pH, suhu, coliform): DA = TD × debit × W. Tarif warna Rp12.500/m³ untuk 200–600 Pt-Co; pH Rp10.000/m³ untuk pH 5–5,99, naik sampai Rp40.000/m³ untuk pH < 3.
+- Parameter khusus (warna, pH, suhu, coliform): DA = TD × debit × W. Tarif warna bertingkat: Rp12.500/m³ (> 200–600 Pt-Co), Rp25.000/m³ (> 600–1.000), Rp37.500/m³ (> 1.000–1.400), dan Rp50.000/m³ (> 1.400); pH Rp10.000/m³ untuk pH 5–5,99, naik sampai Rp40.000/m³ untuk pH < 3.
 - W = lama pelanggaran dalam hari bila dari data pemantauan terus-menerus (SPARING), atau 30 hari bila dari swapantau atau contoh uji pejabat pengawas.
+- Rumus dan tarif yang sama ditetapkan di PP 36/2024 Pasal 9 dan Lampiran XII.A.1 (tarif PNBP KLHK) [R35]. Keduanya sudah diperiksa langsung pada PDF resmi pada 12 November 2026.
 
 **Contoh perhitungan (hipotetis, bukan kasus nyata):** IPAL 1.200 m³/hari, baku mutu COD 115 mg/L. Hasil uji pengawas menunjukkan COD 200 mg/L dan warna 400 Pt-Co (W = 30 hari).
 
@@ -109,7 +110,7 @@ Biaya PAC tidak dihitung, karena dosis di simulator dinyatakan dalam mg Al/L sed
 | Warna | Rp12.500 × 1.200 m³/hari × 30 | Rp450.000.000 |
 | **Total** | | **Rp603.000.000** |
 
-Denda ini dikenakan bersama paksaan pemerintah. Biaya akibat penghentian produksi tidak dihitung karena bergantung pada pabrik.
+Contoh ini memakai tingkat tarif warna terendah. Pada 800 Pt-Co, tarifnya Rp25.000/m³ dan denda warna menjadi Rp900.000.000. Denda ini dikenakan bersama paksaan pemerintah. Biaya akibat penghentian produksi tidak dihitung karena bergantung pada pabrik.
 
 ### 3.2 Pidana dan perdata
 
@@ -121,6 +122,6 @@ Denda ini dikenakan bersama paksaan pemerintah. Biaya akibat penghentian produks
 
 ## 4. Sumber regulasi dan berita
 
-Daftar lengkap ada di Daftar Rujukan proposal, nomor [R24]–[R34]. Halaman Tokopedia hanya dapat dibaca dengan unduhan langsung (bukan semua alat peramban), jadi peninjau mungkin tidak dapat membuka ulang hasil pencarian yang sama.
+Daftar lengkap ada di Daftar Rujukan proposal, nomor [R24]–[R38]. Halaman Tokopedia hanya dapat dibaca dengan unduhan langsung (bukan semua alat peramban), jadi peninjau mungkin tidak dapat membuka ulang hasil pencarian yang sama.
 
 **Tidak terverifikasi (tidak dipakai dalam angka di atas):** harga daftar sensor Hach (hach.com kini "Contact Us"; angka distributor seperti SC4500, 3798-S sc, Solitax, dan pHD sc hanya terlihat di cuplikan mesin pencari); harga s::can spectro::lyser, E+H Viomax CAS51D, Hach UVAS plus sc, dan analyzer warna khusus (Kemtrak, SIGRIST, BOQU); harga Siemens MAG 5100 W, ProMinent gamma/X, Belimo F6100HD, Allen-Bradley Micro820, dan Advantech UNO yang hanya terlihat di cuplikan pencarian; harga distributor Indonesia untuk perangkat di bagian 1b; tarif uji SUCOFINDO; harga beton bertulang per m³ (HSPK); tangki ±150 m³; harga rupiah katup 3-arah DN100–DN150; biaya pemasangan SPARING (hanya klaim vendor "mulai Rp100 juta"); besaran denda administratif yang pernah dijatuhkan kepada pabrik tekstil tertentu.
