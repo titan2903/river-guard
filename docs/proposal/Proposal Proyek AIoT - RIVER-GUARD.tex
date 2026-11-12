@@ -144,8 +144,9 @@ kerjanya:
 \item
   \textbf{Membaca} air limbah secara multimodal: sensor pH,
   konduktivitas/TDS, turbiditas, suhu, debit, dan COD \emph{online}
-  (estimasi), sensor warna spektral (estimasi Pt-Co dan indeks bergaya
-  ADMI), serta kamera untuk tutupan busa.
+  (estimasi), sensor warna spektral (estimasi Pt-Co, ditambah kanal
+  spektral untuk mengenali corak yang berbeda dari standar Pt-Co), serta
+  kamera untuk tutupan busa.
 \item
   \textbf{Mengalihkan} aliran ke tangki karantina ketika salah satu
   parameter keluar dari batas aman. Keputusan ini dibuat oleh
@@ -170,6 +171,18 @@ visualisasi 3D. Tidak ada perangkat fisik. Skema \emph{topic/payload}
 MQTT dirancang sama dengan yang akan dipakai perangkat fisik, sehingga
 pada tahap lanjutan sumber data dapat diganti ke sensor nyata tanpa
 mengubah dashboard dan modul AI.
+
+\textbf{Hasil awal di simulator (§6.4).} Di bawah asumsi model, lonjakan
+asam kuat pH 2 dialihkan sehingga tidak ada air tidak memenuhi baku mutu
+yang lolos ke sungai (0 m³ pada jarak sensor--gerbang 31 m). Jar-test
+otomatis melepas batch air ber-penyangga 57--174 menit lebih cepat
+daripada kontrol PID (uji berpasangan Wilcoxon, bermakna), sedangkan
+dosis yang ditebak ML dari sensor saja berlebihan (pH tangki sampai
+±12,3). Edge AI menangkap zat warna biru di bawah ambang interlock,
+busa, dan sensor pH macet. Target nol lepas palsu belum tercapai: 2,0\%
+batch yang tidak memenuhi baku mutu tetap dilepas, terutama karena galat
+uji lab pada batch yang kadarnya sangat dekat baku mutu. Semua hasil ini
+belum divalidasi dengan perangkat atau limbah nyata.
 
 Rincian ide inovasi dan keunikannya dijelaskan di §9. Pengguna,
 pembayar, estimasi biaya, dan risiko sanksi yang dicegah dibahas di §10.
@@ -1051,7 +1064,7 @@ dijalankan di node ini, terpisah dari model AI.
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.243}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.438}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.439}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.313}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -1074,8 +1087,8 @@ Turbiditas & Derau, nilai relatif & Sensor turbiditas analog \\
 Suhu & Derau kecil & Sensor suhu digital \\
 Warna (spektral) & Spektrum model dibaca pada 8 kanal cahaya tampak
 (pusat 415--680 nm) dengan lebar pita sesuai datasheet, ditambah derau
-dan \emph{drift}; keluaran estimasi Pt-Co (kepatuhan) dan indeks bergaya
-ADMI (kontrol internal) & Sensor spektral 8 kanal (mis. ams AS7341
+dan \emph{drift}; keluaran estimasi Pt-Co (kepatuhan); indeks bergaya
+ADMI belum dihitung (§4.11) & Sensor spektral 8 kanal (mis. ams AS7341
 {[}R21{]}) \\
 COD \emph{online} & Estimasi dengan galat ±10\% dan bias warna;
 dikalibrasi berkala terhadap hasil laboratorium virtual & Spesifikasi
@@ -1318,9 +1331,9 @@ sebagai asumsi \\
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.162}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.424}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.409}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.161}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.413}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.422}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Area
@@ -1360,8 +1373,10 @@ lulus/gagal) \\
 Deteksi & \emph{Time-to-detect}, \emph{missed detection rate},
 \emph{false alarm}/hari & Dibandingkan dengan baseline L1 saja; L2
 dianggap bernilai jika menangkap S4--S6 yang terlewat L1 \textbf{tanpa}
-menaikkan false alarm secara tidak wajar (batas disepakati sebelum
-pengujian) \\
+menaikkan false alarm secara tidak wajar. Ambang model ditetapkan dari
+data validasi sebelum pengujian dan tidak disetel ulang setelah melihat
+hasil; batas numerik alarm salah tidak ditetapkan, sehingga alarm salah
+dilaporkan apa adanya (§6.4) \\
 Drift & Waktu dari awal drift sampai terdeteksi; akurasi membedakan
 drift vs kejadian nyata & Dibandingkan baseline aturan \\
 Dosing & pH akhir, jumlah \emph{overshoot}, total bahan kimia, waktu
@@ -1372,9 +1387,10 @@ CV & Presisi/recall/F1 deteksi warna \& busa; galat indeks warna
 terhadap nilai warna model & Pada render dengan variasi pencahayaan yang
 tidak dipakai saat pelatihan; \emph{domain gap} ke kamera nyata
 dinyatakan sebagai batasan \\
-Warna (spektral) & Galat estimasi Pt-Co dan indeks bergaya ADMI terhadap
-nilai acuan dari spektrum model, per zat warna & Dilaporkan per zat
-warna; hanya berlaku untuk zat warna yang dimodelkan \\
+Warna (spektral) & Galat estimasi Pt-Co terhadap nilai acuan dari
+spektrum model, per zat warna (indeks bergaya ADMI belum dihitung,
+§4.11) & Dilaporkan per zat warna; hanya berlaku untuk zat warna yang
+dimodelkan \\
 Tangki & Utilisasi maksimum pada S7 & Alarm berbunyi sebelum penuh \\
 Edge & Latensi inferensi p50/p95 pada container terbatas & Dilaporkan
 apa adanya beserta batas CPU/RAM \\
@@ -1443,7 +1459,8 @@ repositori proyek.
 batch acak (1.083 memenuhi baku mutu, 2.917 tidak). Sebarannya sengaja
 dibuat padat di sekitar baku mutu, sehingga persentase di bawah ini
 tidak boleh dibaca sebagai laju kejadian di lapangan. Galat yang
-diasumsikan: COD \emph{online} 5\%, TSS 15\%, dan hasil lab 5\%.
+diasumsikan (simpangan baku): COD \emph{online} 5\% (setara ±10\% pada
+2σ, §4.7), TSS 15\%, dan hasil lab 5\%.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}llrr@{}}
@@ -1481,7 +1498,9 @@ memenuhi baku mutu, dan tahan palsu dari batch yang sebenarnya memenuhi.
   Pada lonjakan asam kuat pH 2 (S1), L1 mendeteksi 20/20 dalam 0,1
   menit, dan volume tidak memenuhi baku mutu yang lolos ke sungai
   \textbf{0 m³} pada jarak sensor--gerbang 31 m, juga saat waktu respons
-  sensor diperlambat sampai 5 kali. Tanpa kendali, 8,33 m³ lolos.
+  sensor diperlambat sampai 5 kali. Tanpa kendali, 8,33 m³ lolos. Kurva
+  volume lolos untuk \emph{drift} sensor (S5) belum dihitung; untuk S5
+  yang dilaporkan adalah tingkat deteksi (tabel RQ3).
 \item
   Pada 20 sampel virtual bernilai diketahui per parameter (pH, suhu,
   TSS, COD, dan warna untuk tiga zat warna), tidak ada sampel "gagal"
@@ -1631,9 +1650,9 @@ dashboard menampilkan status gerbang dan tangki.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.222}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.285}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.488}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.259}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.292}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.444}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Risiko
@@ -1661,6 +1680,21 @@ Alat MCP tidak stabil & Pembuatan aset 3D terlambat & Rencana cadangan
 skrip \texttt{bpy}/primitif Three.js; aset 3D berstatus P1, bukan P0 \\
 Scope melebar & Jadwal molor & Disiplin P0/P1/P2; demo ujung-ke-ujung
 sejak minggu 2 \\
+Lepas palsu akibat galat uji lab & 2,0\% batch yang tidak memenuhi baku
+mutu tetap dilepas (§6.4) & Margin pada hasil lab atau uji duplo untuk
+batch yang dekat baku mutu (belum diuji); dibahas dengan mentor dan
+laboratorium \\
+Deteksi \emph{drift} sensor pH lemah pada air yang bervariasi &
+\emph{Drift} hanya terdeteksi pada 1--3 dari 20 run; L1 dapat salah baca
+& Kalibrasi berkala atau sensor pH redundan; deteksi \emph{drift} tidak
+diklaim andal sebelum diuji ulang \\
+Model dosis ML dipakai di luar data latihnya & Dosis berlebihan; pH
+tangki sampai ±12,3 (§6.4) & Dosis tetap ditentukan jar-test penuh +
+umpan balik; ML tidak dipakai untuk menggantikan jar-test \\
+Akurasi sensor warna murah belum terverifikasi & Estimasi Pt-Co bias,
+dengan arah bias berbeda per zat warna (§6.4) & Kalibrasi per zat warna
+dengan larutan standar Pt-Co dan ≥ 20 sampel zat warna pabrik (§4.11);
+alternatif probe UV-Vis industri (§10.3) \\
 \end{longtable}
 }
 
@@ -1693,8 +1727,8 @@ otomasinya untuk konteks titik buang tekstil.
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.044}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.546}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.405}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.552}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.399}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 No
@@ -1711,13 +1745,14 @@ Dasar / alasan
 batas aman ditahan sebelum keluar, bukan sekadar dicatat. & SPARING
 berorientasi pada pelaporan dengan pemantauan setiap 1 jam {[}R1{]} \\
 2 & \textbf{Menutup celah parameter warna.} Sensor warna spektral
-memberi estimasi Pt-Co untuk kepatuhan dan indeks bergaya ADMI untuk
-corak yang jauh berbeda dari larutan standar Pt-Co; kamera menambah
-deteksi busa. Di simulator keduanya virtual dan belum divalidasi pada
-alat nyata. & Warna (200 Pt-Co) termasuk baku mutu tekstil {[}R2{]},
-tetapi tidak termasuk parameter SPARING tekstil (pH, COD, TSS, NH₃-N,
-debit) {[}R1{]}; metode Pt-Co tidak berlaku untuk sebagian besar air
-limbah industri berwarna pekat {[}R20{]} \\
+memberi estimasi Pt-Co untuk kepatuhan, dan kanal spektralnya dipakai L2
+untuk mendeteksi corak yang jauh berbeda dari larutan standar Pt-Co
+(indeks bergaya ADMI belum dihitung); kamera menambah deteksi busa. Di
+simulator keduanya virtual dan belum divalidasi pada alat nyata. & Warna
+(200 Pt-Co) termasuk baku mutu tekstil {[}R2{]}, tetapi tidak termasuk
+parameter SPARING tekstil (pH, COD, TSS, NH₃-N, debit) {[}R1{]}; metode
+Pt-Co tidak berlaku untuk sebagian besar air limbah industri berwarna
+pekat {[}R20{]} \\
 3 & \textbf{Dosis ditentukan per batch lewat jar-test otomatis}, bukan
 ditebak dari pH. & Kebutuhan penetral bergantung pada kapasitas
 penyangga; pada pH 3 yang sama, asam asetat butuh ±58× NaOH dibanding
@@ -1755,10 +1790,10 @@ Ada}\label{perbandingan-dengan-pendekatan-yang-ada}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.201}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.227}}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.200}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.367}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.225}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.198}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.371}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Aspek
@@ -1777,8 +1812,9 @@ Tujuan utama & Pelaporan kepatuhan & Menahan air di luar ambang &
 Menahan, mengolah, memverifikasi, lalu melepas atau mengembalikan ke
 IPAL \\
 Parameter warna \& busa & Tidak termasuk parameter tekstil {[}R1{]} &
-Umumnya tidak & Ya: warna via sensor spektral (Pt-Co + indeks bergaya
-ADMI), busa via kamera; belum divalidasi pada alat nyata \\
+Umumnya tidak & Ya: warna via sensor spektral (Pt-Co + deteksi corak
+lewat kanal spektral), busa via kamera; belum divalidasi pada alat
+nyata \\
 Penanganan sensor kotor/drift & Bergantung pada jaminan mutu \&
 perawatan alat {[}R1{]} & Cek rentang nilai & Konsistensi silang +
 pemantauan waktu respons \\
@@ -1796,9 +1832,9 @@ rincian pencarian ada di dokumen Tinjauan Pustaka RIVER-GUARD.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.205}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.382}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.408}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.206}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.383}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.406}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Karya
@@ -1818,8 +1854,8 @@ kapasitas penyangga + uji dosis PAC; hasil jadi \emph{feedforward}
 pengendali. Catatan: {[}R13{]} perangkat fisik tervalidasi, sedangkan
 RIVER-GUARD sepenuhnya virtual \\
 Pemantauan outlet ETP tekstil {[}R14{]} & IoT + CNN video (status ETP) +
-kolorimetri warna air di luar outlet & Warna diestimasi ke Pt-Co dan
-ADMI lalu dipakai untuk keputusan gerbang, bukan hanya pemantauan \\
+kolorimetri warna air di luar outlet & Warna diestimasi ke Pt-Co lalu
+dipakai untuk keputusan gerbang, bukan hanya pemantauan \\
 APAH, IoT limbah industri {[}R15{]} & Sensor multi-parameter, katup
 otomatis, peringatan real-time; uji di 4 IPAL (termasuk tekstil) &
 Siklus karantina → olah → verifikasi → lepas/kembali ke inlet \\
@@ -1858,13 +1894,16 @@ kepatuhan resmi.
   Dalam pencarian tersebut tidak ditemukan karya yang menggabungkan
   pengalihan ke tangki karantina, jar-test per batch yang
   memperhitungkan kapasitas penyangga, estimasi warna yang dipetakan ke
-  baku mutu Pt-Co (di proposal ini ditambah indeks bergaya ADMI), dan
-  pemantauan kesehatan sensor sebagai satu gerbang titik buang IPAL
-  tekstil. Kebaruan RIVER-GUARD dibatasi pada \textbf{integrasi}
-  tersebut.
+  baku mutu Pt-Co, dan pemantauan kesehatan sensor sebagai satu gerbang
+  titik buang IPAL tekstil. Kebaruan RIVER-GUARD dibatasi pada
+  \textbf{integrasi} tersebut.
 \item
-  Keunggulan setiap modul AI dibandingkan baseline baru akan diketahui
-  dari hasil pengujian (§6). Jika tidak lebih baik, hasil itu tetap
+  Hasil pengujian (§6.4) menunjukkan nilai tambah modul AI tidak sama di
+  setiap kasus. Edge AI menangkap kasus yang terlewat L1 (zat warna biru
+  di bawah ambang, busa, sensor pH macet), tetapi deteksi \emph{drift}
+  lemah pada air yang bervariasi dan ada alarm salah pada 4 dari 20 run.
+  Dosis yang ditebak ML dari sensor saja tidak lebih baik daripada
+  jar-test dan berlebihan di luar data latih. Hasil negatif ini tetap
   dilaporkan.
 \item
   Batasan tinjauan: hanya judul dan abstrak; belum mencakup Scopus, IEEE
@@ -2144,12 +2183,14 @@ Harga layanan berkala belum ditetapkan.
 \subsubsection{10.6 Kelayakan dan Data yang Masih
 Dibutuhkan}\label{kelayakan-dan-data-yang-masih-dibutuhkan}
 
-Biaya perangkat ±Rp224--379 juta (di luar gerbang dan pekerjaan sipil)
-berada pada orde yang sama dengan \textbf{satu} contoh denda
-administratif di atas (Rp603 juta), sedangkan biaya penetral per
-kejadian hanya ratusan ribu sampai ±Rp2 juta. Namun \textbf{masa balik
-modal belum dapat dihitung}, karena bergantung pada data yang belum
-dimiliki:
+Biaya perangkat opsi marketplace ±Rp224--379 juta (di luar gerbang dan
+pekerjaan sipil) berada pada orde yang sama dengan \textbf{satu} contoh
+denda administratif di atas (Rp603 juta). Dengan perangkat merek
+industri (±Rp1,25--1,47 miliar, §10.3), biaya perangkat sekitar 2--2,4
+kali contoh denda tersebut, tetapi masih di bawah batas denda Rp3 miliar
+per pelanggaran. Biaya penetral per kejadian hanya ratusan ribu sampai
+±Rp2 juta. Namun \textbf{masa balik modal belum dapat dihitung}, karena
+bergantung pada data yang belum dimiliki:
 
 \begin{itemize}
 \tightlist

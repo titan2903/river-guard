@@ -12,12 +12,14 @@ Industri tekstil, termasuk batik dan pencelupan, menghasilkan air limbah yang ti
 
 **RIVER-GUARD** mengusulkan lapis pencegahan tambahan di titik buang (*outfall*) IPAL milik pabrik. Sistem ini ditujukan untuk kejadian **tidak disengaja** seperti gangguan proses (*process upset*), kebocoran bahan kimia, atau kesalahan operasi IPAL. Cara kerjanya:
 
-1. **Membaca** air limbah secara multimodal: sensor pH, konduktivitas/TDS, turbiditas, suhu, debit, dan COD *online* (estimasi), sensor warna spektral (estimasi Pt-Co dan indeks bergaya ADMI), serta kamera untuk tutupan busa.
+1. **Membaca** air limbah secara multimodal: sensor pH, konduktivitas/TDS, turbiditas, suhu, debit, dan COD *online* (estimasi), sensor warna spektral (estimasi Pt-Co, ditambah kanal spektral untuk mengenali corak yang berbeda dari standar Pt-Co), serta kamera untuk tutupan busa.
 2. **Mengalihkan** aliran ke tangki karantina ketika salah satu parameter keluar dari batas aman. Keputusan ini dibuat oleh **interlock deterministik** sebagai lapis keselamatan utama, ditambah **Edge AI** sebagai lapis deteksi tambahan.
 3. **Mengolah** air di tangki karantina melalui netralisasi dan koagulasi. Dosis ditentukan dengan **jar-test otomatis**, bukan ditebak dari pH saja, karena kebutuhan bahan penetral sangat bergantung pada kapasitas penyangga air limbah.
 4. **Memverifikasi** sebelum air dilepas. Jika air memenuhi baku mutu, air dilepas ke sungai. Jika tidak, air **dikembalikan ke inlet IPAL**.
 
 Karena keterbatasan anggaran dan keselamatan (tidak mungkin menguji dengan limbah industri sungguhan), purwarupa dibangun **sepenuhnya virtual**: **simulator berbasis persamaan fisika-kimia**, **node sensor IoT virtual** yang mengirim data melalui MQTT, dan visualisasi 3D. Tidak ada perangkat fisik. Skema *topic/payload* MQTT dirancang sama dengan yang akan dipakai perangkat fisik, sehingga pada tahap lanjutan sumber data dapat diganti ke sensor nyata tanpa mengubah dashboard dan modul AI.
+
+**Hasil awal di simulator (§6.4).** Di bawah asumsi model, lonjakan asam kuat pH 2 dialihkan sehingga tidak ada air tidak memenuhi baku mutu yang lolos ke sungai (0 m³ pada jarak sensor–gerbang 31 m). Jar-test otomatis melepas batch air ber-penyangga 57–174 menit lebih cepat daripada kontrol PID (uji berpasangan Wilcoxon, bermakna), sedangkan dosis yang ditebak ML dari sensor saja berlebihan (pH tangki sampai ±12,3). Edge AI menangkap zat warna biru di bawah ambang interlock, busa, dan sensor pH macet. Target nol lepas palsu belum tercapai: 2,0% batch yang tidak memenuhi baku mutu tetap dilepas, terutama karena galat uji lab pada batch yang kadarnya sangat dekat baku mutu. Semua hasil ini belum divalidasi dengan perangkat atau limbah nyata.
 
 Rincian ide inovasi dan keunikannya dijelaskan di §9. Pengguna, pembayar, estimasi biaya, dan risiko sanksi yang dicegah dibahas di §10.
 
@@ -273,7 +275,7 @@ Setiap titik ukur diwakili oleh proses perangkat lunak yang berperilaku seperti 
 | Konduktivitas/TDS | Derau, kompensasi suhu | Sensor TDS analog (mis. DFRobot SEN0244 [R12]) |
 | Turbiditas | Derau, nilai relatif | Sensor turbiditas analog |
 | Suhu | Derau kecil | Sensor suhu digital |
-| Warna (spektral) | Spektrum model dibaca pada 8 kanal cahaya tampak (pusat 415–680 nm) dengan lebar pita sesuai datasheet, ditambah derau dan *drift*; keluaran estimasi Pt-Co (kepatuhan) dan indeks bergaya ADMI (kontrol internal) | Sensor spektral 8 kanal (mis. ams AS7341 [R21]) |
+| Warna (spektral) | Spektrum model dibaca pada 8 kanal cahaya tampak (pusat 415–680 nm) dengan lebar pita sesuai datasheet, ditambah derau dan *drift*; keluaran estimasi Pt-Co (kepatuhan); indeks bergaya ADMI belum dihitung (§4.11) | Sensor spektral 8 kanal (mis. ams AS7341 [R21]) |
 | COD *online* | Estimasi dengan galat ±10% dan bias warna; dikalibrasi berkala terhadap hasil laboratorium virtual | Spesifikasi akurasi sensor COD SPARING [R19] |
 | Kamera | Citra render dengan variasi pencahayaan dan busa | Webcam/kamera ESP32 |
 | Gerbang 3-arah | Waktu aktuasi terbatas, posisi default "alih" | Aktuator katup |
@@ -381,11 +383,11 @@ flowchart TD
 | Ketepatan keputusan (RQ1) | Laju salah lepas dan salah tahan per batch terhadap margin k dan galat sensor; acuan: nilai sebenarnya di simulator. Disajikan sebagai **confusion matrix** keputusan lepas/tahan (jumlah batch) dengan metrik **lepas palsu** | Target: **nol lepas palsu** (masukan mentor). Bila tidak tercapai, dilaporkan apa adanya beserta trade-off terhadap salah tahan dan jumlah uji laboratorium |
 | Kelayakan (RQ2) | V_tangki yang dibutuhkan, t_siklus, bahan kimia per m³, dan perkiraan biaya operasional (bahan kimia, uji laboratorium, pengelolaan sisa pereaksi B3) pada debit 100–1.200 m³/hari, untuk t_keputusan ±3 menit (COD sensor *online*), ±3 jam (laboratorium di lokasi), dan ≥ 1 hari (laboratorium luar); **persentase batch lolos siklus pertama** dan waktu sampai memenuhi kriteria lepas | Dilaporkan sebagai tabel/kurva; harga dicantumkan sumbernya. Biaya konstruksi tangki dilaporkan terutama sebagai volume yang dibutuhkan, karena sangat bergantung pada lokasi; estimasi rupiah perangkat (harga listing) ada di §10 |
 | Fail-safe | Posisi gerbang saat S8 | 100% alih ke karantina (kriteria lulus/gagal) |
-| Deteksi | *Time-to-detect*, *missed detection rate*, *false alarm*/hari | Dibandingkan dengan baseline L1 saja; L2 dianggap bernilai jika menangkap S4–S6 yang terlewat L1 **tanpa** menaikkan false alarm secara tidak wajar (batas disepakati sebelum pengujian) |
+| Deteksi | *Time-to-detect*, *missed detection rate*, *false alarm*/hari | Dibandingkan dengan baseline L1 saja; L2 dianggap bernilai jika menangkap S4–S6 yang terlewat L1 **tanpa** menaikkan false alarm secara tidak wajar. Ambang model ditetapkan dari data validasi sebelum pengujian dan tidak disetel ulang setelah melihat hasil; batas numerik alarm salah tidak ditetapkan, sehingga alarm salah dilaporkan apa adanya (§6.4) |
 | Drift | Waktu dari awal drift sampai terdeteksi; akurasi membedakan drift vs kejadian nyata | Dibandingkan baseline aturan |
 | Dosing | pH akhir, jumlah *overshoot*, total bahan kimia, waktu sampai memenuhi kriteria lepas | Jar-test + umpan balik vs PID vs PID + *feedforward* konduktivitas vs ML-only, pada batch dengan kapasitas penyangga berbeda dan galat sampel–tangki (S10) |
 | CV | Presisi/recall/F1 deteksi warna & busa; galat indeks warna terhadap nilai warna model | Pada render dengan variasi pencahayaan yang tidak dipakai saat pelatihan; *domain gap* ke kamera nyata dinyatakan sebagai batasan |
-| Warna (spektral) | Galat estimasi Pt-Co dan indeks bergaya ADMI terhadap nilai acuan dari spektrum model, per zat warna | Dilaporkan per zat warna; hanya berlaku untuk zat warna yang dimodelkan |
+| Warna (spektral) | Galat estimasi Pt-Co terhadap nilai acuan dari spektrum model, per zat warna (indeks bergaya ADMI belum dihitung, §4.11) | Dilaporkan per zat warna; hanya berlaku untuk zat warna yang dimodelkan |
 | Tangki | Utilisasi maksimum pada S7 | Alarm berbunyi sebelum penuh |
 | Edge | Latensi inferensi p50/p95 pada container terbatas | Dilaporkan apa adanya beserta batas CPU/RAM |
 | Visualisasi | FPS pada laptop uji | ≥ 30 FPS (spesifikasi laptop dicantumkan) |
@@ -407,7 +409,7 @@ Validasi simulator tidak memakai limbah nyata (masukan mentor Checkpoint 2). Has
 
 Semua angka di bawah ini adalah kinerja **di bawah asumsi model simulator**, bukan kinerja lapangan. Kecuali disebut lain, tiap skenario dijalankan dengan 20 *seed* dan diringkas sebagai median. Rentang antarkuartil, tabel lengkap, dan perintah untuk mereproduksi setiap angka ada di dokumen pendamping `docs/hasil-evaluasi.md` di repositori proyek.
 
-**RQ1: ketepatan keputusan.** Keputusan gerbang diuji pada 4.000 batch acak (1.083 memenuhi baku mutu, 2.917 tidak). Sebarannya sengaja dibuat padat di sekitar baku mutu, sehingga persentase di bawah ini tidak boleh dibaca sebagai laju kejadian di lapangan. Galat yang diasumsikan: COD *online* 5%, TSS 15%, dan hasil lab 5%.
+**RQ1: ketepatan keputusan.** Keputusan gerbang diuji pada 4.000 batch acak (1.083 memenuhi baku mutu, 2.917 tidak). Sebarannya sengaja dibuat padat di sekitar baku mutu, sehingga persentase di bawah ini tidak boleh dibaca sebagai laju kejadian di lapangan. Galat yang diasumsikan (simpangan baku): COD *online* 5% (setara ±10% pada 2σ, §4.7), TSS 15%, dan hasil lab 5%.
 
 | k | Batch zona abu-abu | Lepas palsu | Tahan palsu |
 | :-- | :-- | --: | --: |
@@ -422,7 +424,7 @@ Persentase lepas palsu dihitung dari batch yang sebenarnya tidak memenuhi baku m
 
 - **Target nol lepas palsu belum tercapai** pada kebijakan mana pun. Kebijakan yang paling dekat (2 dari 2.917) menahan 94,5% batch yang sebenarnya memenuhi.
 - Sebagian besar lepas palsu berasal dari uji lab: hasil lab bergalat 5% dibandingkan langsung dengan baku mutu tanpa margin, sehingga batch yang kadarnya sangat dekat baku mutu bisa lolos. Menurunkan galat lab menjadi 2% hanya menurunkan lepas palsu dari 2,02% ke 1,75% (k = 0,85). Margin pada hasil lab dan uji duplo belum diuji.
-- Pada lonjakan asam kuat pH 2 (S1), L1 mendeteksi 20/20 dalam 0,1 menit, dan volume tidak memenuhi baku mutu yang lolos ke sungai **0 m³** pada jarak sensor–gerbang 31 m, juga saat waktu respons sensor diperlambat sampai 5 kali. Tanpa kendali, 8,33 m³ lolos.
+- Pada lonjakan asam kuat pH 2 (S1), L1 mendeteksi 20/20 dalam 0,1 menit, dan volume tidak memenuhi baku mutu yang lolos ke sungai **0 m³** pada jarak sensor–gerbang 31 m, juga saat waktu respons sensor diperlambat sampai 5 kali. Tanpa kendali, 8,33 m³ lolos. Kurva volume lolos untuk *drift* sensor (S5) belum dihitung; untuk S5 yang dilaporkan adalah tingkat deteksi (tabel RQ3).
 - Pada 20 sampel virtual bernilai diketahui per parameter (pH, suhu, TSS, COD, dan warna untuk tiga zat warna), tidak ada sampel "gagal" yang terbaca "lolos". Bias estimasi warna berbeda tanda per zat warna (−4,6 Pt-Co untuk metil jingga, +7,5 Pt-Co untuk metilen biru), sehingga kalibrasi perlu dilakukan per zat warna.
 
 **RQ2: kelayakan.** Ukuran tangki untuk tiap sumber hasil COD ada di §4.3.
@@ -480,6 +482,10 @@ Prinsip: sistem **berjalan ujung-ke-ujung sejak minggu ke-2** (meski sederhana),
 | Data spektrum zat warna terbatas | Sensor warna hanya berlaku untuk zat warna yang dimodelkan | Mulai dari tiga zat warna berdata terbit [R22]; batasan dinyatakan; zat warna lain ditambahkan bila datanya ditemukan |
 | Alat MCP tidak stabil | Pembuatan aset 3D terlambat | Rencana cadangan skrip `bpy`/primitif Three.js; aset 3D berstatus P1, bukan P0 |
 | Scope melebar | Jadwal molor | Disiplin P0/P1/P2; demo ujung-ke-ujung sejak minggu 2 |
+| Lepas palsu akibat galat uji lab | 2,0% batch yang tidak memenuhi baku mutu tetap dilepas (§6.4) | Margin pada hasil lab atau uji duplo untuk batch yang dekat baku mutu (belum diuji); dibahas dengan mentor dan laboratorium |
+| Deteksi *drift* sensor pH lemah pada air yang bervariasi | *Drift* hanya terdeteksi pada 1–3 dari 20 run; L1 dapat salah baca | Kalibrasi berkala atau sensor pH redundan; deteksi *drift* tidak diklaim andal sebelum diuji ulang |
+| Model dosis ML dipakai di luar data latihnya | Dosis berlebihan; pH tangki sampai ±12,3 (§6.4) | Dosis tetap ditentukan jar-test penuh + umpan balik; ML tidak dipakai untuk menggantikan jar-test |
+| Akurasi sensor warna murah belum terverifikasi | Estimasi Pt-Co bias, dengan arah bias berbeda per zat warna (§6.4) | Kalibrasi per zat warna dengan larutan standar Pt-Co dan ≥ 20 sampel zat warna pabrik (§4.11); alternatif probe UV-Vis industri (§10.3) |
 
 ---
 
@@ -510,7 +516,7 @@ Keunikan RIVER-GUARD terletak pada **gabungan** komponen-komponen berikut. Sebag
 | No | Keunikan | Dasar / alasan |
 | :-- | :-- | :-- |
 | 1 | **Preventif, bukan hanya pelaporan.** Air yang tidak memenuhi batas aman ditahan sebelum keluar, bukan sekadar dicatat. | SPARING berorientasi pada pelaporan dengan pemantauan setiap 1 jam [R1] |
-| 2 | **Menutup celah parameter warna.** Sensor warna spektral memberi estimasi Pt-Co untuk kepatuhan dan indeks bergaya ADMI untuk corak yang jauh berbeda dari larutan standar Pt-Co; kamera menambah deteksi busa. Di simulator keduanya virtual dan belum divalidasi pada alat nyata. | Warna (200 Pt-Co) termasuk baku mutu tekstil [R2], tetapi tidak termasuk parameter SPARING tekstil (pH, COD, TSS, NH₃-N, debit) [R1]; metode Pt-Co tidak berlaku untuk sebagian besar air limbah industri berwarna pekat [R20] |
+| 2 | **Menutup celah parameter warna.** Sensor warna spektral memberi estimasi Pt-Co untuk kepatuhan, dan kanal spektralnya dipakai L2 untuk mendeteksi corak yang jauh berbeda dari larutan standar Pt-Co (indeks bergaya ADMI belum dihitung); kamera menambah deteksi busa. Di simulator keduanya virtual dan belum divalidasi pada alat nyata. | Warna (200 Pt-Co) termasuk baku mutu tekstil [R2], tetapi tidak termasuk parameter SPARING tekstil (pH, COD, TSS, NH₃-N, debit) [R1]; metode Pt-Co tidak berlaku untuk sebagian besar air limbah industri berwarna pekat [R20] |
 | 3 | **Dosis ditentukan per batch lewat jar-test otomatis**, bukan ditebak dari pH. | Kebutuhan penetral bergantung pada kapasitas penyangga; pada pH 3 yang sama, asam asetat butuh ±58× NaOH dibanding HCl (§2.1c). Jar-test adalah metode standar penentuan dosis koagulan dan pH koagulasi, dan perlu diulang setiap kali komposisi air limbah berubah [R6]; di sini diotomatisasi dan dihubungkan langsung ke tangki karantina. |
 | 4 | **Proteksi berlapis: AI sebagai lapis tambahan, bukan pengganti.** Fail-safe (L0) dan interlock deterministik (L1) tetap menjadi lapis keselamatan utama; Edge AI (L2) menambah cakupan deteksi. | Model AI bisa salah atau mati; posisi default gerbang adalah "alih ke karantina" (§4.4) |
 | 5 | **Memantau kesehatan sensor, bukan hanya nilainya.** Deteksi drift/fouling lewat konsistensi silang antar-sensor dan perubahan waktu respons elektroda. | Fouling dapat memperlambat dan menggeser pembacaan elektroda; perilakunya dimodelkan dan diuji pada skenario S5–S6 (§6.1) |
@@ -523,7 +529,7 @@ Keunikan RIVER-GUARD terletak pada **gabungan** komponen-komponen berikut. Sebag
 | Aspek | Pemantauan kontinu (SPARING) | Pengalihan berbasis ambang saja | **RIVER-GUARD** |
 | :-- | :-- | :-- | :-- |
 | Tujuan utama | Pelaporan kepatuhan | Menahan air di luar ambang | Menahan, mengolah, memverifikasi, lalu melepas atau mengembalikan ke IPAL |
-| Parameter warna & busa | Tidak termasuk parameter tekstil [R1] | Umumnya tidak | Ya: warna via sensor spektral (Pt-Co + indeks bergaya ADMI), busa via kamera; belum divalidasi pada alat nyata |
+| Parameter warna & busa | Tidak termasuk parameter tekstil [R1] | Umumnya tidak | Ya: warna via sensor spektral (Pt-Co + deteksi corak lewat kanal spektral), busa via kamera; belum divalidasi pada alat nyata |
 | Penanganan sensor kotor/drift | Bergantung pada jaminan mutu & perawatan alat [R1] | Cek rentang nilai | Konsistensi silang + pemantauan waktu respons |
 | Penentuan dosis penetral | Tidak dalam lingkup | Tidak dalam lingkup / dosis tetap | Jar-test otomatis per batch + umpan balik |
 | Bukti kinerja | Data pemantauan | — | Dibandingkan terhadap baseline pada skenario uji (§6) |
@@ -533,7 +539,7 @@ Keunikan RIVER-GUARD terletak pada **gabungan** komponen-komponen berikut. Sebag
 | Karya | Yang sudah dilakukan | Perbedaan RIVER-GUARD |
 | :-- | :-- | :-- |
 | Jar-test otomatis IoT + 3D web [R13] | ESP32, sensor turbiditas/TDS/pH, motor loop tertutup, MQTT, visualisasi 3D Three.js; air baku PDAM (alum) | Air limbah tekstil di tangki karantina; titrasi kapasitas penyangga + uji dosis PAC; hasil jadi *feedforward* pengendali. Catatan: [R13] perangkat fisik tervalidasi, sedangkan RIVER-GUARD sepenuhnya virtual |
-| Pemantauan outlet ETP tekstil [R14] | IoT + CNN video (status ETP) + kolorimetri warna air di luar outlet | Warna diestimasi ke Pt-Co dan ADMI lalu dipakai untuk keputusan gerbang, bukan hanya pemantauan |
+| Pemantauan outlet ETP tekstil [R14] | IoT + CNN video (status ETP) + kolorimetri warna air di luar outlet | Warna diestimasi ke Pt-Co lalu dipakai untuk keputusan gerbang, bukan hanya pemantauan |
 | APAH, IoT limbah industri [R15] | Sensor multi-parameter, katup otomatis, peringatan real-time; uji di 4 IPAL (termasuk tekstil) | Siklus karantina → olah → verifikasi → lepas/kembali ke inlet |
 | Kontrol pH adaptif limbah batik [R16] | Simulasi MRAC vs PI pada CSTR; MRAC lebih cepat, hemat penetral 0,61% | RIVER-GUARD memakai PID + *feedforward* jar-test; [R16] menjadi pembanding, bukan pesaing |
 
@@ -543,8 +549,8 @@ RIVER-GUARD **melengkapi**, tidak menggantikan, SPARING maupun alat ukur tersert
 
 - Proposal ini **tidak mengklaim** sebagai sistem pertama di Indonesia atau di dunia; klaim seperti itu memerlukan penelusuran paten dan basis data yang lebih luas.
 - Tinjauan pustaka awal (OpenAlex, 3 November 2026) menemukan bahwa setiap komponen sudah ada secara terpisah: pemantauan IoT dengan katup otomatis [R15], pemantauan warna air di outlet ETP tekstil berbasis citra [R14], jar-test otomatis dengan visualisasi 3D web [R13], dan kontrol pH adaptif untuk limbah batik [R16]. Penelusuran lanjutan (12 November 2026) menemukan sistem jar-test otomatis berbasis PLC Siemens S7-1200 untuk pengolahan air minum yang menjalankan pengisian, koreksi pH, pengadukan, dosis koagulan dan flokulan, pengendapan, hingga pengambilan sampel tanpa campur tangan manusia [R38]. **Jar-test otomatis, kamera warna, dan kontrol pH adaptif masing-masing bukan kebaruan proyek ini.**
-- Dalam pencarian tersebut tidak ditemukan karya yang menggabungkan pengalihan ke tangki karantina, jar-test per batch yang memperhitungkan kapasitas penyangga, estimasi warna yang dipetakan ke baku mutu Pt-Co (di proposal ini ditambah indeks bergaya ADMI), dan pemantauan kesehatan sensor sebagai satu gerbang titik buang IPAL tekstil. Kebaruan RIVER-GUARD dibatasi pada **integrasi** tersebut.
-- Keunggulan setiap modul AI dibandingkan baseline baru akan diketahui dari hasil pengujian (§6). Jika tidak lebih baik, hasil itu tetap dilaporkan.
+- Dalam pencarian tersebut tidak ditemukan karya yang menggabungkan pengalihan ke tangki karantina, jar-test per batch yang memperhitungkan kapasitas penyangga, estimasi warna yang dipetakan ke baku mutu Pt-Co, dan pemantauan kesehatan sensor sebagai satu gerbang titik buang IPAL tekstil. Kebaruan RIVER-GUARD dibatasi pada **integrasi** tersebut.
+- Hasil pengujian (§6.4) menunjukkan nilai tambah modul AI tidak sama di setiap kasus. Edge AI menangkap kasus yang terlewat L1 (zat warna biru di bawah ambang, busa, sensor pH macet), tetapi deteksi *drift* lemah pada air yang bervariasi dan ada alarm salah pada 4 dari 20 run. Dosis yang ditebak ML dari sensor saja tidak lebih baik daripada jar-test dan berlebihan di luar data latih. Hasil negatif ini tetap dilaporkan.
 - Batasan tinjauan: hanya judul dan abstrak; belum mencakup Scopus, IEEE Xplore, Garuda/SINTA, basis paten, dan pedoman desain kolam penahan darurat IPAL.
 
 ---
@@ -634,7 +640,7 @@ Harga layanan berkala belum ditetapkan.
 
 ### 10.6 Kelayakan dan Data yang Masih Dibutuhkan
 
-Biaya perangkat ±Rp224–379 juta (di luar gerbang dan pekerjaan sipil) berada pada orde yang sama dengan **satu** contoh denda administratif di atas (Rp603 juta), sedangkan biaya penetral per kejadian hanya ratusan ribu sampai ±Rp2 juta. Namun **masa balik modal belum dapat dihitung**, karena bergantung pada data yang belum dimiliki:
+Biaya perangkat opsi marketplace ±Rp224–379 juta (di luar gerbang dan pekerjaan sipil) berada pada orde yang sama dengan **satu** contoh denda administratif di atas (Rp603 juta). Dengan perangkat merek industri (±Rp1,25–1,47 miliar, §10.3), biaya perangkat sekitar 2–2,4 kali contoh denda tersebut, tetapi masih di bawah batas denda Rp3 miliar per pelanggaran. Biaya penetral per kejadian hanya ratusan ribu sampai ±Rp2 juta. Namun **masa balik modal belum dapat dihitung**, karena bergantung pada data yang belum dimiliki:
 - **Frekuensi *upset*** di IPAL tekstil kecil–menengah. Direncanakan wawancara 2–3 operator IPAL (masukan mentor).
 - Biaya pekerjaan sipil, perpipaan, dan harga lokal gerbang DN100–DN150.
 - Kerugian akibat penghentian produksi bila dikenai paksaan pemerintah.
