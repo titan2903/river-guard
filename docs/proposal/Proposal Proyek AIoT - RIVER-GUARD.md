@@ -653,7 +653,12 @@ Tanpa data tersebut, bab ini hanya menunjukkan **orde besaran** biaya dan risiko
 
 ## 11. Tim dan Pembagian Peran
 
-*[Isi nama anggota dan peran: simulator & kontrol, node sensor virtual & MQTT, AI/CV, dashboard & 3D, dokumentasi.]*
+Pembagian tugas mengikuti rencana kerja tim (slide *Next steps* pada dek brainstorming).
+
+| Anggota | Tanggung jawab |
+| :-- | :-- |
+| Titanio Yudista | Daftar aset 3D (saluran *outfall*, gerbang 3-arah, tangki karantina, pompa dosing, impeller); simulator inti, interlock, dan dashboard ujung-ke-ujung, termasuk demo tiga air pembanding (S11); pemodelan aset di Blender (via mcp-for-blender) dan ekspor glTF ke Three.js; sensor warna spektral 8 kanal (Pt-Co), COD *online* virtual, dan aturan lepas k × baku mutu |
+| Muhammad Wildan Irsyadulloh | Penghubung *state* simulator ke animasi 3D (gerbang, warna air, flok, level tangki) lewat WebSocket; render citra variasi kondisi air dari scene 3D untuk data latih CV |
 
 ---
 

@@ -2213,8 +2213,34 @@ biaya dan risiko, bukan kelayakan finansial.
 
 \subsection{11. Tim dan Pembagian Peran}\label{tim-dan-pembagian-peran}
 
-\emph{{[}Isi nama anggota dan peran: simulator \& kontrol, node sensor
-virtual \& MQTT, AI/CV, dashboard \& 3D, dokumentasi.{]}}
+Pembagian tugas mengikuti rencana kerja tim (slide \emph{Next steps}
+pada dek brainstorming).
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.196}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.799}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Anggota
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tanggung jawab
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Titanio Yudista & Daftar aset 3D (saluran \emph{outfall}, gerbang
+3-arah, tangki karantina, pompa dosing, impeller); simulator inti,
+interlock, dan dashboard ujung-ke-ujung, termasuk demo tiga air
+pembanding (S11); pemodelan aset di Blender (via mcp-for-blender) dan
+ekspor glTF ke Three.js; sensor warna spektral 8 kanal (Pt-Co), COD
+\emph{online} virtual, dan aturan lepas k × baku mutu \\
+Muhammad Wildan Irsyadulloh & Penghubung \emph{state} simulator ke
+animasi 3D (gerbang, warna air, flok, level tangki) lewat WebSocket;
+render citra variasi kondisi air dari scene 3D untuk data latih CV \\
+\end{longtable}
+}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
