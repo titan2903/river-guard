@@ -1430,6 +1430,142 @@ sebenarnya simulator (RQ1) & Nol lepas palsu \\
 \end{longtable}
 }
 
+\subsubsection{6.4 Hasil Evaluasi Awal}\label{hasil-evaluasi-awal}
+
+Semua angka di bawah ini adalah kinerja \textbf{di bawah asumsi model
+simulator}, bukan kinerja lapangan. Kecuali disebut lain, tiap skenario
+dijalankan dengan 20 \emph{seed} dan diringkas sebagai median. Rentang
+antarkuartil, tabel lengkap, dan perintah untuk mereproduksi setiap
+angka ada di dokumen pendamping \texttt{docs/hasil-evaluasi.md} di
+repositori proyek.
+
+\textbf{RQ1: ketepatan keputusan.} Keputusan gerbang diuji pada 4.000
+batch acak (1.083 memenuhi baku mutu, 2.917 tidak). Sebarannya sengaja
+dibuat padat di sekitar baku mutu, sehingga persentase di bawah ini
+tidak boleh dibaca sebagai laju kejadian di lapangan. Galat yang
+diasumsikan: COD \emph{online} 5\%, TSS 15\%, dan hasil lab 5\%.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llrr@{}}
+\toprule\noalign{}
+k & Batch zona abu-abu & Lepas palsu & Tahan palsu \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0,8 & Diuji lab & 51 (1,75\%) & 304 (28,1\%) \\
+0,8 & Langsung ditolak & 2 (0,07\%) & 1.023 (94,5\%) \\
+0,85 & Diuji lab & 59 (2,02\%) & 294 (27,1\%) \\
+0,85 & Langsung ditolak & 7 (0,24\%) & 929 (85,8\%) \\
+0,9 & Diuji lab & 74 (2,54\%) & 305 (28,2\%) \\
+0,9 & Langsung ditolak & 19 (0,65\%) & 792 (73,1\%) \\
+\end{longtable}
+}
+
+Persentase lepas palsu dihitung dari batch yang sebenarnya tidak
+memenuhi baku mutu, dan tahan palsu dari batch yang sebenarnya memenuhi.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Target nol lepas palsu belum tercapai} pada kebijakan mana
+  pun. Kebijakan yang paling dekat (2 dari 2.917) menahan 94,5\% batch
+  yang sebenarnya memenuhi.
+\item
+  Sebagian besar lepas palsu berasal dari uji lab: hasil lab bergalat
+  5\% dibandingkan langsung dengan baku mutu tanpa margin, sehingga
+  batch yang kadarnya sangat dekat baku mutu bisa lolos. Menurunkan
+  galat lab menjadi 2\% hanya menurunkan lepas palsu dari 2,02\% ke
+  1,75\% (k = 0,85). Margin pada hasil lab dan uji duplo belum diuji.
+\item
+  Pada lonjakan asam kuat pH 2 (S1), L1 mendeteksi 20/20 dalam 0,1
+  menit, dan volume tidak memenuhi baku mutu yang lolos ke sungai
+  \textbf{0 m³} pada jarak sensor--gerbang 31 m, juga saat waktu respons
+  sensor diperlambat sampai 5 kali. Tanpa kendali, 8,33 m³ lolos.
+\item
+  Pada 20 sampel virtual bernilai diketahui per parameter (pH, suhu,
+  TSS, COD, dan warna untuk tiga zat warna), tidak ada sampel "gagal"
+  yang terbaca "lolos". Bias estimasi warna berbeda tanda per zat warna
+  (−4,6 Pt-Co untuk metil jingga, +7,5 Pt-Co untuk metilen biru),
+  sehingga kalibrasi perlu dilakukan per zat warna.
+\end{itemize}
+
+\textbf{RQ2: kelayakan.} Ukuran tangki untuk tiap sumber hasil COD ada
+di §4.3.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Lolos siklus pertama.} Air S1 (asam kuat), S2 (asam lemah
+  ber-penyangga), dan S3 (zat warna biru) lolos pada siklus pertama
+  20/20. Air S11-C (surfaktan dan zat warna) hanya 4/20, dan keempat
+  batch itu adalah lepas palsu akibat galat lab; 16/20 dikembalikan ke
+  inlet IPAL. Komposisi air hanya empat jenis dan semuanya asumsi,
+  sehingga persentase untuk air pabrik belum dapat dihitung.
+\item
+  \textbf{Waktu sampai lepas.} Pada S2, jar-test dengan umpan balik
+  melepas batch setelah 86,0 menit, sedangkan PID setelah 259,6 menit.
+\item
+  \textbf{Uji berpasangan.} Semua metode dosing dijalankan pada batch
+  dan \emph{seed} yang sama, lalu dibandingkan dengan uji Wilcoxon
+  \emph{signed-rank} dan koreksi Bonferroni (40 uji, batas p = 0,00125).
+  Jar-test lebih cepat daripada PID pada air ber-penyangga
+  fosfat/asetat, 57--174 menit per batch, dan selisih ini bermakna. PID
+  lebih cepat 19,6 menit pada asam kuat tanpa penyangga, tetapi pH
+  tangki melampaui target (pH maksimum median 9,5). Selisih bahan kimia
+  jar-test dan PID kecil (1--4 mmol/L).
+\item
+  \textbf{Hasil negatif ML.} Dosis yang ditebak dari sensor saja, baik
+  dengan model linear maupun ML, berlebihan pada asam kuat (pH tangki
+  naik sampai ±12,3) dan pada jenis penyangga yang tidak ada di data
+  latih (±11,7). Dalam bentuk ini, ML belum aman menggantikan jar-test.
+\end{itemize}
+
+\textbf{RQ3: nilai tambah Edge AI (L2).}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.219}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.515}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.260}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Kasus
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+L2 (Edge AI)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pembanding
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Zat warna biru di bawah ambang L1 (S3) & Terdeteksi 20/20 dalam 0,1
+menit & L1: 0/20 \\
+Busa (S4) & F1 0,90; pada demo \emph{live} gerbang dialihkan 1,26 detik
+setelah busa muncul & L1 tidak punya sensor busa \\
+Sensor pH macet (S6) & Terdeteksi 20/20 dalam 0,6 menit & Cek rentang +
+laju perubahan: 0/20 \\
+\emph{Drift} sensor pH (S5) & 20/20 pada air berkonduktivitas konstan;
+hanya 1--3/20 pada air yang konduktivitasnya bervariasi alami & Cek
+rentang + laju perubahan: 0/20 \\
+Alarm salah, air normal 7 hari (S9) & 4 dari 20 run punya alarm salah,
+maksimal 0,14 per hari & L1: 0/20 run \\
+\end{longtable}
+}
+
+Latensi L2 per pesan telemetri ±1 ms pada container terbatas 1 CPU dan 1
+GiB, dengan memori puncak ±124 MiB. Fail-safe L0 mengalihkan gerbang
+3--4,5 detik setelah telemetri berhenti. Scene 3D berjalan 60 FPS pada
+1920×1080 di laptop uji (target ≥ 30 FPS).
+
+\textbf{Batasan hasil.} Tidak ada validasi dengan perangkat atau limbah
+nyata; uji bench KHP dan larutan zat warna (n ≥ 20) serta validasi warna
+dengan sampel nyata masih rencana (§4.11). Citra untuk CV adalah hasil
+render tanpa hamburan, pantulan, atau derau kamera. Model anomali L2
+tidak menandai lonjakan pH 2 yang jauh di luar data latih; kejadian
+besar seperti itu ditangani L1.
+
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \subsection{7. Jadwal (8 Minggu)}\label{jadwal-8-minggu}
@@ -1929,6 +2065,30 @@ berdebit ≥ 1.000 m³/hari sudah wajib memasang SPARING {[}R1{]}; apakah
 sensornya dapat dipakai bersama oleh gerbang belum diperiksa. Bila
 gerbang menahan setiap batch sampai hasil lab 3 jam, tangki menjadi ±150
 m³ (§4.3), dan harganya tidak ditemukan.
+
+\textbf{Opsi perangkat merek industri.} Tabel di atas memakai komponen
+marketplace, sebagian di antaranya kelas hobi (sensor warna AS7341,
+kamera ESP32-CAM). Bila dihitung ulang dengan perangkat merek industri
+yang lazim di IPAL, subtotal yang sama menjadi \textbf{±Rp1,25 miliar --
+Rp1,47 miliar}, sekitar 3,9--5,6 kali opsi marketplace. Perangkat yang
+dihitung: Endress+Hauser untuk pH, konduktivitas, turbiditas,
+transmitter, dan flowmeter DN100; probe UV-Vis WTW CarboVis 705 IQ TS Co
+yang melaporkan COD, TSS, dan warna Pt-Co (menggantikan sensor UV254 dan
+AS7341); pompa dosing Grundfos DDA; PLC Siemens S7-1200 dan PC industri
+Siemens; jar tester Phipps \& Bird; dan tangki yang sama. Komponen
+termahal adalah probe UV-Vis (±Rp507 juta, 34--41\% dari subtotal).
+
+Harga ini adalah harga listing distributor di AS dan Eropa pada 11
+November 2026, dikonversi dengan kurs tengah transaksi Bank Indonesia
+hari itu (USD 1 = Rp18.059,00; EUR 1 = Rp20.300,13), dan sudah termasuk
+biaya tambahan 8,4\% dari Endress+Hauser. Belum termasuk bea masuk, PPN,
+ongkos kirim internasional, controller dan kabel probe UV-Vis, serta
+gerbang 3-arah kelas air limbah, yang harganya harus diminta dari
+vendor. Harga distributor Indonesia untuk perangkat ini tidak ditemukan.
+Subtotal ini lebih besar dari contoh denda satu pelanggaran (Rp603 juta,
+§10.2), tetapi masih di bawah batas denda Rp3 miliar per pelanggaran.
+Rincian dan tautan setiap harga ada di \texttt{docs/estimasi-biaya.md}
+bagian 1b.
 
 \subsubsection{10.4 Biaya per Kejadian}\label{biaya-per-kejadian}
 
