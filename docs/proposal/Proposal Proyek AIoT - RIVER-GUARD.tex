@@ -179,10 +179,14 @@ otomatis melepas batch air ber-penyangga 57--174 menit lebih cepat
 daripada kontrol PID (uji berpasangan Wilcoxon, bermakna), sedangkan
 dosis yang ditebak ML dari sensor saja berlebihan (pH tangki sampai
 ±12,3). Edge AI menangkap zat warna biru di bawah ambang interlock,
-busa, dan sensor pH macet. Target nol lepas palsu belum tercapai: 2,0\%
-batch yang tidak memenuhi baku mutu tetap dilepas, terutama karena galat
-uji lab pada batch yang kadarnya sangat dekat baku mutu. Semua hasil ini
-belum divalidasi dengan perangkat atau limbah nyata.
+busa, dan sensor pH macet. Pada kebijakan dasar, 2,0\% batch yang tidak
+memenuhi baku mutu tetap dilepas, terutama karena galat uji lab. Dengan
+margin pada hasil lab, batas TSS yang lebih ketat, dan uji lab untuk
+semua parameter, lepas palsu turun ke 2 dari 14.490 batch, tetapi dua
+dari tiga batch yang sebenarnya memenuhi ikut ditahan; target nol mutlak
+belum tercapai. Deteksi drift sensor pH menjadi andal setelah memakai
+elektroda pH kedua. Semua hasil ini belum divalidasi dengan perangkat
+atau limbah nyata.
 
 Rincian ide inovasi dan keunikannya dijelaskan di §9. Pengguna,
 pembayar, estimasi biaya, dan risiko sanksi yang dicegah dibahas di §10.
@@ -1485,15 +1489,27 @@ memenuhi baku mutu, dan tahan palsu dari batch yang sebenarnya memenuhi.
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Target nol lepas palsu belum tercapai} pada kebijakan mana
-  pun. Kebijakan yang paling dekat (2 dari 2.917) menahan 94,5\% batch
-  yang sebenarnya memenuhi.
+  \textbf{Target nol lepas palsu belum tercapai} pada kebijakan dasar di
+  tabel ini. Kebijakan yang paling dekat (2 dari 2.917) menahan 94,5\%
+  batch yang sebenarnya memenuhi.
 \item
   Sebagian besar lepas palsu berasal dari uji lab: hasil lab bergalat
   5\% dibandingkan langsung dengan baku mutu tanpa margin, sehingga
-  batch yang kadarnya sangat dekat baku mutu bisa lolos. Menurunkan
-  galat lab menjadi 2\% hanya menurunkan lepas palsu dari 2,02\% ke
-  1,75\% (k = 0,85). Margin pada hasil lab dan uji duplo belum diuji.
+  batch yang kadarnya sangat dekat baku mutu bisa lolos. Sisanya berasal
+  dari estimasi TSS (galat 15\%) yang dilepas langsung tanpa lab.
+  Menurunkan galat lab menjadi 2\% hanya menurunkan lepas palsu dari
+  2,02\% ke 1,75\% (k = 0,85).
+\item
+  Kebijakan tambahan diuji pada seed yang tidak dipakai saat memilih
+  kebijakan (5 × 4.000 batch). Margin hasil lab 0,9 × baku mutu, k
+  khusus TSS 0,7 (batas lepas langsung lebih ketat untuk estimasi yang
+  paling bergalat), dan lab menguji semua parameter (bukan hanya yang di
+  zona abu-abu) menurunkan lepas palsu dari 282 menjadi 2 dari 14.490
+  batch, atau 1 dengan uji duplo. Harganya, tahan palsu naik dari 27,7\%
+  ke ±66\%. Untuk lepas palsu yang setara, ini masih lebih baik daripada
+  menolak semua batch zona abu-abu tanpa lab (tahan palsu 93,6\%).
+  Target nol mutlak belum tercapai, dan margin serta k TSS adalah asumsi
+  desain.
 \item
   Pada lonjakan asam kuat pH 2 (S1), L1 mendeteksi 20/20 dalam 0,1
   menit, dan volume tidak memenuhi baku mutu yang lolos ke sungai
@@ -1544,9 +1560,9 @@ di §4.3.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.219}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.515}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.260}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.193}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.567}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.235}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Kasus
@@ -1565,11 +1581,13 @@ Busa (S4) & F1 0,90; pada demo \emph{live} gerbang dialihkan 1,26 detik
 setelah busa muncul & L1 tidak punya sensor busa \\
 Sensor pH macet (S6) & Terdeteksi 20/20 dalam 0,6 menit & Cek rentang +
 laju perubahan: 0/20 \\
-\emph{Drift} sensor pH (S5) & 20/20 pada air berkonduktivitas konstan;
-hanya 1--3/20 pada air yang konduktivitasnya bervariasi alami & Cek
-rentang + laju perubahan: 0/20 \\
-Alarm salah, air normal 7 hari (S9) & 4 dari 20 run punya alarm salah,
-maksimal 0,14 per hari & L1: 0/20 run \\
+\emph{Drift} sensor pH (S5) & Satu elektroda: 20/20 pada air
+berkonduktivitas konstan, hanya 1--3/20 pada air yang bervariasi alami.
+Dengan elektroda pH kedua: 20/20 pada air bervariasi (24--42 menit) &
+Cek rentang + laju perubahan: 0/20 \\
+Alarm salah, air normal 7 hari (S9) & Satu elektroda: 4 dari 20 run
+(maks 0,14 per hari), seluruhnya dari aturan drift. Dengan elektroda pH
+kedua: 0 dari 20 run & L1: 0/20 run \\
 \end{longtable}
 }
 
@@ -1650,9 +1668,9 @@ dashboard menampilkan status gerbang dan tangki.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.259}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.292}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.444}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.250}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.286}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.459}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Risiko
@@ -1681,13 +1699,15 @@ skrip \texttt{bpy}/primitif Three.js; aset 3D berstatus P1, bukan P0 \\
 Scope melebar & Jadwal molor & Disiplin P0/P1/P2; demo ujung-ke-ujung
 sejak minggu 2 \\
 Lepas palsu akibat galat uji lab & 2,0\% batch yang tidak memenuhi baku
-mutu tetap dilepas (§6.4) & Margin pada hasil lab atau uji duplo untuk
-batch yang dekat baku mutu (belum diuji); dibahas dengan mentor dan
-laboratorium \\
+mutu tetap dilepas (§6.4) & Margin hasil lab 0,9 × baku mutu, k TSS 0,7,
+dan lab menguji semua parameter: lepas palsu 1--2 dari 14.490 di
+simulator, dengan tahan palsu ±66\% (§6.4); nilai margin perlu
+dikonfirmasi dengan laboratorium \\
 Deteksi \emph{drift} sensor pH lemah pada air yang bervariasi &
-\emph{Drift} hanya terdeteksi pada 1--3 dari 20 run; L1 dapat salah baca
-& Kalibrasi berkala atau sensor pH redundan; deteksi \emph{drift} tidak
-diklaim andal sebelum diuji ulang \\
+\emph{Drift} hanya terdeteksi pada 1--3 dari 20 run dengan satu
+elektroda; L1 dapat salah baca & Elektroda pH kedua: 20/20 terdeteksi
+dan 0/20 alarm salah di simulator (§6.4); belum diterapkan di node live
+dan belum masuk estimasi biaya; kalibrasi berkala tetap diperlukan \\
 Model dosis ML dipakai di luar data latihnya & Dosis berlebihan; pH
 tangki sampai ±12,3 (§6.4) & Dosis tetap ditentukan jar-test penuh +
 umpan balik; ML tidak dipakai untuk menggantikan jar-test \\
@@ -1900,11 +1920,12 @@ kepatuhan resmi.
 \item
   Hasil pengujian (§6.4) menunjukkan nilai tambah modul AI tidak sama di
   setiap kasus. Edge AI menangkap kasus yang terlewat L1 (zat warna biru
-  di bawah ambang, busa, sensor pH macet), tetapi deteksi \emph{drift}
-  lemah pada air yang bervariasi dan ada alarm salah pada 4 dari 20 run.
-  Dosis yang ditebak ML dari sensor saja tidak lebih baik daripada
-  jar-test dan berlebihan di luar data latih. Hasil negatif ini tetap
-  dilaporkan.
+  di bawah ambang, busa, sensor pH macet), tetapi deteksi drift dengan
+  satu elektroda lemah pada air yang bervariasi dan menimbulkan alarm
+  salah pada 4 dari 20 run; dengan elektroda pH kedua, drift terdeteksi
+  20/20 tanpa alarm salah di simulator. Dosis yang ditebak ML dari
+  sensor saja tidak lebih baik daripada jar-test dan berlebihan di luar
+  data latih. Hasil negatif ini tetap dilaporkan.
 \item
   Batasan tinjauan: hanya judul dan abstrak; belum mencakup Scopus, IEEE
   Xplore, Garuda/SINTA, basis paten, dan pedoman desain kolam penahan

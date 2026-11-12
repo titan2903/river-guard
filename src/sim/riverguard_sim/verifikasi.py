@@ -5,7 +5,7 @@ Baku mutu: Permen LH 12/2025 Lampiran I, IPAL sistem tersendiri [R2]. Debit tepa
 tidak punya kelas di Lampiran I; di sini memakai kelas yang lebih ketat (asumsi, §4.4).
 """
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 def baku_mutu(debit_m3_hari: float) -> dict:
@@ -22,6 +22,10 @@ def baku_mutu(debit_m3_hari: float) -> dict:
 class KriteriaLepas:
     k: float = 0.85            # 0,8–0,9 (asumsi desain, masukan mentor Checkpoint 2)
     margin_ph: float = 0.3     # "untuk pH: di dalam rentang dengan margin" (§4.4); sama dengan margin L1
+    margin_lab: float = 1.0    # hasil lab harus ≤ margin_lab × BM; 1,0 = dibandingkan langsung dengan baku mutu
+    ulangan_lab: int = 1       # 2 = uji duplo, keputusan dari rata-rata
+    lab_semua: bool = False    # True = batch yang masuk lab diuji untuk semua parameter, bukan hanya yang abu-abu
+    k_per: dict = field(default_factory=dict)  # k khusus per parameter, mis. {"tss_mg_l": 0.7} untuk estimasi yang lebih bergalat
 
 
 def kelas_parameter(nama, nilai, bm, kr: KriteriaLepas) -> str:
@@ -31,7 +35,7 @@ def kelas_parameter(nama, nilai, bm, kr: KriteriaLepas) -> str:
         if lo + kr.margin_ph <= nilai <= hi - kr.margin_ph:
             return "lolos"
         return "abu" if lo <= nilai <= hi else "gagal"
-    if nilai <= kr.k * bm:
+    if nilai <= kr.k_per.get(nama, kr.k) * bm:
         return "lolos"
     return "abu" if nilai <= bm else "gagal"
 
@@ -74,10 +78,12 @@ def verifikasi(nilai_sensor: dict, nilai_benar: dict, debit_m3_hari: float, lab:
     k = keputusan_sensor(kelas)
     out = {"kelas_sensor": kelas, "keputusan": k, "jeda_s": 0.0, "hasil_lab": None}
     if k == "lab":
-        abu = {n: nilai_benar[n] for n, c in kelas.items() if c == "abu"}
-        jeda, hasil = lab.uji(abu)
+        abu = {n: nilai_benar[n] for n, c in kelas.items() if kr.lab_semua or c == "abu"}
+        uji = [lab.uji(abu) for _ in range(kr.ulangan_lab)]   # duplo dikerjakan bersamaan: jeda = yang terlama
+        jeda = max(j for j, _ in uji)
+        hasil = {n: sum(h[n] for _, h in uji) / len(uji) for n in abu}
         bm = baku_mutu(debit_m3_hari)
-        lolos_lab = all(kelas_parameter(n, v, bm[n], KriteriaLepas(k=1.0, margin_ph=0.0)) != "gagal"
-                        for n, v in hasil.items())   # lab = ukuran acuan: cukup ≤ baku mutu
+        acuan_lab = KriteriaLepas(k=kr.margin_lab, margin_ph=0.0)   # tanpa k_per: margin lab sama untuk semua
+        lolos_lab = all(kelas_parameter(n, v, bm[n], acuan_lab) == "lolos" for n, v in hasil.items())
         out.update(jeda_s=jeda, hasil_lab=hasil, keputusan="lepas" if lolos_lab else "tolak")
     return out

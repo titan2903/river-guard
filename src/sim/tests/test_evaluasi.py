@@ -44,3 +44,13 @@ def test_siklus_melaporkan_lolos_siklus_pertama():
     from riverguard_sim.evaluasi import siklus
     baris = siklus(n=2)
     assert len(baris) == 8 and all(r["lolos_siklus_1"].endswith("/2") for _, _, r in baris)
+
+
+def test_margin_lab_menurunkan_lepas_palsu():
+    from riverguard_sim.evaluasi import _rq1_hitung
+    dasar = _rq1_hitung(0.85, 0.05, 0.15, 0.05, n=1500)
+    ketat = _rq1_hitung(0.85, 0.05, 0.15, 0.05, n=1500, margin_lab=0.9, ulangan_lab=2,
+                        k_per={"tss_mg_l": 0.7}, lab_semua=True)
+    assert ketat["tidak"] == dasar["tidak"]                     # batch yang sama
+    assert ketat["salah_lepas"] < dasar["salah_lepas"] / 5
+    assert ketat["salah_tahan"] > dasar["salah_tahan"]           # harga: lebih banyak batch memenuhi yang ditahan

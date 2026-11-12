@@ -113,6 +113,7 @@ Di bawah asumsi ini:
 
 ```bash
 .venv/bin/python -m riverguard_sim.evaluasi matriks     # jumlah batch lepas/tahan vs memenuhi/tidak, k = 0,8 / 0,85 / 0,9 (±1 s)
+.venv/bin/python -m riverguard_sim.evaluasi lab         # margin hasil lab, duplo, k TSS, lab semua parameter; seed 7 + seed uji 101–105 (±30 s)
 .venv/bin/python -m riverguard_sim.evaluasi sampel      # 20 sampel per parameter, galat + kesesuaian kelas (±1 s)
 .venv/bin/python -m riverguard_sim.evaluasi keputusan   # V = Q × t untuk kejadian 30 menit, COD online ±3 menit, lab 3 jam, lab luar 2 hari
 .venv/bin/python -m riverguard_sim.evaluasi siklus      # olah_batch S1, S2, S3, S11-C × jar-test/PID, 20 seed (±15 s)

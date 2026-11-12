@@ -123,7 +123,7 @@ def baca_sensor(benar, zw, rng, galat_cod_sd, galat_tss_sd):
             "tss_mg_l": benar["tss_mg_l"] * (1 + rng.gauss(0, galat_tss_sd))}
 
 
-def _rq1_hitung(k, galat_cod, galat_tss, galat_lab, n=4000, debit=1200.0, seed=7):
+def _rq1_hitung(k, galat_cod, galat_tss, galat_lab, n=4000, debit=1200.0, seed=7, margin_lab=1.0, ulangan_lab=1, k_per=None, lab_semua=False):
     """Hitungan per batch untuk satu k. Batch yang sama (seed) untuk semua k. 'tahan' = tidak dilepas
     (zona abu-abu yang gagal lab, olah ulang, atau kembali ke IPAL)."""
     import random
@@ -131,8 +131,10 @@ def _rq1_hitung(k, galat_cod, galat_tss, galat_lab, n=4000, debit=1200.0, seed=7
     acuan = KriteriaLepas(k=1.0, margin_ph=0.0)
     rng = random.Random(seed)
     lab = LabVirtual(galat_relatif_sd=galat_lab, seed=seed)
-    kr = KriteriaLepas(k=k)
-    c = dict(n=0, memenuhi=0, tidak=0, salah_lepas=0, salah_tahan=0, lab=0, salah_lepas_tanpa_lab=0, salah_tahan_tanpa_lab=0)
+    kr = KriteriaLepas(k=k, margin_lab=margin_lab, ulangan_lab=ulangan_lab, k_per=k_per or {},
+                       lab_semua=lab_semua)
+    c = dict(n=0, memenuhi=0, tidak=0, salah_lepas=0, salah_lepas_lewat_lab=0, salah_tahan=0, lab=0,
+             salah_lepas_tanpa_lab=0, salah_tahan_tanpa_lab=0)
     for _ in range(n):
         benar, zw = batch_acak(rng, debit)
         sensor = baca_sensor(benar, zw, rng, galat_cod, galat_tss)
@@ -143,6 +145,7 @@ def _rq1_hitung(k, galat_cod, galat_tss, galat_lab, n=4000, debit=1200.0, seed=7
         c["salah_lepas"] += lepas and not ok
         c["salah_tahan"] += (not lepas) and ok
         c["lab"] += v["hasil_lab"] is not None
+        c["salah_lepas_lewat_lab"] += lepas and not ok and v["hasil_lab"] is not None
         # pembanding tanpa lab: zona abu-abu langsung ditolak
         lepas_tl = keputusan_sensor(v["kelas_sensor"]) == "lepas"
         c["salah_lepas_tanpa_lab"] += lepas_tl and not ok
@@ -185,6 +188,50 @@ def matriks(n=4000, debit=1200.0, seed=7, k_list=(0.8, 0.85, 0.9)):
                 "lepas & memenuhi": c["memenuhi"] - stn, "lepas palsu": sl,
                 "tahan palsu": stn, "tahan & tidak memenuhi": c["tidak"] - sl,
                 "lepas_palsu_%": round(100 * sl / c["tidak"], 2), "tahan_palsu_%": round(100 * stn / c["memenuhi"], 1)}))
+    return baris
+
+
+KEBIJAKAN_LAB = (   # (nama, margin_lab, ulangan_lab, k TSS, lab_semua); baris pertama = kebijakan dasar §6.4
+    ("dasar: lab tunggal ≤ BM", 1.0, 1, None, False),
+    ("lab tunggal ≤ 0,9 BM", 0.9, 1, None, False),
+    ("duplo ≤ 0,9 BM", 0.9, 2, None, False),
+    ("duplo ≤ 0,9 BM + k TSS 0,7", 0.9, 2, 0.7, False),
+    ("duplo ≤ 0,9 BM + k TSS 0,7 + lab semua parameter", 0.9, 2, 0.7, True),
+    ("lab tunggal ≤ 0,9 BM + k TSS 0,7 + lab semua parameter", 0.9, 1, 0.7, True),
+    ("duplo ≤ 0,85 BM + k TSS 0,7 + lab semua parameter", 0.85, 2, 0.7, True),
+)
+
+
+def kebijakan_lab(n=4000, debit=1200.0, k=0.85, seed_desain=7, seed_uji=(101, 102, 103, 104, 105)):
+    """Kebijakan untuk menekan lepas palsu (galat dasar COD σ 5%, TSS σ 15%, lab σ 5%; k = 0,85). Kebijakan dipilih
+    dengan melihat seed 7 (dipakai juga di §6.4); angka 'uji' dihitung pada seed lain (5 × n batch) yang tidak
+    dipakai saat memilih, agar tidak terlalu optimistis. 'lewat lab' = lepas palsu pada batch yang sempat diuji lab.
+    'uji lab per batch' = jumlah uji ÷ jumlah batch (duplo = 2 uji; 'lab semua parameter' menambah uji TSS dan
+    warna, yang biayanya belum dihitung). Pembanding: tanpa lab, zona abu-abu langsung ditolak, k = 0,8."""
+    galat_cod, galat_tss, galat_lab, _ = GALAT_RQ1[0]
+    def hitung(seed, m, u, kt, ls, kk=k):
+        return _rq1_hitung(kk, galat_cod, galat_tss, galat_lab, n, debit, seed, margin_lab=m, ulangan_lab=u,
+                           k_per={"tss_mg_l": kt} if kt else None, lab_semua=ls)
+    baris = []
+    for nama, m, u, kt, ls in KEBIJAKAN_LAB:
+        d = hitung(seed_desain, m, u, kt, ls)
+        cs = [hitung(sd, m, u, kt, ls) for sd in seed_uji]
+        tot = {key: sum(c[key] for c in cs) for key in cs[0]}
+        baris.append((nama, f"k = {k}", {
+            "lepas_palsu_desain": f"{d['salah_lepas']}/{d['tidak']}",
+            "lepas_palsu_uji": f"{tot['salah_lepas']}/{tot['tidak']}",
+            "lepas_palsu_uji_%": round(100 * tot["salah_lepas"] / tot["tidak"], 2),
+            "lewat_lab_uji": tot["salah_lepas_lewat_lab"],
+            "tahan_palsu_uji_%": round(100 * tot["salah_tahan"] / tot["memenuhi"], 1),
+            "uji_lab_per_batch": round(tot["lab"] * u / tot["n"], 2)}))
+    d = hitung(seed_desain, 1.0, 1, None, False, kk=0.8)
+    cs = [hitung(sd, 1.0, 1, None, False, kk=0.8) for sd in seed_uji]
+    tot = {key: sum(c[key] for c in cs) for key in cs[0]}
+    baris.append(("pembanding: tanpa lab, abu-abu ditolak", "k = 0.8", {
+        "lepas_palsu_desain": f"{d['salah_lepas_tanpa_lab']}/{d['tidak']}",
+        "lepas_palsu_uji": f"{tot['salah_lepas_tanpa_lab']}/{tot['tidak']}",
+        "lepas_palsu_uji_%": round(100 * tot["salah_lepas_tanpa_lab"] / tot["tidak"], 2), "lewat_lab_uji": 0,
+        "tahan_palsu_uji_%": round(100 * tot["salah_tahan_tanpa_lab"] / tot["memenuhi"], 1), "uji_lab_per_batch": 0}))
     return baris
 
 
@@ -320,5 +367,5 @@ def sensitivitas(L_list=(10.0, 20.0, 31.0, 45.0), fouling=(1.0, 2.0, 5.0, 10.0),
 
 
 if __name__ == "__main__":
-    cetak({"dosing": dosing, "s7": s7, "s10": s10, "rq1": rq1, "matriks": matriks, "sampel": sampel_diketahui,
+    cetak({"dosing": dosing, "s7": s7, "s10": s10, "rq1": rq1, "matriks": matriks, "lab": kebijakan_lab, "sampel": sampel_diketahui,
            "tangki": tangki, "keputusan": tangki_keputusan, "siklus": siklus, "sensitivitas": sensitivitas}[sys.argv[1]]())

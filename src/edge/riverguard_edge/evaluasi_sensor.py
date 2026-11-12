@@ -40,15 +40,16 @@ def _baseline(prev, x, dt):
     return not (0 <= x <= 14) or (prev is not None and abs(x - prev) / dt > 0.5)
 
 
-def jalankan(nama, seed):
+def jalankan(nama, seed, ganda=False):
     """-> (waktu deteksi s | None, status salah yang pernah aktif, waktu deteksi baseline s | None, t90 terukur)."""
     sumber, durasi, salah, t_salah, benar = SKEN[nama]
     d = DeteksiSensor()
     prev, deteksi, alarm_salah, base = None, None, set(), None
-    for t, n, _ in telemetri(sumber, durasi, seed, gangguan=salah or None, t_gangguan=t_salah or 0.0, spektral=False):
+    for t, n, _ in telemetri(sumber, durasi, seed, gangguan=salah or None, t_gangguan=t_salah or 0.0, spektral=False,
+                             ph_ganda=ganda):
         rusak = t_salah is not None and t >= t_salah
         x_ph = n["ph"]
-        for f in d.proses(t, x_ph, n["konduktivitas_us_cm"]):
+        for f in d.proses(t, x_ph, n["konduktivitas_us_cm"], n.get("ph_b")):
             if f == benar and rusak:
                 deteksi = t - t_salah if deteksi is None else deteksi
             else:
@@ -68,11 +69,13 @@ def ringkas(nilai):
 
 
 if __name__ == "__main__":
+    import sys
+    ganda = "ganda" in sys.argv[1:]   # elektroda pH kedua
     print(f"{N} seed per skenario; waktu deteksi = menit sejak kesalahan mulai, median (IQR)\n")
     print("| Skenario | Status benar | Terdeteksi | Waktu deteksi L2 | Alarm salah L2 (run) | Baseline rentang+laju |")
     print("| :-- | :-- | --: | :-- | :-- | :-- |")
     for nama, (*_, benar) in SKEN.items():
-        hs = [jalankan(nama, seed) for seed in range(N)]
+        hs = [jalankan(nama, seed, ganda) for seed in range(N)]
         salah = sorted({f for h in hs for f in h[1]})
         n_salah = sum(1 for h in hs if h[1])
         print(f"| {nama} | {benar or 'sehat'} | {sum(h[0] is not None for h in hs) if benar else '-'}/{N} | "

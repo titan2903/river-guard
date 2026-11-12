@@ -29,6 +29,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m riverguard_edge.evaluasi_sensor                 # S5/S6 pada latar konstan, 20 seed
 .venv/bin/python -m riverguard_edge.evaluasi_l2                     # L1 vs L1+L2 (S1, S3, S5, S6), latar bervariasi
 .venv/bin/python -m riverguard_edge.evaluasi_l2 s9                  # S9: 7 hari × 20 seed (±10 menit, paralel)
+.venv/bin/python -m riverguard_edge.evaluasi_l2 ganda               # sama, dengan elektroda pH kedua (juga: s9 ganda, evaluasi_sensor ganda)
 .venv/bin/python -m riverguard_edge.bench                           # latensi p50/p95
 ```
 
@@ -52,7 +53,7 @@ Masukan bench sintetis (biaya komputasi tidak bergantung pada nilainya). Saat li
 
 ## Anomali multivariat (ONNX)
 
-Dilatih pada air normal bervariasi (`skenario.normal_bervariasi`, asumsi) lewat sensor virtual, dengan seed latih 1000–1009. Ambang = skor minimum pada validasi (seed 2000–2004) − 0,01, ditetapkan sebelum pengujian. Hasil pada seed uji 0–19 (`evaluasi_l2`): S3 (warna biru di bawah ambang Pt-Co) 20/20 terdeteksi, sedangkan L1 0/20. Model ini **tidak** menandai S1 (pH 2): Isolation Forest tidak memberi skor lebih ekstrem untuk nilai jauh di luar rentang latih, jadi S1 ditangani L1. S9 (7 hari): 4/20 run punya ≥ 1 alarm salah (maks 0,14 per hari).
+Dilatih pada air normal bervariasi (`skenario.normal_bervariasi`, asumsi) lewat sensor virtual, dengan seed latih 1000–1009. Ambang = skor minimum pada validasi (seed 2000–2004) − 0,01, ditetapkan sebelum pengujian. Hasil pada seed uji 0–19 (`evaluasi_l2`): S3 (warna biru di bawah ambang Pt-Co) 20/20 terdeteksi, sedangkan L1 0/20. Model ini **tidak** menandai S1 (pH 2): Isolation Forest tidak memberi skor lebih ekstrem untuk nilai jauh di luar rentang latih, jadi S1 ditangani L1. S9 (7 hari): 4/20 run punya ≥ 1 alarm salah L2 (maks 0,14 per hari); keempatnya berasal dari aturan drift, bukan dari model anomali.
 
 ## ML usulan dosis (RQ2)
 
@@ -158,5 +159,5 @@ Cara membaca:
 - Baseline rentang nilai + laju perubahan (§4.6) tidak menangkap satu pun kesalahan ini, karena drift, fouling, dan macet semuanya tetap di rentang wajar dan berubah pelan.
 - Fouling hanya bisa diukur saat air benar-benar berubah (perlu kejadian dengan lompatan konduktivitas dan perubahan pH > 0,5). Jendela ukur 150 s membatasi t90 yang terukur: pada fouling × 10 (t90 sebenarnya 150 s) terukur ±110 s. Statusnya tetap benar (> 30 s), tetapi angka t90 untuk fouling berat terlalu rendah.
 - Satu alarm drift palsu pada kejadian asam lambat yang nyata: di awal kejadian, pH air ber-penyangga turun sementara konduktivitas hanya naik sedikit (dekat ambang 3 µS/cm). Ambang tidak disetel ulang setelah melihat hasil ini.
-- Tabel di atas memakai latar air **konstan**. Pada latar air yang bervariasi alami (`evaluasi_l2`: pH ±0,3, konduktivitas ±15% dalam hitungan jam, asumsi), acuan drift terus disetel ulang. Akibatnya drift +1 pH/jam hanya terdeteksi 3/20 dan −0,5 pH/jam 1/20, sedangkan macet tetap 20/20. Metode konsistensi pH–konduktivitas ini belum cukup untuk drift di lapangan. Alternatifnya sensor pH redundan atau kalibrasi berkala; keduanya belum diuji.
+- Tabel di atas memakai latar air **konstan**. Pada latar air yang bervariasi alami (`evaluasi_l2`: pH ±0,3, konduktivitas ±15% dalam hitungan jam, asumsi), acuan drift terus disetel ulang. Akibatnya drift +1 pH/jam hanya terdeteksi 3/20 dan −0,5 pH/jam 1/20, sedangkan macet tetap 20/20. Metode konsistensi pH–konduktivitas ini belum cukup untuk drift di lapangan. Opsi elektroda kedua (`DeteksiSensor.proses(..., ph_b)`, `telemetri(..., ph_ganda=True)`, argumen `ganda` pada evaluator) memakai selisih rata-rata 2 menit kedua elektroda > 0,3 pH selama ≥ 5 menit. Pada latar bervariasi drift +1 pH/jam terdeteksi 20/20 (24,1 menit) dan −0,5 pH/jam 20/20 (42,0 menit); S9 7 hari: 0/20 run dengan alarm salah (satu elektroda: 4/20, semuanya dari aturan drift). Node live belum mengirim `ph_b`.
 - Pertukaran CO₂ (mengubah pH tanpa mengubah konduktivitas) dan pengaruh suhu pada konduktivitas tidak dimodelkan.

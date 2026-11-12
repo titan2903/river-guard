@@ -48,6 +48,7 @@ docs/references/Isian Form Mentoring*.md
 docs/references/Feedback Review*.md
 docs/proposal/Peer Review*.md
 feedback/
+docs/deck/
 
 # Build scene 3D
 .pytest_cache/

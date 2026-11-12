@@ -10,6 +10,10 @@ Tiga aturan, semua ambang = ASUMSI desain (dipilih sebelum evaluasi, lihat AMBAN
               menyusul). Bila pH bergeser > 0,3 dari acuan sementara κ tetap, pergeseran pH
               dianggap berasal dari sensor. Acuan tidak berjendela, jadi drift selambat apa pun terkumpul.
               Batasan: pertukaran CO₂ dengan udara (mengubah pH hampir tanpa mengubah κ) tidak dimodelkan.
+   Opsi elektroda ganda (ph_b diberikan): drift = selisih rata-rata 2 menit pH elektroda A dan B > 0,3 selama
+              ≥ 5 menit berturut-turut. Perubahan air memengaruhi kedua elektroda sama besar, jadi aturan ini tidak
+              bergantung pada konduktivitas. Dua elektroda hanya menunjukkan bahwa bacaan tidak cocok, tidak menunjukkan
+              mana yang salah; keputusan L2 tetap alih + alarm perawatan.
 3. fouling  : waktu respons. Saat konduktivitas melompat (> 50 µS/cm dalam 10 s: air berubah), ukur waktu sampai pH
               mencapai 90% perubahannya. Bila t90 pH > 2 × t90 desain (15 s, §4.2) -> respons melambat.
 
@@ -20,7 +24,7 @@ from collections import deque
 
 AMBANG = {
     "macet_jendela_s": 40, "macet_sd": 0.005,
-    "drift_rata_s": 120, "drift_ph": 0.3, "drift_ec": 3.0, "drift_tenang_s": 300,
+    "drift_rata_s": 120, "drift_ph": 0.3, "drift_ec": 3.0, "drift_tenang_s": 300, "ganda_tahan_s": 300,
     "lompat_ec": 50.0, "lompat_dt_s": 10, "respons_tunggu_s": 150, "t90_desain_s": 15.0, "t90_faktor": 2.0,
 }
 
@@ -35,6 +39,8 @@ class DeteksiSensor:
         self.t90_terakhir = None
         self._t_drift = -1e18
         self._ec_tenang = None        # (t sejak κ stabil, κ rata-rata saat itu)
+        self.buf_b = deque()          # (t, ph_b) elektroda kedua, bila dipasang
+        self._beda_sejak = None       # t pertama selisih A–B > drift_ph
         self.aktif = set()
 
     @staticmethod
@@ -42,12 +48,15 @@ class DeteksiSensor:
         while dq and dq[0][0] < t_min:
             dq.popleft()
 
-    def proses(self, t: float, ph: float, ec: float) -> set:
+    def proses(self, t: float, ph: float, ec: float, ph_b: float | None = None) -> set:
         a = self.a
         x = (t, ph, ec)
         self.buf.append(x)
         self.pendek.append(x)
         self._potong(self.buf, t - max(a["drift_rata_s"], a["respons_tunggu_s"]) - 10)
+        if ph_b is not None:
+            self.buf_b.append((t, ph_b))
+            self._potong(self.buf_b, t - a["drift_rata_s"])
         self._potong(self.pendek, t - a["macet_jendela_s"])
 
         # 1. macet
@@ -55,7 +64,15 @@ class DeteksiSensor:
             self._set("macet", st.pstdev(v[1] for v in self.pendek) < a["macet_sd"])
 
         # 2. drift terhadap acuan (dihitung tiap 10 s; drift itu lambat)
-        if t - self.buf[0][0] >= a["drift_rata_s"] and t - self._t_drift >= 10:
+        if ph_b is not None and t - self.buf_b[0][0] >= a["drift_rata_s"] * 0.95 and t - self._t_drift >= 10:
+            self._t_drift = t
+            beda = abs(st.fmean(v[1] for v in self.buf if v[0] >= t - a["drift_rata_s"]) - st.fmean(v[1] for v in self.buf_b))
+            if beda <= a["drift_ph"]:
+                self._beda_sejak = None
+            elif self._beda_sejak is None:
+                self._beda_sejak = t
+            self._set("drift", self._beda_sejak is not None and t - self._beda_sejak >= a["ganda_tahan_s"])
+        elif ph_b is None and t - self.buf[0][0] >= a["drift_rata_s"] and t - self._t_drift >= 10:
             self._t_drift = t
             akhir = [v for v in self.buf if v[0] >= t - a["drift_rata_s"]]
             kini = (st.fmean(v[1] for v in akhir), st.fmean(v[2] for v in akhir))

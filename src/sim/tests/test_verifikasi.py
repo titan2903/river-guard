@@ -50,3 +50,15 @@ def test_kalibrasi_cod_hanya_berlaku_pada_warna_saat_kalibrasi():
     s.kalibrasi(nilai_lab=100, bacaan_sensor=s.baca(100, 400))   # sensor 120, lab 100 -> koreksi 20
     assert s.baca(100, 400) == pytest.approx(100)
     assert s.baca(100, 0) == pytest.approx(80)                   # warna berubah -> bias kembali (salah arah)
+
+
+def test_duplo_dan_margin_lab():
+    from riverguard_sim.verifikasi import KriteriaLepas, LabVirtual, verifikasi
+    benar = {"ph": 7.5, "suhu_c": 30.0, "warna_ptco": 100.0, "cod_mg_l": 105.0, "tss_mg_l": 20.0}
+    sensor = dict(benar)                                         # COD 105 > 0,85 × 115 -> zona abu-abu -> lab
+    lab = LabVirtual(galat_relatif_sd=0.0, seed=1)
+    assert verifikasi(sensor, benar, 1200.0, lab, KriteriaLepas())["keputusan"] == "lepas"
+    v = verifikasi(sensor, benar, 1200.0, lab, KriteriaLepas(margin_lab=0.9, ulangan_lab=2))
+    assert v["keputusan"] == "tolak" and lab.jumlah_uji == 3     # 105 > 0,9 × 115; duplo = 2 uji
+    v = verifikasi(sensor, benar, 1200.0, lab, KriteriaLepas(lab_semua=True))
+    assert set(v["hasil_lab"]) == set(benar)

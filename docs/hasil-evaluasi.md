@@ -49,8 +49,31 @@ Dari `sim: evaluasi rq1` (4.000 batch acak di sekitar baku mutu, sebaran asumsi;
 
 Cara membaca:
 - **Target mentor "nol lepas palsu" belum tercapai** pada kebijakan mana pun di tabel ini. Yang paling dekat (2 dari 2.917) menahan 94,5% batch yang sebenarnya memenuhi.
-- Sebagian besar lepas palsu berasal dari **uji lab**: lab virtual bergalat 5% dan hasilnya dibandingkan langsung dengan baku mutu tanpa margin. Contoh nyata di simulator: S11-C (COD sebenarnya 115,0–115,4 mg/L) lolos lab pada 4 dari 20 batch. Mengurangi galat lab ke 2% hanya sedikit menurunkannya (2,02% → 1,75% pada k = 0,85; `evaluasi rq1`, tabel lengkap di `src/sim/README.md`). Memberi margin ketidakpastian lab pada keputusan lab **belum diuji**.
+- Sebagian besar lepas palsu berasal dari **uji lab**: lab virtual bergalat 5% dan hasilnya dibandingkan langsung dengan baku mutu tanpa margin. Contoh nyata di simulator: S11-C (COD sebenarnya 115,0–115,4 mg/L) lolos lab pada 4 dari 20 batch. Mengurangi galat lab ke 2% hanya sedikit menurunkannya (2,02% → 1,75% pada k = 0,85; `evaluasi rq1`, tabel lengkap di `src/sim/README.md`). Margin pada hasil lab dan uji duplo diuji di bagian berikut.
 - Sebaran batch adalah asumsi dan sengaja padat di sekitar baku mutu, sehingga persentase ini lebih tinggi daripada yang diharapkan pada IPAL yang biasanya jauh di bawah baku mutu. Angka ini tidak boleh dibaca sebagai laju kejadian di lapangan.
+
+**Kebijakan untuk menekan lepas palsu** (`sim: evaluasi lab`). Galat sama (COD σ 5%, TSS σ 15%, lab σ 5%), k = 0,85. Kebijakan dipilih dengan melihat seed 7 (batch yang sama dengan tabel di atas). Angka "uji" dihitung pada lima seed lain (101–105, 5 × 4.000 batch, 14.490 tidak memenuhi) yang tidak dipakai saat memilih, supaya hasilnya tidak terlalu optimistis.
+
+| Kebijakan | Lepas palsu (seed 7) | Lepas palsu (seed uji) | Tahan palsu (seed uji) | Uji lab per batch |
+| :-- | --: | --: | --: | --: |
+| Dasar: lab tunggal, hasil lab ≤ baku mutu | 59/2.917 | 282/14.490 (1,95%) | 27,7% | 0,24 |
+| Lab tunggal ≤ 0,9 × BM | 17/2.917 | 60/14.490 (0,41%) | 64,0% | 0,24 |
+| Duplo (rata-rata) ≤ 0,9 × BM | 15/2.917 | 58/14.490 (0,40%) | 64,9% | 0,47 |
+| Duplo ≤ 0,9 × BM + k TSS 0,7 | 3/2.917 | 6/14.490 (0,04%) | 66,8% | 0,51 |
+| Duplo ≤ 0,9 × BM + k TSS 0,7 + lab menguji semua parameter | **0/2.917** | **1/14.490 (0,01%)** | 66,7% | 0,51 |
+| Lab tunggal ≤ 0,9 × BM + k TSS 0,7 + lab semua parameter | 2/2.917 | 2/14.490 (0,01%) | 66,3% | 0,25 |
+| Duplo ≤ 0,85 × BM + k TSS 0,7 + lab semua parameter | 0/2.917 | 1/14.490 (0,01%) | 81,4% | 0,51 |
+| Pembanding: tanpa lab, zona abu-abu ditolak, k = 0,8 | 2/2.917 | 2/14.490 (0,01%) | 93,6% | 0 |
+
+Cara membaca:
+- Lepas palsu pada kebijakan dasar punya dua sumber. Sebagian besar (52 dari 59 pada seed 7) lolos uji lab karena hasil lab bergalat dibandingkan langsung dengan baku mutu. Sisanya (7) dilepas langsung dari bacaan sensor, dan **semuanya berasal dari TSS**: estimasi TSS dari turbiditas (σ 15%) membaca batch ber-TSS di atas baku mutu sebagai ≤ 0,85 × BM. Sumber ini tidak terpengaruh margin lab.
+- **Margin pada hasil lab** (lepas hanya bila hasil lab ≤ 0,9 × BM) menurunkan lepas palsu dari 1,95% ke 0,41%. **Uji duplo** hampir tidak menambah perbaikan pada galat lab 5%.
+- **k khusus TSS = 0,7** (batas lepas langsung lebih ketat untuk parameter yang estimasinya paling bergalat) menghilangkan lepas palsu dari bacaan sensor langsung.
+- **Lab menguji semua parameter** (bukan hanya yang di zona abu-abu) menangkap batch yang masuk lab karena pH atau suhu, padahal TSS-nya yang sebenarnya melanggar.
+- Gabungan ketiganya: **0 dari 2.917 pada seed desain dan 1 dari 14.490 pada seed uji**. Target "nol lepas palsu" tercapai pada seed desain, tetapi **belum mutlak** pada seed uji. Satu batch yang lolos dilepas langsung dari bacaan sensor TSS.
+- Harganya: tahan palsu naik dari 27,7% ke ±66%, artinya dua dari tiga batch yang sebenarnya memenuhi ikut ditahan atau diolah ulang. Untuk lepas palsu yang setara (0,01%), harga ini lebih rendah daripada menolak semua batch zona abu-abu tanpa lab (93,6%).
+- Biaya: kebijakan duplo memakai ±0,5 uji lab per batch, dua kali kebijakan dasar. "Lab semua parameter" juga menambah uji TSS dan warna, yang tarifnya belum dihitung (hanya tarif COD yang ada, R34). Kebijakan tunggal dengan margin + k TSS + lab semua parameter memberi lepas palsu yang sama (2/14.490) dengan separuh uji lab.
+- Margin 0,9 × BM untuk hasil lab dan k TSS 0,7 adalah asumsi desain. Galat lab 5% dan TSS 15% juga asumsi; presisi metode lab yang sebenarnya perlu dari laboratorium terakreditasi.
 
 ## Sampel bernilai diketahui (lapis 3, virtual)
 
@@ -176,8 +199,10 @@ Cara membaca:
 | :-- | :-- | :-- |
 | CV busa (kamera virtual) | F1 0,90 (0,83–0,92), 20 seed; live: deteksi 1,26 s median; 0 alarm salah dalam 1 hari citra normal | L1 tidak punya sensor busa |
 | Indeks warna kamera (ΔE*ab) | F1 0,97 (0,96–0,98) untuk "warna tidak wajar" (label ΔE, ambang asumsi) | L1 160 Pt-Co (sensor ideal): F1 0,74 (0,72–0,78). Keunggulan ini mengikuti definisi label ΔE; keputusan warna tetap dari sensor spektral |
-| Anomali multivariat (Isolation Forest, ONNX) | S3 20/20; alarm salah 4/20 run dalam 7 hari | L1: S3 0/20 |
+| Anomali multivariat (Isolation Forest, ONNX) | S3 20/20 | L1: S3 0/20 |
+| Alarm salah L2, S9 normal bervariasi 7 hari | Satu elektroda: 4/20 run (maks 0,14 per hari), **seluruhnya dari aturan drift**, bukan dari model anomali. Dua elektroda: **0/20 run** | L1: 0/20 |
 | Drift / macet / fouling | Macet 20/20 (0,6 menit); fouling 20/20; drift 20/20 pada latar konstan tetapi 1–3/20 pada latar bervariasi | Rentang + laju perubahan: 0/20 untuk semua |
+| Drift dengan **elektroda pH kedua** (selisih rata-rata 2 menit A–B > 0,3 pH selama ≥ 5 menit) | Latar bervariasi: +1 pH/jam 20/20 (24,1 menit), −0,5 pH/jam 20/20 (42,0 menit); latar konstan −0,5 / −0,1 pH/jam 20/20 (42,0 / 186,4 menit); 0/20 alarm salah pada air normal, lonjakan S1, asam naik lambat, dan fouling + S1 | Satu elektroda (konsistensi pH–konduktivitas): 3/20 dan 1/20 pada latar bervariasi |
 
 Latensi L2 per pesan (`edge: bench`, masukan sintetis, jalur kode sama dengan node L2):
 
@@ -205,13 +230,13 @@ Target §6.2 (≥ 30 FPS pada laptop uji) terpenuhi pada laptop ini. Laptop lain
 
 1. Tidak ada validasi dengan perangkat atau limbah nyata. Citra CV adalah render tanpa hamburan turbiditas, pantulan, atau derau kamera (*domain gap*).
 2. Isolation Forest tidak menandai nilai yang jauh di luar rentang latih (S1 pH 2) lebih ekstrem daripada titik tepi data latih. Kejadian besar ditangani L1; L2 melengkapi, bukan menggantikan.
-3. Deteksi drift berbasis konsistensi pH–konduktivitas gagal bila konduktivitas air bervariasi alami (3/20). Perlu metode lain (mis. sensor pH redundan atau kalibrasi berkala) sebelum diklaim.
-4. Alarm salah L2: 4 dari 20 run 7 hari memiliki alarm salah. Ambangnya ditetapkan sebelum pengujian dan tidak disetel ulang setelah melihat hasil.
+3. Deteksi drift berbasis konsistensi pH–konduktivitas gagal bila konduktivitas air bervariasi alami (3/20). Dengan elektroda pH kedua, drift terdeteksi 20/20 pada latar yang sama, tetapi ini hanya diuji di simulator offline (node live dan skema MQTT belum memakai `ph_b`). Dua elektroda hanya menunjukkan bacaan tidak cocok, tidak menunjukkan elektroda mana yang salah, dan drift yang sama pada kedua elektroda (mis. larutan kalibrasi yang sama-sama keliru) tidak terdeteksi. Biaya satu sensor pH tambahan belum dimasukkan ke estimasi biaya.
+4. Alarm salah L2: dengan satu elektroda, 4 dari 20 run 7 hari memiliki alarm salah, semuanya dari aturan drift. Dengan dua elektroda, 0 dari 20. Ambang drift (0,3 pH) tidak diubah; aturan baru menambah syarat bertahan 5 menit, yang dipilih sebelum evaluasi pada latar bervariasi.
 5. Indeks bergaya ADMI belum dihitung: tabel bobot dan acuan putih tidak ditemukan di sumber terbuka. Warna memakai Pt-Co 455 nm dan kanal spektral.
 6. Pt-Co acuan memakai skala absorbansi asumsi (Hach 8025, panjang sel belum terverifikasi). Konduktivitas tanpa koreksi kekuatan ion. Garam latar 10 mmol/L adalah asumsi.
 7. Soft-sensor COD (P2), YOLO, dan WebGIS multi-titik tidak dikerjakan.
 8. CV: ROI dan ambang dipilih dari set latih; alarm salah kamera diukur pada satu deret 1 hari (satu seed). *Time-to-detect* kamera live dibatasi periode telemetri 1,25 s, karena keputusan L2 dievaluasi saat telemetri datang.
 9. Jenis penyangga lain yang diuji untuk dosing hanya satu (asam format).
 10. Versi evaluator L2 sebelumnya punya logika keputusan sendiri yang berbeda dari node live (pewaktu "normal 60 s" tidak direset saat masalah muncul lagi), sehingga alarm salah S9 terhitung berlebih (maks 0,29/hari). Kini evaluator dan node memakai `keputusan.py` yang sama.
-11. Lepas palsu RQ1 belum nol (2,0% pada k = 0,85 dengan lab). Sumber utamanya galat lab terhadap batch yang sangat dekat baku mutu.
+11. Lepas palsu RQ1 pada kebijakan dasar 2,0% (k = 0,85 dengan lab). Dengan margin hasil lab 0,9 × BM, uji duplo, k TSS 0,7, dan lab menguji semua parameter, lepas palsu turun ke 0/2.917 (seed desain) dan 1/14.490 (seed uji), dengan harga tahan palsu ±66%. Belum mutlak nol, dan semua angka bergantung pada galat sensor dan lab yang diasumsikan.
 12. "Sampel bernilai diketahui" adalah sampel virtual. Uji bench fisik (KHP, larutan zat warna, n ≥ 20) dan validasi warna dengan sampel nyata belum dilakukan.

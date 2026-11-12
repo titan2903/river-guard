@@ -2,6 +2,8 @@
 
     python -m riverguard_edge.evaluasi_l2            # skenario kejadian, 20 seed
     python -m riverguard_edge.evaluasi_l2 s9         # S9: 7 hari normal bervariasi, 20 seed (±beberapa menit, paralel)
+    python -m riverguard_edge.evaluasi_l2 ganda      # sama, dengan elektroda pH kedua (drift dari selisih A–B)
+    python -m riverguard_edge.evaluasi_l2 s9 ganda
 
 Latar air = normal bervariasi (skenario.normal_bervariasi, ASUMSI) dengan seed uji 0–19 (model anomali dilatih pada
 seed 1000–1009, ambang dari 2000–2004). Kejadian disisipkan pada t = 30 menit selama 10 menit; gangguan sensor
@@ -45,9 +47,9 @@ SKEN = {
 
 def jalankan(args):
     """-> dict waktu deteksi (s sejak awal jendela) dan jumlah alarm salah per lapis untuk satu seed."""
-    nama, seed = args
+    nama, seed, ganda = (*args, False)[:3]
     buat, durasi, gang, jendela = SKEN[nama]
-    data = list(telemetri(buat(seed), durasi, seed, gangguan=gang, t_gangguan=T0))
+    data = list(telemetri(buat(seed), durasi, seed, gangguan=gang, t_gangguan=T0, ph_ganda=ganda))
     anom = Anomali()
     skor = anom.skor_batch([fitur(n) for _, n, _ in data])
     l1, det, kep = InterlockL1(), DeteksiSensor(), KeputusanL2()
@@ -66,19 +68,19 @@ def jalankan(args):
         k, _ = l1.proses(t, n)
         if k == "alih":
             catat("L1", t)
-        status = det.proses(t, n["ph"], n["konduktivitas_us_cm"])
+        status = det.proses(t, n["ph"], n["konduktivitas_us_cm"], n.get("ph_b"))
         anomali = anom.konfirmasi(s)
         if kep.proses(t, masalah(status, anomali, s, anom.ambang)) and kep.keputusan == "alih":
             catat("L2", t, "+".join([x for x in ("macet", "drift") if x in status] + (["anomali"] if anomali else [])))
     return hasil
 
 
-def kejadian():
+def kejadian(ganda=False):
     baris = ["| Skenario | L1: terdeteksi · menit (IQR) | L2: terdeteksi · menit (IQR) · sebab | L1+L2 | Run dengan alarm salah L1 / L2 |",
              "| :-- | :-- | :-- | :-- | :-- |"]
     with Pool() as pool:
         for nama, (_, _, _, jendela) in SKEN.items():
-            hs = pool.map(jalankan, [(nama, s) for s in range(N)])
+            hs = pool.map(jalankan, [(nama, s, ganda) for s in range(N)])
             sebab = sorted({h["L2_sebab"] for h in hs if h["L2_sebab"]})
             gab = [min([x for x in (h["L1"], h["L2"]) if x is not None], default=None) for h in hs]
             j = lambda k, hs=hs: sum(h[k] is not None for h in hs)
@@ -89,10 +91,10 @@ def kejadian():
     return "\n".join(baris)
 
 
-def s9(hari=7):
+def s9(hari=7, ganda=False):
     SKEN["S9 normal 7 hari"] = (normal_bervariasi, hari * 86400, None, None)
     with Pool() as pool:
-        hs = pool.map(jalankan, [("S9 normal 7 hari", s) for s in range(N)])
+        hs = pool.map(jalankan, [("S9 normal 7 hari", s, ganda) for s in range(N)])
     per_hari = lambda k: [h[k] / hari for h in hs]
     return (f"S9 ({hari} hari × {N} seed): alarm salah L1 per hari median {st.median(per_hari('salah_L1')):.2f} "
             f"(maks {max(per_hari('salah_L1')):.2f}); L2 median {st.median(per_hari('salah_L2')):.2f} "
@@ -101,4 +103,5 @@ def s9(hari=7):
 
 
 if __name__ == "__main__":
-    print(s9() if sys.argv[1:] == ["s9"] else kejadian())
+    ganda = "ganda" in sys.argv[1:]
+    print(s9(ganda=ganda) if "s9" in sys.argv[1:] else kejadian(ganda))
