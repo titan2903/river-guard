@@ -27,6 +27,8 @@ Yang belum dikerjakan: indeks ADMI, soft-sensor COD, WebGIS. Validasi dengan per
 
 ```bash
 ./scripts/demo.sh        # lalu buka http://localhost:8000/scene/
+./scripts/stop-demo.sh   # matikan semua proses demo + container edge + broker MQTT
+KEEP_BROKER=1 ./scripts/stop-demo.sh   # sama, tetapi broker MQTT tetap jalan
 ```
 
 Persiapan, alur presentasi, klaim yang aman, dan penanganan masalah: [docs/panduan-demo.md](docs/panduan-demo.md). Tanpa backend/Docker, scene dapat memutar **rekaman keluaran simulator** (`?mock=demo-s1`).
@@ -44,7 +46,7 @@ src/sim/           Simulator fisika-kimia, node sensor virtual + interlock L1, f
 src/edge/          Edge AI L2: CV busa/warna, anomali (ONNX), drift/macet/fouling, ML dosis; container; lihat README
 src/backend/       Backend FastAPI (MQTT -> log kejadian SQLite -> dashboard + WebSocket)
 assets/diagrams/   Diagram hasil render (.jpg) yang dipakai proposal
-scripts/           Build dokumen proposal; demo.sh (jalankan seluruh demo), rekam-demo.py, ukur-fps.py
+scripts/           Build dokumen proposal; demo.sh (jalankan seluruh demo), stop-demo.sh (matikan demo), rekam-demo.py, ukur-fps.py
 ```
 
 ## Build dokumen proposal

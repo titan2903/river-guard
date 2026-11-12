@@ -17,6 +17,7 @@ Uji cepat: `./scripts/demo.sh`, lalu buka `http://localhost:8000/scene/` dan kli
 
 ```bash
 ./scripts/demo.sh            # broker, backend, node sensor + L1, edge L2 (container 1 CPU / 1 GiB), simulator
+./scripts/stop-demo.sh       # matikan demo (proses, container edge, broker MQTT); KEEP_BROKER=1 = broker tetap jalan
 ```
 
 | Halaman | Isi |
@@ -54,10 +55,11 @@ Opsional: S2 (dosis basa ±6× S1, lihat panel tangki), S5 (drift +1 pH/jam, per
 
 | Gejala | Tindakan |
 | :-- | :-- |
-| Header "TERPUTUS, menyambung ulang…" | Backend mati: lihat `build/demo-log/backend.log`, jalankan ulang `./scripts/demo.sh` |
+| Header "TERPUTUS, menyambung ulang…" | Backend mati: lihat `build/demo-log/backend.log`, jalankan `./scripts/stop-demo.sh` lalu `./scripts/demo.sh` |
+| `demo.sh` gagal karena port 8000 atau 1883 sudah dipakai | Sisa demo sebelumnya masih jalan (mis. terminal ditutup tanpa Ctrl+C): `./scripts/stop-demo.sh`, lalu jalankan ulang |
 | L0 terus aktif ("heartbeat node/edge hilang") | Edge tidak jalan: `docker compose -f src/edge/docker-compose.yml logs`; atau `EDGE=venv ./scripts/demo.sh` |
 | Kamera "belum ada hasil" | Tab scene harus terbuka dan terlihat (kamera berhenti saat tab tersembunyi) |
 | Tidak ada Docker / internet | **Mode rekaman** tanpa backend: `cd src/scene3d && npx vite preview`, buka `http://localhost:4173/?mock=demo-s1` (rekaman keluaran simulator live, bukan ilustrasi) |
 | FPS rendah | Tutup aplikasi lain; sembunyikan panel; ukur dengan `src/sim/.venv/bin/python scripts/ukur-fps.py` |
 
-Hentikan demo dengan **Ctrl+C** di terminal `demo.sh`.
+Hentikan demo dengan **Ctrl+C** di terminal `demo.sh`. Bila terminal itu sudah tertutup atau ada proses yang tertinggal, jalankan `./scripts/stop-demo.sh` dari folder repo. Script ini menghentikan backend, node sensor, simulator, edge L2, container edge, dan broker MQTT (`KEEP_BROKER=1 ./scripts/stop-demo.sh` membiarkan broker jalan). Proses lain yang kebetulan bernama `uvicorn app:app` juga ikut dihentikan.
