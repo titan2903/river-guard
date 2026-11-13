@@ -1,16 +1,22 @@
 """Lapis proteksi L0 dan L1 (proposal §4.4). Logika murni tanpa MQTT agar bisa diuji dan dipakai offline."""
 from dataclasses import dataclass
 
+from .kimia import K_NTU
+from .verifikasi import baku_mutu
+
 
 @dataclass
 class AmbangL1:
     ph_min: float = 6.3          # margin 0,3 dari baku mutu 6–9 (asumsi desain §4.4)
     ph_maks: float = 8.7
-    suhu_maks: float = 38.0      # [R2]
-    turbiditas_maks: float = 50.0  # NTU; asumsi sementara sampai ada kalibrasi terhadap TSS
-    warna_maks: float = 160.0    # Pt-Co = k × 200 dengan k = 0,8 (§4.4)
+    turbiditas_maks: float = 227.0  # NTU = 0,85 × TSS 400 / K_NTU 1,5 (penambangan; §5.7)
     konfirmasi_s: float = 3.0    # t_konfirmasi (contoh §4.2)
     tahan_s: float = 60.0        # normal terus-menerus sebelum kembali "lepas"; > waktu tempuh titik ukur -> gerbang (36 s)
+
+
+def ambang_l1(kelas: str = "penambangan") -> AmbangL1:
+    """Ambang turbiditas L1 = 0,85 × BM TSS / K_NTU: 227 NTU (penambangan) atau 113 NTU (pengolahan)."""
+    return AmbangL1(turbiditas_maks=float(round(0.85 * baku_mutu(kelas)["tss"] / K_NTU)))
 
 
 class InterlockL1:
@@ -25,12 +31,8 @@ class InterlockL1:
         a, out = self.a, []
         if not a.ph_min <= n["ph"] <= a.ph_maks:
             out.append(f"pH {n['ph']:.2f} di luar {a.ph_min}–{a.ph_maks}")
-        if n.get("suhu_c", 0) > a.suhu_maks:
-            out.append(f"suhu {n['suhu_c']:.1f} °C > {a.suhu_maks}")
         if n.get("turbiditas_ntu", 0) > a.turbiditas_maks:
             out.append(f"turbiditas {n['turbiditas_ntu']:.0f} NTU > {a.turbiditas_maks:.0f}")
-        if n.get("warna_ptco", 0) > a.warna_maks:
-            out.append(f"warna {n['warna_ptco']:.0f} Pt-Co > {a.warna_maks:.0f}")
         return out
 
     def proses(self, t: float, nilai: dict):
