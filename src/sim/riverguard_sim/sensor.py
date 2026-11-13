@@ -2,8 +2,6 @@
 import math
 import random
 
-from .spektral import SensorSpektral
-
 
 class SensorOrde1:
     """t90 = waktu mencapai 90% perubahan tangga (s). fouling memperpanjang t90 (faktor ≥ 1)."""
@@ -32,36 +30,9 @@ class SensorOrde1:
 
 
 def sensor_default(seed=None):
-    """Nilai contoh (asumsi): pH t90 = 15 s seperti contoh §4.2; derau kecil."""
-    return {
-        "ph": SensorOrde1(t90=15, derau_sd=0.02, seed=seed),
-        "suhu": SensorOrde1(t90=10, derau_sd=0.1, seed=None if seed is None else seed + 1),
-        "debit": SensorOrde1(t90=0, derau_sd=12, seed=None if seed is None else seed + 2),  # m³/hari (±1% dari 1.200)
-        "turbiditas": SensorOrde1(t90=5, derau_sd=0.5, seed=None if seed is None else seed + 3),
-        "warna": SensorSpektral(seed=None if seed is None else seed + 4),
-        "cod": SensorCOD(seed=None if seed is None else seed + 5),
-        # konduktivitas (EC25, µS/cm): t90 dan derau = ASUMSI
-        "konduktivitas": SensorOrde1(t90=10, derau_sd=5, seed=None if seed is None else seed + 6),
-    }
-
-
-class SensorCOD:
-    """Sensor COD online virtual (proposal §4.7–4.8). Akurasi minimum sensor COD SPARING ±10% [R19];
-    di sini diperlakukan sebagai ±2σ (asumsi). Bias warna (asumsi, mg/L per Pt-Co) mewakili gangguan zat warna
-    pada sensor optik. kalibrasi() meniru kalibrasi internal berkala terhadap hasil laboratorium."""
-
-    def __init__(self, galat_relatif_sd=0.05, bias_per_ptco=0.02, seed=None):
-        self.galat, self.bias_per_ptco = galat_relatif_sd, bias_per_ptco
-        self.koreksi = 0.0
-        self._rng = random.Random(seed)
-
-    def _mentah(self, cod_benar, warna_ptco):
-        return cod_benar * (1 + self._rng.gauss(0, self.galat)) + self.bias_per_ptco * warna_ptco
-
-    def baca(self, cod_benar: float, warna_ptco: float) -> float:
-        return self._mentah(cod_benar, warna_ptco) - self.koreksi
-
-    def kalibrasi(self, nilai_lab: float, bacaan_sensor: float):
-        """Koreksi offset dari satu pasangan lab–sensor pada sampel yang sama. Hanya menghapus bias pada
-        kondisi warna saat kalibrasi; bila warna berubah, bias berubah lagi (keterbatasan nyata sensor optik)."""
-        self.koreksi += bacaan_sensor - nilai_lab
+    """Nilai contoh (ASUMSI): pH t90 = 15 s seperti contoh §4.2; derau kecil. Debit m³/hari, konduktivitas EC25 µS/cm,
+    muka air m (sensor ultrasonik/tekanan; t90 2 s, derau 5 mm = ASUMSI)."""
+    def s(k, t90, derau):
+        return SensorOrde1(t90=t90, derau_sd=derau, seed=None if seed is None else seed + k)
+    return {"ph": s(0, 15, 0.02), "debit": s(2, 0, 12), "turbiditas": s(3, 5, 0.5), "konduktivitas": s(6, 10, 5),
+            "muka_air": s(7, 2, 0.005)}
