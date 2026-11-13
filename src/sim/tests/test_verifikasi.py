@@ -2,7 +2,7 @@ import pytest
 
 from riverguard_sim.kimia import ph
 from riverguard_sim.skenario import AIR_S2
-from riverguard_sim.verifikasi import (KriteriaLepas, LabVirtual, baku_mutu, keputusan_sensor, nilai_kelas,
+from riverguard_sim.verifikasi import (ORANYE_AMBANG, KriteriaLepas, LabVirtual, baku_mutu, keputusan_sensor, nilai_kelas,
                                        pemicu_logam, verifikasi)
 
 BAIK = {"ph": 7.2, "tss": 60.0}                   # dari sensor: tanpa Fe/Mn
@@ -33,8 +33,8 @@ def test_zona():
 def test_pemicu_logam():
     kr = KriteriaLepas()
     assert pemicu_logam(7.0, 1.2, 0.1, 3600, kr) == set()
-    assert pemicu_logam(5.9, 1.51, 0.36, 25 * 3600, kr) == {"ph", "konduktivitas", "kamera", "harian"}
-    assert pemicu_logam(6.0, 1.5, 0.35, 24 * 3600, kr) == set()   # tepat di ambang: tidak memicu
+    assert pemicu_logam(5.9, 1.51, ORANYE_AMBANG + 0.01, 25 * 3600, kr) == {"ph", "konduktivitas", "kamera", "harian"}
+    assert pemicu_logam(6.0, 1.5, ORANYE_AMBANG, 24 * 3600, kr) == set()   # tepat di ambang: tidak memicu
 
 
 def test_abu_ke_lab_dengan_jeda_dan_putusan_lab():

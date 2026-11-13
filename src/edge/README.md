@@ -53,7 +53,7 @@ Masukan bench sintetis (biaya komputasi tidak bergantung pada nilainya). Saat li
 
 Fitur (`NAMA_FITUR`): pH, konduktivitas, turbiditas, debit, muka air KP4. Konduktivitas membuat air asam tambang yang lolos ambang pH L1 (S2: pH 6,5 dengan sulfat dan Mn tinggi) tetap dapat tampak sebagai anomali. Dilatih pada air normal bervariasi (`skenario.normal_bervariasi`, ASUMSI) lewat simulator dan sensor virtual, seed latih 1000–1009. Data latih memakai jadwal gerbang acak (`anomali._gerbang`, berganti tiap 0,5–3 jam; ASUMSI), sehingga debit 0 (gerbang tertutup) dan muka air KP4 0–2 m termasuk keadaan normal: di live gerbang tertutup saat mulai (fail-safe L0) dan setelah kejadian, dan tanpa itu L2 akan menahan `alih` terus. Akibatnya debit dan muka air hanya menandai nilai di luar rentang operasi (mis. debit ×6 saat hujan S3). Ambang = skor minimum pada validasi (seed 2000–2004) − 0,01, ditetapkan sebelum pengujian.
 
-Hasil pada seed uji 0–19 (`evaluasi_l2`, S1–S4, S9): diperbarui di Task 13. S4 ("yellow boy") di `evaluasi_l2` hanya dideteksi lewat turbiditas/konduktivitas; indeks oranye kamera dievaluasi di bagian CV.
+Hasil pada seed uji 0–19 (`evaluasi_l2`, S1–S4, S9): diperbarui di Task 13. S4 ("yellow boy") di `evaluasi_l2` tidak terdeteksi tanpa kamera (smoke Task 8: 0/2); dengan kamera, indeks oranye render air S4 berada di atas `ORANYE_AMBANG` (bagian CV).
 
 ## ML usulan dosis kapur (RQ2)
 
@@ -114,11 +114,18 @@ Ringkas: galat dosis absolut median dalam rentang linear 0,020 g/L, GBR sensor 0
 
 ## CV kamera (kekeruhan, oranye, muka air)
 
-Metode klasik OpenCV, tanpa jaringan saraf (Task 9): kamera membidik rambu duga dan permukaan air KP4. Keluaran `analisis(img, m)` = `{kekeruhan_indeks, oranye_indeks, muka_air_m, warna_tidak_wajar}` (kontrak `l2/status.kamera`, spek §5.10): indeks kekeruhan dari kontras rambu duga terendam, indeks oranye dari rona CIELAB, muka air dari baris garis air pada rambu duga (kalibrasi linear ke meter). Label dari simulator: TSS, Fe(OH)₃, muka air. Set uji di luar rentang pencahayaan latih.
+Metode klasik OpenCV, tanpa jaringan saraf (Task 9): kamera S membidik rambu duga 0–2,5 m dan permukaan air KP4. Keluaran `analisis(img, m)` = `{kekeruhan_indeks, oranye_indeks, muka_air_m, warna_tidak_wajar}` (kontrak `l2/status.kamera`, spek §5.10; `umur_s` ditambah `node_l2`). Detail di docstring `cv.py`:
 
-`node_l2` memakai indeks oranye > `ORANYE_AMBANG` (`riverguard_sim.verifikasi`; cadangan di `keputusan.py` untuk container) sebagai masalah `kamera_oranye` → `alih`, dan menerbitkan `pemicu_logam: ["kamera"]` di `l2/status` (pemicu logam (c), §5.3). Bila `model/cv.json` tidak ada atau `analisis` gagal/berkeluaran lama, kamera = `null`.
+1. **Rambu duga**: kolom dengan tepi horizontal terbanyak; pada pita kolom itu baris panel putih (> 0,85 × persentil 95 "keputihan" min(R,G,B)). Baris terang pertama = tepi atas rambu, terakhir (subpiksel) = garis air.
+2. **White balance** dari panel putih rambu di atas air (white patch). Gray-world tidak dipakai lagi: air mengisi hampir seluruh bingkai, sehingga gray-world menghapus warna air.
+3. **`muka_air_m`** = regresi linear jarak piksel tepi atas → garis air.
+4. **`kekeruhan_indeks`** = regresi linear rasio kontras (rambu terendam vs air di sampingnya, dibagi kontras panel di atas air) ke 1 − e^(−TSS/150) (ASUMSI: bobot keruh opasitas air scene 3D; 0 jernih, ±1 pada TSS ≥ 500 mg/L).
+5. **`oranye_indeks`** = sisa (Δa\*, Δb\*) warna air CIELAB terhadap "lokus sedimen" (a\*, b\* air tanpa Fe(OH)₃ pada kontras yang sama, polinom derajat 3), diproyeksikan ke arah oranye dan diskala 0–1 dengan regresi linear ke Fe(OH)₃/20 mg Fe/L. Tanpa lokus ini air coklat sedimen pekat (TSS > 600) dan air oranye hampir searah di bidang a\*b\*, sehingga ambang persentil 99 citra tanpa Fe berada di atas air S4.
+6. **`warna_tidak_wajar`** = ΔE terhadap rerata citra latih air normal (tanpa Fe(OH)₃, TSS ≤ 100 mg/L) > persentil 99 ΔE citra latih air normal. ΔE = ΔE\*ab dengan bobot lightness ½ (kL = 2, seperti CMC 2:1), karena kecerahan air relatif terhadap panel rambu masih bergantung pada elevasi matahari. Air lebih gelap dari citra latih tergelap (L\* < `l_min`: malam, matahari rendah) = warna tidak dinilai (`false`).
 
-Hasil set uji (MAE muka air, AUC indeks oranye vs label Fe(OH)₃), latensi, dan alarm salah kamera: diperbarui di Task 13. Citra render tanpa pantulan atau derau kamera: angka ini **tidak** berlaku untuk kamera nyata (domain gap, §6.2).
+`model/cv.json` menyimpan semua kalibrasi dan ambang. `ORANYE_AMBANG` = persentil 99 `oranye_indeks` 153 citra latih tanpa Fe(OH)₃ = **0,188** (`cv.json` `oranye_ambang`, ditulis ke `riverguard_sim.verifikasi` dan cadangan `keputusan.py`). `node_l2` memakai indeks oranye > `ORANYE_AMBANG` sebagai masalah `kamera_oranye` → `alih`, dan menerbitkan `pemicu_logam: ["kamera"]` di `l2/status` (pemicu logam (c), §5.3). Bila `model/cv.json` tidak ada atau `analisis` gagal, kamera = `null`.
+
+Hasil awal (dataset seed 1, 300 latih / 100 uji; angka akhir 20 seed: Task 13): set uji MAE muka air 2,1 cm, AUC indeks oranye (Fe(OH)₃ > 0 vs 0) 0,96, deteksi Fe ≥ 7 mg/L 100 %, alarm oranye salah pada citra tanpa Fe 4 %, Spearman indeks kekeruhan–TSS 0,98, latensi p50 ±3 ms, alarm warna salah pada air normal uji 0 %. Deret 1 hari air normal (`--deret`, cahaya siklus harian 0,4–1,6 dan matahari 10–80°, di luar rentang latih): 0 citra oranye salah (indeks maks 0,14), tetapi 162/1.440 citra (5 acara) `warna_tidak_wajar` salah di sekitar tengah hari (intensitas 1,4–1,6 bersamaan dengan matahari 70–80°); `--seeds 2`: MAE muka air 2,0 cm, AUC oranye 0,94. Render pasangan S4/air normal (cahaya dan pose sama): indeks oranye 0,37–0,50 vs ≤ 0,07 pada 12 pasangan (6 di rentang cahaya latih, 6 di luar), S4 juga `warna_tidak_wajar` 12/12 (`tests/test_cv.py` memeriksa satu pasangan). Citra render tanpa pantulan atau derau kamera: angka ini **tidak** berlaku untuk kamera nyata (domain gap, §6.2), dan indeks kekeruhan terikat pada model opasitas scene 3D.
 
 ## Kesehatan sensor pH (drift S5/S5b, fouling, macet)
 

@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 
 from .anomali import MODEL, Anomali
-from .cv import ROI, analisis
+from .cv import analisis
 from .drift import DeteksiSensor
 
 
@@ -33,6 +33,19 @@ def _cgroup():
     return cpu, mem
 
 
+def citra_sintetis(garis=130, air=(40, 110, 60), cahaya=(1.0, 1.0, 1.0), keruh=0.5):
+    """Citra 320×240 mirip render kamera S: air berwarna (BGR) + rambu duga putih (tutup gelap, garis skala hitam tiap
+    6 px) dari baris 45 sampai garis air; di bawahnya rambu terlihat samar (opasitas `keruh`)."""
+    img = np.empty((240, 320, 3))
+    img[:] = air
+    img[5:45, 158:166] = 50
+    img[45:200, 152:168] = 240
+    img[45:200:6, 152:160] = 20
+    img[45:200, 162:168][np.arange(155) % 30 < 10] = (40, 40, 170)
+    img[int(garis):200, 152:168] = keruh * np.array(air) + (1 - keruh) * img[int(garis):200, 152:168]
+    return np.clip(img * cahaya, 0, 255).astype(np.uint8)
+
+
 def main(n=5000, n_citra=500):
     rng = random.Random(0)
     det, anom = DeteksiSensor(), Anomali()
@@ -45,12 +58,7 @@ def main(n=5000, n_citra=500):
         anom.proses(nilai)
         lat.append((time.perf_counter() - t0) * 1e3)
     model_cv = json.loads((MODEL / "cv.json").read_text())
-    img = np.full((240, 320, 3), 150, np.uint8)
-    y0, y1, x0, x1 = int(ROI[0] * 240), int(ROI[1] * 240), int(ROI[2] * 320), int(ROI[3] * 320)
-    img[y0:y1, x0:x1] = (150, 160, 90)
-    for _ in range(40):
-        cv2.circle(img, (rng.randrange(x0, x1), rng.randrange(y0, y1)), 4, (245, 245, 245), -1)
-    png = cv2.imencode(".png", img)[1].tobytes()
+    png = cv2.imencode(".png", citra_sintetis())[1].tobytes()
     lat_c = []
     for _ in range(n_citra):
         t0 = time.perf_counter()

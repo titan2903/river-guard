@@ -29,3 +29,25 @@ def test_telemetri_tanpa_ph_b_dan_kamera_diproses():
     assert status and status[-1]["keputusan"] == "lepas" and status[-1]["kamera"] is None
     assert status[-1]["pemicu_logam"] == []
     assert perintah and perintah[-1]["target"] == "lepas" and perintah[-1]["sumber"] == "L2"
+
+
+def test_status_membawa_kamera_dan_kedaluwarsa():
+    """Cabang kamera di telemetri: kunci kontrak §5.10 + umur_s, pemicu logam (c) dari indeks oranye; citra > 10 s = null."""
+    import time
+    from riverguard_edge.node_l2 import KAMERA_KEDALUWARSA_S, KUNCI_KAMERA
+    k, rng = Klien(), random.Random(1)
+    L = Lokasi("uji", None, MODEL, k, "edge-01")
+    kam = {"kekeruhan_indeks": 0.2, "oranye_indeks": 0.9, "muka_air_m": 1.2, "warna_tidak_wajar": False}
+
+    def status(i, diterima):
+        L.kamera = kam | {"diterima": diterima}
+        nilai = {"ph": 7.2 + rng.gauss(0, 0.02), "debit_m3_hari": 5000.0, "turbiditas_ntu": 40.0,
+                 "konduktivitas_us_cm": 800.0, "muka_air_m": 1.2}
+        for j in range(2):   # status terbit tiap 2 pesan
+            telemetri(L, {"skema": "telemetri/1", "ts": (2 * i + j) * 1.25, "seq": 2 * i + j, "nilai": nilai})
+        return [p for t, p in k.pesan if t == ["l2", "status"]][-1]
+
+    s = status(1, time.time())
+    assert set(s["kamera"]) == set(KUNCI_KAMERA) | {"umur_s"} and s["pemicu_logam"] == ["kamera"]
+    s = status(2, time.time() - KAMERA_KEDALUWARSA_S - 1)
+    assert s["kamera"] is None and s["pemicu_logam"] == []
