@@ -18,7 +18,7 @@ Catat jawaban mentor di kolom "Jawaban" supaya bisa langsung dipakai untuk revis
 
 ### 2. Risiko air ber-Mn tinggi tanpa pemicu: diterima, atau Fe/Mn wajib diuji lab setiap batch?
 
-**Konteks.** Dari 425 lepas palsu Fe/Mn (24.000 batch), 417 berasal dari 27 komposisi ber-Mn tinggi (Mn masuk 8,0–26,4 mg/L, pH 6,02–7,99) yang tidak menurunkan pH dan tidak menaikkan konduktivitas cukup tinggi. Pemicu harian hanya menjadwalkan sampel. Menguji Fe + Mn setiap batch berbiaya Rp100.000 per sampel (tarif PNBP), tetapi setiap batch harus ditahan sampai hasil keluar: pada 5.000 m³/hari dengan lab di lokasi 4 jam, itu 833,3 m³ per batch. (RQ1 bagian Fe/Mn; RQ2 tabel KP4 sensor online vs lab; `estimasi-biaya.md` §2.1)
+**Konteks.** Dari 425 lepas palsu Fe/Mn (24.000 batch), 417 berasal dari 27 komposisi ber-Mn tinggi (Mn masuk 8,0–26,4 mg/L, pH 6,02–7,99) yang tidak menurunkan pH dan tidak menaikkan konduktivitas cukup tinggi. Pemicu harian hanya menjadwalkan sampel. Menguji Fe + Mn setiap batch berbiaya Rp100.000 per sampel (tarif PNBP), tetapi setiap batch harus ditahan sampai hasil keluar: pada 5.000 m³/hari dengan lab di lokasi 2–4 jam (ASUMSI; perhitungan kapasitas memakai batas atas 4 jam), itu 833,3 m³ per batch. (RQ1 bagian Fe/Mn; RQ2 tabel KP4 sensor online vs lab; `estimasi-biaya.md` §2.1)
 
 **Yang berubah:** §4.4 (pemicu (d)), §4.3 (ukuran KP4), §8, Bab 10 (OPEX lab).
 
@@ -36,9 +36,9 @@ Catat jawaban mentor di kolom "Jawaban" supaya bisa langsung dipakai untuk revis
 
 ---
 
-### 4. Apakah lab di lokasi tambang dengan hasil 3–4 jam realistis?
+### 4. Apakah lab di lokasi tambang dengan hasil 2–4 jam realistis?
 
-**Konteks.** Simulator mengasumsikan lab di lokasi: TSS 3 jam, Fe/Mn 4 jam. Tarif lab yang kami temukan (Labkesmas Palembang) menulis waktu analisis paket air limbah 10 hari kerja. Pada 5.000 m³/hari, menahan aliran sampai hasil lab luar 2 hari butuh 10.000 m³, lima kali KP4 rancangan (2.000 m³). Bila lab di lokasi tidak lazim, desain harus berubah: KP4 jauh lebih besar, atau batch berpemicu dilepas lebih dulu dengan risiko yang dinyatakan. (RQ2 tabel KP4 sensor online vs lab; `estimasi-biaya.md` §2.1)
+**Konteks.** Simulator mengasumsikan lab di lokasi: TSS 2,5–3 jam, Fe/Mn 2–4 jam (ASUMSI; perhitungan kapasitas memakai batas atas 4 jam). Tarif lab yang kami temukan (Labkesmas Palembang) menulis waktu analisis paket air limbah 10 hari kerja. Pada 5.000 m³/hari, menahan aliran sampai hasil lab luar 2 hari butuh 10.000 m³, lima kali KP4 rancangan (2.000 m³). Bila lab di lokasi tidak lazim, desain harus berubah: KP4 jauh lebih besar, atau batch berpemicu dilepas lebih dulu dengan risiko yang dinyatakan. (RQ2 tabel KP4 sensor online vs lab; `estimasi-biaya.md` §2.1)
 
 **Yang berubah:** §4.3, §4.4, §8, Bab 10.
 
