@@ -1,4 +1,4 @@
-"""Kolam pengendap air tambang (spesifikasi §5.5), pengganti `koagulasi.py`.
+"""Kolam pengendap air tambang (spesifikasi §5.5).
 
 Tiap kompartemen = kolam ideal Hazen dengan aliran campur: fraksi tersisih per kelas = 1 − exp(−v_s·A/Q).
 Kolam diam (batch): fraksi = min(1, v_s·t/kedalaman). Prosedur Stokes mengikuti Permen LHK 5/2022 [T9].
@@ -12,7 +12,7 @@ ASUMSI:
 - flokulan (berapa pun dosisnya > 0) mengalikan v_s kelas halus dengan `faktor_flokulan`; [T4] hanya memberi Fe
   tersisih, bukan v_s;
 - hidroksida: v_s sama dengan halus tanpa flokulan, 3,0e-4 m/s dengan flokulan > 0 (flok hidroksida, bukan partikel
-  5 µm; setara ≥ 95 % tersisih dalam 2 jam pada kedalaman 2 m). Arah konsisten [T4]: jar-test koagulan menyisihkan Fe
+  5 µm; setara ≥ 95 % tersisih dalam 2 jam pada kedalaman 2 m). Arah konsisten [T4]: jar-test flokulan menyisihkan Fe
   2,877 → < 0,003 mg/L;
 - endapan Mn dihitung sebagai MnO₂ (86,94 g/mol) untuk massa lumpur;
 - pembagian TSS masuk ke kasar/halus ditentukan pemanggil.

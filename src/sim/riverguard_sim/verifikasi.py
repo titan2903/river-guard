@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 ORANYE_AMBANG = 0.35    # ASUMSI sementara; Task 9 menggantinya dengan persentil 99 indeks oranye air normal
 LOGAM = ("fe", "mn")
 DARI_SENSOR = ("ph", "tss")
+MENAHAN = frozenset({"ph", "konduktivitas", "kamera"})   # pemicu logam yang menahan batch sampai hasil lab (§5.3)
 
 
 TSS_KELAS = {"penambangan": 400, "pengolahan": 200}
@@ -98,7 +99,7 @@ def verifikasi(nilai_sensor: dict, nilai_benar: dict, kelas: str, lab: LabVirtua
     sampai 4 jam; bila sensor 'kembali', batch dikembalikan dan sampel harian tidak diambil dari batch ini."""
     kls = nilai_kelas({n: v for n, v in nilai_sensor.items() if n in DARI_SENSOR}, kelas, kr)   # Fe/Mn bukan dari sensor
     k = keputusan_sensor(kls)
-    menahan = bool(pemicu & {"ph", "konduktivitas", "kamera"})
+    menahan = bool(pemicu & MENAHAN)
     out = {"keputusan": k, "keputusan_akhir": k, "kelas": kls, "uji_lab": None, "pemicu_logam": sorted(pemicu),
            "lab_tanpa_tahan": False}
     if k == "kembali" or not (k == "lab" or pemicu):

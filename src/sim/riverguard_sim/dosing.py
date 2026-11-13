@@ -15,7 +15,7 @@ import math
 import random
 from dataclasses import dataclass, field, fields, replace
 
-from .kimia import M_CA_OH2, Air, oksidasi, ph, tambah_asam, tambah_kapur
+from .kimia import M_CA_OH2, Air, fraksi_mn, oksidasi, ph, tambah_asam, tambah_kapur
 
 DT = 10.0          # s, langkah kendali
 R_MAKS = 0.15      # g/L per menit ekuivalen kapur (ASUMSI)
@@ -25,6 +25,7 @@ TOLERANSI = 0.2    # |pH − target| untuk dianggap tercapai
 BATAS_WAKTU = 4 * 3600.0
 T_AERASI_JAR = 1800.0   # s, aerasi tiap titik titrasi (ASUMSI §5.8)
 N_HALUS = 4             # pembelahan langkah titrasi dekat titik akhir (ASUMSI)
+FE2_ABAIKAN = 1e-12     # mol/L; di bawah ini oksidasi Fe²⁺ tidak lagi menggeser pH (lewati `oksidasi`)
 
 
 @dataclass
@@ -64,7 +65,11 @@ class Tangki:
             self.kapur += d
         else:
             self.asam -= d / M_CA_OH2 * 1000
-        self.air = oksidasi(dosis(self.air, d), DT)
+        a = dosis(self.air, d)
+        # lewati oksidasi bila tak ada yang bereaksi: Fe²⁺/Fe³⁺ habis dan Mn sudah setimbang pada pH ini (hasil sama)
+        if a.fe2 > FE2_ABAIKAN or a.fe3 > 0 or fraksi_mn(ph(a)) * (a.mn2 + a.mn_endap) > a.mn_endap:
+            a = oksidasi(a, DT)
+        self.air = a
         self.t += DT
         p = ph(self.air)
         self.terukur += (p - self.terukur) * (1 - math.exp(-DT / TAU_S))
@@ -90,7 +95,9 @@ def ambil_sampel(air: Air, galat_sd: float, rng) -> Air:
 
 
 def titrasi(sampel: Air, target: float, rng, langkah_g=0.02, maks_g=3.0):
-    """Titrasi sampel teraerasi bertahap ke arah target; kembalikan dosis (g/L, + kapur / − asam) hasil interpolasi."""
+    """Titrasi sampel teraerasi bertahap ke arah target; kembalikan dosis (g/L, + kapur / − asam) hasil interpolasi.
+    Tiap titik diaerasi T_AERASI_JAR setelah dosis diberikan, bukan sekali pada sampel mentah (pada pH rendah Fe²⁺
+    praktis tidak teroksidasi, jadi keasaman laten baru terbaca setelah pH naik; tafsiran §5.8 dikonfirmasi controller)."""
     def baca(d):
         return ph(oksidasi(dosis(sampel, d), T_AERASI_JAR)) + rng.gauss(0, DERAU_PH)
     d0 = d = 0.0
