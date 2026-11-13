@@ -164,7 +164,7 @@ export default function Scene({ state: s, theme: c }) {
     <>
       <Tanah c={c} />
 
-      {/* sump -> KP1-KP3 (statis 70 %) -> KP4 */}
+      {/* sump -> KP1-KP3 (statis 70 %) -> KP4. ASUMSI visual: warna/opasitas sump & KP1-KP3 memakai nilai outlet S (tidak disimulasikan, §5.1) */}
       <Kolam k={SUMP} muka={0.6 * DALAM} warna={air} keruh={keruh} c={c} />
       <Label position={[pusat(SUMP), 1.5, 0]}>Sump pit</Label>
       <Channel from={SUMP[1] + 0.3} to={KP[0][0] - 0.3} color={air} wall={c.wall} />

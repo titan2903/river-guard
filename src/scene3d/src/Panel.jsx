@@ -79,7 +79,7 @@ function Lapis({ nama, target, aktif, alasan, c }) {
   return (
     <div style={{ display: 'flex', gap: 6, alignItems: 'baseline', marginBottom: 2 }}>
       <Chip teks={nama} warna={w} />
-      <span><b>{aktif ? 'AKTIF: paksa alih' : target ?? 'belum ada keputusan'}</b>{alasan ? ` · ${alasan}` : ''}</span>
+      <span><b>{aktif ? 'AKTIF: paksa tutup' : target ?? 'belum ada keputusan'}</b>{alasan ? ` · ${alasan}` : ''}</span>
     </div>
   )
 }
@@ -112,7 +112,7 @@ export function Status({ c, s }) {
           <span>TSS (estimasi dari turbiditas)</span><b>{f(n.tss_mg_l, 0)} mg/L</b>
           <span>Konduktivitas</span><b>{f(n.konduktivitas_us_cm, 0)} µS/cm</b>
           <span>Debit (flume)</span><b>{f(n.debit_m3_hari, 0)} m³/hari</b>
-          <span>Muka air KP4 (rambu duga)</span><b>{f(n.muka_air_m, 2)} m</b>
+          <span>Muka air KP4 (node)</span><b>{f(n.muka_air_m, 2)} m</b>
         </div>
         <div style={{ marginTop: 4, opacity: 0.85 }}>
           Sensor pH (L2): {L2.sensor_ph?.length ? <b style={{ color: WARNA.alih }}>{L2.sensor_ph.join(', ')}</b> : 'sehat'}

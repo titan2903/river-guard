@@ -6,7 +6,7 @@ export const SKENARIO = [
     amati: 'Gerbang terbuka ke sungai; L1 dan L2 tidak memberi alarm. Sampel lab Fe/Mn harian tidak menahan aliran.' },
   { id: 's1', rekam: true, judul: 'S1 · Air asam tambang (AAT) masuk', uji: 'pH 2,6; TSS 520; Fe 32,6; Mn 18,2 mg/L selama 10 menit, mulai t = 2 menit.',
     amati: 'L1 (pH < 6,3) menutup gerbang sebelum AAT mencapainya; air ditahan di KP4. pH < 6 = pemicu logam, jadi batch: kapur lewat resirkulasi KP4→KP1 sampai pH 10 (Mn mengendap) → endap → pH diturunkan ≤ 8,5 → verifikasi + lab Fe/Mn → lepas.' },
-  { id: 's2', judul: 'S2 · AAT separuh ternetralkan', uji: 'pH 6,2; Fe 2,1; Mn 14 mg/L (baku mutu Mn 4).',
+  { id: 's2', judul: 'S2 · AAT separuh ternetralkan', uji: 'pH 6,5 (dalam ambang L1 6,3–8,7); Fe 2,1; Mn 14 mg/L (baku mutu Mn 4).',
     amati: 'pH dan TSS hampir seperti air biasa; Mn tidak terukur online. Pemicu logam (lonjakan konduktivitas) menahan batch sampai hasil lab; Mn melanggar → kapur sampai pH 10. Tanpa pemicu, air ini lolos: risiko yang dinyatakan (RQ1).' },
   { id: 's3', rekam: true, judul: 'S3 · Hujan deras', uji: 'Debit ×6, TSS outlet 1.067 mg/L selama 10 menit.',
     amati: 'L1 turbiditas (> 227 NTU ≈ 0,85 × 400 mg/L TSS) menutup gerbang; KP4 terisi cepat, muka air naik pada rambu duga. Batch: flokulan → endap → verifikasi TSS → lepas.' },

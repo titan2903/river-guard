@@ -75,7 +75,7 @@ MERAH = (0.75, 0.12, 0.1)
 
 
 def gerbang():
-    # Rangka 1,8 x 1,8 m di atas saluran + daun pintu "daun" (diputar scene: 0 = lepas, 90° = alih).
+    # Rangka 1,8 x 1,8 m di atas saluran + daun pintu "daun" (scene memutarnya 90° melintang saluran lalu menaikkan = buka / menurunkan = tutup).
     reset()
     for i, (x, y) in enumerate([(-0.85, -0.85), (0.85, -0.85), (-0.85, 0.85), (0.85, 0.85)]):
         box(f"tiang{i}", (0.1, 0.1, 1.8), (x, y, 0.9), mat("baja", BAJA, 0.6, 0.4))

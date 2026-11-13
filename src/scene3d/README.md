@@ -75,7 +75,7 @@ Field sampel yang dibaca renderer:
 | `intensitas`, `cahaya`, `matahari_deg` | Pencahayaan (rentang latih/uji sama seperti sebelum pivot: intensitas 0,7–1,3 latih, 0,4–0,7 & 1,3–1,6 uji; rona hangat–dingin; elevasi matahari) |
 | `geser_m`, `geser_arah_deg` | Geser titik bidik kamera (getaran/pemasangan) |
 
-Field lain (`split`, `seed`, `fe_oh3_mg_l`, `rona`, …) hanya label untuk `label.csv` dan tidak dibaca renderer. Field yang hilang memakai default, jadi sampel lama tidak membuat renderer gagal (tetapi `busa`, `ptco_acuan` diabaikan).
+Field lain (`split`, `seed`, `fe_oh3_mg_l`, `rona`, …) hanya label untuk `label.csv` dan tidak dibaca renderer. Field yang hilang memakai default, jadi sampel lama tidak membuat renderer gagal.
 
 ## Tata letak dan skala
 
