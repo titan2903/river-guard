@@ -19,7 +19,7 @@ Kepmen ESDM 1827 K/30/MEM/2018 mewajibkan kolam pengendap dilengkapi alat yang m
 
 Purwarupa dibangun sepenuhnya virtual karena keterbatasan anggaran dan keselamatan: simulator berbasis persamaan kesetimbangan kimia dan pengendapan, node sensor IoT virtual yang mengirim data lewat MQTT, dan visualisasi 3D. Skema *topic/payload* MQTT sama dengan yang akan dipakai perangkat fisik, sehingga sumber data dapat diganti ke sensor nyata tanpa mengubah dashboard dan modul AI.
 
-Hasil di simulator (§6.4) dibaca sebagai kinerja di bawah asumsi model. Lonjakan AAT pH 2,6 (S1) ditahan dengan volume air tidak memenuhi baku mutu yang lolos ⟦HASIL: volume lolos S1 pada L = 31 m⟧. Lepas palsu Fe/Mn pada populasi batch asumsi adalah ⟦HASIL: lepas palsu Fe/Mn dengan pemicu, 24.000 batch⟧ dengan pemicu logam, dibandingkan ⟦HASIL: lepas palsu Fe/Mn tanpa pemicu, 24.000 batch⟧ tanpa pemicu. Sisa lepas palsu berasal dari air ber-Mn tinggi yang tidak memicu apa pun; ini risiko yang dinyatakan (§8). Jar-test kapur melepas batch S1 dalam ⟦HASIL: waktu sampai lepas S1, jar-test⟧, dibandingkan PID ⟦HASIL: waktu sampai lepas S1, PID⟧ yang lebih cepat tetapi melampaui target pH. Kamera mengenali endapan besi oranye dengan AUC 0,958 pada satu dataset uji (§6.4). Semua hasil belum divalidasi dengan perangkat atau air tambang nyata.
+Hasil di simulator (§6.4) dibaca sebagai kinerja di bawah asumsi model. Lonjakan AAT pH 2,6 (S1) ditahan dengan volume air tidak memenuhi baku mutu yang lolos ⟦HASIL: volume lolos S1 pada L = 31 m⟧. Lepas palsu Fe/Mn pada populasi batch asumsi adalah ⟦HASIL: lepas palsu Fe/Mn dengan pemicu⟧ dengan pemicu logam, dibandingkan ⟦HASIL: lepas palsu Fe/Mn tanpa pemicu⟧ tanpa pemicu. Sisa lepas palsu berasal dari air ber-Mn tinggi yang tidak memicu apa pun; ini risiko yang dinyatakan (§8). Jar-test kapur melepas batch S1 dalam ⟦HASIL: waktu sampai lepas S1, jar-test⟧, dibandingkan PID ⟦HASIL: waktu sampai lepas S1, PID⟧ yang lebih cepat tetapi melampaui target pH. Kamera mengenali endapan besi oranye dengan AUC 0,958 pada satu dataset uji (§6.4). Semua hasil belum divalidasi dengan perangkat atau air tambang nyata.
 
 Ide inovasi dan keunikannya dijelaskan di §9. Pengguna, pembayar, biaya, dan risiko sanksi dibahas di §10.
 
@@ -44,7 +44,7 @@ Luaran proyek:
 | Permen LH/BPLH 7/2025 (PROPER) | Mengulang kewajiban SPARING pertambangan batubara dan aturan titik penaatan beban terbesar | [R8] |
 | Kepmen LH/BPLH 3441/2025 | Standar teknis SPARING lintas sektor (tidak menyebut batubara secara khusus): interval pemantauan 2 menit, pengiriman tiap jam, akurasi pH ±0,05, TSS dan debit ±10 %, waktu respons ≤ 60 detik, alarm otomatis, Open API, Modbus | [R4] |
 | Kepmen ESDM 1827 K/30/MEM/2018 Lampiran V huruf g | Kolam pengendap dilengkapi "alat yang berfungsi menghentikan aliran air di titik keluar menuju badan perairan umum jika terjadi pelampauan baku mutu" dan sarana pengukur debit di titik keluar | [R11] |
-| Kepmen ESDM 1827/2018 Lampiran II | Kapasitas penampungan dan pengendapan air tambang ≥ 1,25 kali volume air tambang pada curah hujan tertinggi selama 84 jam; pengendalian isi saat terisi 80 % | [R11] |
+| Kepmen ESDM 1827/2018 Lampiran II butir xvii | Kapasitas penampungan dan pengendapan air tambang ≥ 1,25 kali volume air tambang pada curah hujan tertinggi selama 84 jam; pengendalian isi saat terisi 80 % | [R11] |
 | PP 36/2024 dan Permen LH/BPLH 6/2026 | Denda melampaui baku mutu: TSS Rp20.000/kg, Fe dan Mn Rp350.000/kg, pH Rp10.000–40.000/m³; lama pelanggaran W = 30 hari bila diketahui dari swapantau atau uji pengawas; paling banyak Rp3 miliar per pelanggaran | [R9, R10] |
 | Permen LHK 5/2022 | Lahan basah buatan sebagai pilihan pengolahan hilir bagi tambang batubara; baku mutu keluaran pH, TSS, Fe, Mn sama dengan Kepmen 113/2003, ditambah BOD dan kebutuhan oksigen kimiawi | [R5] |
 
@@ -60,13 +60,13 @@ Pembeda dari SPARING. SPARING mencatat pH, TSS, dan debit untuk pelaporan. Ketik
 
 Fe dan Mn hanya diketahui dari laboratorium. Analyzer kolorimetri daring untuk Fe ada (mis. Hach EZ1024sc, batas deteksi 0,005 mg/L) tetapi harganya tidak dipublikasikan [T26]. Yang bisa dibaca murah adalah indikatornya:
 - Fe(OH)₃ partikulat berwarna oranye-kuning ("yellow boy") di atas pH 3,5 [T17] dan menambah kekeruhan; pada air sirkum-netral, Fe partikulat ≈ 0,092 × kekeruhan + 0,031 mg/L [T20].
-- Mn²⁺ terlarut tidak berwarna dan praktis tidak tersisih di bawah pH 9 [T17, T18]. Satu-satunya tanda online adalah asal airnya: pH rendah atau konduktivitas yang melonjak karena sulfat dan ion logam.
+- Mn²⁺ terlarut tidak berwarna dan sebagian besar baru tersisih di atas pH 9; pada pH 8,2 hanya 15,9 % yang mengendap [T17, T18]. Satu-satunya tanda online adalah asal airnya: pH rendah atau konduktivitas yang melonjak karena sulfat dan ion logam.
 
 Di lapangan, Mn sering lebih tinggi daripada Fe. Inlet settling pond SP-39 di Kutai Timur ber-pH 3 dengan Mn 13,95 mg/L dan Fe 2,12 mg/L [T2]; efluen SP-34 di Kalimantan Timur ber-pH 2,57 dengan Fe 32,61 dan Mn 18,22 mg/L [T3].
 
 **c. Kebutuhan kapur tidak dapat ditentukan dari pH saja**
 
-Dua kurva titrasi kapur tohor lapangan menunjukkan hal ini. AAT SP-39 ber-pH 3 membutuhkan 0,30 g/L CaO untuk mencapai pH 6,32 [T2]. AAT WMP-23 ber-pH 2,34, yang lebih asam, hanya membutuhkan ±0,15 g/L untuk pH 6,35 [T7]. Selisihnya berasal dari keasaman laten: Fe²⁺ yang teroksidasi lalu mengendap sebagai Fe(OH)₃ melepas tiga H⁺ per atom Fe [T14, T17], dan pH tidak membaca cadangan asam itu. Praktik pengolahan menentukan dosis dengan jar-test [G1]. Di PT Bukit Asam, uji jar-test menunjukkan kebutuhan ±5 karung kapur per hari, sedangkan pemakaian lapangan rata-rata 10 karung, sehingga biaya berlebih sampai Rp381,6 juta per bulan (dari abstrak) [G2].
+Dua kurva titrasi kapur tohor lapangan menunjukkan hal ini. AAT SP-39 ber-pH 3 membutuhkan 0,30 g/L CaO untuk mencapai pH 6,32 [T2]. AAT WMP-23 ber-pH 2,34, yang lebih asam, hanya membutuhkan ±0,15 g/L untuk pH 6,35 [T7]. Selisih ini kemungkinan berasal dari keasaman laten yang tidak tercatat di data sumber. Salah satu sumbernya adalah besi terlarut: oksidasi Fe²⁺ menjadi Fe³⁺ lalu pengendapan Fe(OH)₃ melepas neto dua H⁺ per atom Fe (tiga H⁺ bila besi sudah berupa Fe³⁺) [T14, T17], dan pH tidak membaca cadangan asam itu. Praktik pengolahan menentukan dosis dengan jar-test [G1]. Di PT Bukit Asam, uji jar-test menunjukkan kebutuhan ±5 karung kapur per hari, sedangkan pemakaian lapangan rata-rata 10 karung, sehingga biaya berlebih sampai Rp381,6 juta per bulan (dari abstrak) [G2].
 
 **d. pH lepas 6–9 bertentangan dengan pengendapan Mn**
 
@@ -85,7 +85,7 @@ Susunan ini mengikuti masukan mentor Checkpoint 2: ketepatan keputusan dan kelay
 - Pengguna sasaran: departemen lingkungan atau operator pengelolaan air tambang di tambang batubara terbuka. Satu gerbang dipasang di satu titik penaatan. Pembuangan yang disengaja di luar titik penaatan memerlukan pemantauan independen di badan sungai dan di luar ruang lingkup.
 - Lingkungan pengujian: sepenuhnya di simulator. Tidak ada perangkat fisik dan tidak ada pengujian dengan air tambang nyata. Parameter model diambil dari literatur atau ditandai ASUMSI (§4.7).
 - Kolam KP1–KP3 tidak disimulasikan dinamis. Air yang tiba di titik ukur adalah keluaran KP3 menurut skenario.
-- Parameter yang tidak diukur online: Fe dan Mn (laboratorium, jeda 2–4 jam, ASUMSI), serta logam lain yang mungkin diatur di persetujuan teknis tambang tertentu. Suhu tidak termasuk baku mutu batubara dan tidak dimodelkan.
+- Parameter yang tidak diukur online: Fe dan Mn (laboratorium, jeda 2–4 jam, ASUMSI; tarif PNBP yang ditemukan mencantumkan waktu analisis 10 hari kerja [G17], lihat §8), serta logam lain yang mungkin diatur di persetujuan teknis tambang tertentu. Suhu tidak termasuk baku mutu batubara dan tidak dimodelkan.
 - Kelas baku mutu default adalah penambangan (TSS 400 mg/L). Kelas pengolahan/pencucian (TSS 200 mg/L) tersedia sebagai pilihan konfigurasi.
 - Hasil evaluasi menunjukkan kinerja relatif terhadap baseline di bawah asumsi model, bukan jaminan kinerja lapangan.
 - Proposal ini menggantikan studi kasus sebelumnya. Semua angka hasil dihitung ulang dari simulator baru; tidak ada angka hasil lama yang dipakai.
@@ -170,7 +170,7 @@ Waktu verifikasi tiap kelompok parameter:
 | Kelompok parameter | Contoh | Peran sebelum pelepasan |
 | :-- | :-- | :-- |
 | Terukur sensor (detik) | pH; TSS (estimasi dari turbiditas, §4.11) | Syarat lepas dengan margin k (§4.4) |
-| Uji laboratorium per batch (jam) | Fe dan Mn total (spektrofotometri/AAS), jeda 2–4 jam; TSS gravimetri 2,5–3 jam untuk batch di zona abu-abu (keduanya ASUMSI) | Hanya bila ada pemicu logam atau TSS/pH di zona abu-abu |
+| Uji laboratorium per batch (jam) | Fe dan Mn total (spektrofotometri/AAS), jeda 2–4 jam; TSS gravimetri 2,5–3 jam untuk batch di zona abu-abu (keduanya ASUMSI). Jeda 2–4 jam hanya mungkin dengan lab di lokasi tambang atau layanan ekspres; laboratorium PNBP yang tarifnya ditemukan mencantumkan 10 hari kerja [G17] | Hanya bila ada pemicu logam atau TSS/pH di zona abu-abu |
 | Swapantau dan uji berkala | pH dan debit harian; semua parameter baku mutu sebulan sekali oleh laboratorium terakreditasi [R1] | Bukan syarat lepas per batch. RIVER-GUARD menambah sampel Fe/Mn harian (§4.4) |
 
 KP4 hampir penuh (≥ 80 %): alarm ke operator dan pencatatan kejadian. Batas 80 % mengikuti ketentuan pengendalian isi Kepmen 1827/2018 [R11].
@@ -210,7 +210,7 @@ Pemicu logam. Fe/Mn tidak terukur online, jadi batch wajib diuji lab bila salah 
 | :-- | :-- | :-- |
 | (a) pH | pH minimum < 6,0 selama batch (AAT masuk) | Menahan batch sampai hasil lab Fe/Mn |
 | (b) Konduktivitas | Konduktivitas > 1,5 × median 1 jam terakhir (sulfat dan ion logam masuk) | Menahan |
-| (c) Kamera | Indeks oranye > 0,188 (persentil 99 citra latih tanpa Fe(OH)₃, §4.6) | Menahan |
+| (c) Kamera | Indeks oranye > 0,188 (persentil 99 citra latih tanpa Fe(OH)₃ pada seed 1, seed pengembangan; antar-seed ambang bervariasi 0,17–0,29, §4.6) | Menahan |
 | (d) Harian | Belum ada hasil lab Fe/Mn dalam 24 jam terakhir | Hanya menjadwalkan sampel; aliran tetap dilepas. Bila hasil harian melanggar, gerbang ditutup dan batch berikutnya wajib lab |
 
 Pemicu (d) lebih ketat dari kewajiban swapantau, yang hanya meminta pH dan debit harian dan semua parameter sebulan sekali [R1, R5]. Tanpa pemicu (a)–(c), Fe/Mn dianggap memenuhi berdasarkan lab terakhir. Air ber-Mn tinggi yang tidak menurunkan pH dan tidak menaikkan konduktivitas cukup tinggi akan dilepas. Ini risiko yang dinyatakan (§8) dan diukur di RQ1.
@@ -219,7 +219,7 @@ Frekuensi uji berkala dan nilai k perlu disepakati dengan laboratorium dan dises
 
 ### 4.5 Pengolahan di KP4: Jar-Test Kapur Otomatis
 
-Tujuannya menentukan dosis untuk batch yang sedang ditahan, bukan menebak dari pH.
+Tujuannya menentukan dosis untuk batch yang sedang ditahan dari batch itu sendiri.
 
 1. Titrasi sub-sampel. Sub-sampel dititrasi bertahap dengan kapur padam Ca(OH)₂. Tiap titik titrasi diaerasi 30 menit sampai Fe²⁺ teroksidasi penuh (ASUMSI), sehingga keasaman laten ikut terbaca, lalu pH dibaca dengan derau. Setelah target terlewati, langkah dibelah empat kali dan dosis diinterpolasi. Dosis KP4 = dosis per liter × volume KP4.
 2. Jar-test flokulan. Dosis polimer 0, 1, 2, dan 4 mg/L (ASUMSI; lapangan memakai poliamina 3,5 ppm + poliakrilamida 0,5 ppm [T1]) diuji pada sub-sampel yang sudah dinetralkan, diendapkan 30 menit pada kedalaman bejana 0,1 m (ASUMSI). Dipilih dosis terendah yang membuat TSS, dan Fe/Mn bila ada pemicu, ≤ 0,85 × baku mutu.
@@ -242,7 +242,7 @@ Setiap modul dibandingkan dengan baseline sederhana. Model yang lebih rumit hany
 | Modul | Metode utama | Baseline | Catatan |
 | :-- | :-- | :-- | :-- |
 | Kamera: muka air, kekeruhan, warna oranye | Metode klasik OpenCV pada citra rambu duga: garis air dari profil keputihan panel rambu (→ muka air, regresi linear); kontras rambu terendam terhadap air (→ indeks kekeruhan); white balance dari panel putih lalu proyeksi sisa a*b* CIELAB ke arah oranye, setelah dikurangi warna sedimen biasa (→ indeks oranye) | Ambang turbiditas L1; sensor muka air | Hanya diuji pada citra render. Pemetaan ke kamera nyata belum tervalidasi. Malam hari (air terlalu gelap) warna tidak dinilai |
-| Deteksi anomali multivariat | Isolation Forest [G3] pada pH, konduktivitas, turbiditas, debit, muka air KP4 | Ambang tetap per parameter (L1) | Data latih memuat jadwal gerbang acak (gerbang tertutup → debit 0, muka air naik) agar keadaan operasi normal tidak dianggap anomali (ASUMSI) |
+| Deteksi anomali multivariat | Isolation Forest [G3] pada pH, konduktivitas, turbiditas, debit, muka air KP4; metode yang sama dipakai untuk data sensor air tambang oleh [G15] | Ambang tetap per parameter (L1) | Data latih memuat jadwal gerbang acak (gerbang tertutup → debit 0, muka air naik) agar keadaan operasi normal tidak dianggap anomali (ASUMSI) |
 | Drift dan macet sensor pH | Konsistensi silang pH–konduktivitas; opsi elektroda pH ganda (selisih > 0,3 pH selama ≥ 5 menit); simpangan baku pH terlalu kecil = macet; t90 pH > 2 × desain = fouling | Cek rentang + laju perubahan | Drift elektroda pH industri ±0,03 pH per 24 jam [T24]. Deteksi drift pada data IPAL nyata dilaporkan sulit [G4] |
 | Usulan dosis kapur (P1) | Gradient Boosting pada fitur sensor + titrasi parsial (§4.5) | Regresi linear | Hasil dibaca terhadap jar-test penuh; tidak dipakai menggantikan jar-test bila tidak lebih aman |
 
@@ -254,14 +254,14 @@ Simulator Python adalah inti purwarupa. Visualisasi 3D hanya menampilkan state s
 
 - Hidraulika: aliran *plug-flow* di saluran sepanjang L dengan kecepatan v; gerbang dengan waktu aktuasi terbatas. Sensor debit membaca 0 saat gerbang tertutup.
 - Kimia air: kesetimbangan muatan dengan asam sulfat (HSO₄⁻ pKa 1,99), karbonat, Ca²⁺, Fe²⁺, Fe³⁺, dan Mn²⁺. Kapur Ca(OH)₂ menambah dua ekuivalen basa dan satu Ca²⁺ per mol [T7, T14]. Suhu tetap 25 °C, aktivitas = konsentrasi (ASUMSI).
-- Oksidasi Fe²⁺: −d[Fe²⁺]/dt = (k₀ + k₁·[OH⁻]²·pO₂)·[Fe²⁺], dengan k₁ = 1,5 × 10¹³ L² mol⁻² atm⁻¹ min⁻¹ pada 20,5 °C [T15] dan k₀ = 2,91 × 10⁻⁹ s⁻¹ dari contoh PHREEQC [T16]. Nilai k₀ semi-terverifikasi (teks contoh dibaca dari kutipan, halaman asli tidak dibuka).
+- Oksidasi Fe²⁺: −d[Fe²⁺]/dt = (k₀ + k₁·[OH⁻]²·pO₂)·[Fe²⁺], dengan k₁ = 1,5 × 10¹³ L² mol⁻² atm⁻¹ min⁻¹ pada 20,5 °C [T15], dipakai pada 25 °C tanpa koreksi suhu (ASUMSI), dan k₀ = 2,91 × 10⁻⁹ s⁻¹ dari contoh PHREEQC [T16]. Nilai k₀ semi-terverifikasi (teks contoh dibaca dari kutipan, halaman asli tidak dibuka).
 - Fe³⁺ di atas pH 3,5 mengendap sebagai Fe(OH)₃ dan melepas 3 H⁺ [T17]. Mn tersisih mengikuti kurva Balintova & Petrilakova (15,9 % pada pH 8,2, lengkap pada 10,5) [T17]. Endapan Fe(OH)₃ dan Mn tidak larut kembali bila pH turun (ASUMSI; kurva [T17] adalah kurva pengendapan titrasi, bukan kesetimbangan pelarutan).
 - Konduktivitas dihitung dengan hukum Kohlrausch dari konduktivitas ionik molar batas [G6], tanpa koreksi kekuatan ion (ASUMSI; melebih-lebihkan konduktivitas larutan pekat).
 - Pengendapan: tiap kompartemen alir-kontinu diperlakukan sebagai kolam ideal Hazen, fraksi tersisih = 1 − exp(−v_s·A/Q); kolam diam (batch KP4): fraksi = min(1, v_s·t/h). Prosedur Stokes mengikuti Permen LHK 5/2022 [R5]. Ada tiga kelas partikel: kasar, halus, dan hidroksida (Fe(OH)₃ + endapan Mn).
 - Sensor virtual: derau, *drift*, waktu respons orde-1 yang bisa memburuk (fouling), nilai macet.
 - Ketidaksesuaian sampel–kolam: sub-sampel jar-test diberi galat pengambilan sampel 5 % (ASUMSI), pencampuran KP4 tidak sempurna (τ 120 s), derau pH titrasi, dan jeda antara titrasi dan dosing. Tanpa ini jar-test akan "mengetahui" isi kolam dengan sempurna dan perbandingannya dengan PID tidak adil.
 
-Batasan kalibrasi kimia terhadap data lapangan. Model diuji terhadap kurva titrasi CaO lapangan SP-39 [T2]: pH 3 → 6,32 pada 0,30 g/L. Titik akhir ini hanya tercapai dengan komposisi yang disetel (ASUMSI): Fe²⁺ 300 mg/L, sulfat 10 mM ditambah sulfat dari FeSO₄, karbonat 1 mM, dengan ±17 mM Na⁺ implisit sebagai penyeimbang muatan. Dengan Fe terukur SP-39 (2,12 mg/L) model memberi pH ±11,9 pada dosis yang sama; artinya air lapangan membawa keasaman laten ±10 meq/L yang tidak tercatat di data sumber. Titik antara kurva lapangan (0,10–0,25 g/L: pH 3,35–5,01) tidak direproduksi; model berada di plato kinetik oksidasi Fe²⁺ pada pH 6,0–6,2. Karena itu air jar-test S11-a diberi label "AAT keasaman laten disetel (kurva [T2])", bukan data SP-39. Kurva dosis yang dihasilkan simulator menunjukkan bentuk masalahnya, bukan dosis yang dapat dipakai di tambang tertentu.
+Batasan kalibrasi kimia terhadap data lapangan. Model diuji terhadap kurva titrasi CaO lapangan SP-39 [T2]: pH 3 → 6,32 pada 0,30 g/L. Titik akhir ini hanya tercapai dengan komposisi yang disetel (ASUMSI): Fe²⁺ 300 mg/L, sulfat 10 mM ditambah sulfat dari FeSO₄, karbonat 1 mM, dengan ±17 mM Na⁺ implisit sebagai penyeimbang muatan. Dengan Fe terukur SP-39 (2,12 mg/L) model memberi pH ±11,9 pada dosis yang sama; kemungkinan air lapangan membawa keasaman laten sekitar 10 meq/L yang tidak tercatat di data sumber. Titik antara kurva lapangan (0,10–0,25 g/L: pH 3,35–5,01) tidak direproduksi; model berada di plato kinetik oksidasi Fe²⁺ pada pH 6,0–6,2. Karena itu air jar-test S11-a diberi label "AAT keasaman laten disetel (kurva [T2])", bukan data SP-39. Kurva dosis yang dihasilkan simulator menunjukkan bentuk masalahnya, bukan dosis yang dapat dipakai di tambang tertentu.
 
 Asumsi pengendapan hidroksida dan tebingnya. Kecepatan endap kelas hidroksida tidak ditemukan di sumber yang terbuka. Model memakai v_s 2,0 × 10⁻⁵ m/s tanpa flokulan dan 3,0 × 10⁻⁴ m/s dengan flokulan (ASUMSI). Arahnya didukung jar-test lapangan: koagulan menurunkan Fe dari 2,877 ke < 0,003 mg/L [T4]. Data pengendapan pembanding [T8] berasal dari air tambang bauksit, bukan batubara. Pada endap 2 jam di KP4 sedalam 2 m, v_s 3,0 × 10⁻⁴ m/s memberi jarak jatuh 2,16 m, sedikit di atas kedalaman kolam, sehingga penyisihan tepat penuh. Bila v_s hidroksida dikalikan 0,5, jarak jatuh menjadi 1,08 m, penyisihan turun ke ±54 %, dan batch S1 yang lolos pada siklus pertama turun dari 100 % ke 0 % ⟦HASIL: konfirmasi sensitivitas v_s hidroksida ×0,5 pada S1, 20 seed⟧. Hasil RQ2 sangat bergantung pada satu angka asumsi ini. Waktu endap dan dosis flokulan di tambang nyata harus ditetapkan dari jar-test dan uji endap pada air tambang tersebut. Efek flokulan di model juga biner (dosis > 0 sama efeknya; ASUMSI), sehingga dosis terpilih praktis 0 atau 1 mg/L.
 
@@ -311,7 +311,7 @@ Topic dan payload MQTT sama dengan yang akan dipakai perangkat fisik (`docs/skem
 
 ### 4.9 Visualisasi 3D dan Peran MCP
 
-- Scene 3D di web memakai Three.js [G8] / React Three Fiber: sump, saluran masuk, empat kolam berjajar dengan muka air KP4 yang naik-turun, saluran keluar dengan titik ukur, rambu duga, kamera, gerbang, dan sungai; silo dan pompa kapur di KP1, pompa resirkulasi dari KP4 ke KP1. Animasi digerakkan state simulator lewat WebSocket.
+- Scene 3D di web memakai Three.js [G8] / React Three Fiber: sump, saluran masuk, empat kolam berjajar dengan muka air KP4 yang naik-turun, saluran keluar dengan titik ukur, rambu duga, kamera, gerbang, dan sungai; silo dan pompa kapur di KP1 (penyederhanaan visual; di model kapur didosis ke KP4), pompa resirkulasi dari KP4 ke KP1. Animasi digerakkan state simulator lewat WebSocket.
 - Warna air adalah campuran air jernih, coklat sedimen, dan oranye Fe(OH)₃ menurut komposisi simulator (bobot warna ASUMSI). Warna KP1–KP3 memakai nilai outlet, dan pompa flokulan hanya tampil pada fase endap; keduanya penyederhanaan visual.
 - Scene yang sama dipakai untuk merender citra latih dan uji modul kamera, sehingga keadaan berbahaya dapat diuji tanpa air tambang nyata.
 - Demo tiga bejana (S11): tiga air pembanding dititrasi kapur berdampingan; sumbu dosis dalam g/L Ca(OH)₂. Demo ini versi virtual dari usulan mentor Checkpoint 2 (tiga wadah fisik).
@@ -322,8 +322,8 @@ Topic dan payload MQTT sama dengan yang akan dipakai perangkat fisik (`docs/skem
 ```mermaid
 flowchart LR
     SIM["Simulator Python"] --> MQ["MQTT<br/>(Mosquitto)"]
-    ESP["Node sensor virtual"] --> MQ
-    MQ --> EDGE["Edge container<br/>interlock + model ONNX"]
+    ESP["Node sensor virtual<br/>+ interlock L1"] --> MQ
+    MQ --> EDGE["Edge container<br/>model ONNX (L2)"]
     EDGE --> CMD["Perintah gerbang / pompa"]
     MQ --> API["Backend FastAPI"]
     API -->|WebSocket| UI["Dashboard React<br/>+ scene 3D"]
@@ -351,7 +351,7 @@ TSS. Baku mutu TSS dinyatakan dalam mg/L hasil gravimetri, sedangkan sensor onli
 
 Fe. Fe partikulat sebanding dengan kekeruhan pada air sirkum-netral (0,092 mg/L per FNU) [T20], tetapi koefisien itu berasal dari sistem pengolahan pasif tertentu dan rentang 1–70 FNU. Kamera menambah petunjuk warna: Fe(OH)₃ berwarna oranye-kuning [T17], sedangkan sedimen biasa coklat. Indeks oranye memisahkan keduanya setelah warna sedimen biasa pada tingkat kekeruhan yang sama dikurangi. Fe²⁺ terlarut tidak berwarna dan tidak terbaca kamera.
 
-Mn. Tidak ada indikator optik untuk Mn²⁺ terlarut. Yang dapat dibaca online hanya asal airnya: pH minimum yang rendah dan konduktivitas yang melonjak (pemicu (a) dan (b), §4.4). Analyzer Mn daring ada sebagai produk industri [T26], tetapi harga dan waktu siklusnya tidak dipublikasikan, sehingga tidak dimodelkan.
+Mn. Tidak ada indikator optik untuk Mn²⁺ terlarut. Yang dapat dibaca online hanya asal airnya: pH minimum yang rendah dan konduktivitas yang melonjak (pemicu (a) dan (b), §4.4). Analyzer kolorimetri daring ada sebagai produk industri; halaman produk analyzer Fe tidak mencantumkan harga [T26]. Analyzer Mn tidak diperiksa dan tidak dimodelkan.
 
 Rencana kalibrasi (tahap lanjut, belum dilakukan; memerlukan sampel dan alat fisik):
 
@@ -441,9 +441,9 @@ RQ1: ketepatan keputusan.
 | Kelompok | Mode | Batch | Lepas palsu | Tahan palsu |
 | :-- | :-- | --: | --: | --: |
 | pH/TSS | k = 0,85, zona abu-abu diuji lab | ⟦HASIL: jumlah batch pH/TSS⟧ | ⟦HASIL: lepas palsu pH/TSS, k 0,85⟧ | ⟦HASIL: tahan palsu pH/TSS, k 0,85⟧ |
-| Fe/Mn | Dengan pemicu logam | ⟦HASIL: jumlah batch Fe/Mn⟧ | ⟦HASIL: lepas palsu Fe/Mn dengan pemicu, 24.000 batch⟧ | ⟦HASIL: tahan palsu Fe/Mn dengan pemicu⟧ |
+| Fe/Mn | Dengan pemicu logam | ⟦HASIL: jumlah batch Fe/Mn⟧ | ⟦HASIL: lepas palsu Fe/Mn dengan pemicu⟧ | ⟦HASIL: tahan palsu Fe/Mn dengan pemicu⟧ |
 | Fe/Mn | Olah dua tahap bila ada pemicu, tanpa uji lab | ⟦HASIL: jumlah batch Fe/Mn⟧ | ⟦HASIL: lepas palsu Fe/Mn olah pemicu tanpa lab⟧ | ⟦HASIL: tahan palsu Fe/Mn olah pemicu tanpa lab⟧ |
-| Fe/Mn | Tanpa pemicu (selalu satu tahap pH 8,5) | ⟦HASIL: jumlah batch Fe/Mn⟧ | ⟦HASIL: lepas palsu Fe/Mn tanpa pemicu, 24.000 batch⟧ | ⟦HASIL: tahan palsu Fe/Mn tanpa pemicu⟧ |
+| Fe/Mn | Tanpa pemicu (selalu satu tahap pH 8,5) | ⟦HASIL: jumlah batch Fe/Mn⟧ | ⟦HASIL: lepas palsu Fe/Mn tanpa pemicu⟧ | ⟦HASIL: tahan palsu Fe/Mn tanpa pemicu⟧ |
 
 - Cakupan pemicu pada batch yang sebenarnya melanggar Fe/Mn: ⟦HASIL: cakupan pemicu logam (%)⟧. Angka ini sifat populasi asumsi, bukan statistik lapangan.
 - Sisa lepas palsu Fe/Mn berasal dari komposisi ber-Mn tinggi yang tidak memicu (pH minimum ≥ 6, lonjakan konduktivitas ≤ 50 %). Ini risiko yang dinyatakan (§8).
@@ -478,7 +478,7 @@ RQ3: nilai tambah Edge AI (L2).
 | *Drift* pH (S5/S5b) | Satu elektroda: ⟦HASIL: deteksi drift satu elektroda⟧; dua elektroda: ⟦HASIL: deteksi drift dua elektroda⟧ | Cek rentang + laju: ⟦HASIL: deteksi drift baseline⟧ |
 | Alarm salah, 7 hari (S9) | ⟦HASIL: alarm salah L2 S9 per hari⟧ | L1: ⟦HASIL: alarm salah L1 S9⟧ |
 
-Kamera, satu dataset (seed 1, set uji di luar rentang pencahayaan latih): MAE muka air 2,06 cm; AUC indeks oranye terhadap label Fe(OH)₃ 0,958; batch dengan Fe ≥ 7 mg/L terdeteksi 100 %, alarm salah pada Fe = 0 sebesar 4 %; Spearman indeks kekeruhan vs TSS 0,98. Pada deret satu hari air normal (1 citra per menit), 162 dari 1.440 citra siang hari ditandai warna tidak wajar secara palsu; malam hari warna tidak dinilai. Ringkasan 20 dataset: ⟦HASIL: kamera 20 seed (MAE muka air, AUC oranye, Spearman kekeruhan)⟧.
+Kamera, satu dataset (seed 1, set uji di luar rentang pencahayaan latih): MAE muka air 2,06 cm; AUC indeks oranye terhadap label Fe(OH)₃ 0,958; batch dengan Fe ≥ 7 mg/L terdeteksi 100 %, alarm salah pada Fe = 0 sebesar 4 %; Spearman indeks kekeruhan vs TSS 0,98. Pada deret satu hari air normal (1 citra per menit), 162 dari 1.440 citra deret satu hari (1 citra/menit, semuanya sekitar tengah hari) ditandai warna tidak wajar secara palsu; malam hari warna tidak dinilai. Ringkasan 20 dataset: ⟦HASIL: kamera 20 seed (MAE muka air, AUC oranye, Spearman kekeruhan)⟧.
 
 Latensi L2 per pesan ⟦HASIL: latensi L2 p50/p95 dan memori puncak⟧ pada container 1 CPU / 1 GiB. Fail-safe L0 menutup gerbang ⟦HASIL: waktu L0 menutup gerbang S8⟧ setelah telemetri berhenti. Scene 3D berjalan ⟦HASIL: FPS scene 3D⟧.
 
@@ -513,12 +513,12 @@ Kriteria minimum selesai: S1, S2, S7, S8, S10, dan S11 berjalan ujung-ke-ujung; 
 
 | Risiko | Dampak | Mitigasi |
 | :-- | :-- | :-- |
-| Air ber-Mn tinggi yang tidak memicu (pH minimum ≥ 6, konduktivitas tidak melonjak, tidak oranye) dilepas | Lepas palsu Fe/Mn ⟦HASIL: lepas palsu Fe/Mn dengan pemicu, 24.000 batch⟧ di simulator; denda Mn dihitung 30 hari [R10] | Risiko dinyatakan, bukan dihilangkan. Sampel Fe/Mn harian (pemicu (d)) membatasi lama kejadian yang tidak terdeteksi; ambang pemicu dikalibrasi dari riwayat swapantau (§4.11 langkah 4); analyzer Mn daring sebagai opsi |
+| Air ber-Mn tinggi yang tidak memicu (pH minimum ≥ 6, konduktivitas tidak melonjak, tidak oranye) dilepas | Lepas palsu Fe/Mn ⟦HASIL: lepas palsu Fe/Mn dengan pemicu⟧ di simulator; denda Mn dihitung 30 hari [R10] | Risiko ini tetap ada dan dinyatakan. Sampel Fe/Mn harian (pemicu (d)) membatasi lama kejadian yang tidak terdeteksi; ambang pemicu dikalibrasi dari riwayat swapantau (§4.11 langkah 4); analyzer Mn daring sebagai opsi |
 | Asumsi kecepatan endap hidroksida (v_s 3,0 × 10⁻⁴ m/s dengan flokulan) | Pada v_s ×0,5, batch S1 yang lolos siklus pertama turun dari 100 % ke 0 % (§4.7); hasil RQ2 bertumpu pada satu angka | Sensitivitas dilaporkan; waktu endap dan dosis flokulan ditetapkan dari uji endap air tambang setempat sebelum pemasangan |
 | Kalibrasi kimia hanya cocok pada titik akhir satu kurva kapur dengan komposisi disetel [T2] | Dosis kapur simulator tidak dapat dipakai sebagai dosis tambang | Dosis selalu dari jar-test per batch; label S11-a menyebut komposisi disetel; kalibrasi ulang dengan kurva titrasi tambang mitra |
 | Cakupan pemicu di RQ1 berasal dari populasi batch ASUMSI | Angka lepas palsu tidak berlaku sebagai statistik lapangan | Rentang populasi dicantumkan (§4.7); hasil dibaca sebagai sifat aturan di bawah populasi ini |
 | Tidak ada validasi dengan perangkat atau air tambang nyata | Klaim kinerja hanya berlaku di bawah asumsi model | Skema MQTT siap untuk perangkat fisik; validasi fisik dicatat sebagai pekerjaan lanjutan |
-| Jeda lab Fe/Mn 2–4 jam | 833 m³ masuk ke KP4 per 4 jam pada debit rancangan; saat hujan KP4 penuh lebih cepat dan meluap (S7) | Lab di lokasi untuk Fe/Mn; KP4 diukur dari debit hujan (§4.3); opsi analyzer daring [T26] |
+| Jeda lab Fe/Mn | Asumsi 2–4 jam hanya berlaku dengan lab di lokasi tambang atau layanan ekspres, yang belum diperiksa. Laboratorium PNBP yang tarifnya ditemukan mencantumkan waktu analisis 10 hari kerja [G17]. Pada 4 jam, 833 m³ masuk ke KP4 pada debit rancangan; pada 10 hari kerja, batch yang dipicu tidak dapat ditahan di KP4 2.000 m³ dan kapasitas KP4 menjadi batas utama | Lab di lokasi tambang untuk Fe/Mn; konfirmasi waktu layanan ekspres; KP4 diukur dari debit hujan (§4.3); opsi analyzer daring [T26] |
 | L2 tidak mendeteksi hujan deras (S3) | Bila L1 turbiditas gagal (mis. lensa kotor), kejadian TSS tinggi lolos | S3 ditangkap L1 turbiditas; fouling turbiditas diuji di S6 dan S10; wiper sensor [T27] |
 | Endapan besi koloid (S4) hanya terdeteksi kamera | Kamera gagal (malam, lensa kotor, hujan) berarti Fe partikulat tidak terdeteksi online | Sampel Fe/Mn harian; kamera dengan penerangan; alarm bila kamera tidak dapat menilai warna |
 | Faktor TSS–turbiditas (K_NTU 1,5) adalah ASUMSI | Ambang L1 227 NTU bisa terlalu longgar atau ketat | Kalibrasi lokal ≥ 20 pasang sampel (§4.11) sebelum ambang dipakai |
@@ -555,7 +555,7 @@ Sebagian komponen sudah dikenal dalam praktik tambang (kolam pengendap, pengapur
 
 | No | Keunikan | Dasar / alasan |
 | :-- | :-- | :-- |
-| 1 | Bertindak sebelum air keluar. Air yang tidak memenuhi batas aman ditahan, bukan sekadar dicatat | SPARING berorientasi pelaporan [R2, R4]; Kepmen 1827/2018 sudah mewajibkan alat penghenti aliran di outlet [R11], tetapi tidak menentukan cara memicunya |
+| 1 | Bertindak sebelum air keluar. Air yang tidak memenuhi batas aman ditahan di KP4 | SPARING berorientasi pelaporan [R2, R4]; Kepmen 1827/2018 sudah mewajibkan alat penghenti aliran di outlet [R11], tetapi tidak menentukan cara memicunya |
 | 2 | Menutup celah Fe/Mn dengan pemicu uji lab. pH minimum, lonjakan konduktivitas, dan warna oranye di kamera menentukan kapan batch wajib diuji Fe/Mn sebelum dilepas | Fe dan Mn termasuk baku mutu [R1] tetapi tidak termasuk parameter SPARING [R2, R3]; pelanggarannya dihitung 30 hari [R10] |
 | 3 | Dosis kapur per batch lewat jar-test otomatis yang membaca keasaman laten | Pada dua AAT lapangan, air yang lebih asam justru butuh kapur lebih sedikit [T2, T7]; pengapuran berlebih menaikkan biaya [G2] |
 | 4 | Mode olah dua tahap untuk Mn: pH 10,5 lalu kembali ke 8,5 | Mn tersisih lengkap baru pada pH 10,5 [T17], sedangkan pH lepas maksimum 9 [R1] |
@@ -591,7 +591,7 @@ Karya sejenis terdekat. Ringkasan berasal dari abstrak; rincian ada di dokumen T
 - Proposal ini tidak mengklaim sebagai sistem pertama di Indonesia atau di dunia; klaim seperti itu memerlukan penelusuran paten dan basis data yang lebih luas.
 - Penelusuran OpenAlex (13 November 2026) menemukan bahwa komponen-komponennya sudah ada terpisah: pemantauan IoT air tambang dengan deteksi anomali Isolation Forest [G15], tinjauan otomasi pengelolaan air tambang [G16], jar-test otomatis [G12, G13], katup otomatis pada pemantauan limbah industri [G14], dan jar-test kapur manual di tambang batubara Indonesia [G2]. Jar-test otomatis, pemantauan IoT air tambang, dan deteksi anomali masing-masing bukan kebaruan proyek ini.
 - Dalam pencarian itu tidak ditemukan karya yang menggabungkan penutupan gerbang outlet kolam pengendap, olah batch dengan jar-test kapur, pemicu uji Fe/Mn dari sensor murah dan kamera, serta pemantauan kesehatan sensor sebagai satu gerbang titik penaatan tambang batubara. Kebaruan RIVER-GUARD dibatasi pada integrasi tersebut.
-- Pencarian dengan kata kunci "settling pond IoT" dan "acid mine drainage online monitoring" tidak memberi hasil di OpenAlex. Literatur abu-abu (laporan PROPER, sistem vendor) belum dicari.
+- Query OpenAlex `coal mine settling pond IoT monitoring` dan `acid mine drainage online monitoring sensor` tidak memberi hasil (Tinjauan Pustaka, M2 dan M4). Literatur abu-abu (laporan PROPER, sistem vendor) belum dicari.
 
 ---
 
@@ -610,7 +610,7 @@ Bab ini menjawab masukan mentor bahwa kelemahan utama proposal ada pada nilai bi
 | Penyedia SPARING dan pengujian lingkungan | Mitra / kanal | Contoh: SUCOFINDO mencantumkan layanan pengujian air limbah dan konsultasi SPARING [G10] |
 | Regulator (KLH/BPLH, ESDM, DLH) | Bukan pembayar | Data RIVER-GUARD bukan data kepatuhan resmi |
 
-Pasar. Per November 2025 terdapat 854 IUP operasi produksi batubara, 59 PKP2B, dan 25 IUPK mineral dan batubara, sehingga pasar inti sekitar 900 badan usaha [R14]. Angka ini kutipan media dari data Kementerian ESDM; angka lain yang beredar berkisar 826–962. Produksi batubara nasional 836 juta ton pada 2024 dan 790 juta ton pada 2025 [R12, R13]. Setiap badan usaha wajib SPARING dan memiliki minimal satu kolam pengendap. Jumlah titik penaatan per tambang tidak tersedia sebagai statistik resmi; contoh perusahaan menunjukkan belasan sampai puluhan settling pond pada tambang besar [T3].
+Pasar. Per November 2025 terdapat 854 IUP operasi produksi batubara, 59 PKP2B, dan 25 IUPK mineral dan batubara, sehingga pasar inti sekitar 900 badan usaha [R14]. Angka ini kutipan media dari data Kementerian ESDM; angka lain yang beredar berkisar 826–962. Produksi batubara nasional 836 juta ton pada 2024 dan 790 juta ton pada 2025 [R12, R13]. Setiap badan usaha wajib SPARING dan memiliki minimal satu kolam pengendap. Jumlah titik penaatan per tambang tidak tersedia sebagai statistik resmi; contoh satu perusahaan memiliki 15 settling pond [T3].
 
 ### 10.2 Risiko yang Dihindari
 
@@ -746,7 +746,7 @@ Umum dan karya sejenis
 - **[G3]** Liu, F. T., Ting, K. M., & Zhou, Z.-H. (2008). Isolation Forest. *Proceedings of the 8th IEEE International Conference on Data Mining*, 413–422. https://doi.org/10.1109/ICDM.2008.17 (klasik)
 - **[G4]** Hansen, B. D., Hansen, T. B., Moeslund, T. B., dkk. (2022). Data-Driven Drift Detection in Real Process Tanks: Bridging the Gap between Academia and Practice. *Water*, 14(6), 926. https://doi.org/10.3390/w14060926
 - **[G5]** ONNX Runtime (Microsoft), dokumentasi dan repositori. https://onnxruntime.ai/ ; https://github.com/microsoft/onnxruntime
-- **[G6]** Haynes, W. M. (ed.). *CRC Handbook of Chemistry and Physics*, tabel "Ionic Conductivity and Diffusion at Infinite Dilution" (hukum Kohlrausch, nilai 25 °C). CRC Press. (klasik)
+- **[G6]** aqion, "Table of Diffusion Coefficients" (konduktivitas molar batas Λ⁰ pada 25 °C; nilai dari phreeqc.dat dan Vanýsek, P. (1992), "Equivalent Conductivity of Electrolytes in Aqueous Solution", *CRC Handbook of Chemistry and Physics*). https://www.aqion.de/site/diffusion-coefficients (sumber primer klasik)
 - **[G7]** OASIS (2014). *MQTT Version 3.1.1*, OASIS Standard. https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html (standar)
 - **[G8]** three.js, repositori dan dokumentasi. https://github.com/mrdoob/three.js
 - **[G9]** ahujasid/mcp-for-blender (GitHub), lisensi MIT; diperiksa 6 November 2026 (versi 2.2.7). https://github.com/ahujasid/mcp-for-blender
@@ -757,3 +757,4 @@ Umum dan karya sejenis
 - **[G14]** Chavhan, N., Bhattad, R., Khot, S., dkk. (2025). APAH: An autonomous IoT driven real-time monitoring system for industrial wastewater. *Digital Chemical Engineering*. https://doi.org/10.1016/j.dche.2025.100217
 - **[G15]** Lei, B. W., Liu, Y., Zhang, Z., & Zhu, D. (2022). Research on an Online Monitoring System for Efficient and Accurate Monitoring of Mine Water. *IEEE Access*, 10, 18743–18756. https://doi.org/10.1109/ACCESS.2022.3151244
 - **[G16]** More, K. S., Wolkersdorfer, C., Kang, N., & Elmaghraby, A. S. (2020). Automated measurement systems in mine water management and mine workings – A review of potential methods. *Water Resources and Industry*, 24, 100136. https://doi.org/10.1016/j.wri.2020.100136 (klasik)
+- **[G17]** Balai Laboratorium Kesehatan Masyarakat Palembang, halaman tarif layanan (tarif PNBP berdasarkan PMK 45/2024; parameter Fe dan Mn, waktu analisis paket air limbah 10 hari kerja), diakses November 2026. https://labkesmas-palembang.go.id/tarif_layanan
