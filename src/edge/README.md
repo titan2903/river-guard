@@ -20,8 +20,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 # latih ulang model (hasil disimpan di riverguard_edge/model/)
 .venv/bin/python -m riverguard_edge.cv --data ../../data/citra      # CV; citra dari src/sim + src/scene3d
 .venv/bin/python -m riverguard_edge.anomali                         # Isolation Forest -> anomali.onnx (±5 menit)
-.venv/bin/python -m riverguard_edge.dosis_ml                        # ML dosis -> dosis_*.onnx + evaluasi RQ2 (±2 menit)
-.venv/bin/python -m riverguard_edge.dosis_ml berpasangan            # uji Wilcoxon berpasangan vs jar-test, perlu dosis_*.onnx (±2 menit)
+.venv/bin/python -m riverguard_edge.dosis_ml                        # ML dosis kapur -> dosis_*.onnx + evaluasi RQ2 (±10–20 menit, paralel)
+.venv/bin/python -m riverguard_edge.dosis_ml berpasangan            # uji Wilcoxon berpasangan vs jar-test, perlu dosis_*.onnx (±6 menit, paralel)
 
 # evaluasi
 .venv/bin/python -m riverguard_edge.evaluasi_sensor                 # drift/fouling/macet pH pada latar konstan, 20 seed
@@ -55,54 +55,62 @@ Fitur (`NAMA_FITUR`): pH, konduktivitas, turbiditas, debit, muka air KP4. Konduk
 
 Hasil pada seed uji 0–19 (`evaluasi_l2`, S1–S4, S9): diperbarui di Task 13. S4 ("yellow boy") di `evaluasi_l2` hanya dideteksi lewat turbiditas/konduktivitas; indeks oranye kamera dievaluasi di bagian CV.
 
-## ML usulan dosis (RQ2)
+## ML usulan dosis kapur (RQ2)
 
-`dosis_ml.py` membandingkan regresi linear dan Gradient Boosting (ONNX), dari sensor saja atau dari sensor + 3 langkah titrasi parsial, dengan jar-test penuh dan PID. Tabel lengkap ada di `docs/hasil-evaluasi.md`. Ringkasnya, pada galat sampel 5% jar-test penuh + umpan balik adalah satu-satunya metode yang selalu tercapai tanpa melampaui target. Dosis dari sensor saja berlebihan pada S1 (pH tangki ±12,3). Model dosis hanya dipakai untuk evaluasi, tidak di demo live; `dosis_*.onnx` dibangkitkan ulang oleh skrip dan tidak di-commit.
+`dosis_ml.py` mengusulkan dosis kapur Ca(OH)₂ (g/L) untuk batch air asam tambang di KP4, membandingkan regresi linear dengan Gradient Boosting (ONNX). Target = dosis yang membawa air **teraerasi** 30 menit (Fe²⁺ teroksidasi, keasaman laten hidrolisis ikut terhitung; sama dengan titik jar-test di `riverguard_sim.dosing`, ASUMSI §5.8) ke pH 8,5, dicari dengan bisection pada kimia simulator. Fitur:
+- **sensor**: pH, konduktivitas, turbiditas batch (derau pH 0,03; κ 1 %; turbiditas 5 %, ASUMSI);
+- **parsial**: sensor + pH sub-sampel teraerasi setelah 3 langkah kapur 0,1 / 0,2 / 0,3 g/L, dengan galat sampel 5 % dan derau pH seperti jar-test.
 
-**Uji berpasangan** (`dosis_ml berpasangan`, hasil di `model/dosis_berpasangan.json`). Semua metode memakai batch dan *seed* yang sama, sehingga tiap metode dibandingkan per batch dengan jar-test penuh memakai uji Wilcoxon signed-rank dua sisi (scipy). Selisih = metode − jar-test. Batch yang tidak tercapai memakai waktu = batas 4 jam. 40 uji; batas Bonferroni p < 0,00125.
+Data = AAT acak, sebaran sama dengan `riverguard_sim.evaluasi.batch_acak` (ASUMSI, bukan data tambang). Latih: sulfat 1–30 mM, Fe 0–1 mM, Mn 0–0,5 mM, TSS 100–2.000 mg/L, pH 2,5–8,0, karbonat 2 mM. Uji: *dalam rentang* (rentang sama, seed lain), *di luar rentang* (sulfat 30–60 mM, Fe 1–2 mM), *penyangga lain* (alkalinitas bikarbonat 5–20 mM, kapasitas penyangga yang tidak ada di data latih). Model dosis hanya dipakai untuk evaluasi, tidak di demo live; `dosis_*.onnx` di-commit agar `dosis_ml berpasangan` dapat dijalankan tanpa melatih ulang.
 
-| Kasus | Metode | Besaran | n | Selisih median | Metode lebih kecil | p |
+Evaluasi tangki memakai `jartest_umpan_balik` dan `pid` dari simulator: usulan ML menjadi dosis feedforward (90 %), lalu PID atau umpan balik titrasi ulang mengoreksi. Jar-test penuh dan ML + parsial ditambah 30 menit (satu seri titik teraerasi sebelum feedforward); titrasi ulang umpan balik tidak ditambahkan (ASUMSI). Run 13 Nov 2026: latih n = 2.000 (seed 1); galat dosis n = 400 per uji (seed 777–779); tangki S1/S2 20 seed (0–19), batch acak 30 per uji (seed 900–902). Tabel lengkap di `model/dosis_hasil.json`; angka di `docs/hasil-evaluasi.md` diperbarui di Task 13.
+
+Ringkas: galat dosis absolut median dalam rentang linear 0,020 g/L, GBR sensor 0,013, GBR parsial 0,0045 (dosis median ±0,08 g/L). Di luar rentang GBR sensor tidak lebih baik dari linear (0,046 vs 0,035), GBR parsial 0,0067; pada penyangga bikarbonat model sensor meleset ±0,24 g/L dan GBR parsial 0,075. Di tangki semua metode mencapai pH 8,5 ± 0,2. PID dan FF sensor + PID ±35 menit lebih cepat dari jar-test penuh (yang menunggu 30 menit aerasi) tetapi memakai sedikit lebih banyak kapur dan melampaui target (pH maks median 8,7–9,7, lalu asam). Selisih itu sebagian besar 30 menit aerasi jar-test. ML + 3 titik parsial tidak berbeda bermakna (Bonferroni) dari jar-test penuh dalam waktu, dan kapurnya hanya berbeda pada S2 (+0,001 g/L, p = 0,001); langkah titrasinya lebih sedikit (S1: 6 vs 15; bikarbonat: 10 vs 20).
+
+**Uji berpasangan** (`dosis_ml berpasangan`, hasil di `model/dosis_berpasangan.json`). Semua metode memakai batch, fitur, dan *seed* yang sama, sehingga tiap metode dibandingkan per batch dengan jar-test penuh memakai uji Wilcoxon signed-rank dua sisi (scipy). Selisih = metode − jar-test. Batch yang tidak tercapai memakai waktu = batas 4 jam. 40 uji; batas Bonferroni p < 0,00125.
+
+| Kasus | Metode (vs jar-test penuh) | Besaran | n | Selisih median | Metode lebih kecil | p (Wilcoxon) |
 | :-- | :-- | :-- | --: | --: | --: | --: |
-| S1 (asam kuat) | PID | waktu (menit) | 20 | -19,6 | 20/20 | < 0,001 |
-| S1 (asam kuat) | PID | bahan kimia (mmol/L) | 20 | 1,4 | 0/20 | < 0,001 |
-| S1 (asam kuat) | FF linear (pH, konduktivitas) + PID | waktu (menit) | 20 | 8,4 | 1/20 | < 0,001 |
-| S1 (asam kuat) | FF linear (pH, konduktivitas) + PID | bahan kimia (mmol/L) | 20 | 45,1 | 0/20 | < 0,001 |
-| S1 (asam kuat) | FF ML sensor + PID (ML-only) | waktu (menit) | 20 | 11,2 | 4/20 | < 0,001 |
-| S1 (asam kuat) | FF ML sensor + PID (ML-only) | bahan kimia (mmol/L) | 20 | 48,7 | 0/20 | < 0,001 |
-| S1 (asam kuat) | FF ML + titrasi parsial 3 langkah + umpan balik | waktu (menit) | 20 | 20,2 | 1/20 | < 0,001 |
-| S1 (asam kuat) | FF ML + titrasi parsial 3 langkah + umpan balik | bahan kimia (mmol/L) | 20 | 39,3 | 0/20 | < 0,001 |
-| S2 (asam lemah ber-penyangga) | PID | waktu (menit) | 20 | 173,5 | 0/20 | < 0,001 |
-| S2 (asam lemah ber-penyangga) | PID | bahan kimia (mmol/L) | 20 | -3,8 | 20/20 | < 0,001 |
-| S2 (asam lemah ber-penyangga) | FF linear (pH, konduktivitas) + PID | waktu (menit) | 20 | 163,2 | 0/20 | < 0,001 |
-| S2 (asam lemah ber-penyangga) | FF linear (pH, konduktivitas) + PID | bahan kimia (mmol/L) | 20 | -3,8 | 20/20 | < 0,001 |
-| S2 (asam lemah ber-penyangga) | FF ML sensor + PID (ML-only) | waktu (menit) | 20 | 164,4 | 0/20 | < 0,001 |
-| S2 (asam lemah ber-penyangga) | FF ML sensor + PID (ML-only) | bahan kimia (mmol/L) | 20 | -3,8 | 20/20 | < 0,001 |
-| S2 (asam lemah ber-penyangga) | FF ML + titrasi parsial 3 langkah + umpan balik | waktu (menit) | 20 | 8,1 | 3/20 | < 0,001 |
-| S2 (asam lemah ber-penyangga) | FF ML + titrasi parsial 3 langkah + umpan balik | bahan kimia (mmol/L) | 20 | 0,2 | 9/20 | 0,231 |
-| batch acak, dalam rentang latih | PID | waktu (menit) | 30 | 57,0 | 2/30 | < 0,001 |
-| batch acak, dalam rentang latih | PID | bahan kimia (mmol/L) | 30 | -1,3 | 28/30 | < 0,001 |
-| batch acak, dalam rentang latih | FF linear (pH, konduktivitas) + PID | waktu (menit) | 30 | 11,7 | 10/30 | 0,005 |
-| batch acak, dalam rentang latih | FF linear (pH, konduktivitas) + PID | bahan kimia (mmol/L) | 30 | -1,3 | 18/30 | 0,855 |
-| batch acak, dalam rentang latih | FF ML sensor + PID (ML-only) | waktu (menit) | 30 | 11,9 | 12/30 | 0,010 |
-| batch acak, dalam rentang latih | FF ML sensor + PID (ML-only) | bahan kimia (mmol/L) | 30 | -1,1 | 19/30 | 0,855 |
-| batch acak, dalam rentang latih | FF ML + titrasi parsial 3 langkah + umpan balik | waktu (menit) | 30 | 0,2 | 7/30 | 0,007 |
-| batch acak, dalam rentang latih | FF ML + titrasi parsial 3 langkah + umpan balik | bahan kimia (mmol/L) | 30 | 0,2 | 9/30 | 0,019 |
-| batch acak, di luar rentang latih (konsentrasi) | PID | waktu (menit) | 30 | 153,2 | 0/30 | < 0,001 |
-| batch acak, di luar rentang latih (konsentrasi) | PID | bahan kimia (mmol/L) | 30 | -3,4 | 30/30 | < 0,001 |
-| batch acak, di luar rentang latih (konsentrasi) | FF linear (pH, konduktivitas) + PID | waktu (menit) | 30 | 108,1 | 0/30 | < 0,001 |
-| batch acak, di luar rentang latih (konsentrasi) | FF linear (pH, konduktivitas) + PID | bahan kimia (mmol/L) | 30 | -3,4 | 30/30 | < 0,001 |
-| batch acak, di luar rentang latih (konsentrasi) | FF ML sensor + PID (ML-only) | waktu (menit) | 30 | 128,2 | 0/30 | < 0,001 |
-| batch acak, di luar rentang latih (konsentrasi) | FF ML sensor + PID (ML-only) | bahan kimia (mmol/L) | 30 | -3,4 | 30/30 | < 0,001 |
-| batch acak, di luar rentang latih (konsentrasi) | FF ML + titrasi parsial 3 langkah + umpan balik | waktu (menit) | 30 | 7,8 | 10/30 | 0,002 |
-| batch acak, di luar rentang latih (konsentrasi) | FF ML + titrasi parsial 3 langkah + umpan balik | bahan kimia (mmol/L) | 30 | -0,0 | 15/30 | 0,318 |
-| batch acak, penyangga jenis lain (format) | PID | waktu (menit) | 30 | -13,4 | 29/30 | < 0,001 |
-| batch acak, penyangga jenis lain (format) | PID | bahan kimia (mmol/L) | 30 | 0,6 | 0/30 | < 0,001 |
-| batch acak, penyangga jenis lain (format) | FF linear (pH, konduktivitas) + PID | waktu (menit) | 30 | -10,3 | 23/30 | < 0,001 |
-| batch acak, penyangga jenis lain (format) | FF linear (pH, konduktivitas) + PID | bahan kimia (mmol/L) | 30 | 13,5 | 0/30 | < 0,001 |
-| batch acak, penyangga jenis lain (format) | FF ML sensor + PID (ML-only) | waktu (menit) | 30 | -7,1 | 23/30 | 0,001 |
-| batch acak, penyangga jenis lain (format) | FF ML sensor + PID (ML-only) | bahan kimia (mmol/L) | 30 | 14,4 | 0/30 | < 0,001 |
-| batch acak, penyangga jenis lain (format) | FF ML + titrasi parsial 3 langkah + umpan balik | waktu (menit) | 30 | 10,7 | 5/30 | < 0,001 |
-| batch acak, penyangga jenis lain (format) | FF ML + titrasi parsial 3 langkah + umpan balik | bahan kimia (mmol/L) | 30 | 14,4 | 7/30 | < 0,001 |
+| S1 AAT pH 2,57 [T3] | PID | waktu (menit) | 20 | -37,833 | 20/20 | < 0,001 |
+| S1 AAT pH 2,57 [T3] | PID | kapur (g/L) | 20 | 0,003 | 0/20 | < 0,001 |
+| S1 AAT pH 2,57 [T3] | FF linear (sensor) + PID | waktu (menit) | 20 | -42,333 | 20/20 | < 0,001 |
+| S1 AAT pH 2,57 [T3] | FF linear (sensor) + PID | kapur (g/L) | 20 | 0,005 | 0/20 | < 0,001 |
+| S1 AAT pH 2,57 [T3] | FF ML sensor + PID (ML-only) | waktu (menit) | 20 | -41,0 | 20/20 | < 0,001 |
+| S1 AAT pH 2,57 [T3] | FF ML sensor + PID (ML-only) | kapur (g/L) | 20 | 0,017 | 0/20 | < 0,001 |
+| S1 AAT pH 2,57 [T3] | FF ML + 3 titik kapur teraerasi + umpan balik | waktu (menit) | 20 | -0,083 | 10/20 | 0,443 |
+| S1 AAT pH 2,57 [T3] | FF ML + 3 titik kapur teraerasi + umpan balik | kapur (g/L) | 20 | -0,0 | 11/20 | 0,189 |
+| S2 AAT separuh ternetral pH 6,5 | PID | waktu (menit) | 20 | -35,167 | 20/20 | < 0,001 |
+| S2 AAT separuh ternetral pH 6,5 | PID | kapur (g/L) | 20 | 0,006 | 0/20 | < 0,001 |
+| S2 AAT separuh ternetral pH 6,5 | FF linear (sensor) + PID | waktu (menit) | 20 | -34,667 | 20/20 | < 0,001 |
+| S2 AAT separuh ternetral pH 6,5 | FF linear (sensor) + PID | kapur (g/L) | 20 | 0,017 | 0/20 | < 0,001 |
+| S2 AAT separuh ternetral pH 6,5 | FF ML sensor + PID (ML-only) | waktu (menit) | 20 | -34,167 | 20/20 | < 0,001 |
+| S2 AAT separuh ternetral pH 6,5 | FF ML sensor + PID (ML-only) | kapur (g/L) | 20 | 0,029 | 0/20 | < 0,001 |
+| S2 AAT separuh ternetral pH 6,5 | FF ML + 3 titik kapur teraerasi + umpan balik | waktu (menit) | 20 | 0,0 | 8/20 | 0,023 |
+| S2 AAT separuh ternetral pH 6,5 | FF ML + 3 titik kapur teraerasi + umpan balik | kapur (g/L) | 20 | 0,001 | 3/20 | 0,001 |
+| batch acak, dalam rentang latih | PID | waktu (menit) | 30 | -35,583 | 30/30 | < 0,001 |
+| batch acak, dalam rentang latih | PID | kapur (g/L) | 30 | 0,004 | 0/30 | < 0,001 |
+| batch acak, dalam rentang latih | FF linear (sensor) + PID | waktu (menit) | 30 | -36,583 | 30/30 | < 0,001 |
+| batch acak, dalam rentang latih | FF linear (sensor) + PID | kapur (g/L) | 30 | 0,025 | 0/30 | < 0,001 |
+| batch acak, dalam rentang latih | FF ML sensor + PID (ML-only) | waktu (menit) | 30 | -36,333 | 30/30 | < 0,001 |
+| batch acak, dalam rentang latih | FF ML sensor + PID (ML-only) | kapur (g/L) | 30 | 0,017 | 0/30 | < 0,001 |
+| batch acak, dalam rentang latih | FF ML + 3 titik kapur teraerasi + umpan balik | waktu (menit) | 30 | 0,0 | 7/30 | 0,720 |
+| batch acak, dalam rentang latih | FF ML + 3 titik kapur teraerasi + umpan balik | kapur (g/L) | 30 | 0,0 | 13/30 | 0,271 |
+| batch acak, di luar rentang latih (sulfat, Fe) | PID | waktu (menit) | 30 | -31,583 | 30/30 | < 0,001 |
+| batch acak, di luar rentang latih (sulfat, Fe) | PID | kapur (g/L) | 30 | 0,003 | 0/30 | < 0,001 |
+| batch acak, di luar rentang latih (sulfat, Fe) | FF linear (sensor) + PID | waktu (menit) | 30 | -36,583 | 30/30 | < 0,001 |
+| batch acak, di luar rentang latih (sulfat, Fe) | FF linear (sensor) + PID | kapur (g/L) | 30 | 0,006 | 0/30 | < 0,001 |
+| batch acak, di luar rentang latih (sulfat, Fe) | FF ML sensor + PID (ML-only) | waktu (menit) | 30 | -36,917 | 30/30 | < 0,001 |
+| batch acak, di luar rentang latih (sulfat, Fe) | FF ML sensor + PID (ML-only) | kapur (g/L) | 30 | 0,005 | 0/30 | < 0,001 |
+| batch acak, di luar rentang latih (sulfat, Fe) | FF ML + 3 titik kapur teraerasi + umpan balik | waktu (menit) | 30 | 0,0 | 6/30 | 0,528 |
+| batch acak, di luar rentang latih (sulfat, Fe) | FF ML + 3 titik kapur teraerasi + umpan balik | kapur (g/L) | 30 | 0,0 | 15/30 | 0,503 |
+| batch acak, penyangga lain (bikarbonat 5–20 mM) | PID | waktu (menit) | 30 | -19,917 | 25/30 | < 0,001 |
+| batch acak, penyangga lain (bikarbonat 5–20 mM) | PID | kapur (g/L) | 30 | 0,001 | 2/30 | < 0,001 |
+| batch acak, penyangga lain (bikarbonat 5–20 mM) | FF linear (sensor) + PID | waktu (menit) | 30 | -25,25 | 26/30 | < 0,001 |
+| batch acak, penyangga lain (bikarbonat 5–20 mM) | FF linear (sensor) + PID | kapur (g/L) | 30 | 0,001 | 2/30 | < 0,001 |
+| batch acak, penyangga lain (bikarbonat 5–20 mM) | FF ML sensor + PID (ML-only) | waktu (menit) | 30 | -25,083 | 27/30 | < 0,001 |
+| batch acak, penyangga lain (bikarbonat 5–20 mM) | FF ML sensor + PID (ML-only) | kapur (g/L) | 30 | 0,001 | 2/30 | < 0,001 |
+| batch acak, penyangga lain (bikarbonat 5–20 mM) | FF ML + 3 titik kapur teraerasi + umpan balik | waktu (menit) | 30 | 4,083 | 8/30 | 0,005 |
+| batch acak, penyangga lain (bikarbonat 5–20 mM) | FF ML + 3 titik kapur teraerasi + umpan balik | kapur (g/L) | 30 | 0,0 | 14/30 | 0,105 |
 
 ## CV kamera (kekeruhan, oranye, muka air)
 

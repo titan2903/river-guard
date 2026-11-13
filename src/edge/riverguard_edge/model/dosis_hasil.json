@@ -1,226 +1,260 @@
 {
  "galat_dosis": {
   "latih/linear_sensor": {
-   "mape_%": 18.5,
-   "p90_ape_%": 60.0
+   "mae_g_l": 0.0199,
+   "p90_g_l": 0.0526,
+   "rel_%": 25.8
   },
   "latih/gbr_sensor": {
-   "mape_%": 18.0,
-   "p90_ape_%": 59.9
+   "mae_g_l": 0.013,
+   "p90_g_l": 0.0288,
+   "rel_%": 14.9
   },
   "latih/gbr_parsial": {
-   "mape_%": 15.9,
-   "p90_ape_%": 50.8
+   "mae_g_l": 0.0045,
+   "p90_g_l": 0.0115,
+   "rel_%": 4.9
   },
   "luar/linear_sensor": {
-   "mape_%": 37.7,
-   "p90_ape_%": 51.3
+   "mae_g_l": 0.0345,
+   "p90_g_l": 0.1617,
+   "rel_%": 30.4
   },
   "luar/gbr_sensor": {
-   "mape_%": 46.5,
-   "p90_ape_%": 82.3
+   "mae_g_l": 0.0459,
+   "p90_g_l": 0.1301,
+   "rel_%": 34.0
   },
   "luar/gbr_parsial": {
-   "mape_%": 38.8,
-   "p90_ape_%": 59.8
+   "mae_g_l": 0.0067,
+   "p90_g_l": 0.0343,
+   "rel_%": 5.8
   },
-  "format/linear_sensor": {
-   "mape_%": 53.5,
-   "p90_ape_%": 349.2
+  "bikarbonat/linear_sensor": {
+   "mae_g_l": 0.2403,
+   "p90_g_l": 0.5619,
+   "rel_%": 73.2
   },
-  "format/gbr_sensor": {
-   "mape_%": 52.5,
-   "p90_ape_%": 342.6
+  "bikarbonat/gbr_sensor": {
+   "mae_g_l": 0.2464,
+   "p90_g_l": 0.5574,
+   "rel_%": 71.0
   },
-  "format/gbr_parsial": {
-   "mape_%": 85.1,
-   "p90_ape_%": 313.4
+  "bikarbonat/gbr_parsial": {
+   "mae_g_l": 0.0754,
+   "p90_g_l": 0.3384,
+   "rel_%": 30.7
   }
  },
  "tangki": {
-  "S1 (asam kuat)": {
+  "S1 AAT pH 2,57 [T3]": {
    "jar-test penuh + umpan balik": {
     "tercapai": "20/20",
-    "menit": "50.5 (46.3–54.7)",
-    "kimia_mmol_l": "11.8 (11.8–11.9)",
-    "ph_maks": "7.43 (7.41–7.45)",
-    "langkah_titrasi_median": 56
+    "menit": "64.0 (63.8–64.0)",
+    "kapur_g_l": "0.244 (0.243–0.244)",
+    "asam_mmol_l": "0.00 (0.00–0.00)",
+    "ph_maks": "8.48 (8.46–8.49)",
+    "langkah_titrasi_median": 15
    },
    "PID": {
     "tercapai": "20/20",
-    "menit": "29.2 (29.2–29.3)",
-    "kimia_mmol_l": "13.3 (13.3–13.3)",
-    "ph_maks": "9.53 (9.52–9.53)",
+    "menit": "26.2 (26.2–26.2)",
+    "kapur_g_l": "0.246 (0.246–0.246)",
+    "asam_mmol_l": "0.01 (0.01–0.01)",
+    "ph_maks": "8.66 (8.66–8.67)",
     "langkah_titrasi_median": 0
    },
-   "FF linear (pH, konduktivitas) + PID": {
+   "FF linear (sensor) + PID": {
     "tercapai": "20/20",
-    "menit": "58.5 (58.5–58.8)",
-    "kimia_mmol_l": "57.0 (56.7–57.3)",
-    "ph_maks": "12.29 (12.29–12.30)",
+    "menit": "21.7 (21.5–21.7)",
+    "kapur_g_l": "0.249 (0.248–0.249)",
+    "asam_mmol_l": "0.03 (0.03–0.03)",
+    "ph_maks": "8.79 (8.78–8.79)",
     "langkah_titrasi_median": 0
    },
    "FF ML sensor + PID (ML-only)": {
     "tercapai": "20/20",
-    "menit": "60.9 (54.1–67.1)",
-    "kimia_mmol_l": "60.6 (50.1–69.9)",
-    "ph_maks": "12.33 (12.21–12.42)",
+    "menit": "23.0 (22.8–23.0)",
+    "kapur_g_l": "0.261 (0.260–0.263)",
+    "asam_mmol_l": "0.13 (0.12–0.15)",
+    "ph_maks": "9.34 (9.29–9.42)",
     "langkah_titrasi_median": 0
    },
-   "FF ML + titrasi parsial 3 langkah + umpan balik": {
+   "FF ML + 3 titik kapur teraerasi + umpan balik": {
     "tercapai": "20/20",
-    "menit": "66.6 (63.3–72.8)",
-    "kimia_mmol_l": "51.2 (47.8–55.0)",
-    "ph_maks": "12.24 (12.20–12.29)",
-    "langkah_titrasi_median": 92
+    "menit": "64.0 (63.8–64.0)",
+    "kapur_g_l": "0.243 (0.243–0.244)",
+    "asam_mmol_l": "0.00 (0.00–0.00)",
+    "ph_maks": "8.47 (8.45–8.48)",
+    "langkah_titrasi_median": 6
    }
   },
-  "S2 (asam lemah ber-penyangga)": {
+  "S2 AAT separuh ternetral pH 6,5": {
    "jar-test penuh + umpan balik": {
     "tercapai": "20/20",
-    "menit": "60.8 (60.7–61.3)",
-    "kimia_mmol_l": "73.3 (72.9–73.6)",
-    "ph_maks": "7.45 (7.44–7.47)",
-    "langkah_titrasi_median": 327
+    "menit": "54.5 (54.5–54.5)",
+    "kapur_g_l": "0.039 (0.039–0.039)",
+    "asam_mmol_l": "0.00 (0.00–0.00)",
+    "ph_maks": "8.47 (8.45–8.48)",
+    "langkah_titrasi_median": 3
    },
    "PID": {
     "tercapai": "20/20",
-    "menit": "234.3 (234.2–234.6)",
-    "kimia_mmol_l": "69.4 (69.4–69.4)",
-    "ph_maks": "7.32 (7.32–7.32)",
+    "menit": "19.3 (19.3–19.5)",
+    "kapur_g_l": "0.045 (0.045–0.045)",
+    "asam_mmol_l": "0.04 (0.04–0.04)",
+    "ph_maks": "8.87 (8.87–8.88)",
     "langkah_titrasi_median": 0
    },
-   "FF linear (pH, konduktivitas) + PID": {
+   "FF linear (sensor) + PID": {
     "tercapai": "20/20",
-    "menit": "224.0 (223.8–224.3)",
-    "kimia_mmol_l": "69.4 (69.4–69.4)",
-    "ph_maks": "7.32 (7.32–7.32)",
+    "menit": "19.8 (19.8–19.8)",
+    "kapur_g_l": "0.056 (0.055–0.056)",
+    "asam_mmol_l": "0.14 (0.14–0.14)",
+    "ph_maks": "9.38 (9.37–9.40)",
     "langkah_titrasi_median": 0
    },
    "FF ML sensor + PID (ML-only)": {
     "tercapai": "20/20",
-    "menit": "225.2 (224.9–226.8)",
-    "kimia_mmol_l": "69.4 (69.4–69.4)",
-    "ph_maks": "7.32 (7.32–7.32)",
+    "menit": "22.2 (20.2–24.7)",
+    "kapur_g_l": "0.068 (0.060–0.076)",
+    "asam_mmol_l": "0.27 (0.19–0.36)",
+    "ph_maks": "9.72 (9.53–9.90)",
     "langkah_titrasi_median": 0
    },
-   "FF ML + titrasi parsial 3 langkah + umpan balik": {
+   "FF ML + 3 titik kapur teraerasi + umpan balik": {
     "tercapai": "20/20",
-    "menit": "69.0 (68.7–69.2)",
-    "kimia_mmol_l": "73.5 (73.2–73.8)",
-    "ph_maks": "7.46 (7.45–7.48)",
-    "langkah_titrasi_median": 184
+    "menit": "54.5 (46.3–54.5)",
+    "kapur_g_l": "0.040 (0.039–0.042)",
+    "asam_mmol_l": "0.00 (0.00–0.01)",
+    "ph_maks": "8.54 (8.48–8.73)",
+    "langkah_titrasi_median": 4
    }
   },
   "batch acak, dalam rentang latih": {
    "jar-test penuh + umpan balik": {
     "tercapai": "30/30",
-    "menit": "34.8 (29.1–39.0)",
-    "kimia_mmol_l": "20.3 (9.9–29.8)",
-    "ph_maks": "7.47 (7.45–7.48)",
-    "langkah_titrasi_median": 91
+    "menit": "54.8 (54.5–63.0)",
+    "kapur_g_l": "0.082 (0.031–0.103)",
+    "asam_mmol_l": "0.00 (0.00–0.00)",
+    "ph_maks": "8.47 (8.45–8.49)",
+    "langkah_titrasi_median": 6
    },
    "PID": {
     "tercapai": "30/30",
-    "menit": "90.6 (52.3–121.8)",
-    "kimia_mmol_l": "18.4 (10.0–28.9)",
-    "ph_maks": "7.34 (7.33–7.39)",
+    "menit": "21.5 (19.2–23.2)",
+    "kapur_g_l": "0.089 (0.037–0.107)",
+    "asam_mmol_l": "0.03 (0.01–0.06)",
+    "ph_maks": "8.82 (8.65–8.98)",
     "langkah_titrasi_median": 0
    },
-   "FF linear (pH, konduktivitas) + PID": {
+   "FF linear (sensor) + PID": {
     "tercapai": "30/30",
-    "menit": "45.7 (24.6–87.2)",
-    "kimia_mmol_l": "22.1 (17.3–33.0)",
-    "ph_maks": "7.35 (7.33–8.43)",
+    "menit": "21.8 (17.6–25.6)",
+    "kapur_g_l": "0.106 (0.041–0.144)",
+    "asam_mmol_l": "0.20 (0.04–0.34)",
+    "ph_maks": "9.57 (8.91–9.85)",
     "langkah_titrasi_median": 0
    },
    "FF ML sensor + PID (ML-only)": {
     "tercapai": "30/30",
-    "menit": "44.7 (24.2–83.1)",
-    "kimia_mmol_l": "20.4 (16.0–33.0)",
-    "ph_maks": "7.35 (7.33–8.43)",
+    "menit": "21.1 (17.8–22.5)",
+    "kapur_g_l": "0.105 (0.037–0.120)",
+    "asam_mmol_l": "0.14 (0.06–0.24)",
+    "ph_maks": "9.40 (8.99–9.66)",
     "langkah_titrasi_median": 0
    },
-   "FF ML + titrasi parsial 3 langkah + umpan balik": {
+   "FF ML + 3 titik kapur teraerasi + umpan balik": {
     "tercapai": "30/30",
-    "menit": "38.9 (32.9–43.0)",
-    "kimia_mmol_l": "21.3 (14.9–30.0)",
-    "ph_maks": "7.48 (7.46–7.56)",
-    "langkah_titrasi_median": 18
+    "menit": "54.8 (54.5–62.7)",
+    "kapur_g_l": "0.082 (0.031–0.102)",
+    "asam_mmol_l": "0.00 (0.00–0.00)",
+    "ph_maks": "8.48 (8.45–8.50)",
+    "langkah_titrasi_median": 4
    }
   },
-  "batch acak, di luar rentang latih (konsentrasi)": {
+  "batch acak, di luar rentang latih (sulfat, Fe)": {
    "jar-test penuh + umpan balik": {
     "tercapai": "30/30",
-    "menit": "48.2 (43.5–52.6)",
-    "kimia_mmol_l": "49.3 (39.5–55.1)",
-    "ph_maks": "7.46 (7.45–7.48)",
-    "langkah_titrasi_median": 220
+    "menit": "62.8 (54.8–63.2)",
+    "kapur_g_l": "0.117 (0.089–0.156)",
+    "asam_mmol_l": "0.00 (0.00–0.00)",
+    "ph_maks": "8.47 (8.46–8.49)",
+    "langkah_titrasi_median": 8
    },
    "PID": {
-    "tercapai": "26/30",
-    "menit": "202.3 (176.8–229.2)",
-    "kimia_mmol_l": "45.1 (37.0–51.2)",
-    "ph_maks": "7.32 (7.32–7.32)",
+    "tercapai": "30/30",
+    "menit": "25.6 (23.1–32.6)",
+    "kapur_g_l": "0.120 (0.092–0.160)",
+    "asam_mmol_l": "0.02 (0.01–0.03)",
+    "ph_maks": "8.71 (8.62–8.82)",
     "langkah_titrasi_median": 0
    },
-   "FF linear (pH, konduktivitas) + PID": {
-    "tercapai": "29/30",
-    "menit": "158.2 (128.8–192.3)",
-    "kimia_mmol_l": "45.7 (37.0–52.1)",
-    "ph_maks": "7.32 (7.32–7.32)",
+   "FF linear (sensor) + PID": {
+    "tercapai": "30/30",
+    "menit": "21.3 (19.8–27.1)",
+    "kapur_g_l": "0.141 (0.100–0.171)",
+    "asam_mmol_l": "0.06 (0.02–0.20)",
+    "ph_maks": "8.99 (8.69–9.57)",
     "langkah_titrasi_median": 0
    },
    "FF ML sensor + PID (ML-only)": {
-    "tercapai": "27/30",
-    "menit": "185.8 (141.0–205.0)",
-    "kimia_mmol_l": "45.3 (37.0–51.4)",
-    "ph_maks": "7.32 (7.32–7.32)",
+    "tercapai": "30/30",
+    "menit": "20.8 (18.8–25.0)",
+    "kapur_g_l": "0.125 (0.095–0.162)",
+    "asam_mmol_l": "0.04 (0.01–0.08)",
+    "ph_maks": "8.89 (8.65–9.13)",
     "langkah_titrasi_median": 0
    },
-   "FF ML + titrasi parsial 3 langkah + umpan balik": {
+   "FF ML + 3 titik kapur teraerasi + umpan balik": {
     "tercapai": "30/30",
-    "menit": "55.0 (46.9–59.6)",
-    "kimia_mmol_l": "49.4 (39.1–55.4)",
-    "ph_maks": "7.46 (7.43–7.48)",
-    "langkah_titrasi_median": 100
+    "menit": "62.8 (54.8–63.2)",
+    "kapur_g_l": "0.116 (0.089–0.155)",
+    "asam_mmol_l": "0.00 (0.00–0.00)",
+    "ph_maks": "8.47 (8.46–8.50)",
+    "langkah_titrasi_median": 5
    }
   },
-  "batch acak, penyangga jenis lain (format)": {
+  "batch acak, penyangga lain (bikarbonat 5–20 mM)": {
    "jar-test penuh + umpan balik": {
     "tercapai": "30/30",
-    "menit": "45.5 (41.2–60.5)",
-    "kimia_mmol_l": "8.3 (5.4–22.7)",
-    "ph_maks": "7.45 (7.43–7.47)",
-    "langkah_titrasi_median": 40
+    "menit": "63.9 (54.8–65.5)",
+    "kapur_g_l": "0.334 (0.078–0.490)",
+    "asam_mmol_l": "0.00 (0.00–0.00)",
+    "ph_maks": "8.48 (8.46–8.49)",
+    "langkah_titrasi_median": 20
    },
    "PID": {
     "tercapai": "30/30",
-    "menit": "31.1 (25.2–43.2)",
-    "kimia_mmol_l": "9.3 (6.4–23.5)",
-    "ph_maks": "8.79 (8.19–9.56)",
+    "menit": "44.4 (25.3–59.7)",
+    "kapur_g_l": "0.335 (0.080–0.491)",
+    "asam_mmol_l": "0.00 (0.00–0.01)",
+    "ph_maks": "8.53 (8.50–8.55)",
     "langkah_titrasi_median": 0
    },
-   "FF linear (pH, konduktivitas) + PID": {
+   "FF linear (sensor) + PID": {
     "tercapai": "30/30",
-    "menit": "39.0 (34.6–43.2)",
-    "kimia_mmol_l": "25.3 (20.4–29.1)",
-    "ph_maks": "11.66 (8.97–11.86)",
+    "menit": "38.8 (23.0–51.4)",
+    "kapur_g_l": "0.335 (0.080–0.491)",
+    "asam_mmol_l": "0.00 (0.00–0.01)",
+    "ph_maks": "8.53 (8.49–8.55)",
     "langkah_titrasi_median": 0
    },
    "FF ML sensor + PID (ML-only)": {
     "tercapai": "30/30",
-    "menit": "38.8 (35.0–43.7)",
-    "kimia_mmol_l": "25.1 (20.5–29.8)",
-    "ph_maks": "11.60 (8.99–11.93)",
+    "menit": "37.8 (20.4–53.8)",
+    "kapur_g_l": "0.335 (0.080–0.491)",
+    "asam_mmol_l": "0.00 (0.00–0.01)",
+    "ph_maks": "8.53 (8.49–8.56)",
     "langkah_titrasi_median": 0
    },
-   "FF ML + titrasi parsial 3 langkah + umpan balik": {
+   "FF ML + 3 titik kapur teraerasi + umpan balik": {
     "tercapai": "30/30",
-    "menit": "55.8 (51.9–67.9)",
-    "kimia_mmol_l": "26.3 (22.0–32.2)",
-    "ph_maks": "11.70 (7.45–11.94)",
-    "langkah_titrasi_median": 48
+    "menit": "64.6 (63.0–65.5)",
+    "kapur_g_l": "0.334 (0.084–0.490)",
+    "asam_mmol_l": "0.00 (0.00–0.03)",
+    "ph_maks": "8.48 (8.46–8.69)",
+    "langkah_titrasi_median": 10
    }
   }
  }
