@@ -507,15 +507,18 @@ PERINTAH = {"dosing": dosing, "s7": s7, "s10": s10, "rq1": rq1, "rq1-tanpa-pemic
             "keputusan": kolam_keputusan, "siklus": siklus, "sensitivitas": sensitivitas, "hidroksida": hidroksida}
 _POP = (f"Populasi RQ1: {N_OLAH} komposisi keluar olah_batch × {N_ULANG} ulangan galat sensor/lab = "
         f"{N_OLAH * N_ULANG:,}".replace(",", ".") + " batch per seed (AAT acak, ASUMSI). Pemicu konduktivitas terhadap median κ 1 jam dengan latar "
-        f"acak (ASUMSI, dua rezim): peluang {str(P_LATAR_NORMAL).replace(".", ",")} lonjakan mendadak dari air normal, selain itu AAT menerus "
+        f"acak (ASUMSI, dua rezim): peluang {str(P_LATAR_NORMAL).replace('.', ',')} lonjakan mendadak dari air normal, selain itu AAT menerus "
         "(median = κ masuk × U(0,8; 1,25)). 'Tanpa lab' = zona abu-abu & batch berpemicu yang menahan ditolak.")
 _TIGA = (" Kolom Fe/Mn = lepas palsu ÷ batch tidak memenuhi Fe/Mn: (1) olah + verifikasi dengan pemicu, (2) olah dengan "
          "pemicu, verifikasi tanpa pemicu (efek lab saja), (3) olah + verifikasi tanpa pemicu. Selisih (1) vs (3) "
          "didominasi mode perlakuan (pH 10,5 dua tahap vs pH 8,5), bukan oleh lab; efek lab = (1) vs (2).")
+_SIFAT = (" Cakupan dan angka Fe/Mn adalah sifat sebaran masuk ASUMSI `batch_acak` (pH U(2,5–8,0), f_oks U(0–1)), "
+          "bukan statistik lapangan; `menahan_%` ≠ laju deteksi; pembilang Fe/Mn = komposisi_gagal_fe_mn komposisi × "
+          f"N_ULANG ({N_ULANG}) ulangan galat yang tidak independen.")
 CATATAN = {
     "dosing": "Waktu jar-test termasuk satu seri titrasi teraerasi 30 menit (ASUMSI); PID tanpa jar-test.",
-    "rq1": _POP + _TIGA, "rq1-tanpa-pemicu": _POP + _TIGA + " Kolom utama: mode (3).", "matriks": _POP,
-    "rq1-fe-mn": _POP + _TIGA, "lab": _POP + " Seed desain 7, seed uji 101–105.",
+    "rq1": _POP + _TIGA + _SIFAT, "rq1-tanpa-pemicu": _POP + _TIGA + " Kolom utama: mode (3)." + _SIFAT,
+    "matriks": _POP + _SIFAT, "rq1-fe-mn": _POP + _TIGA + _SIFAT, "lab": _POP + " Seed desain 7, seed uji 101–105." + _SIFAT,
     "siklus": "Jam siklus = netralisasi + endap + jeda lab + jar-test flokulan 30 mnt per endap + (jar-test kapur) "
               "titrasi 30 mnt per tahap netralisasi. flokulan_mg_l jatuh ke 4 mg/L (dosis uji tertinggi) bila Fe/Mn tak "
               "bisa diturunkan flokulan (mis. Mn terlarut): biaya flokulan bisa terlalu tinggi.",

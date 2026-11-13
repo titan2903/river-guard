@@ -72,3 +72,16 @@ def test_sampel_diketahui_minimal_20_per_parameter():
     from riverguard_sim.evaluasi import sampel_diketahui
     baris = sampel_diketahui()
     assert {m for _, m, _ in baris} == {"n = 20"} and len(baris) == 3
+
+
+def test_rq1_fe_mn_ringkasan_mini():
+    from riverguard_sim.evaluasi import MODE_FE_MN, N_ULANG, _SIFAT, rq1_fe_mn
+    (label, _, r), = rq1_fe_mn(seeds=(7, 101), n_olah=10, n_ulang=2)
+    n = int(label.split("(")[1].split()[0])
+    assert n == 2 * 10 * 2 and str(N_ULANG) in _SIFAT
+    gagal = [int(x.split("/")[0]) for x in r["komposisi_gagal_fe_mn (1,2; 3)"].split("; ")]
+    memenuhi = [float(x) for x in r["memenuhi_% (1; 2; 3)"].split("; ")]
+    for (nama, _, _), g, m in zip(MODE_FE_MN, (gagal[0], gagal[0], gagal[1]), memenuhi):
+        x, penyebut = map(int, r[f"fe_mn {nama}"].split("/"))
+        # penyebut = batch tidak memenuhi Fe/Mn = komposisi gagal × n_ulang ≤ n − batch memenuhi (pH/TSS ikut di 'tidak')
+        assert x <= penyebut == g * 2 <= n - round(n * m / 100)
