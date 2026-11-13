@@ -13,7 +13,8 @@ Reaksi (`oksidasi`): Fe²⁺ → Fe³⁺ dengan laju Stumm & Lee [T15] + suku pH
 pH 3,5 mengendap sebagai Fe(OH)₃ dan melepas 3 H⁺ [T17]; Mn²⁺ tersisih mengikuti Balintova 2011 [T17].
 
 Asumsi: 25 °C, larutan encer (aktivitas = konsentrasi), tanpa pertukaran CO₂ dengan udara, tanpa pengendapan gipsum
-(CaSO₄) dan Fe(OH)₂ (ASUMSI).
+(CaSO₄) dan Fe(OH)₂ (ASUMSI). Fe(OH)₃ dan endapan Mn hanya mengendap, tidak larut kembali bila pH turun (kurva [T17]
+adalah kurva pengendapan titrasi, bukan kesetimbangan pelarutan; ASUMSI).
 
 TSS dibawa dalam dua kelas (`tss_kasar_mg_l`, `tss_halus_mg_l`) ditambah massa Fe(OH)₃ partikulat.
 
@@ -173,24 +174,24 @@ def fraksi_mn(p: float) -> float:
 
 
 def _setimbang_fe3(air: Air) -> Air:
-    """Fe³⁺ + 3H₂O ⇌ Fe(OH)₃ + 3H⁺ di ambang pH 3,5 [T17]: endapkan (atau larutkan) secukupnya agar pH tidak
-    melintasi 3,5; di atas ambang seluruh Fe³⁺ mengendap."""
+    """Fe³⁺ + 3H₂O → Fe(OH)₃ + 3H⁺ di ambang pH 3,5 [T17]: endapkan secukupnya agar pH tidak turun di bawah 3,5;
+    di atas ambang seluruh Fe³⁺ mengendap. Tanpa pelarutan kembali (ASUMSI, lihat docstring modul)."""
     kuat_35 = kuat_untuk_ph(PH_FE_OH3, air.penyangga, air.sulfat)
-    x = min(air.fe3, max(-air.fe_oh3, (air.kuat - kuat_35) / 3))
+    x = min(air.fe3, max(0.0, (air.kuat - kuat_35) / 3))
     if x == 0:
         return air
     return replace(air, fe3=air.fe3 - x, fe_oh3=air.fe_oh3 + x, kuat=air.kuat - 3 * x)
 
 
 def _setimbang_mn(air: Air) -> Air:
-    """Mn terlarut = (1 − fraksi_mn(pH))·Mn total; penyisihan Mn²⁺ melepas 2 H⁺ per mol (Mn(OH)₂/MnO₂), sehingga pH
+    """Mn terendap = maks(yang sudah terendap, fraksi_mn(pH)·Mn total), jadi hanya mengendap dan idempoten; penyisihan Mn²⁺ melepas 2 H⁺ per mol (Mn(OH)₂/MnO₂), sehingga pH
     dicari bersama secara bisection (fungsi pH(p) − p turun monoton)."""
     total = air.mn2 + air.mn_endap
     if total == 0:
         return air
 
     def dengan(p):
-        e = fraksi_mn(p) * total
+        e = max(air.mn_endap, fraksi_mn(p) * total)
         return replace(air, mn2=total - e, mn_endap=e, kuat=air.kuat - 2 * (e - air.mn_endap))
 
     lo, hi = -1.0, 15.0

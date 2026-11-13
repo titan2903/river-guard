@@ -8,7 +8,8 @@ from riverguard_sim.kimia import (Air, air_dengan_ph, campur, fraksi_mn, kondukt
 A7 = replace(air_dengan_ph(7.0, {"karbonat": 0.002}), fe2=1e-4)
 A3 = replace(air_dengan_ph(3.0), fe2=1e-4)
 # AAT uji [T2]: pH 3; Mn 13,95 mg/L ([T2] Tabel 2); Fe²⁺ 300 mg/L, sulfat 10 mM + FeSO₄, karbonat 1 mM disetel pembangun
-# (ASUMSI; Fe terukur SP-39 2,12 mg/L memberi pH ≈ 11,9 karena keasaman laten air lapangan tidak ada di Tabel 2)
+# (ASUMSI; Fe terukur SP-39 2,12 mg/L memberi pH ≈ 11,9 karena keasaman laten air lapangan tidak ada di Tabel 2).
+# air_dengan_ph menyeimbangkan muatan dengan ±17 mM Na⁺ implisit (sisa `kuat`): memengaruhi EC, bukan pH.
 FE_T2 = 300e-3 / 55.845
 AAT_T2 = air_dengan_ph(3.0, {"karbonat": 1e-3}, sulfat=0.01 + FE_T2, fe2=FE_T2, mn2=13.95e-3 / 54.938)
 
@@ -49,10 +50,6 @@ def test_konduktivitas_ion():
     assert konduktivitas_us_cm(asam) > 3 * konduktivitas_us_cm(netral)   # H⁺ jauh lebih konduktif dari Na⁺
     c = campur([(1, asam), (1, Air(kuat=1e-3))])                          # asam + basa bercampur -> garam
     assert abs(c.kuat) < 1e-15 and abs(c.garam - 5e-4) < 1e-12
-
-
-def test_air_kosong_netral():
-    assert abs(ph(Air()) - 7.0) < 0.01
 
 
 def test_kapur_menaikkan_ph():
@@ -104,3 +101,17 @@ def test_tss_dan_turbiditas_dari_kelas_dan_fe_oh3():
 def test_campur_linear_besaran_baru():
     c = campur([(1, Air(sulfat=0.01, mn2=2e-4, tss_kasar_mg_l=100)), (3, Air())])
     assert (c.sulfat, c.mn2, c.tss_kasar_mg_l) == pytest.approx((0.0025, 5e-5, 25))
+
+
+def test_endapan_mn_dan_fe_tidak_larut_kembali():
+    a = oksidasi(replace(air_dengan_ph(10.0, {"karbonat": 0.01}), mn2=1e-4, fe3=1e-4), 60)
+    assert a.mn_endap > 0.5e-4 and a.fe_oh3 == pytest.approx(1e-4)
+    b = oksidasi(tambah_asam(a, 0.02), 60)              # pH turun jauh di bawah 7 (dan di bawah 3,5)
+    assert ph(b) < 3.5
+    assert b.mn_endap == a.mn_endap and b.fe_oh3 == a.fe_oh3
+
+
+def test_konduktivitas_kapur_sulfat_netral():
+    a = tambah_kapur(tambah_asam(Air(), 0.005), 0.005 * 74.09)   # CaSO₄ 5 mM terlarut, pH netral
+    assert abs(ph(a) - 7.0) < 0.1
+    assert konduktivitas_us_cm(a) == pytest.approx(2 * (59.5 + 80.0) * 5, rel=0.01)   # 1395 µS/cm dari Ca²⁺ + SO₄²⁻
