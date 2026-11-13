@@ -1,10 +1,10 @@
 flowchart TD
     D["Data sensor + kamera"] --> L0{"L0: daya/heartbeat/<br/>watchdog OK?"}
-    L0 -->|tidak| ALIH["Alih ke tangki karantina"]
-    L0 -->|ya| L1{"L1: interlock ambang<br/>terlampaui?"}
-    L1 -->|ya| ALIH
-    L1 -->|tidak| L2{"L2: Edge AI deteksi<br/>warna/busa/anomali/drift?"}
-    L2 -->|ya| ALIH
-    L2 -->|tidak| NORMAL["Alirkan ke sungai"]
-    ALIH --> TK{"Tangki > 80%?"}
-    TK -->|ya| ALARM["Alarm operator +<br/>permintaan kurangi debit"]
+    L0 -->|tidak| TAHAN["Tutup gerbang:<br/>air ditahan di KP4"]
+    L0 -->|ya| L1{"L1: pH atau turbiditas<br/>di luar ambang?"}
+    L1 -->|ya| TAHAN
+    L1 -->|tidak| L2{"L2: anomali / oranye /<br/>drift sensor?"}
+    L2 -->|ya| TAHAN
+    L2 -->|tidak| NORMAL["Gerbang buka:<br/>alirkan ke sungai"]
+    TAHAN --> TK{"KP4 ≥ 80%?"}
+    TK -->|ya| ALARM["Alarm operator"]
