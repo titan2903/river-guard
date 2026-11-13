@@ -59,3 +59,12 @@ def test_lumpur_neraca_massa_termasuk_mn_dan_fe():
     assert 0 < keluar.mn_endap < air.mn_endap
     assert keluar.mn2 == air.mn2            # Mn terlarut tidak ikut mengendap
     assert min(keluar.tss_kasar_mg_l, keluar.tss_halus_mg_l, keluar.fe_oh3, keluar.mn_endap) >= 0
+
+
+def test_batch_hidroksida_terflokulasi_mengendap():
+    air = replace(_air(1200.0), fe_oh3=2e-4, mn_endap=1e-4)
+    dengan, _ = endapkan_batch(air, 7200.0, flokulan_mg_l=1.0)
+    tanpa, _ = endapkan_batch(air, 7200.0)
+    for n in ("fe_oh3", "mn_endap"):
+        assert getattr(dengan, n) <= 0.05 * getattr(air, n)
+        assert getattr(tanpa, n) > 0.9 * getattr(air, n)

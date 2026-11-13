@@ -5,6 +5,7 @@ Dengan pemicu logam (risiko Mn): kapur ke pH 10,0 (Mn mengendap, kurva [T17]) �
 asam H₂SO₄ umpan balik ke pH 8,5 → verifikasi dengan lab Fe/Mn (verifikasi.py mewajibkan Fe/Mn bila ada pemicu).
 Bila keputusan akhir "kembali", seluruh siklus diulang sekali pada isi tangki; gagal lagi → "kembali" (ke KP1).
 
+Jar-test flokulan menambah syarat Fe dan Mn total ≤ 0,85 × BM bila ada pemicu atau Fe(OH)₃ di tangki.
 Netralisasi memakai jar-test + umpan balik atau baseline PID (dosing.py). Pemicu: argumen `pemicu` eksplisit menang;
 bila None, dihitung dari batch masuk (pH, κ / κ AIR_NORMAL).
 """
@@ -56,12 +57,17 @@ def pemicu_batch(air: Air, kr: KriteriaLepas) -> set[str]:
     return pemicu_logam(ph(air), konduktivitas_us_cm(air) / konduktivitas_us_cm(AIR_NORMAL), 0.0, 0.0, kr)
 
 
-def jartest_flokulan(air: Air, kelas: str, rng) -> float:
-    """Dosis terendah yang membuat TSS ≤ 0,85 × BM setelah endap 30 menit; bila tak ada, dosis uji tertinggi."""
+def jartest_flokulan(air: Air, kelas: str, rng, logam: bool) -> float:
+    """Dosis terendah yang membuat TSS (dan Fe, Mn total bila `logam`) ≤ 0,85 × BM setelah endap 30 menit; bila tak
+    ada, dosis uji tertinggi."""
     sampel = ambil_sampel(air, 0.05, rng)
-    batas = 0.85 * baku_mutu(kelas)["tss"]
-    return next((d for d in FLOKULAN_UJI if endapkan_batch(sampel, T_JAR_S, flokulan_mg_l=d)[0].tss_mg_l <= batas),
-                FLOKULAN_UJI[-1])
+    bm = baku_mutu(kelas)
+    syarat = ("tss", "fe", "mn") if logam else ("tss",)
+
+    def lolos(d):
+        nilai = nilai_benar(endapkan_batch(sampel, T_JAR_S, flokulan_mg_l=d)[0])
+        return all(nilai[n] <= 0.85 * bm[n] for n in syarat)
+    return next((d for d in FLOKULAN_UJI if lolos(d)), FLOKULAN_UJI[-1])
 
 
 def olah_batch(air: Air, kelas: str, metode="jartest", pemicu: set[str] | None = None, seed=None,
@@ -85,7 +91,7 @@ def olah_batch(air: Air, kelas: str, metode="jartest", pemicu: set[str] | None =
     for _ in range(2):
         air = netralkan(air, ph1)
         tahap.append(f"kapur_{ph1:g}")
-        flok = jartest_flokulan(air, kelas, rng)
+        flok = jartest_flokulan(air, kelas, rng, logam=bool(pemicu) or air.fe_oh3 > 0)   # wajib Fe/Mn (ruling ronde 1)
         air, lumpur = endapkan_batch(oksidasi(air, T_ENDAP_S), T_ENDAP_S, flokulan_mg_l=flok)
         tot["flok"] += flok
         tot["lumpur"] += lumpur
