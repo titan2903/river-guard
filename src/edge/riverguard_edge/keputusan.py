@@ -7,7 +7,9 @@
 - "lepas" bila tidak ada masalah selama TAHAN_S (waktu telemetri), sama dengan L1.
 - Fouling = alarm perawatan, tidak mengalihkan.
 """
-_ORANYE_CADANGAN = 0.188  # = riverguard_sim.verifikasi.ORANYE_AMBANG (diuji di tests/test_keputusan.py)
+# = riverguard_sim.verifikasi.ORANYE_AMBANG (diuji di tests/test_keputusan.py): persentil 99 oranye_indeks 153 citra latih
+# tanpa Fe(OH)₃, dataset seed 1 (cv.json oranye_ambang, Task 9)
+_ORANYE_CADANGAN = 0.188
 try:
     from riverguard_sim.verifikasi import ORANYE_AMBANG
 except ImportError:       # container edge hanya membawa riverguard_edge (Dockerfile)

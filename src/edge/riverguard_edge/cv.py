@@ -22,6 +22,11 @@ Metode klasik (tanpa jaringan saraf):
    terbaca.
 ORANYE_AMBANG (riverguard_sim.verifikasi) = persentil 99 oranye_indeks citra latih tanpa Fe(OH)₃ (`oranye_ambang`).
 
+Pengungkapan tuning: ambang rambu 0,85, LOKUS_DERAJAT = 3, BOBOT_LAB (kL = 2) dan penjaga gelap `l_min` dipilih setelah
+melihat dataset seed 1, deret seed 1 dan pasangan render S4/normal. Seed 1 = SEED PENGEMBANGAN: angka seed 1 (termasuk
+alarm salah) bias optimistis. Evaluasi akhir: `evaluasi_seeds` (seed 0–19, ringkasan juga tanpa seed 1) dan
+`evaluasi_deret` seed 2.
+
     python -m riverguard_edge.cv --data ../../data/citra       # latih + evaluasi, simpan model/cv.json
     python -m riverguard_edge.cv --seeds 20                     # 20 dataset (seed 0–19), median (IQR)
     python -m riverguard_edge.cv --deret                        # alarm salah kamera: 1 hari air normal, 1 citra/menit
@@ -45,9 +50,11 @@ LEBAR = 12               # setengah lebar pita pencarian rambu (piksel, citra 32
 SAMPING = (4, 20)        # kolom air di samping rambu (piksel dari tepi panel putih)
 TERENDAM = (3, 21)       # baris rambu terendam yang dibaca kontrasnya (piksel di bawah garis air; ±0,3 m)
 FE_SKALA = 20.0          # mg Fe/L -> indeks oranye 1 (= FE_JENUH_MG_L tampilan.py)
+SEED_PENGEMBANGAN = 1    # dataset/deret yang dilihat saat memilih metode dan angka tuning
 TSS_SKALA = 150.0        # mg/L, skala bobot keruh opasitas air scene 3D (Scene.jsx, ASUMSI visual)
-BOBOT_LAB = np.array([0.5, 1.0, 1.0])   # ΔE dengan kL = 2 (lightness setengah bobot)
-LOKUS_DERAJAT = 3        # polinom a*, b* air tanpa Fe terhadap rasio kontras (derajat 2: ambang naik, S4 lebih tipis)
+BOBOT_LAB = np.array([0.5, 1.0, 1.0])   # ΔE dengan kL = 2 (lightness setengah bobot); ASUMSI, dituning pada seed 1
+PUTIH_WB = 0.8           # target panel putih setelah white balance (ASUMSI; < 1 agar warna air tidak terpotong)
+LOKUS_DERAJAT = 3        # dituning pada seed 1;       # polinom a*, b* air tanpa Fe terhadap rasio kontras (derajat 2: ambang naik, S4 lebih tipis)
 
 
 def _root():
@@ -63,14 +70,14 @@ def fitur(img_bgr: np.ndarray) -> dict:
     """Fitur mentah: jarak piksel tepi atas rambu -> garis air, rasio kontras rambu terendam, CIELAB air (white balance)."""
     f = img_bgr.astype(np.float32) / 255
     h, w = f.shape[:2]
-    s = np.convolve(np.abs(np.diff(f, axis=0)).sum((0, 2)), np.ones(5) / 5, "same")
+    s = np.convolve(np.abs(np.diff(f, axis=0)).sum((0, 2)), np.ones(5) / 5, "same")   # perataan 5 kolom (ASUMSI)
     xc = int(s.argmax())
     p0 = max(0, xc - LEBAR)
     pita = f[:, p0:xc + LEBAR]
     putih = pita.min(2)
     prof = putih.max(1)
-    ambang = 0.85 * np.percentile(prof, 95)        # rambu terendam di air paling jernih: ±0,73
-    terang = np.flatnonzero(prof > ambang)
+    ambang = 0.85 * np.percentile(prof, 95)   # ASUMSI, dituning pada seed 1: rambu terendam di air paling jernih ±0,73
+    terang = np.flatnonzero(prof > ambang)   # < 10 baris (±0,15 m rambu) = rambu tidak terlihat (ASUMSI)
     if len(terang) < 10 or terang[-1] + TERENDAM[1] >= h:
         raise ValueError("rambu duga tidak ditemukan")
     atas, bawah = int(terang[0]), int(terang[-1])
@@ -80,13 +87,14 @@ def fitur(img_bgr: np.ndarray) -> dict:
         raise ValueError("panel putih rambu duga tidak ditemukan")
     x0, x1 = p0 + int(kol[0]), p0 + int(kol[-1]) + 1
     panel = pita[atas:bawah + 1][putih[atas:bawah + 1] > ambang].mean(0)
-    g = f / np.maximum(panel, 1e-3) * 0.8           # white balance: panel putih -> 0,8
+    g = f / np.maximum(panel, 1e-3) * PUTIH_WB
     y0, y1 = int(garis) + TERENDAM[0], int(garis) + TERENDAM[1]
     sisi = np.r_[max(0, x0 - SAMPING[1]):max(0, x0 - SAMPING[0]), x1 + SAMPING[0]:min(w, x1 + SAMPING[1])]
     tepi = np.median(g[y0:y1, sisi].reshape(-1, 3), 0)
     terendam = np.median(g[y0:y1, x0:x1].reshape(-1, 3), 0)
-    r = float(np.linalg.norm(terendam - tepi) / max(np.linalg.norm(0.8 - tepi), 1e-6))
-    luar = np.r_[0:max(0, x0 - 3 * LEBAR), min(w, x1 + 3 * LEBAR):w]
+    r = float(np.linalg.norm(terendam - tepi) / max(np.linalg.norm(PUTIH_WB - tepi), 1e-6))
+    luar = np.r_[   # air jauh dari rambu: lewati 3 × LEBAR di kiri-kanan (bayangan/pantulan rambu; ASUMSI)
+        0:max(0, x0 - 3 * LEBAR), min(w, x1 + 3 * LEBAR):w]
     air = np.median(g[int(ROI[0] * h):int(ROI[1] * h), luar].reshape(-1, 3), 0)
     return {"px": float(garis - atas), "kontras": r, "lab": _lab(air)}
 
@@ -95,15 +103,17 @@ def _de(lab, ref):
     return np.linalg.norm((np.asarray(lab) - ref) * BOBOT_LAB, axis=-1)
 
 
-def _sisa(lab, kontras, lokus):
-    """(Δa*, Δb*) warna air terhadap lokus sedimen (a*, b* air tanpa Fe(OH)₃ pada kontras yang sama)."""
-    return np.asarray(lab)[..., 1:] - np.vander(np.atleast_1d(kontras), LOKUS_DERAJAT + 1) @ np.asarray(lokus)
+def _sisa(lab, kontras, lokus, rentang):
+    """(Δa*, Δb*) warna air terhadap lokus sedimen (a*, b* air tanpa Fe(OH)₃ pada kontras yang sama). Kontras di-clip ke
+    rentang latih: polinom derajat 3 di luar rentang (mis. air lebih jernih dari latih) bisa memicu oranye palsu."""
+    k = np.clip(np.atleast_1d(kontras), *rentang)
+    return np.asarray(lab)[..., 1:] - np.vander(k, LOKUS_DERAJAT + 1) @ np.asarray(lokus)
 
 
 def analisis(img_bgr: np.ndarray, m: dict) -> dict:
     x = fitur(img_bgr)
     lab = x["lab"]
-    oranye = float(_sisa(lab, x["kontras"], m["lokus_sedimen"])[0] @ m["oranye"][:2] + m["oranye"][2])
+    oranye = float(_sisa(lab, x["kontras"], m["lokus_sedimen"], m["kontras_rentang"])[0] @ m["oranye"][:2] + m["oranye"][2])
     return {"kekeruhan_indeks": float(np.clip(m["kekeruhan"][0] * x["kontras"] + m["kekeruhan"][1], 0, 1)),
             "oranye_indeks": float(np.clip(oranye, 0, 1)),
             "muka_air_m": float(m["muka_air"][0] * x["px"] + m["muka_air"][1]),
@@ -129,9 +139,10 @@ def latih(img: list, baris: list[dict]) -> dict:
     tanpa_fe = np.array([float(b["fe_oh3_mg_l"]) == 0 for b in baris])
     assert normal.sum() >= 5 and tanpa_fe.sum() >= 5, "set latih butuh citra air normal dan tanpa Fe(OH)₃"
     lokus = np.linalg.lstsq(np.vander(kontras[tanpa_fe], LOKUS_DERAJAT + 1), lab[tanpa_fe, 1:], rcond=None)[0]
-    sisa = _sisa(lab, kontras, lokus)
+    rentang = [float(kontras.min()), float(kontras.max())]
+    sisa = _sisa(lab, kontras, lokus, rentang)
     m = {"muka_air": fit([[xi["px"] for xi in x]], "muka_air"), "kekeruhan": fit([kontras], "kekeruhan"),
-         "lokus_sedimen": lokus.tolist(), "oranye": fit([sisa[:, 0], sisa[:, 1]], "oranye")}
+         "lokus_sedimen": lokus.tolist(), "kontras_rentang": rentang, "oranye": fit([sisa[:, 0], sisa[:, 1]], "oranye")}
     ref = lab[normal].mean(0)
     oranye = np.clip(sisa @ m["oranye"][:2] + m["oranye"][2], 0, 1)
     return m | {"lab_normal": [float(v) for v in ref],
@@ -146,7 +157,7 @@ def _muat(data: Path):
     return baris, img
 
 
-def ringkas(out: list[dict], bs: list[dict], ambang: float) -> dict:
+def ringkas(out: list[dict], bs: list[dict], ambang: float, gelap: list[bool]) -> dict:
     """Metrik satu split: MAE muka air (m), MAE indeks vs target, AUC oranye (Fe(OH)₃ > 0 vs 0), deteksi pada ambang."""
     from sklearn.metrics import roc_auc_score
     t = [_target(b) for b in bs]
@@ -169,6 +180,7 @@ def ringkas(out: list[dict], bs: list[dict], ambang: float) -> dict:
         "oranye_deteksi_fe_ge_7": rasio(o[fe >= 7] > ambang),     # Fe ≥ baku mutu 7 mg/L
         "oranye_alarm_salah_fe_0": rasio(o[fe == 0] > ambang),
         "warna_alarm_salah_normal": rasio(warna[normal]), "warna_deteksi_tidak_normal": rasio(warna[~normal]),
+        "warna_tidak_dinilai": rasio(np.array(gelap, bool)),   # L* air < l_min
     }
 
 
@@ -186,7 +198,8 @@ def evaluasi(data: Path, keluar: Path) -> dict:
             t0 = time.perf_counter_ns()
             out.append(analisis(img[b["id"]], m))
             dur.append((time.perf_counter_ns() - t0) / 1e6)
-        hasil[split] = ringkas(out, bs, m["oranye_ambang"]) | {
+        gelap = [fitur(img[b["id"]])["lab"][0] < m["l_min"] for b in bs]
+        hasil[split] = ringkas(out, bs, m["oranye_ambang"], gelap) | {
             "latensi_ms_p50_p95": [float(np.percentile(dur, 50)), float(np.percentile(dur, 95))]}
     return hasil
 
@@ -203,7 +216,8 @@ def _iqr(xs, d=2):
 
 
 def evaluasi_seeds(n=20, n_citra=400):
-    """n dataset independen (seed 0..n-1), masing-masing dilatih + diuji; ringkasan median (IQR) set uji."""
+    """n dataset independen (seed 0..n-1), masing-masing dilatih + diuji; ringkasan median (IQR) set uji. Juga
+    `tanpa_seed_pengembangan`: ringkasan yang sama tanpa seed 1 (seed tempat metode dituning, lihat docstring modul)."""
     from . import offline  # noqa: F401  (memasang path src/sim)
     from riverguard_sim.dataset_citra import buat, tulis
     kerja = _root() / "data" / "citra-seeds"
@@ -215,14 +229,18 @@ def evaluasi_seeds(n=20, n_citra=400):
         hs.append(evaluasi(d, d / "cv.json")["uji"] | {"oranye_ambang": json.loads((d / "cv.json").read_text())["oranye_ambang"]})
         shutil.rmtree(d / "img")          # citra dibangkitkan ulang dari seed bila perlu
     kunci = ("muka_air_mae_m", "kekeruhan_mae", "kekeruhan_spearman_tss", "oranye_mae", "oranye_auc", "oranye_ambang",
-             "oranye_deteksi_fe_ge_7", "oranye_alarm_salah_fe_0", "warna_alarm_salah_normal", "warna_deteksi_tidak_normal")
+             "oranye_deteksi_fe_ge_7", "oranye_alarm_salah_fe_0", "warna_alarm_salah_normal", "warna_deteksi_tidak_normal", "warna_tidak_dinilai")
     hasil = {"n_seed": n, "n_uji_per_seed": hs[0]["n"]} | {k: _iqr([h[k] for h in hs], 3) for k in kunci}
+    lain = [h for i, h in enumerate(hs) if i != SEED_PENGEMBANGAN]
+    if len(lain) >= 2:
+        hasil["tanpa_seed_pengembangan"] = {k: _iqr([h[k] for h in lain], 3) for k in kunci}
     (kerja / "ringkasan.json").write_text(json.dumps(hasil, indent=1, ensure_ascii=False))
     return hasil
 
 
-def evaluasi_deret(model: Path, seed=1, hari=1.0, selang_s=60.0):
-    """Alarm salah kamera (false alarm/hari): deret citra air normal, cahaya mengikuti siklus harian."""
+def evaluasi_deret(model: Path, seed=2, hari=1.0, selang_s=60.0):
+    """Alarm salah kamera (false alarm/hari): deret citra air normal, cahaya mengikuti siklus harian. Default seed 2:
+    deret seed 1 dipakai saat tuning (seed pengembangan)."""
     from . import offline  # noqa: F401
     from riverguard_sim.dataset_citra import deret, tulis
     d = _root() / "data" / "citra-deret"
@@ -233,13 +251,14 @@ def evaluasi_deret(model: Path, seed=1, hari=1.0, selang_s=60.0):
     out = [analisis(img[b["id"]], m) for b in baris]
     oranye = [o["oranye_indeks"] > m["oranye_ambang"] for o in out]
     warna = [o["warna_tidak_wajar"] for o in out]
+    gelap = [fitur(img[b["id"]])["lab"][0] < m["l_min"] for b in baris]
 
     def acara(xs):   # citra berturut = 1 acara
         return sum(1 for i, x in enumerate(xs) if x and (i == 0 or not xs[i - 1]))
     return {"hari": hari, "selang_s": selang_s, "n_citra": len(out),
             "citra_oranye_salah": sum(oranye), "acara_oranye_salah_per_hari": acara(oranye) / hari,
             "citra_warna_salah": sum(warna), "acara_warna_salah_per_hari": acara(warna) / hari,
-            "oranye_maks": round(max(o["oranye_indeks"] for o in out), 3),
+            "warna_tidak_dinilai": round(sum(gelap) / len(gelap), 3), "oranye_maks": round(max(o["oranye_indeks"] for o in out), 3),
             "muka_air_mae_m": round(float(np.mean([abs(o["muka_air_m"] - float(b["muka_air_m"])) for o, b in zip(out, baris)])), 4)}
 
 

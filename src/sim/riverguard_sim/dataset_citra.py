@@ -57,7 +57,7 @@ def _air(tss_sedimen, fe_mg_l, muka, **lain) -> dict:
 def _cahaya(rng, k):
     rona = _dari(rng, RONA[k])
     return {"intensitas": round(_dari(rng, INTENSITAS[k]), 3), "rona": round(rona, 3), "cahaya": _rona_hex(rona),
-            "matahari_deg": round(rng.uniform(25, 80), 1),     # elevasi matahari
+            "matahari_deg": round(rng.uniform(25, 80), 1),     # elevasi matahari (ASUMSI; latih = uji, bukan sumbu di luar rentang)
             "geser_m": round(_dari(rng, GESER_M[k]), 3), "geser_arah_deg": round(rng.uniform(0, 360), 1)}
 
 

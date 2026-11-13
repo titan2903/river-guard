@@ -217,7 +217,14 @@ def post(path, data, ct="application/json"):
 
 
 def _png_oranye():
-    """Citra kamera sintetis: air oranye Fe(OH)₃ (tampilan.ORANYE) di bagian bawah citra, sisanya abu-abu."""
+    """Citra kamera sintetis air oranye Fe(OH)₃ (tampilan.ORANYE): `bench.citra_sintetis` (rambu duga + garis air, dapat
+    dibaca cv.analisis) lewat venv edge (numpy/OpenCV tidak ada di venv ini). Tanpa venv edge: persegi oranye di atas
+    abu-abu (PNG sah, tetapi tanpa rambu duga sehingga L2 menerbitkan kamera = null)."""
+    edge_py = Path(__file__).parent.parent / "edge" / ".venv" / "bin" / "python"
+    if edge_py.exists():
+        return subprocess.run([str(edge_py), "-c", "import sys, cv2; from riverguard_edge.bench import citra_sintetis; "
+                               "sys.stdout.buffer.write(cv2.imencode('.png', citra_sintetis(air=(43, 130, 217)))[1].tobytes())"],
+                              cwd=edge_py.parents[2], capture_output=True, check=True).stdout
     import struct
     import zlib
     w, h = 320, 240
@@ -268,7 +275,6 @@ EDGE_PY = Path(__file__).parent.parent / "edge" / ".venv" / "bin" / "python"
 
 
 @pytest.mark.skipif(not EDGE_PY.exists(), reason="venv edge belum dibuat (src/edge)")
-@pytest.mark.xfail(strict=True, reason="edge (L2) belum membaca telemetri/kamera §5.10: hapus penanda ini di Task 8/9")
 def test_demo_l2_kamera_dan_watchdog(stack):
     """L2 memutuskan pada air normal; citra kamera diproses L2 (indeks oranye); edge mati -> watchdog L0."""
     lok = "uji-demo"

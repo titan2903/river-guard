@@ -3,7 +3,7 @@ import json
 import random
 
 from riverguard_sim.dataset_citra import GESER_M, INTENSITAS, MUKA_AIR_M, RONA, buat, sampel, tulis
-from riverguard_sim.kimia import Air
+from riverguard_sim.kimia import M_FE_OH3, Air
 from riverguard_sim.tampilan import M_FE, srgb
 
 
@@ -28,7 +28,7 @@ def test_label_di_luar_rentang_latih():
         assert not (_dalam(s["intensitas"], INTENSITAS[0]) or _dalam(s["rona"], RONA[0]) or _dalam(s["geser_m"], GESER_M[0]))
     for s in d:
         assert _di(s["muka_air_m"], MUKA_AIR_M) and _di(s["fe_oh3_mg_l"], (0, 20))
-        sedimen = s["tss_mg_l"] - s["fe_oh3_mg_l"] / M_FE * 106.867
+        sedimen = s["tss_mg_l"] - s["fe_oh3_mg_l"] / M_FE * M_FE_OH3
         assert 9.9 <= sedimen <= 2000.1
     tanpa_fe = sum(s["fe_oh3_mg_l"] == 0 for s in d) / len(d)
     assert 0.4 < tanpa_fe < 0.6

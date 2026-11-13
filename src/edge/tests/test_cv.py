@@ -1,4 +1,5 @@
 import json
+import os
 import random
 import shutil
 import subprocess
@@ -9,7 +10,7 @@ import pytest
 
 from riverguard_edge import offline  # noqa: F401  (memasang path src/sim)
 from riverguard_edge.bench import citra_sintetis
-from riverguard_edge.cv import _render, _root, analisis, fitur
+from riverguard_edge.cv import _root, analisis, fitur
 from riverguard_edge.keputusan import ORANYE_AMBANG
 from riverguard_sim import skenario
 from riverguard_sim.dataset_citra import buat, sampel, tulis
@@ -36,18 +37,17 @@ def _air(a):
 @pytest.fixture(scope="module")
 def render(tmp_path_factory):
     """Render kecil di tmp: pasangan mirip S4 / air normal (cahaya & pose sama, di luar rentang latih) + 40 citra uji
-    bila data/citra lengkap belum dirender. Dilewati bila npm atau Chrome tidak ada."""
-    if not shutil.which("npm") or not shutil.which("google-chrome"):
-        pytest.skip("renderer (npm + google-chrome) tidak tersedia")
+    bila data/citra lengkap belum dirender. Dilewati hanya bila npm atau Chrome tidak ada (render-citra.mjs memakai env
+    CHROME, default google-chrome); render yang gagal = tes gagal."""
+    if not shutil.which("npm") or not shutil.which(os.environ.get("CHROME", "google-chrome")):
+        pytest.skip("renderer tidak tersedia: perlu npm dan Chrome (env CHROME atau google-chrome)")
     d = tmp_path_factory.mktemp("citra")
     pasangan = [sampel(i, "uji", random.Random(5), **_air(a)) | {"id": n}
                 for i, (n, a) in enumerate((("s4", skenario.AIR_S4), ("normal", skenario.AIR_NORMAL)))]
     penuh = (DATA / "label.csv").exists() and len(list((DATA / "img").glob("uji-*.png"))) >= 100
     tulis(pasangan + ([] if penuh else buat(40, 7, porsi_uji=1.0)), d)
-    try:
-        _render(d)
-    except subprocess.CalledProcessError as e:
-        pytest.skip(f"render gagal: {e}")
+    r = subprocess.run(["npm", "run", "-s", "citra", "--", str(d)], cwd=_root() / "src" / "scene3d", capture_output=True, text=True)
+    assert r.returncode == 0, f"render gagal:\n{r.stderr[-2000:]}"
     return d, (DATA if penuh else d)
 
 
