@@ -119,8 +119,6 @@ class Simulator:
                        kr=c.kriteria, galat_sampel=c.galat_sampel)
         self.batch, self._vol_batch, self._ok_akhir = h, self.kolam_m3, self._ok(h.air_akhir)
         v = h.verifikasi
-        if v["uji_lab"] and "fe" in v["uji_lab"]["parameter"]:
-            self._lab_fe_mn_t = self.t
         # shortcut: olah_batch hanya memberi total waktu per jenis; dibagi rata antar-tahap sejenis. Jeda lab terakhir
         # milik verifikasi terakhir, sisanya verifikasi siklus pertama.
         n_net = sum(s.startswith(("kapur", "asam")) for s in h.tahap)
@@ -140,6 +138,9 @@ class Simulator:
         self.fase, self.sisa_fase = self.antrian.pop(0)
         # hasil verifikasi baru tampak sejak verifikasi terakhir dimulai (bukan sejak batch dihitung)
         self._terverifikasi |= self.fase == "verifikasi" and all(f != "verifikasi" for f, _ in self.antrian)
+        lab = self.batch.verifikasi["uji_lab"]
+        if self.fase == "verifikasi" and lab and "fe" in lab["parameter"]:
+            self._lab_fe_mn_t = self.t   # sampel Fe/Mn diambil saat verifikasi (batch batal sebelumnya tidak dihitung)
         if self._terverifikasi:
             # isi KP4 = hasil olah sejak verifikasi terakhir (shortcut: olah_batch tidak memberi isi antar-tahap, jadi
             # pH/warna KP4 sebelum itu = air masuk)
@@ -255,7 +256,9 @@ class Simulator:
             "gerbang": {"posisi": self.posisi, "target": self.target},
             "kolam": {"isi_m3": self.kolam_m3, "kapasitas_m3": c.kapasitas_kolam_m3, "ph": self._ph_kolam_kini(),
                       "muka_air_m": muka},
-            "olah": {"fase": self.fase, "sisa_s": max(0.0, self.sisa_fase) if b else 0.0, "alarm": self._alarm,
+            "olah": {"fase": self.fase, "alarm": self._alarm,
+                     "sisa_s": (self.kolam_m3 / (c.q_kuras_m3_jam / 3600) if self.fase in ("lepas", "kembali")
+                                else max(0.0, self.sisa_fase) if b else 0.0),
                      "keputusan": v and (v["keputusan_akhir"] if self.fase in ("lepas", "kembali") else v["keputusan"]),
                      "kapur_g_l": b.kapur_g_l if b else None, "flokulan_mg_l": b.flokulan_mg_l if b else None,
                      "kelas_sensor": v and v["kelas"], "uji_lab": lab,

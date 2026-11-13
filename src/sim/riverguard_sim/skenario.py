@@ -73,7 +73,7 @@ AIR_S4 = _normal(7.0, 120 - _mg(FE_S4, M_FE) * M_FE_OH3 * 1000, fe_oh3_mg_l=FE_S
 S11 = {
     # [T2] SP-39 dengan keasaman laten disetel (Fe²⁺ 300 mg/L, sulfat 10 mM + FeSO₄, karbonat 1 mM; ASUMSI): komposisi
     # yang mereproduksi kurva CaO lapangan [T2] Tabel 1 (tests/test_kimia.py::test_kurva_kapur_lapangan_t2).
-    "s11-a": ("AAT SP-39", air_dengan_ph(3.0, {"karbonat": 1e-3}, sulfat=0.01 + _mg(300, M_FE), fe2=_mg(300, M_FE),
+    "s11-a": ("AAT keasaman laten disetel (kurva [T2])", air_dengan_ph(3.0, {"karbonat": 1e-3}, sulfat=0.01 + _mg(300, M_FE), fe2=_mg(300, M_FE),
                                          mn2=_mg(13.95, M_MN), **_tss(112))),
     "s11-b": ("Air larian TSS tinggi pH 6,8", replace(_normal(6.8), **_tss(1067))),        # [T1]; pH 6,8 ASUMSI
     "s11-c": ("AAT Mn tinggi", _aat(3.0, 2.12, 13.95, 112)),                                # [T2] SP-39 terukur

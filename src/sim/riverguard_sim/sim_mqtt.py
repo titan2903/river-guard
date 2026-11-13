@@ -29,6 +29,12 @@ def kurva_kapur(air, maks_g_l=1.0, langkah=0.05):
             for i in range(round(maks_g_l / langkah) + 1)]
 
 
+def geser_denyut(l0: FailSafeL0, jeda: float):
+    """Majukan denyut terakhir L0 sebesar jeda CPU simulator sendiri (bukan node yang putus)."""
+    if l0.terakhir is not None:
+        l0.terakhir += jeda
+
+
 class Lokasi:
     def __init__(self, nama, skenario, cfg, l0_batas_s, watchdog_edge=False, t0=None):
         self.nama, self.tp, self.cfg = nama, topik(nama), cfg
@@ -157,12 +163,13 @@ def main(argv=None):
                         L.sumber_perintah = sumber
                 mulai = time.time()
                 sim.langkah()
-                if time.time() - mulai > L.l0.batas_s / 2:
-                    # olah_batch di awal siklus KP4 memakan ±1–6 s CPU dan menahan loop ini; jeda simulator sendiri
-                    # bukan node/edge yang putus, jadi denyut L0 disegarkan agar batch tidak dibatalkan oleh L0
-                    for w in (w for M in lok.values() for w in (M.l0, M.l0_edge)):
-                        if w and w.terakhir is not None:
-                            w.denyut(time.time())
+                jeda = time.time() - mulai
+                if jeda > L.l0.batas_s / 2:
+                    # olah_batch di awal siklus KP4 memakan ±1–6 s CPU dan menahan loop ini (node tidak menerima
+                    # kebenaran, jadi tidak bertelemetri); denyut L0 semua lokasi digeser sebesar jeda itu. Heartbeat
+                    # edge tidak digeser: masuk lewat thread paho, tidak bergantung loop ini.
+                    for M in lok.values():
+                        geser_denyut(M.l0, jeda)
                 ts = round(L.t0 + sim.t, 3)
                 k = sim.kebenaran()
                 kirim(c, L.tp["kebenaran"], {"ts": ts, "skenario": L.skenario, "kecepatan": kecepatan[0], **k})

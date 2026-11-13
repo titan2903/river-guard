@@ -66,9 +66,11 @@ def test_offline_l1_normal_tidak_alih():
     assert s2["kolam_m3"] == 0 and s2["lolos_m3"] == pytest.approx(Konfigurasi().q * LAMA, rel=0.01)
 
 
-@pytest.mark.parametrize("fouling, lolos", [(2.0, False), (10.0, True)])
-def test_offline_l1_fouling(fouling, lolos):
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_offline_l1_fouling(seed):
     # S10: fouling memperpanjang t90 sensor pH dan turbiditas. Lonjakan S1 jauh melewati ambang, jadi fouling 2× masih
-    # tertahan; baru fouling berat membuat deteksi + aktuasi melebihi waktu tempuh titik ukur -> gerbang.
-    sim = jalankan(Konfigurasi(), SKENARIO["s1"], MULAI + 300, kendali_l1(0, fouling))
-    assert (sim.total["lolos_m3"] > 0) == lolos
+    # tertahan; ×10 pun hampir tidak menembus L1 (lolos 0–0,005 m³, bergantung derau), baru ×20 membuat deteksi +
+    # aktuasi jelas melebihi waktu tempuh titik ukur -> gerbang (lolos ±0,3 m³).
+    def lolos(f):
+        return jalankan(Konfigurasi(), SKENARIO["s1"], MULAI + 300, kendali_l1(seed, f)).total["lolos_m3"]
+    assert lolos(2.0) == 0 and lolos(20.0) > 0.1

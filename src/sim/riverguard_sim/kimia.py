@@ -248,9 +248,3 @@ def konduktivitas_us_cm(air: Air) -> float:
     for n, c in air.penyangga.items():
         s += c * sum(lam * f for lam, f in zip(LAMBDA_PENYANGGA[n], _fraksi(h, PKA[n])))
     return s * 1000   # (mol/L)(S cm²/mol) = 1e-3 S/cm = 1000 µS/cm
-
-
-def kurva_titrasi(air: Air, maks_mmol_l=5.0, langkah=0.25):
-    """Jar-test virtual: pH setelah ditambah asam kuat 0..maks mmol/L. Sementara tanpa galat sampel (minggu 4)."""
-    n = round(maks_mmol_l / langkah)
-    return [[round(i * langkah, 3), round(ph(tambah_kuat(air, -i * langkah * 1e-3)), 3)] for i in range(n + 1)]

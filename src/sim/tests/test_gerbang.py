@@ -40,3 +40,14 @@ def test_ganti_skenario_membawa_faktor_debit():
     assert L.sim.faktor_debit(MULAI) == 1.0
     L.ganti_skenario("s3")                                   # S3: hujan deras, debit ×6 [T1]
     assert L.sim.faktor_debit(MULAI) == 6.0
+
+
+def test_jeda_cpu_simulator_menggeser_denyut_l0():
+    from riverguard_sim.interlock import FailSafeL0
+    from riverguard_sim.sim_mqtt import geser_denyut
+    l0 = FailSafeL0(3.0)
+    geser_denyut(l0, 5.0)
+    assert l0.terakhir is None                               # belum pernah ada denyut: tetap L0
+    l0.denyut(100.0)
+    geser_denyut(l0, 5.0)                                    # olah_batch menahan loop 5 s
+    assert not l0.aktif(107.9) and l0.aktif(108.1)
