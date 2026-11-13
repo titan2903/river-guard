@@ -1,6 +1,6 @@
 # Scene 3D RIVER-GUARD
 
-Visualisasi web (Three.js + React Three Fiber) untuk proposal §4.9. Scene **hanya menampilkan state simulator**; tidak ada perhitungan fisika di sini.
+Visualisasi web (Three.js + React Three Fiber) untuk proposal §4.9: outlet kolam pengendapan tambang batubara (KP4 + gerbang penaatan). Scene **hanya menampilkan state simulator**; tidak ada perhitungan fisika di sini.
 
 ```bash
 npm install
@@ -16,46 +16,45 @@ Seluruh demo (broker, backend, node, edge, simulator): `scripts/demo.sh` di root
 
 Panel presentasi (mode live):
 - Kiri: pemilih skenario (`skenario.js`; kunci = `skenario.DEMO` di simulator), kecepatan, dan narasi "diuji / perilaku yang dirancang". Ada juga log kejadian skenario yang sedang berjalan.
-- Kanan: gerbang dan status lapis L0/L1/L2 dengan alasannya, telemetri, kesehatan sensor pH, tangki, dan metrik simulator (air tak memenuhi baku mutu yang lolos, diberi label "nilai sebenarnya, bukan data perangkat").
-- **Kamera virtual titik ukur S** (`Kamera.jsx`): scene yang sama dirender dari pose kamera citra latih CV dan dikirim tiap 1 s ke `POST /api/kamera/demo`, lalu ke Edge AI. Hasil CV L2 tampil di bawahnya. Kamera berhenti saat tab tersembunyi.
+- Kanan: gerbang dan status lapis L0/L1/L2 dengan alasannya, telemetri (pH, turbiditas, TSS estimasi, konduktivitas, debit, muka air), kesehatan sensor pH, batch KP4 (kapur g/L, flokulan, Fe/Mn lab terakhir + pemicu logam), dan metrik simulator (air tak memenuhi baku mutu yang lolos, luapan, lumpur; diberi label "nilai sebenarnya, bukan data perangkat").
+- **Kamera virtual titik ukur S** (`Kamera.jsx`): scene yang sama dirender dari pose kamera citra latih CV dan dikirim tiap 1 s ke `POST /api/kamera/demo`, lalu ke Edge AI. Hasil CV L2 (indeks kekeruhan, indeks oranye, muka air) tampil di bawahnya. Kamera berhenti saat tab tersembunyi.
 - Header: sumber data, waktu simulasi, FPS (juga `window.__fps`, dibaca `scripts/ukur-fps.py`), tombol Panel (sembunyikan) dan Tema.
 
 Tanpa backend (mode rekaman), panel kiri menampilkan pilihan **rekaman keluaran simulator live** (`public/mock/demo-<id>.json`, dibuat `scripts/rekam-demo.py`). Rekaman ini bukan angka ilustrasi. Skenario baru: definisi air, gangguan, dan rencana rekam di `skenario.DEMO` (src/sim), narasi di `src/skenario.js` (`rekam: true` bila ada rekamannya).
 
 Tombol **Tema** di kanan atas berganti urut: sistem → terang → gelap. Mode *sistem* (default) mengikuti `prefers-color-scheme` dan ikut berganti saat tema sistem diubah; pilihan disimpan di browser (localStorage). Warna tiap tema ada di `src/theme.js`.
 
-## Kontrak state (satu pesan WebSocket = satu objek JSON)
+## Kontrak state (satu pesan WebSocket = satu objek JSON; spesifikasi pivot §5.10)
 
 | Field | Tipe | Arti |
 | :-- | :-- | :-- |
 | `t` | detik | Waktu simulasi |
-| `sensor.ph`, `sensor.turbiditas_ntu`, `sensor.warna_ptco` | angka | Pembacaan sensor virtual di titik ukur S (label) |
-| `saluran.warna` | hex | Warna air di saluran (dari model warna simulator) |
-| `saluran.busa` | 0–1 | Tingkat busa (> 0,2 ditampilkan "busa") |
-| `gerbang.posisi` | 0–1 | 0 = lepas ke sungai, 1 = alih ke karantina (default fail-safe L0 = 1) |
-| `tangki.level` | 0–1 | Isi tangki karantina terhadap kapasitas |
-| `tangki.warna` | hex | Warna air di tangki |
-| `tangki.flok` | 0–1 | Representasi flok (kekasaran permukaan), bukan simulasi partikel |
-| `pompa.netralisasi`, `pompa.pac` | bool | Status pompa dosing |
-| `status.lapisan`, `status.keputusan` | teks | Lapisan proteksi yang memutuskan (L0/L1/L2) dan keputusannya |
-| `sensor.konduktivitas_us_cm`, `sensor.suhu_c`, `sensor.debit_m3_hari`, `sensor.cod_mg_l` | angka | Telemetri lain dari node |
+| `sensor.{ph, turbiditas_ntu, tss_mg_l, konduktivitas_us_cm, debit_m3_hari, muka_air_m}` | angka | Telemetri node di titik ukur S; `tss_mg_l` = estimasi dari turbiditas; `muka_air_m` = muka air KP4 (rambu duga); `ph_b` opsional (elektroda kedua) |
+| `saluran.warna` | hex | Warna air outlet (campuran jernih kehijauan / coklat TSS / oranye Fe(OH)₃, dari simulator) |
+| `kolam.level` | 0–1 | Isi KP4 terhadap kapasitas; tinggi air = `kolam.muka_air_m` bila ada, kalau tidak `level × 2,5 m` |
+| `kolam.warna` | hex | Warna air KP4 |
+| `kolam.{isi_m3, kapasitas_m3, muka_air_m, fase, sisa_fase_s, alarm, keputusan, kapur_g_l, flokulan_mg_l, uji_lab, pemicu_logam}` | | Status batch KP4 (`kolam/status`). `uji_lab` = bool (menunggu) atau objek `{fe_mg_l, mn_mg_l}` (hasil lab terakhir); `pemicu_logam` = daftar/teks/bool |
+| `gerbang.posisi` | 0–1 | 0 = buka (lepas ke sungai), 1 = tutup (tahan di KP4; default fail-safe L0) |
 | `gerbang.target`, `gerbang.sumber`, `gerbang.l0` | teks/bool | Target gabungan, sumber perintah (mis. `L1+L2`), fail-safe aktif |
-| `tangki.{isi_m3, kapasitas_m3, fase, sisa_fase_s, alarm, keputusan, dosis_al_mg_l, basa_mmol_l, uji_lab}` | | Status tangki dari `tangki/status` |
-| `lapis.L0.aktif`, `lapis.L1.{target, alasan}`, `lapis.L2.{target, alasan, sensor_ph, t90_ph_s, alarm, anomali, kamera, latensi_ms}` | | Keputusan per lapis (L2 dari `l2/status`) |
+| `pompa.{kapur, flokulan, resirkulasi}` | bool | Pompa slurry kapur dan flokulan (di KP1), pompa resirkulasi KP4 → KP1 |
+| `status.lapisan`, `status.keputusan` | teks | Lapisan proteksi yang memutuskan (L0/L1/L2) dan keputusannya |
+| `lapis.L0.aktif`, `lapis.L1.{target, alasan}`, `lapis.L2.{target, alasan, sensor_ph, t90_ph_s, alarm, anomali, kamera, latensi_ms}` | | Keputusan per lapis. `L2.kamera = {kekeruhan_indeks, oranye_indeks, muka_air_m, warna_tidak_wajar, umur_s}` |
 | `perangkat.node.{online, umur_telemetri_s}`, `perangkat.edge.{online, umur_s}` | | Kesehatan perangkat |
-| `demo.{skenario, kecepatan, t_sim, lolos_m3, luapan_m3}` | | Nama skenario dan metrik simulator (kebenaran), hanya untuk tampilan |
+| `demo.{skenario, kecepatan, t_sim, lolos_m3, luapan_m3, lumpur_kg}` | | Nama skenario dan metrik simulator (kebenaran), hanya untuk tampilan |
 | `log[]` | `{ts, t, jenis, detail}` | Kejadian sejak skenario terakhir dimulai; `t` = detik simulasi |
 
-Demo S11 (`?demo=s11`) memakai pesan `{ "t", "s11": [ ... ] }`, satu objek per air (A, B, C):
+Frame yang tidak lengkap tetap dirender: `lengkapi()` di `src/useSimState.js` mengisi default (warna air jernih, gerbang tertutup, pompa mati) dan sementara memetakan nama lama (`tangki` → `kolam`, `pompa.netralisasi/pac` → `kapur/flokulan`) agar rekaman `public/mock` sebelum pivot masih bisa diputar. Hapus pemetaan itu setelah rekaman dibuat ulang.
+
+Demo S11 (`?demo=s11`) memakai pesan `{ "t", "s11": [ ... ], "catatan" }`, satu objek per air (A, B, C):
 
 | Field | Arti |
 | :-- | :-- |
 | `id`, `nama` | Kode dan nama air |
-| `warna`, `busa` | Warna air (hex) dan tingkat busa 0–1 |
-| `sensor.ph`, `sensor.turbiditas_ntu`, `sensor.warna_ptco` | Pembacaan sensor virtual |
+| `warna` | Warna air (hex) |
+| `sensor.{ph, turbiditas_ntu, tss_mg_l}` | Pembacaan sensor virtual |
 | `sumber` | Sumber perintah gerbang (mis. `L1`, `L0`) |
 | `keputusan`, `alasan` | `lepas` / `tahan` dan alasannya (dihitung simulator, bukan scene) |
-| `titrasi` | Kurva jar-test: daftar `[HCl mmol/L, pH]` |
+| `titrasi` | Kurva jar-test kapur dari `jartest/hasil`: daftar `[Ca(OH)₂ g/L, pH]`; sumbu x panel mengikuti nilai maksimum data |
 
 Kontrak ini dipakai untuk `/ws` di backend FastAPI. Skema *topic/payload* MQTT ditetapkan terpisah (minggu 1, §8).
 
@@ -63,11 +62,24 @@ Kontrak ini dipakai untuk `/ws` di backend FastAPI. Skema *topic/payload* MQTT d
 
 ## Generator citra CV (`?citra=1`)
 
-`npm run citra -- <folder>` menjalankan server Vite + Chrome headless (env `CHROME` bila bukan `google-chrome`), merender tiap sampel di `<folder>/sampel.json` dari kamera titik ukur S, lalu menyimpan `<folder>/img/<id>.png`. `sampel.json` dibuat oleh `riverguard_sim.dataset_citra` (lihat `src/sim/README.md`). Field sampel yang dipakai: `id`, `seed`, `warna`, `busa`, `intensitas`, `cahaya`, `matahari_deg`, `geser_m`, `geser_arah_deg`. Busa (`saluran.busa`, `saluran.seed` opsional) juga tampil di scene live.
+`npm run citra -- <folder>` menjalankan server Vite + Chrome headless (env `CHROME` bila bukan `google-chrome`), merender tiap sampel di `<folder>/sampel.json` dari kamera titik ukur S (320×240, fov 28°), lalu menyimpan `<folder>/img/<id>.png`. Kamera membidik ke hulu: **rambu duga 0–2,5 m** di dasar KP4 dan permukaan air KP4, sehingga garis air pada rambu, kekeruhan (seberapa jauh rambu terendam masih terlihat), dan rona air terbaca CV (spesifikasi §5.9). `sampel.json` dibuat oleh `riverguard_sim.dataset_citra`.
+
+Field sampel yang dibaca renderer:
+
+| Field | Arti |
+| :-- | :-- |
+| `id` | Nama file PNG (`[\w-]+`) |
+| `warna` | Warna air (hex sRGB dari simulator); dipakai untuk saluran dan KP4 |
+| `tss_mg_l` | TSS; menentukan opasitas air (`opasitas()` di `Scene.jsx`, ASUMSI visual: 0,45 + 0,52 (1 − e^(−TSS/150))) |
+| `muka_air_m` | Tinggi air KP4 di atas angka 0 rambu duga (0–2,5 m; default 1,25). Bidang air di render = nilai ini, jadi label garis air tepat |
+| `intensitas`, `cahaya`, `matahari_deg` | Pencahayaan (rentang latih/uji sama seperti sebelum pivot: intensitas 0,7–1,3 latih, 0,4–0,7 & 1,3–1,6 uji; rona hangat–dingin; elevasi matahari) |
+| `geser_m`, `geser_arah_deg` | Geser titik bidik kamera (getaran/pemasangan) |
+
+Field lain (`split`, `seed`, `fe_oh3_mg_l`, `rona`, …) hanya label untuk `label.csv` dan tidak dibaca renderer. Field yang hilang memakai default, jadi sampel lama tidak membuat renderer gagal (tetapi `busa`, `ptco_acuan` diabaikan).
 
 ## Tata letak dan skala
 
-1 unit = 1 m. Urutan objek mengikuti `src/diagrams/diagram-tata-letak.mmd`. Ukuran memakai contoh di proposal: saluran L = 31 m (§4.2), tangki ±150 m³ (r = 3 m, t = 5,3 m; §4.3). Keduanya contoh asumsi; ubah konstanta di `src/Scene.jsx` bila asumsi berubah.
+1 unit = 1 m. Urutan objek mengikuti spesifikasi pivot §5.1/§5.11: sump → saluran → KP1–KP3 (statis, air 70 %) → KP4 kolam penaatan (28 × 28 × 2,5 m ≈ 2.000 m³, ASUMSI; bidang air naik-turun mengikuti `kolam.muka_air_m`/`kolam.level`) → saluran keluar L = 31 m dengan titik ukur S, rambu duga (di dalam KP4 dekat outlet, menghadap kamera S), kamera → gerbang (pintu sorong; daun turun = tutup) → sungai. Unit kapur (silo + pompa kapur + pompa flokulan) di sisi KP1; pipa + pompa resirkulasi KP4 → KP1 di belakang kolam (hijau saat jalan). Ukuran KP1–KP3 dan sump hanya visual. Ubah konstanta di `src/Scene.jsx` bila asumsi berubah.
 
 ## Aset
 
@@ -80,10 +92,11 @@ blender -b --factory-startup -P src/blender/buat-aset.py -- src/scene3d/public/m
 | Objek | Komponen di `Scene.jsx` | Sumber | Catatan |
 | :-- | :-- | :-- | :-- |
 | Titik ukur S (tiang, probe, kamera, panel) | `useModel('titik-ukur')` | `titik-ukur.glb` | |
-| Gerbang 3-arah G | `Gate` | `gerbang.glb` | node `daun` diputar 0° (lepas) sampai 90° (alih) |
-| Tangki karantina T (terbuka, tangga) | `Tank` | `tangki.glb` | air = silinder primitif, tinggi dari `tangki.level` |
-| Pompa dosing | `Pump` | `pompa.glb` | node `lampu` hijau saat ON |
-| Saluran + air, IPAL, sungai | `Channel`, kotak, bidang | primitif | warna air dinamis dari state |
-| Tiga tangki pembanding (S11) | `S11Scene.jsx` | `tangki.glb` (skala 0,35) + `titik-ukur.glb` | kurva titrasi di panel 2D |
+| Gerbang (pintu sorong outlet) G | `Gate` | `gerbang.glb` | node `daun` diputar melintang saluran, diangkat 1 m saat buka, turun saat tutup |
+| Rambu duga 0–2,5 m | `Model name="rambu-duga"` | `rambu-duga.glb` | titik asal = angka 0 (dasar KP4); pola E merah + garis tiap 0,5 m |
+| Silo kapur Ca(OH)₂ + tangki pelarut | `Model name="silo-kapur"` | `silo-kapur.glb` | di sisi KP1 |
+| Pompa kapur, flokulan, resirkulasi | `Pump` | `pompa.glb` | node `lampu` hijau saat ON |
+| Sump, KP1–KP4, saluran, pipa resirkulasi, sungai | `Kolam`, `Tanah`, `Channel`, `Pipa`, bidang | primitif | warna air dari state; opasitas dari TSS |
+| Tiga bejana jar-test kapur (S11) | `S11Scene.jsx` | `tangki.glb` (skala 0,35) + `titik-ukur.glb` | kurva titrasi kapur di panel 2D |
 
 Aturan model: satuan meter, sumbu Y ke atas, titik asal di dasar objek, ukuran file sekecil mungkin (tanpa tekstur besar), lisensi aset dicatat di `public/models/SUMBER.md`.

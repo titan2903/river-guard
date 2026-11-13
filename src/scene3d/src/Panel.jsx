@@ -1,7 +1,7 @@
 import { KECEPATAN, REKAMAN, SKENARIO } from './skenario.js'
 
-const WARNA = { alih: '#d08a00', lepas: '#2e9e4f', L0: '#c62828', mati: '#6b7178' }
-const f = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d) : '–')
+const WARNA = { alih: '#d08a00', tahan: '#d08a00', lepas: '#2e9e4f', L0: '#c62828', mati: '#6b7178' }
+export const f = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d) : '–')
 
 export function Kotak({ c, judul, children, style }) {
   return (
@@ -51,7 +51,7 @@ export function Kendali({ c, demo, pilih, kecepatan, sibuk }) {
           </button>
         ))}
       </div>
-      <div style={{ marginTop: 6, opacity: 0.8 }}>S11 (tiga air pembanding) ada di tab <b>Tiga air (S11)</b> di atas.</div>
+      <div style={{ marginTop: 6, opacity: 0.8 }}>S11 (jar-test kapur tiga air) ada di tab <b>Tiga air (S11)</b> di atas.</div>
       <Narasi id={aktif} />
     </Kotak>
   )
@@ -68,7 +68,7 @@ export function Rekaman({ c, demo }) {
               background: demo?.skenario === id ? c.text : 'transparent', color: demo?.skenario === id ? c.bg : c.text }}>{id.toUpperCase()}</a>
         ))}
       </div>
-      <div style={{ marginTop: 6, opacity: 0.8 }}>S11 (tiga air pembanding) ada di tab <b>Tiga air (S11)</b> di atas.</div>
+      <div style={{ marginTop: 6, opacity: 0.8 }}>S11 (jar-test kapur tiga air) ada di tab <b>Tiga air (S11)</b> di atas.</div>
       <Narasi id={demo?.skenario} />
     </Kotak>
   )
@@ -84,16 +84,21 @@ function Lapis({ nama, target, aktif, alasan, c }) {
   )
 }
 
+// Pemicu logam (§5.3) dan hasil lab Fe/Mn: bentuk payload belum dipastikan simulator, jadi daftar, teks, bool, dan objek diterima.
+const teks = (v) => (Array.isArray(v) ? (v.length ? v.join(', ') : null) : typeof v === 'string' ? v : v ? 'aktif' : null)
+
 export function Status({ c, s }) {
-  const { sensor: n = {}, gerbang: g = {}, lapis = {}, perangkat: p = {}, tangki: tk = {}, demo } = s
+  const { sensor: n = {}, gerbang: g = {}, lapis = {}, perangkat: p = {}, kolam: k = {}, demo } = s
   const L2 = lapis.L2 ?? {}
   const umur = p.node?.umur_telemetri_s
+  const lab = k.uji_lab && typeof k.uji_lab === 'object' ? k.uji_lab : null, pemicu = teks(k.pemicu_logam)
+  const tahan = g.target === 'alih' || g.target === 'tahan'
   return (
     <>
-      <Kotak c={c} judul="Gerbang titik buang">
+      <Kotak c={c} judul="Gerbang titik penaatan (outlet KP4)">
         <div style={{ fontSize: 14, marginBottom: 4 }}>
-          <Chip teks={g.target === 'alih' ? 'ALIH → karantina' : g.target === 'lepas' ? 'LEPAS → sungai' : '–'}
-            warna={g.l0 ? WARNA.L0 : WARNA[g.target] ?? WARNA.mati} /> <span>sumber: <b>{g.l0 ? 'L0' : g.sumber ?? '–'}</b> · posisi {f(g.posisi * 100, 0)}%</span>
+          <Chip teks={tahan ? 'TUTUP → tahan di KP4' : g.target === 'lepas' ? 'BUKA → sungai' : '–'}
+            warna={g.l0 ? WARNA.L0 : WARNA[g.target] ?? WARNA.mati} /> <span>sumber: <b>{g.l0 ? 'L0' : g.sumber ?? '–'}</b> · tertutup {f(g.posisi * 100, 0)}%</span>
         </div>
         <Lapis c={c} nama="L0" aktif={lapis.L0?.aktif} target={lapis.L0?.aktif ? 'alih' : 'lepas'} alasan={lapis.L0?.aktif ? 'heartbeat node/edge hilang atau gerbang putus' : 'heartbeat normal'} />
         <Lapis c={c} nama="L1" target={lapis.L1?.target} alasan={lapis.L1?.alasan} />
@@ -102,12 +107,12 @@ export function Status({ c, s }) {
       </Kotak>
       <Kotak c={c} judul={`Telemetri node sensor ${umur != null && umur > 3 ? `· TERPUTUS ${f(umur, 0)} s` : ''}`}>
         <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: 10 }}>
-          <span>pH</span><b>{f(n.ph, 2)}</b>
-          <span>Konduktivitas</span><b>{f(n.konduktivitas_us_cm, 0)} µS/cm</b>
+          <span>pH</span><b>{f(n.ph, 2)}{n.ph_b != null && ` · elektroda B ${f(n.ph_b, 2)}`}</b>
           <span>Turbiditas</span><b>{f(n.turbiditas_ntu, 1)} NTU</b>
-          <span>Warna (spektral)</span><b>{f(n.warna_ptco, 0)} Pt-Co</b>
-          <span>COD online (estimasi)</span><b>{f(n.cod_mg_l, 0)} mg/L</b>
-          <span>Suhu · debit</span><b>{f(n.suhu_c, 1)} °C · {f(n.debit_m3_hari, 0)} m³/hari</b>
+          <span>TSS (estimasi dari turbiditas)</span><b>{f(n.tss_mg_l, 0)} mg/L</b>
+          <span>Konduktivitas</span><b>{f(n.konduktivitas_us_cm, 0)} µS/cm</b>
+          <span>Debit (flume)</span><b>{f(n.debit_m3_hari, 0)} m³/hari</b>
+          <span>Muka air KP4 (rambu duga)</span><b>{f(n.muka_air_m, 2)} m</b>
         </div>
         <div style={{ marginTop: 4, opacity: 0.85 }}>
           Sensor pH (L2): {L2.sensor_ph?.length ? <b style={{ color: WARNA.alih }}>{L2.sensor_ph.join(', ')}</b> : 'sehat'}
@@ -119,30 +124,30 @@ export function Status({ c, s }) {
           {L2.latensi_ms?.telemetri_p95 != null && ` · latensi L2 p95 ${f(L2.latensi_ms.telemetri_p95, 1)} ms`}
         </div>
       </Kotak>
-      <Kotak c={c} judul="Tangki karantina">
-        <div>Isi <b>{f(tk.isi_m3, 1)}</b> / {f(tk.kapasitas_m3, 0)} m³ ({f((s.tangki?.level ?? 0) * 100, 0)}%) {tk.alarm && <Chip teks="ALARM > 80%" warna={WARNA.L0} />}</div>
-        <div>Fase <b>{tk.fase ?? '–'}</b>{tk.fase !== 'menampung' && tk.sisa_fase_s ? ` · sisa ${f(tk.sisa_fase_s / 60, 0)} menit` : ''}</div>
-        {(tk.basa_mmol_l != null || tk.dosis_al_mg_l != null) && (
-          <div>Dosis jar-test: basa {f(tk.basa_mmol_l, 2)} mmol/L · PAC {f(tk.dosis_al_mg_l, 1)} mg Al/L
-            {tk.keputusan && <> · verifikasi <b>{tk.keputusan}</b>{tk.uji_lab ? ' (uji lab)' : ''}</>}</div>
-        )}
+      <Kotak c={c} judul="Kolam penaatan KP4 (batch)">
+        <div>Isi <b>{f(k.isi_m3, 0)}</b> / {f(k.kapasitas_m3, 0)} m³ ({f((k.level ?? 0) * 100, 0)}%) · muka air {f(k.muka_air_m, 2)} m {k.alarm && <Chip teks="ALARM > 80%" warna={WARNA.L0} />}</div>
+        <div>Fase <b>{k.fase ?? '–'}</b>{k.fase !== 'menampung' && k.sisa_fase_s ? ` · sisa ${f(k.sisa_fase_s / 60, 0)} menit` : ''}</div>
+        <div>Dosis jar-test: kapur <b>{f(k.kapur_g_l, 2)}</b> g/L Ca(OH)₂ · flokulan <b>{f(k.flokulan_mg_l, 1)}</b> mg/L
+          {k.keputusan && <> · verifikasi <b>{k.keputusan}</b></>}</div>
+        <div>Fe/Mn (lab terakhir): {lab ? <b>Fe {f(lab.fe_mg_l, 1)} · Mn {f(lab.mn_mg_l, 1)} mg/L</b> : k.uji_lab ? <b>menunggu hasil lab</b> : '–'}
+          {' '}· pemicu logam: {pemicu ? <b style={{ color: WARNA.alih }}>{pemicu}</b> : 'tidak ada'}</div>
       </Kotak>
       {demo && (
         <Kotak c={c} judul="Metrik simulator (nilai sebenarnya, bukan data perangkat)">
-          Air tidak memenuhi baku mutu yang lolos ke sungai: <b>{f(demo.lolos_m3, 2)} m³</b> · luapan tangki {f(demo.luapan_m3, 1)} m³
+          Air tidak memenuhi baku mutu yang lolos ke sungai: <b>{f(demo.lolos_m3, 2)} m³</b> · luapan KP4 {f(demo.luapan_m3, 1)} m³ · lumpur {f(demo.lumpur_kg, 0)} kg
         </Kotak>
       )}
     </>
   )
 }
 
-const JENIS = { perintah: 'perintah', gerbang: 'gerbang', tangki: 'tangki', alarm: 'ALARM', l2: 'L2', node: 'node', edge: 'edge', demo: 'demo' }
+const JENIS = { perintah: 'perintah', gerbang: 'gerbang', kolam: 'kolam', tangki: 'kolam', alarm: 'ALARM', l2: 'L2', node: 'node', edge: 'edge', demo: 'demo' }
 function ringkas(e) {
   const d = e.detail
   switch (e.jenis) {
     case 'perintah': return `${d.sumber} → ${d.target}${d.alasan ? `: ${d.alasan}` : ''}`
     case 'gerbang': return `target ${d.target} (${d.sumber})${d.l0 ? ' · L0 aktif' : ''}`
-    case 'tangki': return `fase ${d.fase}${d.keputusan ? ` · ${d.keputusan}` : ''}`
+    case 'kolam': case 'tangki': return `fase ${d.fase}${d.keputusan ? ` · ${d.keputusan}` : ''}`
     case 'l2': return `${d.keputusan ?? '–'}${d.sensor_ph?.length ? ` · sensor pH: ${d.sensor_ph.join(', ')}` : ''}${d.alarm?.length ? ` · ${d.alarm.join('; ')}` : ''}`
     case 'node': case 'edge': return d.online ? 'online' : 'OFFLINE'
     case 'demo': return `skenario ${d.skenario ?? '–'}${d.kecepatan ? ` · ${d.kecepatan}×` : ''}`
