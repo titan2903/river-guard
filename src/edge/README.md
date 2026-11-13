@@ -19,7 +19,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 # latih ulang model (hasil disimpan di riverguard_edge/model/)
 .venv/bin/python -m riverguard_edge.cv --data ../../data/citra      # CV; citra dari src/sim + src/scene3d
-.venv/bin/python -m riverguard_edge.anomali                         # Isolation Forest -> anomali.onnx (±2 menit)
+.venv/bin/python -m riverguard_edge.anomali                         # Isolation Forest -> anomali.onnx (±5 menit)
 .venv/bin/python -m riverguard_edge.dosis_ml                        # ML dosis -> dosis_*.onnx + evaluasi RQ2 (±2 menit)
 .venv/bin/python -m riverguard_edge.dosis_ml berpasangan            # uji Wilcoxon berpasangan vs jar-test, perlu dosis_*.onnx (±2 menit)
 
