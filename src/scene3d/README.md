@@ -94,9 +94,9 @@ blender -b --factory-startup -P src/blender/buat-aset.py -- src/scene3d/public/m
 | Titik ukur S (tiang, probe, kamera, panel) | `useModel('titik-ukur')` | `titik-ukur.glb` | |
 | Gerbang (pintu sorong outlet) G | `Gate` | `gerbang.glb` | node `daun` diputar melintang saluran, diangkat 1 m saat buka, turun saat tutup |
 | Rambu duga 0–2,5 m | `Model name="rambu-duga"` | `rambu-duga.glb` | titik asal = angka 0 (dasar KP4); pola E merah + garis tiap 0,5 m |
-| Silo kapur Ca(OH)₂ + tangki pelarut | `Model name="silo-kapur"` | `silo-kapur.glb` | di sisi KP1 |
+| Silo kapur Ca(OH)₂ + pelarut | `Model name="silo-kapur"` | `silo-kapur.glb` | di sisi KP1 |
 | Pompa kapur, flokulan, resirkulasi | `Pump` | `pompa.glb` | node `lampu` hijau saat ON |
 | Sump, KP1–KP4, saluran, pipa resirkulasi, sungai | `Kolam`, `Tanah`, `Channel`, `Pipa`, bidang | primitif | warna air dari state; opasitas dari TSS |
-| Tiga bejana jar-test kapur (S11) | `S11Scene.jsx` | `tangki.glb` (skala 0,35) + `titik-ukur.glb` | kurva titrasi kapur di panel 2D |
+| Tiga bejana jar-test kapur (S11) | `S11Scene.jsx` | model bejana di `public/models/` (skala 0,35) + `titik-ukur.glb` | kurva titrasi kapur di panel 2D |
 
 Aturan model: satuan meter, sumbu Y ke atas, titik asal di dasar objek, ukuran file sekecil mungkin (tanpa tekstur besar), lisensi aset dicatat di `public/models/SUMBER.md`.
