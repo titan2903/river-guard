@@ -14,16 +14,15 @@ export const API = WS ? new URL(WS).origin.replace(/^ws/, 'http') : null   // ba
 export const LOKASI = WS?.match(/\/ws\/lokasi\/([a-z0-9-]+)/)?.[1] ?? 'demo'
 
 // Isi field yang dibaca scene dengan default agar frame tak lengkap tetap dirender tanpa galat (kontrak §5.10).
-// shortcut: nama sebelum pivot (tangki, pompa.netralisasi/pac) dipetakan ke nama baru; hapus setelah public/mock direkam ulang.
 export function lengkapi(s) {
-  const p = s.pompa ?? {}, k = s.kolam ?? s.tangki ?? {}
+  const p = s.pompa ?? {}, k = s.kolam ?? {}
   return {
     ...s,
     sensor: s.sensor ?? {},
     saluran: { ...s.saluran, warna: s.saluran?.warna ?? AIR },
     kolam: { ...k, level: k.level ?? 0, warna: k.warna ?? AIR },
     gerbang: { ...s.gerbang, posisi: s.gerbang?.posisi ?? 1 },   // default = tertutup (fail-safe L0)
-    pompa: { kapur: !!(p.kapur ?? p.netralisasi), flokulan: !!(p.flokulan ?? p.pac), resirkulasi: !!p.resirkulasi },
+    pompa: { kapur: !!p.kapur, flokulan: !!p.flokulan, resirkulasi: !!p.resirkulasi },
     status: { lapisan: '-', keputusan: '-', ...s.status },
   }
 }

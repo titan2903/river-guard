@@ -45,7 +45,7 @@ Biarkan tab scene terbuka. Kamera virtual di panel kanan bawah mengirim citra ti
 | 9 | S8 | 20× | t = 3 menit: telemetri node berhenti 20 s; L0 menutup gerbang ±3 s; pulih otomatis | "Fail-safe: bila komunikasi putus, gerbang default ke tutup." |
 | 10 | Tab **Tiga air (S11)** | - | Tiga bejana jar-test kapur: AAT keasaman laten, air larian TSS tinggi, AAT Mn tinggi; kurva titrasi berbeda jauh | "pH awal yang mirip tidak berarti dosis kapur sama: inilah alasan jar-test." |
 
-Rekaman keluaran simulator untuk mode `?mock=demo-sX` (s1, s3, s4, s5, s6, s7, s8): rekaman diperbarui setelah evaluasi ulang. Sebelum itu rekaman lama terpetakan seperlunya oleh scene dan tidak boleh dikutip. Angka evaluasi di slide: lihat [hasil-evaluasi.md](hasil-evaluasi.md).
+Rekaman keluaran simulator untuk mode `?mock=demo-sX` (s1, s3, s4, s5, s6, s7, s8, s11): direkam ulang 13 Nov 2026 dari stack live (`scripts/rekam-demo.py`). Pada rekaman ini kamera virtual di luar rentang latih (muka air KP4 hampir 0 m): indeks oranye S4 tetap 0 dan L2 menutup lewat `warna_tidak_wajar`, yang juga aktif pada air normal; rekaman S4 mencatat 0,22 m³ lolos (lihat RQ3 di hasil-evaluasi.md). Angka evaluasi di slide: lihat [hasil-evaluasi.md](hasil-evaluasi.md).
 
 Catatan: pakai kecepatan seperti pada tabel; pada kecepatan sangat rendah (< 0,42×) L0 bisa aktif terus karena jeda antar-pesan > 3 s.
 

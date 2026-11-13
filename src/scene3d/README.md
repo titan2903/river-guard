@@ -43,7 +43,7 @@ Tombol **Tema** di kanan atas berganti urut: sistem → terang → gelap. Mode *
 | `demo.{skenario, kecepatan, t_sim, lolos_m3, luapan_m3, lumpur_kg}` | | Nama skenario dan metrik simulator (kebenaran), hanya untuk tampilan |
 | `log[]` | `{ts, t, jenis, detail}` | Kejadian sejak skenario terakhir dimulai; `t` = detik simulasi |
 
-Frame yang tidak lengkap tetap dirender: `lengkapi()` di `src/useSimState.js` mengisi default (warna air jernih, gerbang tertutup, pompa mati) dan sementara memetakan nama lama (`tangki` → `kolam`, `pompa.netralisasi/pac` → `kapur/flokulan`) agar rekaman `public/mock` sebelum pivot masih bisa diputar. Hapus pemetaan itu setelah rekaman dibuat ulang.
+Frame yang tidak lengkap tetap dirender: `lengkapi()` di `src/useSimState.js` mengisi default (warna air jernih, gerbang tertutup, pompa mati). Rekaman `public/mock` direkam ulang 13 Nov 2026 dengan nama §5.10, jadi pemetaan nama lama sudah dihapus.
 
 Demo S11 (`?demo=s11`) memakai pesan `{ "t", "s11": [ ... ], "catatan" }`, satu objek per air (A, B, C):
 

@@ -56,26 +56,26 @@ ruff check src                                # dari root repo
 
 ## Evaluasi (`python -m riverguard_sim.evaluasi <kunci>`)
 
-Semua hasil = kinerja **di bawah asumsi model**. Tabel hasil dan cara membacanya: [`docs/hasil-evaluasi.md`](../../docs/hasil-evaluasi.md) (angka diperbarui setelah evaluasi ulang).
+Semua hasil = kinerja **di bawah asumsi model**. Tabel hasil dan cara membacanya: [`docs/hasil-evaluasi.md`](../../docs/hasil-evaluasi.md) (run ulang 13 Nov 2026).
 
-| Kunci | Isi | Waktu jalan (8 inti) |
+| Kunci | Isi | Waktu jalan (8 inti, 13 Nov 2026, dua perintah bersamaan) |
 | :-- | :-- | :-- |
-| `dosing` | RQ2: jar-test kapur + umpan balik vs PID (S1, S2, S11-a, S11-c) | ±3 mnt |
-| `s7` | KP4 penuh saat AAT + hujan 4 jam | ±10 s |
-| `s10` | Fouling sensor pH dan turbiditas | ±20 s |
-| `rq1` | RQ1: lepas palsu pH/TSS dan Fe/Mn, tahan palsu, uji lab vs k (olah dengan dan tanpa pemicu) | ±7 mnt |
-| `rq1-tanpa-pemicu` | RQ1 tanpa pemicu logam (pembanding) | ±1,7 mnt |
-| `rq1-fe-mn` | RQ1: ringkasan Fe/Mn, seed 7 + 101-105, tiga mode pemicu | ±10 mnt (perkiraan) |
-| `matriks` | RQ1: confusion matrix lepas/tahan (jumlah batch) | ±3,5 mnt |
-| `lab` | RQ1: kebijakan lab, seed desain 7 vs seed uji 101-105 | ±10 mnt |
+| `dosing` | RQ2: jar-test kapur + umpan balik vs PID (S1, S2, S11-a, S11-c) | 212 s |
+| `s7` | KP4 penuh saat AAT + hujan 4 jam | 16 s |
+| `s10` | Fouling sensor pH dan turbiditas | 38 s |
+| `rq1` | RQ1: lepas palsu pH/TSS dan Fe/Mn, tahan palsu, uji lab vs k (olah dengan dan tanpa pemicu) | 230 s |
+| `rq1-tanpa-pemicu` | RQ1 tanpa pemicu logam (pembanding) | 234 s |
+| `rq1-fe-mn` | RQ1: ringkasan Fe/Mn, seed 7 + 101-105, tiga mode pemicu | 1.315 s |
+| `matriks` | RQ1: confusion matrix lepas/tahan (jumlah batch) | 120 s |
+| `lab` | RQ1: kebijakan lab, seed desain 7 vs seed uji 101-105 | 738 s |
 | `sampel` | Lapis 3: ≥ 20 sampel bernilai diketahui per parameter (virtual) | < 1 s |
-| `kolam` | RQ2: kebutuhan KP4 vs debit | ±20 s |
+| `kolam` | RQ2: kebutuhan KP4 vs debit | 31 s |
 | `keputusan` | RQ2: KP4 untuk sensor online vs lab | < 1 s |
-| `siklus` | RQ2: kapur, flokulan, lumpur, waktu siklus, lolos siklus pertama | ±2 mnt |
-| `sensitivitas` | Volume lolos vs L dan fouling | ±2 mnt |
-| `hidroksida` | Sensitivitas v_s hidroksida × 0,5 (siklus S1/S2) | ±1 mnt |
+| `siklus` | RQ2: kapur, flokulan, lumpur, waktu siklus, lolos siklus pertama | 199 s |
+| `sensitivitas` | Volume lolos vs L dan fouling | 217 s |
+| `hidroksida` | Sensitivitas v_s hidroksida × 0,5 (siklus S1/S2): lepas siklus pertama S1/S2 100 % → 0 % | 112 s |
 
-Waktu dari docstring `evaluasi.py`; `rq1` dan `matriks` terukur saat mesin sibuk, jadi bisa lebih cepat.
+Waktu terukur saat dua perintah evaluasi berjalan bersamaan (beban mesin tinggi), jadi di mesin kosong bisa lebih cepat.
 
 ## Citra latih/uji CV (generator dari scene 3D)
 
