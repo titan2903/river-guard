@@ -15,6 +15,7 @@ import statistics as st
 import sys
 
 from .dosing import jartest_umpan_balik, pid
+from .simulator import kendali_l1
 from .skenario import AIR_S1, AIR_S2
 
 N = 20
@@ -37,24 +38,6 @@ def dosing():
                           _ringkas([jartest_umpan_balik(air, galat_sampel=g, seed=s) for s in range(N)])))
         baris.append((nama, "PID (disetel pada S1)", _ringkas([pid(air, seed=s) for s in range(N)])))
     return baris
-
-
-def kendali_l1(seed=0, fouling=1.0):
-    """Sensor virtual + L1 seperti node_mqtt, untuk run offline."""
-    from .interlock import InterlockL1
-    from .sensor import sensor_default
-    from .spektral import ptco_dari_kanal
-    sen, l1 = sensor_default(seed), InterlockL1()
-    sen["ph"].faktor_fouling = fouling
-
-    def k(sim):
-        tu = sim.kebenaran()["titik_ukur"]
-        n = {"ph": sen["ph"].baca(tu["ph"], sim.cfg.dt), "suhu_c": tu["suhu"], "turbiditas_ntu": tu["turbiditas_ntu"],
-             "warna_ptco": ptco_dari_kanal(sen["warna"].baca(tu["zat_warna"]))}
-        keputusan, _ = l1.proses(sim.t, n)
-        if keputusan:
-            sim.perintah_gerbang(keputusan)
-    return k
 
 
 def _run(sk, durasi, fouling=1.0, seed=1, **cfg):

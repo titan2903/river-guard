@@ -1,27 +1,22 @@
 import pytest
 
-from riverguard_sim.kimia import ph
 from riverguard_sim.sensor import SensorOrde1
 from riverguard_sim.simulator import Konfigurasi, Simulator, jalankan
-from riverguard_sim.skenario import AIR_S1, AIR_S2, LAMA, MULAI, SKENARIO
+from riverguard_sim.skenario import FAKTOR_DEBIT, LAMA, LAMA_S7, MULAI, SKENARIO
 
 CFG = Konfigurasi()
 
 
-def test_ph_awal_s1_s2_sama():
-    assert abs(ph(AIR_S1) - 2.0) < 1e-6 and abs(ph(AIR_S2) - 2.0) < 1e-6
-
-
 def test_tanpa_kendali_seluruh_lonjakan_lolos_ke_sungai():
     sim = jalankan(CFG, SKENARIO["s1"], durasi_s=MULAI + LAMA + 200)
-    assert sim.total["sungai_tidak_memenuhi_m3"] == pytest.approx(CFG.q * LAMA, rel=0.01)
+    assert sim.total["lolos_m3"] == pytest.approx(CFG.q * LAMA, rel=0.01)
 
 
 def test_gerbang_alih_sejak_awal_tidak_ada_yang_lolos():
     cfg = Konfigurasi(gerbang_awal="alih")
     sim = jalankan(cfg, SKENARIO["s1"], durasi_s=MULAI + LAMA + 200)
-    assert sim.total["sungai_tidak_memenuhi_m3"] == 0
-    assert sim.tangki_m3 == pytest.approx(CFG.q * sim.t, rel=0.01)
+    assert sim.total["lolos_m3"] == 0
+    assert sim.kolam_m3 == pytest.approx(CFG.q * sim.t, rel=0.01)
 
 
 def test_waktu_tempuh_plug_flow():
@@ -39,13 +34,64 @@ def test_volume_lolos_bila_gerbang_diperintah_tepat_saat_tiba_di_gerbang():
         if sim.t >= tiba:
             sim.perintah_gerbang("alih")
     sim = jalankan(CFG, SKENARIO["s1"], MULAI + LAMA + 200, kendali)
-    assert sim.total["sungai_tidak_memenuhi_m3"] == pytest.approx(CFG.q * CFG.t_aktuasi / 2, rel=0.15)
+    assert sim.total["lolos_m3"] == pytest.approx(CFG.q * CFG.t_aktuasi / 2, rel=0.15)
 
 
-def test_tangki_penuh_meluap():
-    cfg = Konfigurasi(gerbang_awal="alih", kapasitas_tangki_m3=1.0)
+def test_gerbang_tutup_debit_nol_muka_air_naik():
+    sim = Simulator(Konfigurasi(gerbang_awal="alih"), SKENARIO["normal"])
+    muka = []
+    for _ in range(40):
+        sim.langkah()
+        k = sim.kebenaran()
+        assert k["titik_ukur"]["debit_m3_hari"] == 0                 # flume di S: tidak ada aliran ke sungai
+        assert k["kolam"]["muka_air_m"] == k["titik_ukur"]["muka_air_m"] == pytest.approx(sim.kolam_m3 / 1000)
+        muka.append(k["kolam"]["muka_air_m"])
+    assert all(b > a for a, b in zip(muka, muka[1:]))
+    sim.perintah_gerbang("lepas")
+    for _ in range(20):                                               # t_aktuasi 20 s = 16 langkah
+        sim.langkah()
+    terbuka = sim.kebenaran()
+    sim.langkah()
+    assert terbuka["titik_ukur"]["debit_m3_hari"] == pytest.approx(5000)
+    assert sim.kebenaran()["kolam"]["muka_air_m"] == terbuka["kolam"]["muka_air_m"]   # gerbang buka: KP4 tidak terisi
+
+
+@pytest.mark.parametrize("kapasitas, meluap", [(2000.0, True), (20000.0, False)])
+def test_luapan_hanya_saat_penuh(kapasitas, meluap):
+    # S7: AAT + hujan 4 jam, debit ×6 [T1]; gerbang tertutup sepanjang kejadian
+    cfg = Konfigurasi(gerbang_awal="alih", kapasitas_kolam_m3=kapasitas)
+    sim = jalankan(cfg, SKENARIO["s7"], MULAI + LAMA_S7, faktor_debit=FAKTOR_DEBIT["s7"])
+    masuk = cfg.q * (MULAI + 6 * LAMA_S7)
+    t = sim.total
+    if meluap:
+        assert t["luapan_m3"] == pytest.approx(masuk - kapasitas, rel=0.01)
+        assert t["lolos_m3"] == pytest.approx(t["luapan_m3"], rel=0.01)   # pelimpah KP4 = AAT ke sungai
+        assert sim.kolam_m3 == pytest.approx(kapasitas) and sim.kebenaran()["olah"]["alarm"]
+    else:
+        assert t["luapan_m3"] == 0 and t["lolos_m3"] == 0
+        assert sim.kolam_m3 == pytest.approx(masuk, rel=0.01)
+
+
+def test_kolam_penuh_meluap():
+    cfg = Konfigurasi(gerbang_awal="alih", kapasitas_kolam_m3=1.0)
     sim = jalankan(cfg, SKENARIO["normal"], 600)
-    assert sim.tangki_m3 == pytest.approx(1.0) and sim.total["luapan_m3"] > 0
+    assert sim.kolam_m3 == pytest.approx(1.0) and sim.total["luapan_m3"] > 0
+
+
+def test_kebenaran_kunci_kontrak():
+    # spek §5.10 (kontrak antar-subagent)
+    k = Simulator(Konfigurasi(), SKENARIO["normal"]).kebenaran()
+    assert set(k) == {"t", "titik_ukur", "tampilan", "gerbang", "kolam", "olah", "total"}
+    assert set(k["titik_ukur"]) == {"ph", "debit_m3_hari", "turbiditas_ntu", "tss_mg_l", "konduktivitas_us_cm",
+                                    "fe_mg_l", "mn_mg_l", "fe_oh3_mg_l", "muka_air_m"}
+    assert set(k["tampilan"]) == {"saluran", "kolam"} and k["tampilan"]["saluran"].startswith("#")
+    assert set(k["gerbang"]) == {"posisi", "target"}
+    assert set(k["kolam"]) == {"isi_m3", "kapasitas_m3", "ph", "muka_air_m"}
+    assert set(k["olah"]) == {"fase", "sisa_s", "alarm", "keputusan", "kapur_g_l", "flokulan_mg_l", "kelas_sensor",
+                              "uji_lab", "pemicu_logam"}
+    assert set(k["total"]) == {"kapur_kg", "flokulan_g", "lolos_m3", "luapan_m3", "lumpur_kg"}
+    assert k["titik_ukur"]["fe_mg_l"] == pytest.approx(0.5) and k["titik_ukur"]["mn_mg_l"] == pytest.approx(0.3)
+    assert k["titik_ukur"]["konduktivitas_us_cm"] == pytest.approx(800) and k["olah"]["pemicu_logam"] == []
 
 
 def test_sensor_t90():

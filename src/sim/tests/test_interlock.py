@@ -1,9 +1,8 @@
 import pytest
 
 from riverguard_sim.interlock import AmbangL1, FailSafeL0, InterlockL1, ambang_l1
-from riverguard_sim.kimia import ph
-from riverguard_sim.sensor import sensor_default
-from riverguard_sim.skenario import MULAI, SKENARIO
+from riverguard_sim.simulator import Konfigurasi, jalankan, kendali_l1
+from riverguard_sim.skenario import FAKTOR_DEBIT, LAMA, MULAI, SKENARIO
 
 NORMAL = {"ph": 7.5, "turbiditas_ntu": 40}
 
@@ -52,27 +51,24 @@ def test_l0_tanpa_denyut_aktif_dan_putus_aktif():
     assert l0.aktif(13.3)
 
 
-def _kendali_sensor_l1(sk, durasi_s=300, dt=1.0, seed=0):
-    """Loop L1 offline minimal: sumber skenario -> sensor_default -> InterlockL1. Waktu "alih" pertama atau None.
-    shortcut: tanpa hidraulika/gerbang simulator; Task 6 menyatukannya kembali dengan simulator.jalankan."""
-    sensor, l1, air_lalu, p = sensor_default(seed), InterlockL1(), None, None
-    for i in range(int(durasi_s / dt)):
-        t = i * dt
-        air = SKENARIO[sk](t)
-        if air is not air_lalu:     # pH dihitung ulang hanya saat objek Air sumber berganti
-            air_lalu, p = air, ph(air)
-        n = {"ph": sensor["ph"].baca(p, dt), "turbiditas_ntu": sensor["turbiditas"].baca(air.turbiditas_ntu, dt)}
-        if l1.proses(t, n)[0] == "alih":
-            return t
-    return None
-
-
-@pytest.mark.parametrize("sk", ["s1", "s3"])   # s1: pH 2,57 [T3]; s3: TSS 1.067 mg/L ≈ 711 NTU [T1]
+@pytest.mark.parametrize("sk", ["s1", "s3"])   # s1: pH 2,57 [T3]; s3: TSS 1.067 mg/L ≈ 711 NTU [T1], debit ×6
 def test_offline_l1_menahan_lonjakan(sk):
-    t = _kendali_sensor_l1(sk)
-    assert t is not None and MULAI < t <= MULAI + 36   # alih sebelum air mencapai gerbang (waktu tempuh 36 s)
+    # gerbang mulai "lepas"; sensor + L1 menutup gerbang sebelum air mencapainya (waktu tempuh 36 s)
+    sim = jalankan(Konfigurasi(), SKENARIO[sk], MULAI + 300, kendali_l1(), FAKTOR_DEBIT[sk])
+    assert sim.total["lolos_m3"] == 0 and sim.kolam_m3 > 0
 
 
 def test_offline_l1_normal_tidak_alih():
-    assert _kendali_sensor_l1("normal") is None
-    assert _kendali_sensor_l1("s2") is None      # S2: pH 6,5 dan TSS 112 di dalam ambang L1; Mn hanya lewat lab
+    assert jalankan(Konfigurasi(), SKENARIO["normal"], 600, kendali_l1()).total["kolam_m3"] == 0
+    # S2: pH 6,5 dan TSS 112 di dalam ambang L1 -> lolos ke sungai; Mn 14 > 4 mg/L hanya terdeteksi lewat lab
+    # (risiko yang dinyatakan, §8 proposal)
+    s2 = jalankan(Konfigurasi(), SKENARIO["s2"], MULAI + LAMA + 100, kendali_l1()).total
+    assert s2["kolam_m3"] == 0 and s2["lolos_m3"] == pytest.approx(Konfigurasi().q * LAMA, rel=0.01)
+
+
+@pytest.mark.parametrize("fouling, lolos", [(2.0, False), (10.0, True)])
+def test_offline_l1_fouling(fouling, lolos):
+    # S10: fouling memperpanjang t90 sensor pH dan turbiditas. Lonjakan S1 jauh melewati ambang, jadi fouling 2× masih
+    # tertahan; baru fouling berat membuat deteksi + aktuasi melebihi waktu tempuh titik ukur -> gerbang.
+    sim = jalankan(Konfigurasi(), SKENARIO["s1"], MULAI + 300, kendali_l1(0, fouling))
+    assert (sim.total["lolos_m3"] > 0) == lolos

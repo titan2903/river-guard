@@ -22,11 +22,12 @@ class Pengamat:
     def __init__(self, lokasi):
         tp = topik(lokasi)
         self.lokasi = lokasi
-        self.telemetri, self.gerbang = [], []
+        self.telemetri, self.gerbang, self.kolam = [], [], []
         self.c = klien(f"uji-{lokasi}", "localhost", 1883)
         self.c.on_message = lambda _c, _u, m: m.payload and (
-            self.telemetri if m.topic.endswith("telemetri") else self.gerbang).append(json.loads(m.payload))
-        self.c.subscribe([(tp["telemetri"]("+"), 0), (tp["gerbang_status"], 0)])
+            self.telemetri if m.topic.endswith("telemetri") else self.kolam if m.topic.endswith("kolam/status")
+            else self.gerbang).append(json.loads(m.payload))
+        self.c.subscribe([(tp["telemetri"]("+"), 0), (tp["gerbang_status"], 0), (tp["kolam_status"], 0)])
         self.c.loop_start()
 
     def tunggu(self, cond, batas=20):
@@ -40,7 +41,8 @@ class Pengamat:
     def tutup(self):
         time.sleep(0.3)  # biarkan Last Will node terkirim dulu
         hapus_retained(self.c, self.lokasi)
-        self.c.loop_stop(); self.c.disconnect()
+        self.c.loop_stop()
+        self.c.disconnect()
 
 
 def node(lokasi):
@@ -62,9 +64,19 @@ def test_s1_live_l0_lalu_l1_lepas_lalu_l1_alih():
         p.tunggu(lambda g: g["target"] == "alih" and g["sumber"] == "L1" and g["posisi"] == 1.0)  # lonjakan
         hasil = json.loads(s.communicate(timeout=30)[0])["uji-s1"]
     finally:
-        n.terminate(); n.wait(); s.kill(); p.tutup()
+        n.terminate()
+        n.wait()
+        s.kill()
+        p.tutup()
     assert min(m["nilai"]["ph"] for m in p.telemetri) < 3
-    assert hasil["sungai_tidak_memenuhi_m3"] < 0.05   # L = L_min: idealnya 0; ruang kecil untuk latensi broker
+    assert set(p.telemetri[-1]["nilai"]) == {"ph", "debit_m3_hari", "turbiditas_ntu", "tss_mg_l", "konduktivitas_us_cm",
+                                             "muka_air_m"}                                     # spek §5.10
+    nilai = p.telemetri[-1]["nilai"]
+    assert nilai["debit_m3_hari"] < 50 and nilai["muka_air_m"] > 0                                  # gerbang tutup, KP4 terisi
+    assert set(p.kolam[-1]) == {"skema", "ts", "isi_m3", "kapasitas_m3", "muka_air_m", "fase", "sisa_fase_s", "alarm",
+                                "keputusan", "kapur_g_l", "flokulan_mg_l", "uji_lab", "pemicu_logam"}
+    assert "ph" in p.kolam[-1]["pemicu_logam"]                                                  # pH < 6 saat KP4 terisi
+    assert hasil["lolos_m3"] < 0.05   # L = L_min: idealnya 0; ruang kecil untuk latensi broker
 
 
 def test_s8_node_mati_l0_alih_lalu_pulih():
@@ -73,11 +85,15 @@ def test_s8_node_mati_l0_alih_lalu_pulih():
     s = sim("uji-s8", "normal", 3000, kecepatan=20)
     try:
         p.tunggu(lambda g: g["target"] == "lepas")
-        n.terminate(); n.wait()
+        n.terminate()
+        n.wait()
         mati = time.time()
         g = p.tunggu(lambda g: g["l0"] and g["target"] == "alih", batas=6)
         assert 3.0 <= time.time() - mati < 4.5 and g["sumber"] == "L0"   # N = 3 s
         n = node("uji-s8")                                                  # node hidup lagi
         p.tunggu(lambda g: not g["l0"] and g["target"] == "lepas" and g["sumber"] == "L1", batas=15)
     finally:
-        n.terminate(); n.wait(); s.kill(); p.tutup()
+        n.terminate()
+        n.wait()
+        s.kill()
+        p.tutup()

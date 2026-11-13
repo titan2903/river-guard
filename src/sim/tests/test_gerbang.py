@@ -32,3 +32,11 @@ def test_ganti_skenario_jam_maju():
     L.permintaan = {"L1": "lepas"}
     L.ganti_skenario("s5")                                   # S5: air normal + gangguan sensor (node)
     assert L.t0 == 1010.0 and L.sim.t == 0 and L.skenario == "s5" and L.permintaan == {}
+
+
+def test_ganti_skenario_membawa_faktor_debit():
+    from riverguard_sim.skenario import MULAI
+    L = Lokasi("uji", "normal", Konfigurasi(), 3.0)
+    assert L.sim.faktor_debit(MULAI) == 1.0
+    L.ganti_skenario("s3")                                   # S3: hujan deras, debit ×6 [T1]
+    assert L.sim.faktor_debit(MULAI) == 6.0
