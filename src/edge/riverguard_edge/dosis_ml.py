@@ -29,7 +29,7 @@ import numpy as np
 
 from .anomali import MODEL, sesi_onnx
 
-# shortcut: impor simulator lewat path repo seperti offline.py (tidak lewat offline: modul itu sedang diubah Task 8)
+# shortcut: impor simulator lewat path repo seperti offline.py (offline sedang diubah Task 8); hapus setelah offline.py stabil
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "sim"))
 from riverguard_sim.dosing import (BATAS_WAKTU, DERAU_PH, T_AERASI_JAR, ambil_sampel, dosis,  # noqa: E402
                                    jartest_umpan_balik, pid)
@@ -49,7 +49,8 @@ LABEL = {"latih": "dalam rentang latih", "luar": "di luar rentang latih (sulfat,
 
 
 def batch_acak(rng, rentang="latih"):
-    """Sama dengan riverguard_sim.evaluasi.batch_acak, dengan rentang sulfat, Fe, dan karbonat dari RENTANG."""
+    """Sama dengan riverguard_sim.evaluasi.batch_acak, dengan rentang sulfat, Fe, dan karbonat dari RENTANG.
+    shortcut: salinan logika evaluasi.batch_acak (yang tidak menerima rentang); satukan bila evaluasi diberi parameter rentang."""
     r = RENTANG[rentang]
     p = rng.uniform(2.5, 8.0)
     sulfat, fe, mn, tss = rng.uniform(*r["sulfat"]), rng.uniform(*r["fe"]), rng.uniform(0, 5e-4), rng.uniform(100, 2000)
@@ -72,7 +73,8 @@ def dosis_benar(air, lo=-0.5, hi=2.5):
         m = (lo + hi) / 2
         lo, hi = (m, hi) if ph_teraerasi(air, m) < TARGET else (lo, m)
     d = (lo + hi) / 2
-    assert -0.499 < d < 2.499, f"dosis di luar selang bisection: {d}"
+    if not -0.499 < d < 2.499:
+        raise ValueError(f"dosis di luar selang bisection [-0,5; 2,5] g/L: {d}")
     return d
 
 
@@ -186,7 +188,7 @@ def hasil_tangki(usul, n_tangki=30, n_tetap=20):
     """Hasil per batch {kasus: {metode: [HasilDosing]}}. Semua metode memakai batch, fitur, dan seed yang sama ->
     berpasangan. Jar-test penuh dan ML + parsial ditambah T_AERASI_JAR (satu seri titik teraerasi sebelum dosis
     feedforward, seperti riverguard_sim.evaluasi.dosing); titrasi ulang umpan balik tidak ditambahkan (ASUMSI)."""
-    kasus = {"S1 AAT pH 2,57 [T3]": [AIR_S1] * n_tetap, "S2 AAT separuh ternetral pH 6,5": [AIR_S2] * n_tetap}
+    kasus = {"S1 AAT pH 2,57 (skenario.py)": [AIR_S1] * n_tetap, "S2 AAT separuh ternetral pH 6,5": [AIR_S2] * n_tetap}
     for i, rentang in enumerate(RENTANG):
         rng = random.Random(900 + i)
         kasus[f"batch acak, {LABEL[rentang]}"] = [batch_acak(rng, rentang) for _ in range(n_tangki)]

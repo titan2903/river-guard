@@ -1,6 +1,6 @@
 [
  {
-  "kasus": "S1 AAT pH 2,57 [T3]",
+  "kasus": "S1 AAT pH 2,57 (skenario.py)",
   "metode": "PID",
   "besaran": "waktu (menit)",
   "n": 20,
@@ -9,7 +9,7 @@
   "p": 6.737034747616266e-05
  },
  {
-  "kasus": "S1 AAT pH 2,57 [T3]",
+  "kasus": "S1 AAT pH 2,57 (skenario.py)",
   "metode": "PID",
   "besaran": "kapur (g/L)",
   "n": 20,
@@ -18,7 +18,7 @@
   "p": 1.9073486328125e-06
  },
  {
-  "kasus": "S1 AAT pH 2,57 [T3]",
+  "kasus": "S1 AAT pH 2,57 (skenario.py)",
   "metode": "FF linear (sensor) + PID",
   "besaran": "waktu (menit)",
   "n": 20,
@@ -27,7 +27,7 @@
   "p": 8.29433575767542e-05
  },
  {
-  "kasus": "S1 AAT pH 2,57 [T3]",
+  "kasus": "S1 AAT pH 2,57 (skenario.py)",
   "metode": "FF linear (sensor) + PID",
   "besaran": "kapur (g/L)",
   "n": 20,
@@ -36,7 +36,7 @@
   "p": 1.9073486328125e-06
  },
  {
-  "kasus": "S1 AAT pH 2,57 [T3]",
+  "kasus": "S1 AAT pH 2,57 (skenario.py)",
   "metode": "FF ML sensor + PID (ML-only)",
   "besaran": "waktu (menit)",
   "n": 20,
@@ -45,7 +45,7 @@
   "p": 7.271880451212909e-05
  },
  {
-  "kasus": "S1 AAT pH 2,57 [T3]",
+  "kasus": "S1 AAT pH 2,57 (skenario.py)",
   "metode": "FF ML sensor + PID (ML-only)",
   "besaran": "kapur (g/L)",
   "n": 20,
@@ -54,7 +54,7 @@
   "p": 1.9073486328125e-06
  },
  {
-  "kasus": "S1 AAT pH 2,57 [T3]",
+  "kasus": "S1 AAT pH 2,57 (skenario.py)",
   "metode": "FF ML + 3 titik kapur teraerasi + umpan balik",
   "besaran": "waktu (menit)",
   "n": 20,
@@ -63,7 +63,7 @@
   "p": 0.4432298731942469
  },
  {
-  "kasus": "S1 AAT pH 2,57 [T3]",
+  "kasus": "S1 AAT pH 2,57 (skenario.py)",
   "metode": "FF ML + 3 titik kapur teraerasi + umpan balik",
   "besaran": "kapur (g/L)",
   "n": 20,

@@ -18,5 +18,6 @@ def test_ml_lebih_baik_dari_linear_dalam_rentang():
     model = latih(n=200, ekspor=False)
     _, x, y = _data(100, "latih", seed=2)
     galat = {n: float(np.median(np.abs(m.predict(_kolom(x, n)) - y))) for n, m in model.items()}
-    assert galat["gbr_parsial"] < galat["linear_sensor"]
-    assert galat["gbr_sensor"] < galat["linear_sensor"]
+    # terukur pada n latih 200: parsial ±0,29× linear, sensor ±0,64× linear (run penuh n=2000: 0,23× dan 0,65×)
+    assert galat["gbr_parsial"] < 0.5 * galat["linear_sensor"]
+    assert galat["gbr_sensor"] < 0.9 * galat["linear_sensor"]

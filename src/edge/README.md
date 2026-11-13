@@ -65,20 +65,20 @@ Data = AAT acak, sebaran sama dengan `riverguard_sim.evaluasi.batch_acak` (ASUMS
 
 Evaluasi tangki memakai `jartest_umpan_balik` dan `pid` dari simulator: usulan ML menjadi dosis feedforward (90 %), lalu PID atau umpan balik titrasi ulang mengoreksi. Jar-test penuh dan ML + parsial ditambah 30 menit (satu seri titik teraerasi sebelum feedforward); titrasi ulang umpan balik tidak ditambahkan (ASUMSI). Run 13 Nov 2026: latih n = 2.000 (seed 1); galat dosis n = 400 per uji (seed 777–779); tangki S1/S2 20 seed (0–19), batch acak 30 per uji (seed 900–902). Tabel lengkap di `model/dosis_hasil.json`; angka di `docs/hasil-evaluasi.md` diperbarui di Task 13.
 
-Ringkas: galat dosis absolut median dalam rentang linear 0,020 g/L, GBR sensor 0,013, GBR parsial 0,0045 (dosis median ±0,08 g/L). Di luar rentang GBR sensor tidak lebih baik dari linear (0,046 vs 0,035), GBR parsial 0,0067; pada penyangga bikarbonat model sensor meleset ±0,24 g/L dan GBR parsial 0,075. Di tangki semua metode mencapai pH 8,5 ± 0,2. PID dan FF sensor + PID ±35 menit lebih cepat dari jar-test penuh (yang menunggu 30 menit aerasi) tetapi memakai sedikit lebih banyak kapur dan melampaui target (pH maks median 8,7–9,7, lalu asam). Selisih itu sebagian besar 30 menit aerasi jar-test. ML + 3 titik parsial tidak berbeda bermakna (Bonferroni) dari jar-test penuh dalam waktu, dan kapurnya hanya berbeda pada S2 (+0,001 g/L, p = 0,001); langkah titrasinya lebih sedikit (S1: 6 vs 15; bikarbonat: 10 vs 20).
+Ringkas: galat dosis absolut median dalam rentang linear 0,020 g/L, GBR sensor 0,013, GBR parsial 0,0045 (dosis median ±0,08 g/L). Di luar rentang GBR sensor tidak lebih baik dari linear (0,046 vs 0,035), GBR parsial 0,0067; pada penyangga bikarbonat model sensor meleset ±0,24 g/L dan GBR parsial 0,075. Di tangki semua batch berakhir pada pH 8,5 ± 0,2 (kolom `tercapai` = pH akhir, setelah koreksi asam bila perlu); overshoot terjadi di antaranya. PID dan FF sensor + PID ±35 menit lebih cepat dari jar-test penuh (yang menunggu 30 menit aerasi) tetapi memakai sedikit lebih banyak kapur dan melampaui target (pH maks median 8,7–9,7, lalu asam). Pengecualian: pada penyangga bikarbonat selisihnya hanya 20–25 menit dan overshoot kecil (pH maks median 8,53), karena penyangga meredam kurva titrasi. Selisih itu sebagian besar 30 menit aerasi jar-test. ML + 3 titik parsial tidak berbeda bermakna (Bonferroni) dari jar-test penuh dalam waktu, dan kapurnya hanya berbeda pada S2 (+0,001 g/L, p = 0,001); langkah titrasinya lebih sedikit (S1: 6 vs 15; bikarbonat: 10 vs 20).
 
 **Uji berpasangan** (`dosis_ml berpasangan`, hasil di `model/dosis_berpasangan.json`). Semua metode memakai batch, fitur, dan *seed* yang sama, sehingga tiap metode dibandingkan per batch dengan jar-test penuh memakai uji Wilcoxon signed-rank dua sisi (scipy). Selisih = metode − jar-test. Batch yang tidak tercapai memakai waktu = batas 4 jam. 40 uji; batas Bonferroni p < 0,00125.
 
 | Kasus | Metode (vs jar-test penuh) | Besaran | n | Selisih median | Metode lebih kecil | p (Wilcoxon) |
 | :-- | :-- | :-- | --: | --: | --: | --: |
-| S1 AAT pH 2,57 [T3] | PID | waktu (menit) | 20 | -37,833 | 20/20 | < 0,001 |
-| S1 AAT pH 2,57 [T3] | PID | kapur (g/L) | 20 | 0,003 | 0/20 | < 0,001 |
-| S1 AAT pH 2,57 [T3] | FF linear (sensor) + PID | waktu (menit) | 20 | -42,333 | 20/20 | < 0,001 |
-| S1 AAT pH 2,57 [T3] | FF linear (sensor) + PID | kapur (g/L) | 20 | 0,005 | 0/20 | < 0,001 |
-| S1 AAT pH 2,57 [T3] | FF ML sensor + PID (ML-only) | waktu (menit) | 20 | -41,0 | 20/20 | < 0,001 |
-| S1 AAT pH 2,57 [T3] | FF ML sensor + PID (ML-only) | kapur (g/L) | 20 | 0,017 | 0/20 | < 0,001 |
-| S1 AAT pH 2,57 [T3] | FF ML + 3 titik kapur teraerasi + umpan balik | waktu (menit) | 20 | -0,083 | 10/20 | 0,443 |
-| S1 AAT pH 2,57 [T3] | FF ML + 3 titik kapur teraerasi + umpan balik | kapur (g/L) | 20 | -0,0 | 11/20 | 0,189 |
+| S1 AAT pH 2,57 (skenario.py) | PID | waktu (menit) | 20 | -37,833 | 20/20 | < 0,001 |
+| S1 AAT pH 2,57 (skenario.py) | PID | kapur (g/L) | 20 | 0,003 | 0/20 | < 0,001 |
+| S1 AAT pH 2,57 (skenario.py) | FF linear (sensor) + PID | waktu (menit) | 20 | -42,333 | 20/20 | < 0,001 |
+| S1 AAT pH 2,57 (skenario.py) | FF linear (sensor) + PID | kapur (g/L) | 20 | 0,005 | 0/20 | < 0,001 |
+| S1 AAT pH 2,57 (skenario.py) | FF ML sensor + PID (ML-only) | waktu (menit) | 20 | -41,0 | 20/20 | < 0,001 |
+| S1 AAT pH 2,57 (skenario.py) | FF ML sensor + PID (ML-only) | kapur (g/L) | 20 | 0,017 | 0/20 | < 0,001 |
+| S1 AAT pH 2,57 (skenario.py) | FF ML + 3 titik kapur teraerasi + umpan balik | waktu (menit) | 20 | -0,083 | 10/20 | 0,443 |
+| S1 AAT pH 2,57 (skenario.py) | FF ML + 3 titik kapur teraerasi + umpan balik | kapur (g/L) | 20 | -0,0 | 11/20 | 0,189 |
 | S2 AAT separuh ternetral pH 6,5 | PID | waktu (menit) | 20 | -35,167 | 20/20 | < 0,001 |
 | S2 AAT separuh ternetral pH 6,5 | PID | kapur (g/L) | 20 | 0,006 | 0/20 | < 0,001 |
 | S2 AAT separuh ternetral pH 6,5 | FF linear (sensor) + PID | waktu (menit) | 20 | -34,667 | 20/20 | < 0,001 |
