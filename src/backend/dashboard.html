@@ -50,7 +50,7 @@ function kartu(nama, s) {
     : g.target === 'alih' ? `<span class="badge warn">alih · ${esc(g.sumber)}</span>`
     : g.target === 'lepas' ? `<span class="badge ok">lepas · ${esc(g.sumber)}</span>` : '–'
   const isi = k?.kapasitas_m3 ? (100 * k.isi_m3 / k.kapasitas_m3) : 0
-  const lab = k?.uji_lab?.hasil, pemicu = k?.pemicu_logam?.length ? k.pemicu_logam.join(', ') : '–'
+  const lab = k?.uji_lab?.hasil, pemicu = (Array.isArray(k?.pemicu_logam) ? k.pemicu_logam.join(', ') : k?.pemicu_logam) || '–'
   return `<div class="card"><h2>${esc(nama)} ${online}</h2><table>
     <tr><td>pH</td><td class="v">${f(n.ph, 2)}</td></tr>
     <tr><td>Turbiditas (NTU)</td><td class="v">${f(n.turbiditas_ntu)}</td></tr>
@@ -58,7 +58,7 @@ function kartu(nama, s) {
     <tr><td>Konduktivitas (µS/cm)</td><td class="v">${f(n.konduktivitas_us_cm, 0)}</td></tr>
     <tr><td>Debit (m³/hari)</td><td class="v">${f(n.debit_m3_hari, 0)}</td></tr>
     <tr><td>Muka air KP4 (m)</td><td class="v">${f(n.muka_air_m, 2)}</td></tr>
-    <tr><td>Fe / Mn, lab terakhir (mg/L)</td><td class="v">${lab ? f(lab.fe, 2) + ' / ' + f(lab.mn, 2) : '—'}</td></tr>
+    <tr><td>Fe / Mn, lab terakhir (mg/L)</td><td class="v">${lab ? f(lab.fe, 2) + ' / ' + f(lab.mn, 2) : '–'}</td></tr>
     <tr><td>Pemicu logam</td><td class="v">${esc(pemicu)}</td></tr>
     <tr><td>Gerbang</td><td class="v">${gerbang} ${g.posisi != null ? f(g.posisi * 100, 0) + '%' : ''}</td></tr>
     <tr><td>Fase KP4</td><td class="v">${k?.fase ? esc(k.fase) + (k.sisa_fase_s ? ' · ' + f(k.sisa_fase_s / 60, 0) + ' mnt' : '') : '–'}

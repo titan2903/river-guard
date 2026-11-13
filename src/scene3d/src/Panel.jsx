@@ -84,14 +84,14 @@ function Lapis({ nama, target, aktif, alasan, c }) {
   )
 }
 
-// Pemicu logam (§5.3) dan hasil lab Fe/Mn: bentuk payload belum dipastikan simulator, jadi daftar, teks, bool, dan objek diterima.
+// Pemicu logam (§5.3): daftar dari kolam/status; teks/bool tetap diterima untuk rekaman lama.
 const teks = (v) => (Array.isArray(v) ? (v.length ? v.join(', ') : null) : typeof v === 'string' ? v : v ? 'aktif' : null)
 
 export function Status({ c, s }) {
   const { sensor: n = {}, gerbang: g = {}, lapis = {}, perangkat: p = {}, kolam: k = {}, demo } = s
   const L2 = lapis.L2 ?? {}
   const umur = p.node?.umur_telemetri_s
-  const lab = k.uji_lab && typeof k.uji_lab === 'object' ? k.uji_lab : null, pemicu = teks(k.pemicu_logam)
+  const lab = k.uji_lab?.hasil, pemicu = teks(k.pemicu_logam)
   const tahan = g.target === 'alih' || g.target === 'tahan'
   return (
     <>
@@ -129,7 +129,7 @@ export function Status({ c, s }) {
         <div>Fase <b>{k.fase ?? '–'}</b>{k.fase !== 'menampung' && k.sisa_fase_s ? ` · sisa ${f(k.sisa_fase_s / 60, 0)} menit` : ''}</div>
         <div>Dosis jar-test: kapur <b>{f(k.kapur_g_l, 2)}</b> g/L Ca(OH)₂ · flokulan <b>{f(k.flokulan_mg_l, 1)}</b> mg/L
           {k.keputusan && <> · verifikasi <b>{k.keputusan}</b></>}</div>
-        <div>Fe/Mn (lab terakhir): {lab ? <b>Fe {f(lab.fe_mg_l, 1)} · Mn {f(lab.mn_mg_l, 1)} mg/L</b> : k.uji_lab ? <b>menunggu hasil lab</b> : '–'}
+        <div>Fe/Mn (lab terakhir): {lab ? <b>Fe {f(lab.fe, 1)} · Mn {f(lab.mn, 1)} mg/L</b> : k.uji_lab ? <b>menunggu hasil lab</b> : '–'}
           {' '}· pemicu logam: {pemicu ? <b style={{ color: WARNA.alih }}>{pemicu}</b> : 'tidak ada'}</div>
       </Kotak>
       {demo && (

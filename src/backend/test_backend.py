@@ -191,16 +191,16 @@ def test_siklus_olah_live_tercatat_di_log():
     procs.append(jalan(["-m", "riverguard_sim.sim_mqtt", "--skenario", "s1", "--lokasi", "uji-olah", "--kecepatan", "1000",
                         "--durasi", str(9 * 3600), "--l0", "10"], env=env))
     try:
-        akhir, kolam = time.time() + 120, []
-        while time.time() < akhir and not {"lepas", "kembali"} & {e["fase"] for e in kolam}:
+        akhir, kolam, fase = time.time() + 120, [], []
+        while time.time() < akhir and ("verifikasi", "lepas") not in zip(fase, fase[1:]):   # lepas sesudah verifikasi
             time.sleep(1)
             log = json.load(urllib.request.urlopen(f"http://localhost:{port}/api/kejadian?limit=500"))
             kolam = [e["detail"] for e in reversed(log) if e["jenis"] == "kolam" and e["lokasi"] == "uji-olah"]
+            fase = [e["fase"] for e in kolam]
     finally:
         henti(procs)
         db.unlink(missing_ok=True)
         bersihkan("uji-olah")
-    fase = [e["fase"] for e in kolam]
     urut = ["menampung", "kapur_10.5", "endap", "asam_8.5", "verifikasi", "lepas"]   # pH S1 < 6: pemicu logam, dua tahap
     # batch air normal (KP4 terisi saat L0 di awal) boleh dibatalkan lonjakan; sesudah lepas boleh menampung lagi
     i = fase.index("kapur_10.5") - 1 if "kapur_10.5" in fase else 0
