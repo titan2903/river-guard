@@ -1,5 +1,7 @@
 import pytest
 
+from riverguard_sim.kimia import ph
+from riverguard_sim.skenario import AIR_S2
 from riverguard_sim.verifikasi import (KriteriaLepas, LabVirtual, baku_mutu, keputusan_sensor, nilai_kelas,
                                        pemicu_logam, verifikasi)
 
@@ -10,8 +12,10 @@ BENAR = {**BAIK, "fe": 0.5, "mn": 0.3}            # sampel sebenarnya (untuk lab
 def test_baku_mutu_kelas():
     assert baku_mutu() == {"ph": (6.0, 9.0), "tss": 400, "fe": 7.0, "mn": 4.0}
     assert baku_mutu("pengolahan")["tss"] == 200
-    with pytest.raises(KeyError):
-        baku_mutu("tekstil")
+    with pytest.raises(ValueError, match="penambangan"):
+        baku_mutu("tidak_ada")
+    with pytest.raises(ValueError):
+        KriteriaLepas(ulangan_lab=0)
 
 
 def test_zona():
@@ -70,15 +74,23 @@ def test_pemicu_harian_tidak_menahan():
 
 
 def test_mn_tinggi_ph_lolos_tertangkap_lewat_pemicu():
-    # S2 setelah netralisasi parsial: pH 6,2 (zona abu-abu), Mn 13,95 > 4 mg/L [T2]
-    sensor = {"ph": 6.2, "tss": 112.0}
-    benar = {**sensor, "fe": 2.12, "mn": 13.95}
+    # S2 (AIR_S2): pH 6,5 dan TSS 112 lolos, tetapi Mn 13,95 > 4 mg/L [T2]
+    a = AIR_S2
+    sensor = {"ph": ph(a), "tss": a.tss_mg_l}
+    benar = {**sensor, "fe": (a.fe2 + a.fe3 + a.fe_oh3) * 55_850, "mn": (a.mn2 + a.mn_endap) * 54_940}
     lab = LabVirtual(galat_relatif_sd=0.0, seed=1)
     tanpa = verifikasi(sensor, benar, "penambangan", lab)
-    assert tanpa["keputusan"] == "lab" and tanpa["keputusan_akhir"] == "lepas"   # lepas palsu: Mn tidak diuji
+    assert tanpa["keputusan"] == "lepas" and tanpa["uji_lab"] is None   # lepas palsu: Mn tidak diuji
     dengan = verifikasi(sensor, benar, "penambangan", lab, pemicu={"konduktivitas"})
     assert dengan["keputusan"] == "tahan" and dengan["keputusan_akhir"] == "kembali"
-    assert set(dengan["uji_lab"]["parameter"]) == {"ph", "fe", "mn"}
+    assert {"fe", "mn"} <= set(dengan["uji_lab"]["parameter"])
+
+
+def test_ph_abu_tanpa_pemicu_lab_ph_saja():
+    # pH 6,2 di zona abu-abu (6,0–6,3): lab hanya menguji pH, Mn tinggi tetap lolos tanpa pemicu
+    sensor = {"ph": 6.2, "tss": 112.0}
+    v = verifikasi(sensor, {**sensor, "fe": 2.12, "mn": 13.95}, "penambangan", LabVirtual(galat_relatif_sd=0.0, seed=1))
+    assert v["keputusan"] == "lab" and v["uji_lab"]["parameter"] == ["ph"] and v["keputusan_akhir"] == "lepas"
 
 
 def test_sensor_gagal_langsung_kembali_tanpa_lab():

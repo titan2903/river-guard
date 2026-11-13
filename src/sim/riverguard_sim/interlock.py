@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 
 from .kimia import K_NTU
-from .verifikasi import baku_mutu
+from .verifikasi import KriteriaLepas, baku_mutu
 
 
 @dataclass
@@ -16,7 +16,7 @@ class AmbangL1:
 
 def ambang_l1(kelas: str = "penambangan") -> AmbangL1:
     """Ambang turbiditas L1 = 0,85 × BM TSS / K_NTU: 227 NTU (penambangan) atau 113 NTU (pengolahan)."""
-    return AmbangL1(turbiditas_maks=float(round(0.85 * baku_mutu(kelas)["tss"] / K_NTU)))
+    return AmbangL1(turbiditas_maks=float(round(KriteriaLepas().k * baku_mutu(kelas)["tss"] / K_NTU)))
 
 
 class InterlockL1:

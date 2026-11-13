@@ -39,7 +39,7 @@ def test_l1_turbiditas_227():
     l1 = InterlockL1()
     assert l1.pelanggaran({**NORMAL, "turbiditas_ntu": 226}) == []
     assert "turbiditas" in l1.pelanggaran({**NORMAL, "turbiditas_ntu": 228})[0]
-    assert len(l1.pelanggaran({"ph": 7.5, "turbiditas_ntu": 40, "suhu_c": 60, "warna_ptco": 900})) == 0
+    assert l1.pelanggaran({**NORMAL, "lain": 900}) == []          # hanya pH dan turbiditas yang diperiksa
 
 
 def test_l0_tanpa_denyut_aktif_dan_putus_aktif():
@@ -55,11 +55,12 @@ def test_l0_tanpa_denyut_aktif_dan_putus_aktif():
 def _kendali_sensor_l1(sk, durasi_s=300, dt=1.0, seed=0):
     """Loop L1 offline minimal: sumber skenario -> sensor_default -> InterlockL1. Waktu "alih" pertama atau None.
     shortcut: tanpa hidraulika/gerbang simulator; Task 6 menyatukannya kembali dengan simulator.jalankan."""
-    sensor, l1, ph_air = sensor_default(seed), InterlockL1(), {}
+    sensor, l1, air_lalu, p = sensor_default(seed), InterlockL1(), None, None
     for i in range(int(durasi_s / dt)):
         t = i * dt
         air = SKENARIO[sk](t)
-        p = ph_air.setdefault(id(air), ph(air))
+        if air is not air_lalu:     # pH dihitung ulang hanya saat objek Air sumber berganti
+            air_lalu, p = air, ph(air)
         n = {"ph": sensor["ph"].baca(p, dt), "turbiditas_ntu": sensor["turbiditas"].baca(air.turbiditas_ntu, dt)}
         if l1.proses(t, n)[0] == "alih":
             return t
@@ -74,3 +75,4 @@ def test_offline_l1_menahan_lonjakan(sk):
 
 def test_offline_l1_normal_tidak_alih():
     assert _kendali_sensor_l1("normal") is None
+    assert _kendali_sensor_l1("s2") is None      # S2: pH 6,5 dan TSS 112 di dalam ambang L1; Mn hanya lewat lab
