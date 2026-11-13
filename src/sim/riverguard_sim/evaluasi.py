@@ -5,6 +5,7 @@
     python -m riverguard_sim.evaluasi s10               # fouling sensor pH & turbiditas
     python -m riverguard_sim.evaluasi rq1               # RQ1: lepas palsu pH/TSS dan Fe/Mn, tahan palsu, uji lab vs k
     python -m riverguard_sim.evaluasi rq1-tanpa-pemicu  # RQ1 tanpa pemicu logam (pembanding)
+    python -m riverguard_sim.evaluasi rq1-fe-mn         # RQ1: ringkasan Fe/Mn seed 7 + 101–105, tiga mode pemicu
     python -m riverguard_sim.evaluasi matriks           # RQ1: confusion matrix lepas/tahan (jumlah batch)
     python -m riverguard_sim.evaluasi lab               # RQ1: kebijakan lab, seed desain 7 vs seed uji 101–105
     python -m riverguard_sim.evaluasi sampel            # lapis 3: ≥ 20 sampel bernilai diketahui per parameter (virtual)
@@ -14,9 +15,11 @@
     python -m riverguard_sim.evaluasi sensitivitas      # volume lolos vs L dan fouling
     python -m riverguard_sim.evaluasi hidroksida        # sensitivitas v_s hidroksida × 0,5 (siklus S1/S2)
 
-Waktu jalan terukur (8 inti; olah_batch ±1–2 s per panggilan, dijalankan paralel per proses): dosing ±3 mnt,
-s7 ±10 s, s10 ±20 s, rq1 ±1,7 mnt, rq1-tanpa-pemicu ±1,7 mnt, matriks ±1,7 mnt, lab ±10 mnt (6 populasi), sampel < 1 s,
-kolam ±20 s, keputusan < 1 s, siklus ±2 mnt, sensitivitas ±2 mnt, hidroksida ±1 mnt.
+Waktu jalan terukur (8 inti; olah_batch ±1–2 s per panggilan, dijalankan paralel per proses; beban mesin rendah):
+dosing ±3 mnt, s7 ±10 s, s10 ±20 s, rq1-tanpa-pemicu ±1,7 mnt, lab ±10 mnt (6 populasi), sampel < 1 s, kolam ±20 s,
+keputusan < 1 s, siklus ±2 mnt, sensitivitas ±2 mnt, hidroksida ±1 mnt. Setelah fix ronde 1 (beban mesin ±15–23, jadi
+lebih lambat dari semestinya): rq1 7,3 mnt (2 populasi: olah dengan dan tanpa pemicu), matriks 3,5 mnt. rq1-fe-mn = 12
+populasi (6 seed × 2 mode), belum diukur penuh, perkiraan ±10 mnt pada mesin kosong.
 """
 import random
 import statistics as st
@@ -34,11 +37,15 @@ from .olah import T_JAR_S, nilai_benar, olah_batch
 from .simulator import Konfigurasi, jalankan, kendali_l1
 from .skenario import (AIR_NORMAL, AIR_S1, AIR_S2, DASAR, FAKTOR_DEBIT, LAMA, LAMA_S7, MULAI, S11, SKENARIO, SULFAT_NORMAL,
                        _lonjakan, _seimbang, _tss)
-from .verifikasi import KriteriaLepas, LabVirtual, baku_mutu, kelas_parameter, nilai_kelas, pemicu_logam, verifikasi
+from .verifikasi import (MENAHAN, KriteriaLepas, LabVirtual, baku_mutu, kelas_parameter, nilai_kelas, pemicu_logam,
+                         verifikasi)
 
 N = 20
 T_JARTEST_S = 30 * 60   # s, satu seri titrasi teraerasi jar-test kapur (ASUMSI; titik titrasi diaerasi paralel)
-DERAU_PH, GALAT_TSS = 0.05, 0.15   # sensor KP4, sama dengan olah.py (TSS dari turbiditas; ASUMSI)
+DERAU_PH, GALAT_TSS = 0.05, 0.15   # sensor KP4; olah.py menulis angka yang sama langsung (tanpa konstanta untuk diimpor)
+N_OLAH, N_ULANG = 200, 20          # RQ1: komposisi olah_batch × ulangan galat per seed
+SEED_UJI = (101, 102, 103, 104, 105)
+P_LATAR_NORMAL = 0.5               # ASUMSI: peluang jam sebelumnya air normal (lonjakan mendadak) vs AAT menerus
 ACUAN = KriteriaLepas(k=1.0, margin_ph=0.0)   # kondisi sebenarnya: dibandingkan langsung dengan baku mutu
 KAPPA_NORMAL = konduktivitas_us_cm(AIR_NORMAL)
 AIR_RQ2 = (("S1 AAT pH 2,57 [T3]", AIR_S1), ("S2 AAT separuh ternetral pH 6,5", AIR_S2),
@@ -138,9 +145,10 @@ def s10(fouling=(1.0, 2.0, 5.0, 10.0, 20.0)):
 
 # --- RQ1: ketepatan keputusan lepas -------------------------------------------------------------------------------
 def batch_acak(rng) -> Air:
-    """AAT acak yang masuk KP4. ASUMSI sebaran (seragam, independen), rentang dari [T1]–[T7], [T10]–[T13]:
-    sulfat 1–30 mM, Fe 0–1 mM (0–56 mg/L), Mn 0–0,5 mM (0–27 mg/L), TSS 100–2.000 mg/L (40 % halus), pH 2,5–8,0;
-    bila pH ≥ 3,5 sebagian Fe (seragam 0–1) sudah Fe(OH)₃ ("yellow boy" [T17]). Muatan diimbangi Ca²⁺ (AAT yang sudah
+    """AAT acak yang masuk KP4. ASUMSI sebaran (seragam, independen); rentang mencakup [T1]–[T3], [T10]–[T13]:
+    sulfat 1–30 mM, Fe 0–1 mM (0–56 mg/L), Mn 0–0,5 mM (0–27 mg/L), TSS 100–2.000 mg/L (40 % halus).
+    ASUMSI (bukan dari [T]): pH seragam 2,5–8,0; bila pH ≥ 3,5 fraksi Fe yang sudah Fe(OH)₃ ("yellow boy" [T17])
+    seragam 0–1. Muatan diimbangi Ca²⁺ (AAT yang sudah
     sebagian ternetral, seperti S2); bila Ca²⁺ negatif (sulfat terlalu sedikit untuk asam pH ini), sulfat dinaikkan
     sebagai penyeimbang (AAT murni, seperti S1)."""
     p = rng.uniform(2.5, 8.0)
@@ -159,45 +167,78 @@ def baca_sensor(benar, rng, galat_tss_sd=GALAT_TSS):
 
 
 @lru_cache(maxsize=None)
-def populasi(seed=7, n_olah=200, pemicu=True, kelas="penambangan"):
-    """n_olah komposisi keluar olah_batch dari AAT acak (batch_acak). Catatan pemicu per batch: ph_min = pH masuk,
-    kond_rasio = κ masuk / κ air normal, oranye = min(1, Fe(OH)₃ mg/L ÷ 20) (proksi indeks kamera, ASUMSI), umur_lab_s
-    seragam 0–48 jam (ASUMSI). pemicu=False: olah dan verifikasi tanpa pemicu logam (frozenset()). Masukan dan seed
-    olah sama untuk kedua mode. Di-cache per (seed, n_olah, pemicu, kelas)."""
+def _rekaman(seed=7, n_olah=N_OLAH):
+    """n_olah AAT masuk (batch_acak) + catatan pemicu, tanpa olah. ph_min = pH masuk; oranye = min(1, Fe(OH)₃ mg/L ÷ 20)
+    (proksi indeks kamera, ASUMSI); umur_lab_s seragam 0–48 jam (ASUMSI). kond_rasio = κ masuk / median κ 1 jam (§5.3),
+    dengan latar acak (ASUMSI, dua rezim): peluang P_LATAR_NORMAL jam sebelumnya air normal (lonjakan mendadak,
+    median = κ air normal), selain itu AAT sudah mengalir (AAT menerus, median = κ masuk × U(0,8; 1,25))."""
     rng, kr = random.Random(seed), KriteriaLepas()
     rek = []
     for _ in range(n_olah):
         air = batch_acak(rng)
-        r = {"ph_min": ph(air), "kond_rasio": konduktivitas_us_cm(air) / KAPPA_NORMAL,
+        kappa = konduktivitas_us_cm(air)
+        normal = rng.random() < P_LATAR_NORMAL
+        median = KAPPA_NORMAL if normal else kappa * rng.uniform(0.8, 1.25)
+        r = {"ph_min": ph(air), "kond_rasio": kappa / median, "latar_normal": normal,
              "oranye": min(1.0, air.fe_oh3 * M_FE_OH3 * 1000 / 20), "umur_lab_s": rng.uniform(0, 48 * 3600),
              "seed": rng.randrange(1 << 30)}
-        r["pemicu"] = frozenset(pemicu_logam(r["ph_min"], r["kond_rasio"], r["oranye"], r["umur_lab_s"], kr)
-                                if pemicu else ())
+        r["pemicu"] = frozenset(pemicu_logam(r["ph_min"], r["kond_rasio"], r["oranye"], r["umur_lab_s"], kr))
         rek.append((air, r))
-    hs = _peta(olah_batch, [dict(air=a, kelas=kelas, pemicu=r["pemicu"], seed=r["seed"]) for a, r in rek])
-    return tuple({**r, "benar": nilai_benar(h.air_akhir), "tahap": tuple(h.tahap)} for (_, r), h in zip(rek, hs))
+    return tuple(rek)
 
 
-def _rq1_hitung(k, galat_tss, galat_lab, n_olah=200, n_ulang=20, seed=7, pemicu=True, kelas="penambangan",
-                margin_lab=1.0, ulangan_lab=1, k_per=None, lab_semua=False):
+@lru_cache(maxsize=None)
+def populasi(seed=7, n_olah=N_OLAH, pemicu=True, kelas="penambangan"):
+    """Komposisi keluar olah_batch untuk _rekaman(seed, n_olah). pemicu=False: olah tanpa pemicu logam (frozenset());
+    masukan dan seed olah sama untuk kedua mode. Di-cache per (seed, n_olah, pemicu, kelas)."""
+    rek = _rekaman(seed, n_olah)
+    hs = _peta(olah_batch, [dict(air=a, kelas=kelas, pemicu=r["pemicu"] if pemicu else frozenset(), seed=r["seed"])
+                            for a, r in rek])
+    return tuple({**r, "pemicu": r["pemicu"] if pemicu else frozenset(), "benar": nilai_benar(h.air_akhir),
+                  "tahap": tuple(h.tahap)} for (_, r), h in zip(rek, hs))
+
+
+def cakupan_pemicu(seeds=(7, *SEED_UJI), n_olah=N_OLAH):
+    """Porsi komposisi per seed dengan pemicu yang menahan (ph/konduktivitas/kamera) dan per jenis pemicu."""
+    baris = []
+    for sd in seeds:
+        rek = [r for _, r in _rekaman(sd, n_olah)]
+        baris.append((f"seed {sd}", f"n = {len(rek)}", {
+            "menahan_%": _pct(sum(bool(r["pemicu"] & MENAHAN) for r in rek), len(rek), 1),
+            **{f"{j}_%": _pct(sum(j in r["pemicu"] for r in rek), len(rek), 1)
+               for j in ("ph", "konduktivitas", "kamera", "harian")},
+            "tanpa_pemicu_%": _pct(sum(not r["pemicu"] for r in rek), len(rek), 1),
+            "latar_normal_%": _pct(sum(r["latar_normal"] for r in rek), len(rek), 1)}))
+    return baris
+
+
+def _rq1_hitung(k, galat_tss, galat_lab, n_olah=N_OLAH, n_ulang=N_ULANG, seed=7, pemicu=True, kelas="penambangan",
+                margin_lab=1.0, ulangan_lab=1, k_per=None, lab_semua=False, verifikasi_pemicu=None):
     """Aturan lepas diterapkan pada air KELUAR olah. Agar cepat, olah_batch dijalankan sekali untuk n_olah komposisi
     (populasi), lalu tiap komposisi diverifikasi n_ulang kali dengan galat sensor dan lab independen: n = n_olah ×
-    n_ulang 'batch'. Populasi diolah dengan kriteria bawaan (k 0,85); hanya keputusan lepas yang dihitung ulang per k.
-    'tahan' = tidak dilepas (ditahan lalu gagal lab, atau kembali ke KP1)."""
+    n_ulang 'batch'. Populasi diolah dengan kriteria bawaan (k 0,85) dan dikondisikan pada verifikasi internal
+    olah_batch (draw sensor/lab di dalamnya menentukan olah ulang); RQ1 = satu verifikasi akhir pada komposisi akhir,
+    dengan k yang dihitung ulang. pemicu = mode olah; verifikasi_pemicu (bawaan = pemicu) = apakah verifikasi akhir
+    memakai pemicu logam (False: frozenset(), untuk mengisolasi efek lab). 'tahan' = tidak dilepas."""
+    verifikasi_pemicu = pemicu if verifikasi_pemicu is None else verifikasi_pemicu
     rng = random.Random(seed + 1)   # derau sensor terpisah dari populasi
-    lab = LabVirtual(galat_relatif_sd=galat_lab, seed=seed)
+    lab = LabVirtual(galat_relatif_sd=galat_lab, seed=seed + 2)
     kr = KriteriaLepas(k=k, margin_lab=margin_lab, ulangan_lab=ulangan_lab, k_per=k_per or {}, lab_semua=lab_semua)
     c = dict.fromkeys(("n", "memenuhi", "tidak", "tidak_ph_tss", "tidak_fe_mn", "salah_lepas", "salah_lepas_ph_tss",
                        "salah_lepas_fe_mn", "salah_lepas_keduanya", "salah_lepas_lewat_lab", "tahan_palsu", "lab",
-                       "uji_lab", "salah_lepas_tanpa_lab", "salah_lepas_fe_mn_tanpa_lab", "tahan_palsu_tanpa_lab"), 0)
+                       "uji_lab", "salah_lepas_tanpa_lab", "salah_lepas_fe_mn_tanpa_lab", "tahan_palsu_tanpa_lab",
+                       "komposisi", "komposisi_gagal_fe_mn"), 0)
     for r in populasi(seed, n_olah, pemicu, kelas):
         b = r["benar"]
         g = nilai_kelas(b, kelas, ACUAN)
         gagal_pt, gagal_fm = "gagal" in (g["ph"], g["tss"]), "gagal" in (g["fe"], g["mn"])
         ok = not (gagal_pt or gagal_fm)
+        c["komposisi"] += 1
+        c["komposisi_gagal_fe_mn"] += gagal_fm
+        pm = r["pemicu"] if verifikasi_pemicu else frozenset()
         for _ in range(n_ulang):
             uji0 = lab.jumlah_uji
-            v = verifikasi(baca_sensor(b, rng, galat_tss), b, kelas, lab, kr, r["pemicu"])
+            v = verifikasi(baca_sensor(b, rng, galat_tss), b, kelas, lab, kr, pm)
             lepas = v["keputusan_akhir"] == "lepas"
             lepas_tl = v["keputusan"] == "lepas"   # tanpa lab: zona abu-abu dan batch berpemicu yang menahan ditolak
             c["n"] += 1
@@ -222,17 +263,34 @@ def _rq1_hitung(k, galat_tss, galat_lab, n_olah=200, n_ulang=20, seed=7, pemicu=
 GALAT_RQ1 = ((0.15, 0.05, "TSS σ 15%, lab σ 5%"), (0.15, 0.02, "TSS σ 15%, lab σ 2%"), (0.25, 0.05, "TSS σ 25%, lab σ 5%"))
 
 
-def rq1(n_olah=200, n_ulang=20, seed=7, pemicu=True):
-    """Lepas palsu (dari batch yang sebenarnya TIDAK memenuhi; terpisah untuk pH/TSS dan Fe/Mn), tahan palsu (dari batch
-    yang memenuhi), dan uji lab, terhadap k dan galat. Populasi: n_olah komposisi × n_ulang ulangan galat."""
+MODE_FE_MN = (("1 dengan pemicu", True, True), ("2 olah pemicu, verifikasi tanpa", True, False),
+              ("3 tanpa pemicu", False, False))   # (nama, pemicu olah, pemicu verifikasi)
+
+
+def _fe_mn(cs):
+    """Kolom Fe/Mn berdampingan untuk tiga mode (cs = hitungan per mode, urutan MODE_FE_MN)."""
+    out = {f"fe_mn {nama}": f"{c['salah_lepas_fe_mn']}/{c['tidak_fe_mn']}" for (nama, _, _), c in zip(MODE_FE_MN, cs)}
+    out["komposisi_gagal_fe_mn (1,2; 3)"] = (f"{cs[0]['komposisi_gagal_fe_mn']}/{cs[0]['komposisi']}; "
+                                             f"{cs[2]['komposisi_gagal_fe_mn']}/{cs[2]['komposisi']}")
+    out["memenuhi_% (1; 2; 3)"] = "; ".join(str(_pct(c["memenuhi"], c["n"], 1)) for c in cs)
+    return out
+
+
+def rq1(n_olah=N_OLAH, n_ulang=N_ULANG, seed=7, pemicu=True):
+    """Lepas palsu (dari batch yang sebenarnya TIDAK memenuhi; pH/TSS dan Fe/Mn terpisah), tahan palsu (dari batch yang
+    memenuhi), dan uji lab, terhadap k dan galat; kolom utama untuk mode olah `pemicu`. Kolom Fe/Mn: lepas palsu ÷ batch
+    tidak memenuhi Fe/Mn untuk tiga mode MODE_FE_MN. 'tanpa lab' = zona abu-abu dan batch berpemicu yang menahan
+    ditolak. Populasi: n_olah komposisi × n_ulang ulangan galat."""
     baris = []
     for galat_tss, galat_lab, label in GALAT_RQ1:
         for k in (0.7, 0.8, 0.85, 0.9, 1.0):
-            c = _rq1_hitung(k, galat_tss, galat_lab, n_olah, n_ulang, seed, pemicu)
+            cs = [_rq1_hitung(k, galat_tss, galat_lab, n_olah, n_ulang, seed, po, verifikasi_pemicu=pv)
+                  for _, po, pv in MODE_FE_MN]
+            c = cs[0] if pemicu else cs[2]
             baris.append((label, f"k = {k}", {
                 "lepas_palsu_%": _pct(c["salah_lepas"], c["tidak"]),
                 "lepas_palsu_ph_tss_%": _pct(c["salah_lepas_ph_tss"], c["tidak_ph_tss"]),
-                "lepas_palsu_fe_mn_%": _pct(c["salah_lepas_fe_mn"], c["tidak_fe_mn"]),
+                **_fe_mn(cs),
                 "tahan_palsu_%": _pct(c["tahan_palsu"], c["memenuhi"], 1),
                 "uji_lab_%": _pct(c["lab"], c["n"], 1),
                 "uji_lab_per_batch": round(c["uji_lab"] / c["n"], 2),
@@ -242,7 +300,16 @@ def rq1(n_olah=200, n_ulang=20, seed=7, pemicu=True):
     return baris
 
 
-def matriks(n_olah=200, n_ulang=20, seed=7, k_list=(0.8, 0.85, 0.9), pemicu=True):
+def rq1_fe_mn(seeds=(7, *SEED_UJI), n_olah=N_OLAH, n_ulang=N_ULANG, k=0.85):
+    """Satu baris ringkasan Fe/Mn, seed 7 + 101–105 digabung (6 × n_olah × n_ulang batch), galat dasar, k = 0,85."""
+    galat_tss, galat_lab, _ = GALAT_RQ1[0]
+    cs = [{key: sum(c[key] for c in per) for key in per[0]}
+          for per in ([_rq1_hitung(k, galat_tss, galat_lab, n_olah, n_ulang, sd, po, verifikasi_pemicu=pv) for sd in seeds]
+                      for _, po, pv in MODE_FE_MN)]
+    return [(f"seed {', '.join(map(str, seeds))} ({cs[0]['n']} batch)", f"k = {k}, {GALAT_RQ1[0][2]}", _fe_mn(cs))]
+
+
+def matriks(n_olah=N_OLAH, n_ulang=N_ULANG, seed=7, k_list=(0.8, 0.85, 0.9), pemicu=True):
     """Confusion matrix keputusan lepas/tahan (jumlah batch) terhadap kondisi sebenarnya, galat dasar (TSS σ 15%,
     lab σ 5%). Lepas palsu = dilepas padahal sebenarnya TIDAK memenuhi baku mutu (pH, TSS, Fe, atau Mn)."""
     galat_tss, galat_lab, _ = GALAT_RQ1[0]
@@ -250,7 +317,7 @@ def matriks(n_olah=200, n_ulang=20, seed=7, k_list=(0.8, 0.85, 0.9), pemicu=True
     for k in k_list:
         c = _rq1_hitung(k, galat_tss, galat_lab, n_olah, n_ulang, seed, pemicu)
         for nama, sl, fm, tp in (("dengan lab", c["salah_lepas"], c["salah_lepas_fe_mn"], c["tahan_palsu"]),
-                                 ("tanpa lab", c["salah_lepas_tanpa_lab"], c["salah_lepas_fe_mn_tanpa_lab"],
+                                 ("tanpa lab (abu-abu & berpemicu ditolak)", c["salah_lepas_tanpa_lab"], c["salah_lepas_fe_mn_tanpa_lab"],
                                   c["tahan_palsu_tanpa_lab"])):
             baris.append((f"k = {k}", nama, {
                 "lepas & memenuhi": c["memenuhi"] - tp, "lepas palsu": sl,
@@ -271,12 +338,12 @@ KEBIJAKAN_LAB = (   # (nama, margin_lab, ulangan_lab, k TSS, lab_semua); baris p
 )
 
 
-def kebijakan_lab(n_olah=200, n_ulang=20, k=0.85, seed_desain=7, seed_uji=(101, 102, 103, 104, 105)):
+def kebijakan_lab(n_olah=N_OLAH, n_ulang=N_ULANG, k=0.85, seed_desain=7, seed_uji=SEED_UJI):
     """Kebijakan untuk menekan lepas palsu (galat dasar TSS σ 15%, lab σ 5%; k = 0,85; dengan pemicu logam). Kebijakan
     dipilih dengan melihat seed 7 (dipakai juga di §6.4); angka 'uji' dihitung pada populasi seed lain (5 × n batch)
     yang tidak dipakai saat memilih, agar tidak terlalu optimistis. 'lewat lab' = lepas palsu pada batch yang sempat
     diuji lab. 'uji lab per batch' = jumlah uji ÷ jumlah batch (duplo = 2 uji; 'lab semua parameter' menambah uji pH
-    dan TSS). Margin lab berlaku juga untuk Fe/Mn. Pembanding: tanpa lab, zona abu-abu ditolak, k = 0,8."""
+    dan TSS). Margin lab berlaku juga untuk Fe/Mn. Pembanding: tanpa lab, zona abu-abu dan batch berpemicu ditolak, k = 0,8."""
     galat_tss, galat_lab, _ = GALAT_RQ1[0]
 
     def hitung(seed, m=1.0, u=1, kt=None, ls=False, kk=k):
@@ -297,7 +364,7 @@ def kebijakan_lab(n_olah=200, n_ulang=20, k=0.85, seed_desain=7, seed_uji=(101, 
             "tahan_palsu_uji_%": _pct(tot["tahan_palsu"], tot["memenuhi"], 1),
             "uji_lab_per_batch": round(tot["uji_lab"] / tot["n"], 2)}))
     d, tot = hitung(seed_desain, kk=0.8), jumlah([hitung(sd, kk=0.8) for sd in seed_uji])
-    baris.append(("pembanding: tanpa lab, abu-abu ditolak", "k = 0.8", {
+    baris.append(("pembanding: tanpa lab, abu-abu & berpemicu ditolak", "k = 0.8", {
         "lepas_palsu_desain": f"{d['salah_lepas_tanpa_lab']}/{d['tidak']}",
         "lepas_palsu_uji": f"{tot['salah_lepas_tanpa_lab']}/{tot['tidak']}",
         "lepas_palsu_uji_%": _pct(tot["salah_lepas_tanpa_lab"], tot["tidak"]),
@@ -435,13 +502,20 @@ def sensitivitas(L_list=(10.0, 20.0, 31.0, 45.0), fouling=(1.0, 2.0, 5.0, 10.0, 
 
 
 PERINTAH = {"dosing": dosing, "s7": s7, "s10": s10, "rq1": rq1, "rq1-tanpa-pemicu": lambda: rq1(pemicu=False),
+            "rq1-fe-mn": rq1_fe_mn,
             "matriks": matriks, "lab": kebijakan_lab, "sampel": sampel_diketahui, "kolam": kolam,
             "keputusan": kolam_keputusan, "siklus": siklus, "sensitivitas": sensitivitas, "hidroksida": hidroksida}
-_POP = "Populasi RQ1: 200 komposisi keluar olah_batch × 20 ulangan galat sensor/lab = 4.000 batch per seed (AAT acak, ASUMSI)."
+_POP = (f"Populasi RQ1: {N_OLAH} komposisi keluar olah_batch × {N_ULANG} ulangan galat sensor/lab = "
+        f"{N_OLAH * N_ULANG:,}".replace(",", ".") + " batch per seed (AAT acak, ASUMSI). Pemicu konduktivitas terhadap median κ 1 jam dengan latar "
+        f"acak (ASUMSI, dua rezim): peluang {str(P_LATAR_NORMAL).replace(".", ",")} lonjakan mendadak dari air normal, selain itu AAT menerus "
+        "(median = κ masuk × U(0,8; 1,25)). 'Tanpa lab' = zona abu-abu & batch berpemicu yang menahan ditolak.")
+_TIGA = (" Kolom Fe/Mn = lepas palsu ÷ batch tidak memenuhi Fe/Mn: (1) olah + verifikasi dengan pemicu, (2) olah dengan "
+         "pemicu, verifikasi tanpa pemicu (efek lab saja), (3) olah + verifikasi tanpa pemicu. Selisih (1) vs (3) "
+         "didominasi mode perlakuan (pH 10,5 dua tahap vs pH 8,5), bukan oleh lab; efek lab = (1) vs (2).")
 CATATAN = {
     "dosing": "Waktu jar-test termasuk satu seri titrasi teraerasi 30 menit (ASUMSI); PID tanpa jar-test.",
-    "rq1": _POP, "rq1-tanpa-pemicu": _POP + " Olah dan verifikasi tanpa pemicu logam.", "matriks": _POP,
-    "lab": _POP + " Seed desain 7, seed uji 101–105.",
+    "rq1": _POP + _TIGA, "rq1-tanpa-pemicu": _POP + _TIGA + " Kolom utama: mode (3).", "matriks": _POP,
+    "rq1-fe-mn": _POP + _TIGA, "lab": _POP + " Seed desain 7, seed uji 101–105.",
     "siklus": "Jam siklus = netralisasi + endap + jeda lab + jar-test flokulan 30 mnt per endap + (jar-test kapur) "
               "titrasi 30 mnt per tahap netralisasi. flokulan_mg_l jatuh ke 4 mg/L (dosis uji tertinggi) bila Fe/Mn tak "
               "bisa diturunkan flokulan (mis. Mn terlarut): biaya flokulan bisa terlalu tinggi.",
@@ -450,5 +524,8 @@ CATATAN = {
 
 if __name__ == "__main__":
     cetak(PERINTAH[sys.argv[1]]())
+    if sys.argv[1] in ("rq1", "rq1-tanpa-pemicu", "matriks", "rq1-fe-mn", "lab"):
+        print("\nCakupan pemicu logam per seed (% komposisi):\n")
+        cetak(cakupan_pemicu())
     if sys.argv[1] in CATATAN:
         print(f"\n{CATATAN[sys.argv[1]]}")

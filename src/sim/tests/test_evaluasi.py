@@ -1,13 +1,15 @@
 from riverguard_sim.evaluasi import _rq1_hitung, rq1
 
-KECIL = dict(n_olah=20, n_ulang=5)    # 20 komposisi × 5 ulangan galat = 100 batch (populasi di-cache per seed)
+KECIL = dict(n_olah=45, n_ulang=5)    # 45 komposisi × 5 ulangan galat; seed 7 #44 = berpemicu dan gagal Mn setelah olah
+N_KECIL = 45 * 5
 
 
 def test_rq1_pemicu_menurunkan_lepas_palsu_fe_mn():
+    # populasi sama (olah dengan pemicu); hanya verifikasi akhir berbeda -> efek lab pemicu saja (kolom 1 vs 2)
     dengan = _rq1_hitung(0.85, 0.15, 0.05, **KECIL, pemicu=True)
-    tanpa = _rq1_hitung(0.85, 0.15, 0.05, **KECIL, pemicu=False)
-    assert dengan["n"] == tanpa["n"] == 100 and tanpa["tidak_fe_mn"] > 0
-    assert dengan["salah_lepas_fe_mn"] < tanpa["salah_lepas_fe_mn"]
+    terisolasi = _rq1_hitung(0.85, 0.15, 0.05, **KECIL, pemicu=True, verifikasi_pemicu=False)
+    assert dengan["n"] == terisolasi["n"] == N_KECIL and dengan["tidak_fe_mn"] == terisolasi["tidak_fe_mn"] > 0
+    assert dengan["salah_lepas_fe_mn"] < terisolasi["salah_lepas_fe_mn"]
     assert dengan["salah_lepas"] == dengan["salah_lepas_ph_tss"] + dengan["salah_lepas_fe_mn"] - dengan["salah_lepas_keduanya"]
 
 
@@ -23,18 +25,19 @@ def test_matriks_jumlah_n():
     from riverguard_sim.evaluasi import matriks
     rq = {m: r for label, m, r in rq1(**KECIL) if label == "TSS σ 15%, lab σ 5%"}
     for k, cara, r in matriks(**KECIL):
-        assert r["lepas & memenuhi"] + r["lepas palsu"] + r["tahan palsu"] + r["tahan & tidak memenuhi"] == 100
+        assert r["lepas & memenuhi"] + r["lepas palsu"] + r["tahan palsu"] + r["tahan & tidak memenuhi"] == N_KECIL
         assert r["lepas palsu Fe/Mn"] <= r["lepas palsu"]
         kunci = "lepas_palsu_%" if cara == "dengan lab" else "tanpa_lab_lepas_palsu_%"
         assert r["lepas_palsu_%"] == rq[k][kunci]
 
 
 def test_margin_lab_menurunkan_lepas_palsu():
-    kw = dict(n_olah=20, n_ulang=50)
+    kw = dict(n_olah=45, n_ulang=20)
     dasar = _rq1_hitung(0.85, 0.15, 0.05, **kw)
     ketat = _rq1_hitung(0.85, 0.15, 0.05, **kw, margin_lab=0.9, ulangan_lab=2, k_per={"tss": 0.7}, lab_semua=True)
     assert ketat["tidak"] == dasar["tidak"]                     # batch yang sama
-    assert ketat["salah_lepas"] < dasar["salah_lepas"] / 2
+    # kebijakan lab menekan lepas palsu pH/TSS; Fe/Mn batch tanpa pemicu yang menahan tidak pernah dilihat lab
+    assert ketat["salah_lepas_ph_tss"] < dasar["salah_lepas_ph_tss"] / 2 and ketat["salah_lepas"] < dasar["salah_lepas"]
     assert ketat["tahan_palsu"] > dasar["tahan_palsu"]           # harga: lebih banyak batch memenuhi yang ditahan
 
 
