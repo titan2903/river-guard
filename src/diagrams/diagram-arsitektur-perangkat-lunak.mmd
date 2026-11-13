@@ -1,7 +1,7 @@
 flowchart LR
     SIM["Simulator Python"] --> MQ["MQTT<br/>(Mosquitto)"]
-    ESP["Node sensor virtual"] --> MQ
-    MQ --> EDGE["Edge container<br/>interlock + model ONNX"]
+    ESP["Node sensor virtual<br/>+ interlock L1"] --> MQ
+    MQ --> EDGE["Edge container<br/>model ONNX (L2)"]
     EDGE --> CMD["Perintah gerbang / pompa"]
     MQ --> API["Backend FastAPI"]
     API -->|WebSocket| UI["Dashboard React<br/>+ scene 3D"]

@@ -15,7 +15,7 @@ RIVER-GUARD adalah lapis pencegahan di outlet kolam pengendap tambang batubara (
 
 Purwarupa dibuat **sepenuhnya virtual**: simulator fisika-kimia (Python), node sensor IoT virtual via MQTT, dashboard, dan visualisasi 3D (Three.js). Tidak ada perangkat fisik.
 
-**Status:** purwarupa virtual lengkap dan siap didemokan. Skenario S1-S11 berjalan; hasil evaluasinya ada di [docs/hasil-evaluasi.md](docs/hasil-evaluasi.md) (angka diperbarui setelah evaluasi ulang; kinerja di bawah asumsi model, bukan kinerja lapangan). Komponennya:
+**Status:** purwarupa virtual lengkap dan siap didemokan. Skenario S1-S11 berjalan; hasil evaluasinya ada di [docs/hasil-evaluasi.md](docs/hasil-evaluasi.md) (dievaluasi ulang 13 Nov 2026; kinerja di bawah asumsi model, bukan kinerja lapangan). Ringkasan: S1 0,00 m³ air tidak memenuhi lolos pada L = 31 m; lepas palsu 16,46 % pada k = 0,85 dan 4,96 % pada kebijakan lab terketat (target nol tidak tercapai); L2 menangkap S2 20/20, S3 hanya oleh L1; kamera AUC indeks oranye 0,925, MAE muka air 1,9 cm (20 dataset render). Komponennya:
 - Simulator fisika-kimia: pH dari kesetimbangan muatan (Fe, Mn, sulfat, karbonat), konduktivitas dari ion, pengendapan kolam (kelas kasar, halus, hidroksida), jar-test titrasi kapur + umpan balik, batch KP4 dengan lab virtual Fe/Mn.
 - Node sensor virtual dengan L1 dan fail-safe L0 lewat MQTT ([docs/skema-mqtt.md](docs/skema-mqtt.md)).
 - Edge AI L2 di container terbatas: CV kamera (indeks kekeruhan, indeks oranye, muka air), anomali multivariat (ONNX), deteksi drift/macet/fouling, ML dosis kapur, dengan watchdog L0.
@@ -31,7 +31,7 @@ Batasan: tanpa validasi dengan perangkat atau air tambang nyata (pekerjaan lanju
 KEEP_BROKER=1 ./scripts/stop-demo.sh   # sama, tetapi broker MQTT tetap jalan
 ```
 
-Persiapan, alur presentasi, klaim yang aman, dan penanganan masalah: [docs/panduan-demo.md](docs/panduan-demo.md). Tanpa backend/Docker, scene dapat memutar **rekaman keluaran simulator** (`?mock=demo-s1`; rekaman diperbarui setelah evaluasi ulang).
+Persiapan, alur presentasi, klaim yang aman, dan penanganan masalah: [docs/panduan-demo.md](docs/panduan-demo.md). Tanpa backend/Docker, scene dapat memutar **rekaman keluaran simulator** (`?mock=demo-s1`; rekaman dibuat dengan `scripts/rekam-demo.py`, hasil rekaman dibahas di [docs/hasil-evaluasi.md](docs/hasil-evaluasi.md) bagian RQ3 "Rekaman live").
 
 ## Struktur repo
 
