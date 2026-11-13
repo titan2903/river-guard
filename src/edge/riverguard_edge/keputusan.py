@@ -1,12 +1,23 @@
 """Keputusan lapis L2 (proposal §4.4–4.6). Satu implementasi untuk node live (node_l2) dan evaluasi offline
 (evaluasi_l2), agar yang dievaluasi sama dengan yang berjalan saat demo.
 
-- "alih" bila ada masalah: sensor pH macet/drift (bacaan tidak dapat dipercaya), anomali multivariat, atau busa
-  terdeteksi kamera.
+- "alih" bila ada masalah: sensor pH macet/drift (bacaan tidak dapat dipercaya), anomali multivariat, kamera melihat
+  air oranye (Fe(OH)₃ "yellow boy", indeks oranye > ORANYE_AMBANG; juga pemicu logam (c) §5.3), atau warna air tidak
+  wajar menurut kamera.
 - "lepas" bila tidak ada masalah selama TAHAN_S (waktu telemetri), sama dengan L1.
-- Fouling = alarm perawatan, tidak mengalihkan; indeks warna kamera (ΔE) = pembanding, bukan dasar keputusan (§4.6).
+- Fouling = alarm perawatan, tidak mengalihkan.
 """
+_ORANYE_CADANGAN = 0.35   # = riverguard_sim.verifikasi.ORANYE_AMBANG (diuji di tests/test_keputusan.py)
+try:
+    from riverguard_sim.verifikasi import ORANYE_AMBANG
+except ImportError:       # container edge hanya membawa riverguard_edge (Dockerfile)
+    ORANYE_AMBANG = _ORANYE_CADANGAN
+
 TAHAN_S = 60.0
+
+
+def oranye(kamera: dict | None) -> bool:
+    return bool(kamera) and kamera["oranye_indeks"] > ORANYE_AMBANG
 
 
 def masalah(sensor_ph: set, anomali: bool, skor: float, ambang: float, kamera: dict | None = None) -> list[str]:
@@ -17,8 +28,10 @@ def masalah(sensor_ph: set, anomali: bool, skor: float, ambang: float, kamera: d
         out.append("drift sensor pH")
     if anomali:
         out.append(f"anomali multivariat (skor {skor:.3f} < {ambang:.3f})")
-    if kamera and kamera["ada_busa"]:
-        out.append(f"busa terdeteksi kamera ({kamera['busa']:.0%})")
+    if oranye(kamera):
+        out.append(f"kamera_oranye (indeks {kamera['oranye_indeks']:.2f} > {ORANYE_AMBANG:.2f})")
+    if kamera and kamera["warna_tidak_wajar"]:
+        out.append("warna air tidak wajar (kamera)")
     return out
 
 

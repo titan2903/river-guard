@@ -38,9 +38,8 @@ def main(n=5000, n_citra=500):
     det, anom = DeteksiSensor(), Anomali()
     lat = []
     for i in range(n):
-        nilai = {"ph": 7.5 + rng.gauss(0, 0.02), "konduktivitas_us_cm": 1440 + rng.gauss(0, 5), "turbiditas_ntu": 20 + rng.gauss(0, 0.5),
-                 "suhu_c": 28 + rng.gauss(0, 0.1), "debit_m3_hari": 1200 + rng.gauss(0, 12),
-                 "spektral": {f"F{k}": 0.97 + rng.gauss(0, 0.002) for k in range(1, 9)}}
+        nilai = {"ph": 7.2 + rng.gauss(0, 0.02), "konduktivitas_us_cm": 800 + rng.gauss(0, 5), "turbiditas_ntu": 40 + rng.gauss(0, 0.5),
+                 "debit_m3_hari": 5000 + rng.gauss(0, 12), "muka_air_m": 0.5 + rng.gauss(0, 0.005)}
         t0 = time.perf_counter()
         det.proses(i * 1.25, nilai["ph"], nilai["konduktivitas_us_cm"])
         anom.proses(nilai)
@@ -58,7 +57,8 @@ def main(n=5000, n_citra=500):
         analisis(cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR), model_cv)   # termasuk dekode PNG
         lat_c.append((time.perf_counter() - t0) * 1e3)
     cpu, mem = _cgroup()
-    p = lambda xs, q: round(float(np.percentile(xs, q)), 2)
+    def p(xs, q):
+        return round(float(np.percentile(xs, q)), 2)
     print(json.dumps({"batas_cpu": cpu, "batas_memori": mem, "n_cpu_terlihat": os.cpu_count(),
                       "telemetri_ms_p50_p95": [p(lat, 50), p(lat, 95)], "citra_ms_p50_p95": [p(lat_c, 50), p(lat_c, 95)],
                       "memori_puncak_mib": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)}))

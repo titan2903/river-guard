@@ -1,4 +1,10 @@
-from riverguard_edge.keputusan import KeputusanL2, masalah
+from riverguard_edge import offline  # noqa: F401  (memasang path src/sim sebelum keputusan diimpor)
+from riverguard_edge import keputusan
+from riverguard_edge.keputusan import ORANYE_AMBANG, KeputusanL2, masalah
+
+
+def kamera(oranye=0.0, warna=False):
+    return {"kekeruhan_indeks": 0.1, "oranye_indeks": oranye, "muka_air_m": 1.0, "warna_tidak_wajar": warna, "umur_s": 1.0}
 
 
 def test_alih_lalu_lepas_setelah_tahan():
@@ -9,6 +15,21 @@ def test_alih_lalu_lepas_setelah_tahan():
     assert k.proses(91, []) and k.keputusan == "lepas"
 
 
-def test_fouling_dan_warna_kamera_tidak_mengalihkan():
-    assert masalah({"fouling"}, False, 0.0, -0.1, {"ada_busa": False, "busa": 0.0, "warna_tidak_wajar": True}) == []
+def test_fouling_tidak_mengalihkan():
+    assert masalah({"fouling"}, False, 0.0, -0.1, kamera()) == []
     assert masalah(set(), True, -0.2, -0.1)[0].startswith("anomali")
+
+
+def test_keputusan_oranye_alih():
+    assert masalah(set(), False, 0.0, -0.1, kamera(ORANYE_AMBANG - 0.05)) == []
+    m = masalah(set(), False, 0.0, -0.1, kamera(ORANYE_AMBANG + 0.05))
+    assert m and m[0].startswith("kamera_oranye")
+    k = KeputusanL2()
+    assert k.proses(0, m) and k.keputusan == "alih"
+    assert masalah(set(), False, 0.0, -0.1, kamera(warna=True))     # warna tidak wajar juga mengalihkan
+
+
+def test_ambang_cadangan_sama_dengan_simulator():
+    """Container edge tidak membawa riverguard_sim: nilai cadangan harus ikut verifikasi.ORANYE_AMBANG."""
+    from riverguard_sim.verifikasi import ORANYE_AMBANG as acuan
+    assert keputusan._ORANYE_CADANGAN == acuan

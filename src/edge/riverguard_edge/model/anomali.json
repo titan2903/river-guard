@@ -1,23 +1,15 @@
 {
- "ambang": -0.15468688309192657,
+ "ambang": -0.14774830639362335,
  "fitur": [
   "ph",
   "konduktivitas_us_cm",
   "turbiditas_ntu",
-  "suhu_c",
   "debit_m3_hari",
-  "A_F1",
-  "A_F2",
-  "A_F3",
-  "A_F4",
-  "A_F5",
-  "A_F6",
-  "A_F7",
-  "A_F8"
+  "muka_air_m"
  ],
  "konfirmasi": 8,
  "n_latih": 86400,
  "n_validasi": 345600,
- "skor_validasi_min": -0.14468687772750854,
- "skor_validasi_p1": -0.06226860359311104
+ "skor_validasi_min": -0.13774830102920532,
+ "skor_validasi_p1": -0.10055404901504517
 }

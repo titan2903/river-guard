@@ -1,5 +1,6 @@
 """Node Edge AI L2 (proposal §4.4–4.6): berlangganan telemetri dan citra kamera, menerbitkan status L2, perintah
-gerbang (sumber "L2"), dan heartbeat untuk watchdog L0.
+gerbang (sumber "L2"), dan heartbeat untuk watchdog L0. Telemetri cukup berisi pH, konduktivitas, turbiditas, debit,
+dan muka air; `ph_b` dan kamera opsional (tanpa kamera: `kamera` = null di l2/status).
 
     python -m riverguard_edge.node_l2 --lokasi demo
 
@@ -7,6 +8,7 @@ Aturan keputusan L2: keputusan.py (dipakai juga oleh evaluasi_l2, jadi yang diev
 """
 import argparse
 import json
+import logging
 import signal
 import time
 from collections import deque
@@ -16,33 +18,104 @@ import cv2
 import numpy as np
 import paho.mqtt.client as mqtt
 
-from .anomali import MODEL, Anomali, fitur
+from .anomali import MODEL, NAMA_FITUR, Anomali, fitur
 from .cv import analisis
 from .drift import DeteksiSensor
-from .keputusan import KeputusanL2, masalah
+from .keputusan import KeputusanL2, masalah, oranye
 
 V = "v1"
 KIRIM_ULANG = 20
 KAMERA_KEDALUWARSA_S = 10.0     # citra lebih tua dari ini (jam dinding) tidak dipakai
 MAKS_CITRA = 2_000_000          # byte
+KUNCI_KAMERA = ("kekeruhan_indeks", "oranye_indeks", "muka_air_m", "warna_tidak_wajar")   # l2/status.kamera (§5.10)
+LOG = logging.getLogger(__name__)
 
 
 def _persentil(xs, q):
     return round(float(np.percentile(xs, q)), 3) if xs else None
 
 
+def kirim(c, t, p, qos=0, retain=False):
+    return c.publish(t, json.dumps(p, separators=(",", ":")), qos=qos, retain=retain)
+
+
 class Lokasi:
-    def __init__(self, nama, model_cv, dir_model):
-        self.nama, self.model_cv, self.dir_model = nama, model_cv, dir_model
+    def __init__(self, nama, model_cv, dir_model, klien, node):
+        self.nama, self.model_cv, self.dir_model, self.klien, self.node = nama, model_cv, dir_model, klien, node
         self.root = f"riverguard/{V}/{nama}"
         self.anom = Anomali(dir_model)   # sesi ONNX dibuat sekali: membuatnya di callback MQTT menunda heartbeat (L0)
         self.reset()
         self.kamera, self.lat_kam = None, deque(maxlen=200)
+        self.dicatat = set()             # jenis masukan yang sudah dicatat ke log (sekali per jenis)
 
     def reset(self):
         self.det, self.anom.berturut, self.kep = DeteksiSensor(), 0, KeputusanL2()
         self.seq, self.n = -1, 0
         self.lat_tel = deque(maxlen=500)
+
+    def catat_sekali(self, jenis, pesan, *arg):
+        if jenis not in self.dicatat:
+            self.dicatat.add(jenis)
+            LOG.debug(f"[{self.nama}] {pesan}", *arg)
+
+
+def telemetri(L, p):
+    if not isinstance(p.get("nilai"), dict) or not isinstance(p.get("ts"), (int, float)):
+        return L.catat_sekali("payload", "telemetri tanpa nilai/ts diabaikan")
+    try:   # field yang dipakai L2; ph_b opsional; field baru di telemetri/1 tidak menaikkan versi
+        fitur(p["nilai"])
+    except (KeyError, TypeError, ValueError):
+        return L.catat_sekali("fitur", "telemetri tanpa field %s diabaikan", NAMA_FITUR)
+    if p.get("seq", 0) < L.seq:          # node dimulai ulang (seq mundur) -> state deteksi direset
+        L.reset()
+    L.seq, L.n = p.get("seq", 0), L.n + 1
+    n, ts = p["nilai"], p["ts"]
+    t0 = time.perf_counter()
+    sensor = L.det.proses(ts, n["ph"], n["konduktivitas_us_cm"], n.get("ph_b"))
+    anomali, skor = L.anom.proses(n)
+    L.lat_tel.append((time.perf_counter() - t0) * 1e3)
+    kam = L.kamera if L.kamera and time.time() - L.kamera["diterima"] < KAMERA_KEDALUWARSA_S else None
+    berubah = L.kep.proses(ts, masalah(sensor, anomali, skor, L.anom.ambang, kam))
+    kep, alasan = L.kep.keputusan, L.kep.alasan
+    if kep and (berubah or L.n % KIRIM_ULANG == 0):
+        kirim(L.klien, f"{L.root}/gerbang/perintah", {"skema": "gerbang-perintah/1", "ts": ts, "target": kep,
+                                                       "sumber": "L2", "alasan": alasan}, qos=1)
+    if L.n % 2 == 0 or berubah:
+        alarm = (["respons sensor pH melambat (fouling): bersihkan/kalibrasi probe"] if "fouling" in sensor else [])
+        alarm += ["periksa/kalibrasi sensor pH"] if {"macet", "drift"} & sensor else []
+        kirim(L.klien, f"{L.root}/l2/status", {
+            "skema": "l2-status/1", "ts": ts, "node": L.node, "keputusan": kep, "alasan": alasan,
+            "sensor_ph": sorted(sensor), "t90_ph_s": L.det.t90_terakhir, "alarm": alarm,
+            "anomali": {"skor": round(skor, 4), "ambang": round(L.anom.ambang, 4), "aktif": anomali},
+            "kamera": kam and {k: kam[k] for k in KUNCI_KAMERA} | {"umur_s": round(time.time() - kam["diterima"], 1)},
+            "pemicu_logam": ["kamera"] if oranye(kam) else [],   # pemicu logam (c) §5.3 untuk simulator/KP4
+            "latensi_ms": {"telemetri_p50": _persentil(L.lat_tel, 50), "telemetri_p95": _persentil(L.lat_tel, 95),
+                           "kamera_p50": _persentil(L.lat_kam, 50), "kamera_p95": _persentil(L.lat_kam, 95)},
+        })
+
+
+def citra(L, data):
+    if not data or len(data) > MAKS_CITRA:
+        return                            # payload kosong (retained dihapus) / terlalu besar: abaikan
+    if L.model_cv is None:
+        return L.catat_sekali("cv", "model kamera (cv.json) tidak ada: citra diabaikan")
+    t0 = time.perf_counter()
+    try:
+        img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    except cv2.error:
+        return
+    if img is None:
+        return                            # bukan citra: abaikan
+    try:
+        h = analisis(img, L.model_cv)
+        kam = {k: round(float(h[k]), 3) for k in KUNCI_KAMERA if k != "warna_tidak_wajar"}
+        kam["warna_tidak_wajar"] = bool(h["warna_tidak_wajar"])
+    except Exception:   # model/keluaran CV belum sesuai kontrak §5.10 (Task 9): kamera = null, node tetap jalan
+        LOG.debug("analisis citra gagal", exc_info=True)
+        L.kamera = None
+        return
+    L.lat_kam.append((time.perf_counter() - t0) * 1e3)
+    L.kamera = kam | {"diterima": time.time()}
 
 
 def main(argv=None):
@@ -54,68 +127,21 @@ def main(argv=None):
     ap.add_argument("--model", default=None, help="folder model (default riverguard_edge/model)")
     a = ap.parse_args(argv)
     dir_model = Path(a.model) if a.model else MODEL
-    model_cv = json.loads((dir_model / "cv.json").read_text())
-    lok = {n: Lokasi(n, model_cv, dir_model) for n in a.lokasi.split(",")}
+    f_cv = dir_model / "cv.json"
+    model_cv = json.loads(f_cv.read_text()) if f_cv.exists() else None
 
     c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"{a.node}-{a.lokasi}")
-    status = lambda L: f"{L.root}/edge/{a.node}/status"
+    lok = {n: Lokasi(n, model_cv, dir_model, c, a.node) for n in a.lokasi.split(",")}
+
+    def status(L):
+        return f"{L.root}/edge/{a.node}/status"
     first = next(iter(lok.values()))
     # shortcut: Last Will hanya untuk lokasi pertama (paho: satu will per klien); cukup selama edge = satu proses
     c.will_set(status(first), json.dumps({"skema": "status/1", "online": False}), qos=1, retain=True)
-    kirim = lambda t, p, qos=0, retain=False: c.publish(t, json.dumps(p, separators=(",", ":")), qos=qos, retain=retain)
 
     def on_connect(c, *_):
         for L in lok.values():
             c.subscribe([(f"{L.root}/node/+/telemetri", 0), (f"{L.root}/kamera/+/citra", 0)])
-
-    def telemetri(L, p):
-        if not isinstance(p.get("nilai"), dict) or not isinstance(p.get("ts"), (int, float)):
-            return
-        try:   # field yang dipakai L2; telemetri/1 boleh tanpa field ini (field baru tidak menaikkan versi)
-            fitur(p["nilai"])
-        except (KeyError, TypeError, ValueError, AttributeError):
-            return
-        if p.get("seq", 0) < L.seq:          # node dimulai ulang (seq mundur) -> state deteksi direset
-            L.reset()
-        L.seq, L.n = p.get("seq", 0), L.n + 1
-        n, ts = p["nilai"], p["ts"]
-        t0 = time.perf_counter()
-        sensor = L.det.proses(ts, n["ph"], n["konduktivitas_us_cm"])
-        anomali, skor = L.anom.proses(n)
-        L.lat_tel.append((time.perf_counter() - t0) * 1e3)
-        kam = L.kamera if L.kamera and time.time() - L.kamera["diterima"] < KAMERA_KEDALUWARSA_S else None
-        berubah = L.kep.proses(ts, masalah(sensor, anomali, skor, L.anom.ambang, kam))
-        kep, alasan = L.kep.keputusan, L.kep.alasan
-        if kep and (berubah or L.n % KIRIM_ULANG == 0):
-            kirim(f"{L.root}/gerbang/perintah", {"skema": "gerbang-perintah/1", "ts": ts, "target": kep,
-                                                 "sumber": "L2", "alasan": alasan}, qos=1)
-        if L.n % 2 == 0 or berubah:
-            alarm = (["respons sensor pH melambat (fouling): bersihkan/kalibrasi probe"] if "fouling" in sensor else [])
-            alarm += ["periksa/kalibrasi sensor pH"] if {"macet", "drift"} & sensor else []
-            kirim(f"{L.root}/l2/status", {
-                "skema": "l2-status/1", "ts": ts, "node": a.node, "keputusan": kep, "alasan": alasan,
-                "sensor_ph": sorted(sensor), "t90_ph_s": L.det.t90_terakhir, "alarm": alarm,
-                "anomali": {"skor": round(skor, 4), "ambang": round(L.anom.ambang, 4), "aktif": anomali},
-                "kamera": kam and {k: kam[k] for k in ("busa", "delta_e", "ada_busa", "warna_tidak_wajar")}
-                | {"umur_s": round(time.time() - kam["diterima"], 1)},
-                "latensi_ms": {"telemetri_p50": _persentil(L.lat_tel, 50), "telemetri_p95": _persentil(L.lat_tel, 95),
-                               "kamera_p50": _persentil(L.lat_kam, 50), "kamera_p95": _persentil(L.lat_kam, 95)},
-            })
-
-    def citra(L, data):
-        if not data or len(data) > MAKS_CITRA:
-            return                            # payload kosong (retained dihapus) / terlalu besar: abaikan
-        t0 = time.perf_counter()
-        try:
-            img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
-        except cv2.error:
-            return
-        if img is None:
-            return                            # bukan citra: abaikan
-        h = analisis(img, L.model_cv)
-        L.lat_kam.append((time.perf_counter() - t0) * 1e3)
-        L.kamera = {"busa": round(h["busa"], 3), "delta_e": round(h["delta_e"], 1), "ada_busa": bool(h["ada_busa"]),
-                    "warna_tidak_wajar": bool(h["warna_tidak_wajar"]), "diterima": time.time()}
 
     def on_message(_c, _u, msg):
         parts = msg.topic.split("/")
@@ -142,13 +168,13 @@ def main(argv=None):
     try:
         while True:                           # heartbeat untuk watchdog L0 di gerbang
             for L in lok.values():
-                kirim(status(L), {"skema": "status/1", "online": True, "ts": time.time()}, qos=1, retain=True)
+                kirim(c, status(L), {"skema": "status/1", "online": True, "ts": time.time()}, qos=1, retain=True)
             time.sleep(1.0)
     except KeyboardInterrupt:
         pass
     finally:
         for L in lok.values():
-            kirim(status(L), {"skema": "status/1", "online": False, "ts": time.time()}, qos=1, retain=True)
+            kirim(c, status(L), {"skema": "status/1", "online": False, "ts": time.time()}, qos=1, retain=True)
         c.loop_stop()
         c.disconnect()
 
