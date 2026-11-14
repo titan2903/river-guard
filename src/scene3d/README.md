@@ -31,19 +31,21 @@ Tombol **Tema** di kanan atas berganti urut: sistem → terang → gelap. Mode *
 | `t` | detik | Waktu simulasi |
 | `sensor.{ph, turbiditas_ntu, tss_mg_l, konduktivitas_us_cm, debit_m3_hari, muka_air_m}` | angka | Telemetri node di titik ukur S; `tss_mg_l` = estimasi dari turbiditas; `muka_air_m` = muka air KP4 (rambu duga); `ph_b` opsional (elektroda kedua) |
 | `saluran.warna` | hex | Warna air outlet (campuran jernih kehijauan / coklat TSS / oranye Fe(OH)₃, dari simulator) |
-| `kolam.level` | 0–1 | Isi KP4 terhadap kapasitas; tinggi air = `kolam.muka_air_m` bila ada, kalau tidak `level × 2,5 m` |
+| `saluran.tss` | mg/L | TSS benar air yang tiba di S (`kebenaran.tampilan.tss_saluran`), hanya untuk opasitas saluran, sump, dan KP1–KP3. Kosong (rekaman lama) → `sensor.tss_mg_l` |
+| `kolam.level` | 0–1 | Isi KP4 terhadap kapasitas; tinggi air = `kolam.muka_air_m` bila ada, kalau tidak 0,8 + `level` × (2,47 − 0,8) m (muka dasar + volume kerja, seperti simulator) |
 | `kolam.warna` | hex | Warna air KP4 |
-| `kolam.{isi_m3, kapasitas_m3, muka_air_m, fase, sisa_fase_s, alarm, keputusan, kapur_g_l, flokulan_mg_l, uji_lab, pemicu_logam}` | | Status batch KP4 (`kolam/status`). `uji_lab` = bool (menunggu) atau objek `{fe_mg_l, mn_mg_l}` (hasil lab terakhir); `pemicu_logam` = daftar/teks/bool |
+| `kolam.tss` | mg/L | TSS benar isi KP4 yang tampak (`kebenaran.tampilan.tss_kolam`; saat aliran lintas = `saluran.tss`), hanya untuk opasitas KP4. Kosong → `saluran.tss`, lalu `sensor.tss_mg_l` |
+| `kolam.{isi_m3, kapasitas_m3, muka_air_m, fase, sisa_fase_s, alarm, keputusan, kapur_g_l, flokulan_mg_l, uji_lab, pemicu_logam}` | | Status batch KP4 (`kolam/status`). `uji_lab` = `null` atau `{parameter, jeda_s, hasil: {fe, mn, …} \| null, keputusan}` (`hasil` null = sampel sedang di lab); `pemicu_logam` = daftar (teks/bool diterima untuk rekaman lama) |
 | `gerbang.posisi` | 0–1 | 0 = buka (lepas ke sungai), 1 = tutup (tahan di KP4; default fail-safe L0) |
 | `gerbang.target`, `gerbang.sumber`, `gerbang.l0` | teks/bool | Target gabungan, sumber perintah (mis. `L1+L2`), fail-safe aktif |
-| `pompa.{kapur, flokulan, resirkulasi}` | bool | Pompa slurry kapur dan flokulan (di KP1), pompa resirkulasi KP4 → KP1 |
+| `pompa.{kapur, flokulan, resirkulasi, asam}` | bool | Pompa slurry kapur dan flokulan (di KP1), pompa resirkulasi KP4 → KP1 (menyala pada fase `kapur_*`, `asam_*`, dan `kembali`: kapur & asam dibubuhkan ke batch KP4 lewat loop resirkulasi), pompa asam di KP4 (fase `asam_*`). `asam` tidak ada di rekaman lama → mati |
 | `status.lapisan`, `status.keputusan` | teks | Lapisan proteksi yang memutuskan (L0/L1/L2) dan keputusannya |
 | `lapis.L0.aktif`, `lapis.L1.{target, alasan}`, `lapis.L2.{target, alasan, sensor_ph, t90_ph_s, alarm, anomali, kamera, latensi_ms}` | | Keputusan per lapis. `L2.kamera = {kekeruhan_indeks, oranye_indeks, muka_air_m, warna_tidak_wajar, umur_s}` |
 | `perangkat.node.{online, umur_telemetri_s}`, `perangkat.edge.{online, umur_s}` | | Kesehatan perangkat |
 | `demo.{skenario, kecepatan, t_sim, lolos_m3, luapan_m3, lumpur_kg}` | | Nama skenario dan metrik simulator (kebenaran), hanya untuk tampilan |
 | `log[]` | `{ts, t, jenis, detail}` | Kejadian sejak skenario terakhir dimulai; `t` = detik simulasi |
 
-Frame yang tidak lengkap tetap dirender: `lengkapi()` di `src/useSimState.js` mengisi default (warna air jernih, gerbang tertutup, pompa mati). Rekaman `public/mock` direkam ulang 13 Nov 2026 dengan nama §5.10, jadi pemetaan nama lama sudah dihapus.
+Frame yang tidak lengkap tetap dirender: `lengkapi()` di `src/useSimState.js` mengisi default (warna air jernih, gerbang tertutup, pompa mati). Kontrak bersifat aditif: rekaman tanpa `saluran.tss`/`kolam.tss`/`pompa.asam` tetap diputar. Rekaman `public/mock` direkam ulang 14 Nov 2026 (kontrak dengan `saluran.tss`, `kolam.tss`, `pompa.asam`; S1 dan S2 sampai `lepas`).
 
 Demo S11 (`?demo=s11`) memakai pesan `{ "t", "s11": [ ... ], "catatan" }`, satu objek per air (A, B, C):
 
@@ -79,7 +81,11 @@ Field lain (`split`, `seed`, `fe_oh3_mg_l`, `rona`, …) hanya label untuk `labe
 
 ## Tata letak dan skala
 
-1 unit = 1 m. Urutan objek mengikuti spesifikasi pivot §5.1/§5.11: sump → saluran → KP1–KP3 (statis, air 70 %) → KP4 kolam penaatan (visual 28 × 28 m, tidak berskala terhadap luas model 1.200 m²; bidang air naik-turun mengikuti `kolam.muka_air_m`/`kolam.level`) → saluran keluar L = 31 m dengan titik ukur S, rambu duga (di dalam KP4 dekat outlet, menghadap kamera S), kamera → gerbang (pintu sorong; daun turun = tutup) → sungai. Unit kapur (silo + pompa kapur + pompa flokulan) di sisi KP1; pipa + pompa resirkulasi KP4 → KP1 di belakang kolam (hijau saat jalan). Ukuran KP1–KP3 dan sump hanya visual. Ubah konstanta di `src/Scene.jsx` bila asumsi berubah.
+1 unit = 1 m. Urutan objek mengikuti spesifikasi pivot §5.1/§5.11: sump → saluran → KP1–KP3 (statis, air 70 %) → KP4 kolam penaatan (visual 28 × 28 m, tidak berskala terhadap luas model 1.200 m²; bidang air naik-turun mengikuti `kolam.muka_air_m`/`kolam.level`) → saluran keluar L = 31 m dengan titik ukur S, rambu duga (di dalam KP4 dekat outlet, menghadap kamera S), kamera → gerbang (pintu sorong; daun turun = tutup) → sungai. Unit kapur (silo + pompa kapur + pompa flokulan) di sisi KP1; pipa + pompa resirkulasi KP4 → KP1 dan pompa asam di belakang KP4 (hijau saat jalan). Ukuran KP1–KP3 dan sump hanya visual. Saat KP4 penuh dan gerbang tertutup, saluran hilir dan sungai berwarna air KP4 dengan label "PELIMPAH (luapan)". Ubah konstanta di `src/Scene.jsx` bila asumsi berubah.
+
+**Batasan tata letak (I-1):** Batch KP4 diolah terisolasi dari outlet (pintu inlet/bypass KP3→S tidak digambar di 3D); pengenceran pulsa oleh volume mati KP4 (±960 m³) tidak dimodelkan — pulsa tiba di S tanpa pengenceran (konservatif untuk deteksi).
+
+**Batasan kamera muka air (I-4):** Kamera muka air valid pada rentang latih 0,5–2,0 m; di atas 2,0 m (zona alarm 80 % ≈ 2,13 m dan penuh 2,47 m) pembacaan tidak andal — muka air untuk kendali tetap dari sensor level node, kamera hanya pembanding.
 
 ## Aset
 
@@ -95,8 +101,8 @@ blender -b --factory-startup -P src/blender/buat-aset.py -- src/scene3d/public/m
 | Gerbang (pintu sorong outlet) G | `Gate` | `gerbang.glb` | node `daun` diputar melintang saluran, diangkat 1 m saat buka, turun saat tutup |
 | Rambu duga 0–2,5 m | `Model name="rambu-duga"` | `rambu-duga.glb` | titik asal = angka 0 (dasar KP4); pola E merah + garis tiap 0,5 m |
 | Silo kapur Ca(OH)₂ + pelarut | `Model name="silo-kapur"` | `silo-kapur.glb` | di sisi KP1 |
-| Pompa kapur, flokulan, resirkulasi | `Pump` | `pompa.glb` | node `lampu` hijau saat ON |
-| Sump, KP1–KP4, saluran, pipa resirkulasi, sungai | `Kolam`, `Tanah`, `Channel`, `Pipa`, bidang | primitif | warna air dari state; opasitas dari TSS |
+| Pompa kapur, flokulan, resirkulasi, asam | `Pump` | `pompa.glb` | node `lampu` hijau saat ON |
+| Sump, KP1–KP4, saluran, pipa resirkulasi, sungai | `Kolam`, `Tanah`, `Channel`, `Pipa`, bidang | primitif | warna air dari state; opasitas dari TSS benar air yang tampak (`saluran.tss`, `kolam.tss`) |
 | Tiga bejana jar-test kapur (S11) | `S11Scene.jsx` | model bejana di `public/models/` (skala 0,35) + `titik-ukur.glb` | kurva titrasi kapur di panel 2D |
 
 Aturan model: satuan meter, sumbu Y ke atas, titik asal di dasar objek, ukuran file sekecil mungkin (tanpa tekstur besar), lisensi aset dicatat di `public/models/SUMBER.md`.
