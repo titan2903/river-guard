@@ -1,6 +1,6 @@
 # Pertanyaan untuk Mentoring Terakhir (Finalisasi Proposal RIVER-GUARD, air tambang batubara)
 
-Disusun 14 November 2026 dari bagian proposal yang masih terbuka setelah pivot ke tambang batubara. Semua angka dari `docs/hasil-evaluasi.md` (commit 9117358) dan `docs/estimasi-biaya.md` (commit 46dd6f6), dan hanya berlaku di bawah asumsi simulator. Pertanyaan 1–4 menentukan isi teknis proposal final; dahulukan bila waktu terbatas.
+Disusun 14 November 2026 dari bagian proposal yang masih terbuka setelah pivot ke tambang batubara. Semua angka dari `docs/hasil-evaluasi.md` (commit c40b813) dan `docs/estimasi-biaya.md` (commit 46dd6f6), dan hanya berlaku di bawah asumsi simulator. Pertanyaan 1–4 menentukan isi teknis proposal final; dahulukan bila waktu terbatas.
 
 Catat jawaban mentor di kolom "Jawaban" supaya bisa langsung dipakai untuk revisi.
 
@@ -58,7 +58,7 @@ Catat jawaban mentor di kolom "Jawaban" supaya bisa langsung dipakai untuk revis
 
 ### 6. Apakah validasi fisik wajib ada sebelum penilaian akhir?
 
-**Konteks.** Belum ada perangkat, sensor, kamera, atau air tambang nyata. Uji bench (larutan standar TSS, buffer pH, n ≥ 20) belum dilakukan; yang ada baru 20 sampel virtual per parameter. Kamera hanya diuji pada citra render (AUC oranye 0,925; pada demo live indeks oranye S4 tetap 0). Biaya proyek yang benar-benar dikeluarkan Rp420.000 (VPS dan LLM). (hasil-evaluasi bagian sampel bernilai diketahui, RQ3 kamera; `estimasi-biaya.md` §5)
+**Konteks.** Belum ada perangkat, sensor, kamera, atau air tambang nyata. Uji bench (larutan standar TSS, buffer pH, n ≥ 20) belum dilakukan; yang ada baru 20 sampel virtual per parameter. Kamera hanya diuji pada citra render (AUC oranye 0,925); pada rekaman demo live 30× S4 tertangkap kamera tetapi 0,47 m³ lolos, dan sedimen pekat saat hujan memicu alarm oranye salah. Biaya proyek yang benar-benar dikeluarkan Rp420.000 (VPS dan LLM). (hasil-evaluasi bagian sampel bernilai diketahui, RQ3 kamera, batasan 17 dan 19; `estimasi-biaya.md` §5)
 
 **Yang berubah:** §6.3, §8, klaim di slide 7–8.
 
