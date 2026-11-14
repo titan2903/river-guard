@@ -125,8 +125,8 @@ FAKTOR_DEBIT = {k: _debit(1.0) for k in SKENARIO} | {"s3": _debit(DEBIT_HUJAN), 
 # S11 bukan entri DEMO: tiga lokasi sendiri (sim_mqtt --skenario s11, rekam-demo "s11").
 DEMO = {
     "normal": {"air": "normal"},
-    "s1": {"air": "s1", "rekam": (30, 80, 0.5)},
-    "s2": {"air": "s2"},
+    "s1": {"air": "s1", "rekam": (60, 480, 1.5)},   # siklus batch penuh sampai lepas (±6,7 jam simulasi)
+    "s2": {"air": "s2", "rekam": (60, 480, 1.5)},
     "s3": {"air": "s3", "rekam": (30, 60, 0.5)},
     "s4": {"air": "s4", "rekam": (30, 60, 0.5)},
     "s5": {"air": "normal", "ph": {"drift_per_jam": 1.0}, "rekam": (60, 60, 0.5)},
