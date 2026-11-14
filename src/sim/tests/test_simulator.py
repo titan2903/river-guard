@@ -1,7 +1,7 @@
 import pytest
 
 from riverguard_sim.sensor import SensorOrde1
-from riverguard_sim.simulator import Konfigurasi, Simulator, jalankan
+from riverguard_sim.simulator import MUKA_DASAR_M, Konfigurasi, Simulator, jalankan
 from riverguard_sim.skenario import FAKTOR_DEBIT, LAMA, LAMA_S7, MULAI, SKENARIO
 
 CFG = Konfigurasi()
@@ -44,7 +44,8 @@ def test_gerbang_tutup_debit_nol_muka_air_naik():
         sim.langkah()
         k = sim.kebenaran()
         assert k["titik_ukur"]["debit_m3_hari"] == 0                 # flume di S: tidak ada aliran ke sungai
-        assert k["kolam"]["muka_air_m"] == k["titik_ukur"]["muka_air_m"] == pytest.approx(sim.kolam_m3 / 1000)
+        assert k["kolam"]["muka_air_m"] == k["titik_ukur"]["muka_air_m"] == pytest.approx(
+            MUKA_DASAR_M + sim.kolam_m3 / CFG.luas_kolam_m2)
         muka.append(k["kolam"]["muka_air_m"])
     assert all(b > a for a, b in zip(muka, muka[1:]))
     sim.perintah_gerbang("lepas")
@@ -54,6 +55,40 @@ def test_gerbang_tutup_debit_nol_muka_air_naik():
     sim.langkah()
     assert terbuka["titik_ukur"]["debit_m3_hari"] == pytest.approx(5000)
     assert sim.kebenaran()["kolam"]["muka_air_m"] == terbuka["kolam"]["muka_air_m"]   # gerbang buka: KP4 tidak terisi
+
+
+def test_muka_air_dasar_saat_gerbang_terbuka():
+    # KP4 kolam alir-lewat saat gerbang terbuka tanpa batch: muka air = volume mati di bawah ambang outlet
+    sim = Simulator(CFG, SKENARIO["s4"])
+    for _ in range(round((MULAI + 60) / CFG.dt)):
+        sim.langkah()
+    k = sim.kebenaran()
+    assert sim.kolam_m3 == 0 and MUKA_DASAR_M == 0.8
+    assert k["kolam"]["muka_air_m"] == k["titik_ukur"]["muka_air_m"] == MUKA_DASAR_M
+    assert k["tampilan"]["kolam"] == k["tampilan"]["saluran"]          # air di KP4 = air yang masuk
+    assert k["kolam"]["ph"] == k["titik_ukur"]["ph"]
+
+
+def test_kamera_melihat_air_masuk_saat_gerbang_terbuka_walau_ada_batch():
+    # demo live: gerbang mulai "alih" (fail-safe L0) -> batch kecil diolah berjam-jam; selama gerbang terbuka dan batch
+    # belum terverifikasi, permukaan KP4 = air alir-lewat (S4 harus tampak oranye di kamera)
+    sim = Simulator(Konfigurasi(gerbang_awal="alih", olah_otomatis=True, seed=1), SKENARIO["s4"])
+    sim.perintah_gerbang("lepas")
+    for _ in range(round((MULAI + 60) / CFG.dt)):
+        sim.langkah()
+    k = sim.kebenaran()
+    assert sim.kolam_m3 > 0 and sim.fase != "menampung" and not sim._terverifikasi
+    assert k["tampilan"]["kolam"] == k["tampilan"]["saluran"] != Simulator(CFG, SKENARIO["normal"]).kebenaran()["tampilan"]["saluran"]
+
+
+def test_muka_air_naik_di_atas_dasar():
+    sim = Simulator(Konfigurasi(gerbang_awal="alih"), SKENARIO["normal"])
+    for _ in range(100):
+        sim.langkah()
+    assert sim.kebenaran()["kolam"]["muka_air_m"] == pytest.approx(MUKA_DASAR_M + sim.kolam_m3 / CFG.luas_kolam_m2)
+    penuh = jalankan(Konfigurasi(gerbang_awal="alih"), SKENARIO["normal"], 12 * 3600)   # 5.000 m³/hari × 12 jam > 2.000
+    assert penuh.kolam_m3 == pytest.approx(CFG.kapasitas_kolam_m3)
+    assert 2.4 <= penuh.kebenaran()["kolam"]["muka_air_m"] <= 2.5   # rentang rambu duga scene 0–2,5 m
 
 
 @pytest.mark.parametrize("kapasitas, meluap", [(2000.0, True), (20000.0, False)])

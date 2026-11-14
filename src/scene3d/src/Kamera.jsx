@@ -28,11 +28,13 @@ function Kirim({ api, lokasi, selang }) {
   return null
 }
 
+const TAMPIL = 0.75   // ukuran tampil di panel; buffer tetap UKURAN (dpr = 1 / TAMPIL): CV dikalibrasi dalam piksel 320×240
+
 export default function KameraVirtual({ state, api, lokasi = 'demo', selang = 1000, theme: c, hasil }) {
   return (
     <figure style={{ margin: 0, background: c.panel, border: `1px solid ${c.wall}`, borderRadius: 8, padding: 6, color: c.text, fontSize: 12 }}>
       <figcaption style={{ fontWeight: 600, marginBottom: 4 }}>Kamera virtual titik ukur S {api ? '· dikirim ke Edge AI' : '· (tidak dikirim: mode rekaman)'}</figcaption>
-      <Canvas dpr={1} frameloop="demand" style={{ width: UKURAN[0] * 0.75, height: UKURAN[1] * 0.75, borderRadius: 4 }} shadows
+      <Canvas dpr={1 / TAMPIL} frameloop="demand" style={{ width: UKURAN[0] * TAMPIL, height: UKURAN[1] * TAMPIL, borderRadius: 4 }} shadows
         gl={{ preserveDrawingBuffer: true }} camera={{ fov: FOV, near: 0.05, far: 300 }}>
         <Pencahayaan />
         <Suspense fallback={null}>

@@ -5,7 +5,9 @@ Saluran dibagi sel 1 m dan langkah waktu dt = dx / v, sehingga tiap langkah air 
 (adveksi plug-flow tanpa difusi numerik). Air tidak bereaksi di saluran, jadi pH, κ, dan status baku mutu tiap sel
 dihitung sekali saat masuk. Air yang tiba di hulu = keluaran KP3 menurut skenario (KP1–KP3 tidak disimulasikan).
 
-Gerbang tertutup ("alih", posisi 1) = aliran ditahan di KP4; sensor debit (flume di S) membaca 0. KP4 penuh saat
+KP4 selalu berair sampai muka dasar (Konfigurasi.muka_dasar_m, volume mati di bawah ambang outlet); tanpa batch KP4
+alir-lewat (warna dan pH = air masuk). Gerbang tertutup ("alih", posisi 1) = aliran ditahan di KP4 di atas muka dasar
+(isi_m3 = volume batch di atas dasar); sensor debit (flume di S) membaca 0. KP4 penuh saat
 gerbang tertutup -> pelimpah ke sungai (`luapan_m3`, S7). Debit = Konfigurasi.debit_m3_hari × faktor_debit(t)
 (skenario.FAKTOR_DEBIT); kecepatan saluran tetap v (shortcut: waktu tempuh tidak bergantung debit, cukup selama
 L1 diuji pada waktu tempuh rancangan).
@@ -29,6 +31,7 @@ from .tampilan import srgb
 from .verifikasi import KriteriaLepas, nilai_kelas, pemicu_logam
 
 AMBANG_ALARM = 0.8   # isi KP4 ≥ 80 % -> alarm operator (§4.3; Kepmen 1827 Lamp. II: pengendalian isi ≥ 80 %)
+MUKA_DASAR_M = 0.8   # m, ASUMSI: volume mati KP4 di bawah ambang outlet/penstock (kolam pengendap selalu berair)
 TOTAL_KONTRAK = ("kapur_kg", "flokulan_g", "lolos_m3", "luapan_m3", "lumpur_kg")   # kebenaran.total (§5.10)
 
 
@@ -40,8 +43,9 @@ class Konfigurasi:
     x_sensor: float = 2.0         # m dari hulu
     debit_m3_hari: float = 5000.0 # debit rancangan satu titik penaatan [T7][T8] (§5.1)
     t_aktuasi: float = 20.0       # s, pintu bergerak penuh (contoh §4.2)
-    kapasitas_kolam_m3: float = 2000.0   # volume kerja KP4 (ASUMSI, §5.1)
-    luas_kolam_m2: float = 1000.0        # ASUMSI: muka air maks 2,0 m
+    kapasitas_kolam_m3: float = 2000.0   # volume kerja KP4 di atas muka dasar (ASUMSI, §5.1)
+    luas_kolam_m2: float = 1200.0        # ASUMSI: muka air maks 0,8 + 2.000/1.200 ≈ 2,47 m (rambu duga 0–2,5 m)
+    muka_dasar_m: float = MUKA_DASAR_M
     kelas: str = "penambangan"           # baku mutu TSS (verifikasi.baku_mutu)
     gerbang_awal: str = "lepas"   # posisi awal; sim_mqtt memakai "alih" (default fail-safe L0)
     olah_otomatis: bool = False   # jalankan siklus olah batch KP4
@@ -239,7 +243,8 @@ class Simulator:
         """Ground truth (spek §5.10; untuk node sensor virtual, evaluasi, scene 3D; dashboard/AI tidak boleh memakainya)."""
         c, b = self.cfg, self.batch
         air, ph_, _, kappa = self.sel[self.i_sensor]
-        muka = self.kolam_m3 / c.luas_kolam_m2
+        muka = c.muka_dasar_m + self.kolam_m3 / c.luas_kolam_m2
+        warna = srgb(air)
         v = b.verifikasi if b and self._terverifikasi else None
         lab = v and v["uji_lab"]
         if lab and self.fase == "verifikasi":
@@ -252,9 +257,14 @@ class Simulator:
                            "mn_mg_l": (air.mn2 + air.mn_endap) * M_MN * 1000,
                            "fe_oh3_mg_l": air.fe_oh3 * M_FE_OH3 * 1000, "muka_air_m": muka},
             # warna tampak (tampilan.py, ASUMSI); hanya untuk scene 3D dan citra kamera virtual
-            "tampilan": {"saluran": srgb(air), "kolam": srgb(self.kolam_air) if self.kolam_air else None},
+            # permukaan KP4 = batch saat gerbang menahan atau setelah verifikasi (hasil olah), selain itu air alir-lewat
+            # (shortcut: batch yang sedang diolah saat gerbang terbuka tidak tampak; cukup selama warna KP4 hanya untuk
+            # scene/kamera, ganti dengan campuran volume dasar + batch bila kamera dipakai menilai hasil olah)
+            "tampilan": {"saluran": warna, "kolam": srgb(self.kolam_air) if self.kolam_air and (
+                self.posisi >= 0.5 or self._terverifikasi) else warna},
             "gerbang": {"posisi": self.posisi, "target": self.target},
-            "kolam": {"isi_m3": self.kolam_m3, "kapasitas_m3": c.kapasitas_kolam_m3, "ph": self._ph_kolam_kini(),
+            "kolam": {"isi_m3": self.kolam_m3, "kapasitas_m3": c.kapasitas_kolam_m3,
+                      "ph": self._ph_kolam_kini() if self.kolam_air else ph_,
                       "muka_air_m": muka},
             "olah": {"fase": self.fase, "alarm": self._alarm,
                      "sisa_s": (self.kolam_m3 / (c.q_kuras_m3_jam / 3600) if self.fase in ("lepas", "kembali")
