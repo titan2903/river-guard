@@ -132,6 +132,6 @@ DEMO = {
     "s5": {"air": "normal", "ph": {"drift_per_jam": 1.0}, "rekam": (60, 60, 0.5)},
     "s5b": {"air": "normal", "ph": {"drift_per_jam": -0.5}},
     "s6": {"air": "s1", "turbiditas": {"faktor_fouling": 10.0}, "rekam": (30, 40, 0.5)},
-    "s7": {"air": "s7", "rekam": (60, 270, 1.5)},   # ±4,5 jam simulasi agar luapan KP4 terekam
+    "s7": {"air": "s7", "rekam": (60, 600, 2.0)},   # luapan KP4 + tahan kamera 300 s jam dinding setelah kejadian
     "s8": {"air": "normal", "putus_s": 20.0, "t_gangguan": 180.0, "rekam": (20, 45, 0.5)},
 }
