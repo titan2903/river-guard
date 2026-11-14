@@ -183,13 +183,15 @@ yang lolos (0,00 m³ pada jarak sensor--gerbang 31 m). Target nol lepas
 palsu tidak tercapai: pada k = 0,85, 16,46 \% batch yang tidak memenuhi
 tetap dilepas, dan kebijakan lab terketat masih melepas 4,96 \% dengan
 tahan palsu 30 \%. Lepas palsu yang tersisa berasal dari air ber-Mn
-tinggi yang tidak memicu uji lab; ini risiko yang dinyatakan (§8).
+tinggi yang tidak memicu penahanan; ini risiko yang dinyatakan (§8).
 Jar-test kapur menetralkan S1 dalam 64 menit, sedangkan PID 26 menit
 dengan pH sedikit melampaui target. Hasil olah bergantung pada satu
 asumsi kecepatan endap hidroksida: bila nilainya separuh, batch yang
 lolos pada siklus pertama turun dari 100 \% ke 0 \%. Kamera membedakan
-air berendapan besi dengan AUC 0,925 pada citra render. Semua hasil
-belum divalidasi dengan perangkat atau air tambang nyata.
+air berendapan besi dengan AUC 0,925 pada citra render; pada rekaman
+demo, indeks oranye kamera menandai air S4 dan memaksa batch KP4 ke
+tahap logam. Semua hasil belum divalidasi dengan perangkat atau air
+tambang nyata.
 
 Ide inovasi dan keunikannya dijelaskan di §9. Pengguna, pembayar, biaya,
 dan risiko sanksi dibahas di §10.
@@ -484,11 +486,13 @@ Metodologi}\label{arsitektur-dan-metodologi}
   Pengapuran rutin dilakukan di sini.
 \item
   KP4, kolam penaatan, berada di titik penaatan dan hanya menerima air
-  saat gerbang tertutup. Volume kerjanya 2.000 m³ dengan luas 1.000 m²
-  (muka air maksimum 2 m; ASUMSI). Saat gerbang tertutup, air yang
-  datang tertampung di KP4 dan diproses sebagai batch tertutup:
-  netralisasi lewat loop resirkulasi, pengendapan, verifikasi, lalu
-  dilepas lewat gerbang atau dipompa kembali ke KP1.
+  saat gerbang tertutup. Volume kerjanya 2.000 m³ dengan luas 1.200 m²
+  (ASUMSI). KP4 selalu berair sampai muka dasar 0,8 m (volume mati di
+  bawah ambang outlet, ASUMSI), sehingga muka air berada di 0,8--2,47 m
+  pada rambu duga 0--2,5 m. Saat gerbang tertutup, air yang datang
+  tertampung di KP4 dan diproses sebagai batch tertutup: netralisasi
+  lewat loop resirkulasi, pengendapan, verifikasi, lalu dilepas lewat
+  gerbang atau dipompa kembali ke KP1.
 \item
   Titik ukur S berada di saluran keluar sebelum gerbang: pH, turbiditas,
   konduktivitas, debit (flume), muka air KP4, dan kamera yang membidik
@@ -612,9 +616,9 @@ sengaja untuk mengosongkan KP4.
 Waktu siklus terdiri dari netralisasi (bergantung batch), endap 2 jam
 (ASUMSI), dan jeda lab bila ada pemicu logam. Waktu siklus hasil
 simulator untuk S1 adalah 7,68 jam dengan jar-test dan 6,57 jam dengan
-PID, tanpa jeda lab yang panjang (§6.4). Selama siklus, air baru yang
-tiba harus tetap ditampung; bila air baru masuk sebelum siklus selesai,
-batch dibatalkan dan diulang.
+PID, termasuk jeda lab di lokasi 2--4 jam (ASUMSI), bukan 10 hari kerja
+(§6.4). Selama siklus, air baru yang tiba harus tetap ditampung; bila
+air baru masuk sebelum siklus selesai, batch dibatalkan dan diulang.
 
 Waktu verifikasi tiap kelompok parameter:
 
@@ -875,10 +879,10 @@ rumit hanya dipertahankan jika terbukti lebih baik pada set uji.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.173}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.381}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.161}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.280}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.168}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.353}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.156}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.318}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Modul
@@ -898,9 +902,13 @@ citra rambu duga: garis air dari profil keputihan panel rambu (→ muka
 air, regresi linear); kontras rambu terendam terhadap air (→ indeks
 kekeruhan); white balance dari panel putih lalu proyeksi sisa a\emph{b}
 CIELAB ke arah oranye, setelah dikurangi warna sedimen biasa (→ indeks
-oranye) & Ambang turbiditas L1; sensor muka air & Hanya diuji pada citra
-render. Pemetaan ke kamera nyata belum tervalidasi. Malam hari (air
-terlalu gelap) warna tidak dinilai \\
+oranye) & Ambang turbiditas L1; sensor muka air & Citra 320×240, sama
+dengan citra kalibrasi. Indeks oranye juga diteruskan ke siklus KP4:
+simulator membaca indeks oranye dari pesan status L2, nilai maksimum
+selama KP4 terisi menjadi pemicu logam (c), dan bacaan yang lebih tua
+dari 10 s diabaikan. Hanya diuji pada citra render; pemetaan ke kamera
+nyata belum tervalidasi. Malam hari (air terlalu gelap) warna tidak
+dinilai \\
 Deteksi anomali multivariat & Isolation Forest {[}G3{]} pada pH,
 konduktivitas, turbiditas, debit, muka air KP4; metode yang sama dipakai
 untuk data sensor air tambang oleh {[}G15{]} & Ambang tetap per
@@ -994,27 +1002,27 @@ hidroksida tidak ditemukan di sumber yang terbuka. Model memakai v\_s
 (ASUMSI). Arahnya didukung jar-test lapangan: koagulan menurunkan Fe
 dari 2,877 ke \textless{} 0,003 mg/L {[}T4{]}. Data pengendapan
 pembanding {[}T8{]} berasal dari air tambang bauksit, bukan batubara.
-Pada endap 2 jam di KP4 sedalam 2 m, v\_s 3,0 × 10⁻⁴ m/s memberi jarak
-jatuh 2,16 m, sedikit di atas kedalaman kolam, sehingga penyisihan tepat
-penuh. Bila v\_s hidroksida dikalikan 0,5, jarak jatuh menjadi 1,08 m,
-penyisihan turun ke ±54 \%, dan batch S1 yang lolos pada siklus pertama
-turun dari 100 \% ke 0 \% (20 seed; §6.4). Jam siklus naik ke ±14,9 jam,
-dan separuh batch S1 tetap gagal setelah dua siklus. Hasil RQ2 sangat
-bergantung pada satu angka asumsi ini. Waktu endap dan dosis flokulan di
-tambang nyata harus ditetapkan dari jar-test dan uji endap pada air
-tambang tersebut. Efek flokulan di model juga biner (dosis
-\textgreater{} 0 sama efeknya; ASUMSI), sehingga dosis terpilih praktis
-0 atau 1 mg/L.
+Pada endap 2 jam dengan kedalaman endap 2 m yang dipakai model olah
+(ASUMSI), v\_s 3,0 × 10⁻⁴ m/s memberi jarak jatuh 2,16 m, sedikit di
+atas kedalaman kolam, sehingga penyisihan tepat penuh. Bila v\_s
+hidroksida dikalikan 0,5, jarak jatuh menjadi 1,08 m, penyisihan turun
+ke ±54 \%, dan batch S1 yang lolos pada siklus pertama turun dari 100 \%
+ke 0 \% (20 seed; §6.4). Jam siklus naik ke ±14,9 jam, dan separuh batch
+S1 tetap gagal setelah dua siklus. Hasil RQ2 sangat bergantung pada satu
+angka asumsi ini. Waktu endap dan dosis flokulan di tambang nyata harus
+ditetapkan dari jar-test dan uji endap pada air tambang tersebut. Efek
+flokulan di model juga biner (dosis \textgreater{} 0 sama efeknya;
+ASUMSI), sehingga dosis terpilih praktis 0 atau 1 mg/L.
 
 Tabel parameter simulator. Nilai bertanda ASUMSI belum berasal dari data
 tambang dan diuji sensitivitasnya bila memengaruhi keputusan.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.195}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.288}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.286}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.225}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.194}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.289}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.287}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.224}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Kelompok
@@ -1032,8 +1040,8 @@ Sumber
 Saluran \& gerbang & L, v, waktu aktuasi & 31 m, 0,8 m/s, 20 s & Contoh
 §4.2 (ASUMSI) \\
 Debit & Q normal; hujan & 5.000 m³/hari; ×6 & {[}T7, T8{]}; {[}T1{]} \\
-KP4 & Volume kerja, luas, muka air maks & 2.000 m³, 1.000 m², 2 m &
-ASUMSI \\
+KP4 & Volume kerja, luas, muka dasar, muka air maks & 2.000 m³, 1.200
+m², 0,8 m, 2,47 m & ASUMSI \\
 Air normal (keluaran KP3) & pH; TSS; Fe; Mn; sulfat; κ & 7,2; 60 mg/L
 (40 kasar + 20 halus); 0,5 mg/L sebagai Fe(OH)₃; 0,3 mg/L; 1,5 mM; 800
 µS/cm & pH dan TSS dalam rentang outlet {[}T1{]}; sisanya ASUMSI \\
@@ -1398,7 +1406,7 @@ Visualisasi & FPS pada laptop uji & ≥ 30 FPS \\
 }
 
 Populasi batch RQ1 diturunkan dari kimia, sehingga parameter keluarannya
-saling berkorelasi. AAT acak (rentang di tabel §4.7, semuanya ASUMSI)
+tidak independen. AAT acak (rentang di tabel §4.7, semuanya ASUMSI)
 dikapur dengan galat sampel, diendapkan, lalu menghasilkan komposisi
 keluar beserta pH minimum, konduktivitas, dan indeks oranye yang saling
 berkorelasi. Ada 200 komposisi dengan 20 ulangan galat per \emph{seed}.
@@ -1522,8 +1530,8 @@ dengan pemicu logam.}
   12,2 \% ke 30,0 \% dan uji lab menjadi 1,53 per batch. Kebijakan
   tunggal (≤ 0,9 × baku mutu, k TSS 0,7, lab semua parameter) memberi
   5,59 \% dengan 0,77 uji per batch. Menolak semua batch berpemicu tanpa
-  lab tidak lebih baik: 5,85 \% dengan tahan palsu 99,5 \% (HE,
-  "Kebijakan lab", seed uji 101--105).
+  lab pada k = 0,8 tidak lebih baik: 5,85 \% dengan tahan palsu 99,5 \%
+  (HE, "Kebijakan lab", seed uji 101--105).
 \item
   Pada kebijakan terketat, semua 227 lepas palsu yang tersisa melanggar
   Fe/Mn.
@@ -1599,7 +1607,8 @@ Proteksi dan sampel bernilai diketahui:
   S10 (siklus olah lengkap, L = 31 m): 0,0 m³ sampai t90 × 10 dan 0,3 m³
   pada t90 × 20, dengan galat sampel 5 \% maupun 15 \% (HE,
   \texttt{evaluasi\ s10}, seed 1). Lonjakan ringan pH 5,5 dekat ambang
-  L1 lebih peka: 1,56 m³ pada t90 × 10.
+  L1 lebih peka: 1,56 m³ pada t90 × 10 (HE,
+  \texttt{evaluasi\ sensitivitas}, seed 0--19).
 \item
   Lapis 3: dari 20 sampel virtual per parameter (pH, TSS kedua kelas),
   tidak ada sampel gagal yang terbaca lolos (HE, "Sampel bernilai
@@ -1677,8 +1686,9 @@ pH 10,5; netralisasi ke 8,5 saja untuk S1 0,244 kg/m³.}
   pH 10,78 pada S11-a, lalu dikoreksi asam.
 \item
   Lumpur S1 (0,463 kg/m³) dan S11-a (0,676 kg/m³) berada di dalam
-  rentang {[}T14{]}; S2 dan S11-c (0,106 kg/m³) di bawah rentang
-  0,4--0,72 kg/m³. S11-b tidak termasuk tabel siklus HE.
+  rentang {[}T14{]}; S2 dan S11-c (0,106 kg/m³) di dalam rentang lebar
+  0,05--2,7 kg/m³ tetapi di bawah 0,4--0,72 kg/m³. S11-b tidak termasuk
+  tabel siklus HE.
 \item
   Model dosis ML: Gradient Boosting dengan tiga titik titrasi parsial
   menurunkan galat dosis menjadi ±0,23× regresi linear dalam rentang
@@ -1732,19 +1742,20 @@ Besi koloid (S4) & Kamera: deteksi Fe ≥ 7 mg/L 0,974 (0,961--1,000) pada
 20 dataset citra & L1 0/20; anomali dua elektroda 0/20 (satu elektroda
 1/20, lewat aturan drift, bukan karena Fe) \\
 \emph{Drift} pH +1 / −0,5 pH/jam (S5/S5b) & Satu elektroda 8/20 dan
-1/20; dua elektroda 20/20 dalam 24,1 / 42,0 menit & L1 "mendeteksi" pada
+6/20; dua elektroda 20/20 dalam 24,1 / 41,9 menit & L1 "mendeteksi" pada
 92,4 / 110,6 menit karena bacaan pH palsu menembus ambang; cek rentang +
 laju 0/20 \\
 pH macet & 20/20 dalam 0,6 menit & L1 0/20 \\
-Alarm salah, air normal 7 hari (S9) & 5/20 run dengan ≥ 1 alarm salah
-(maks 1,43 per hari); dengan elektroda kedua juga 5/20 (maks 1,29) & L1
+Alarm salah, air normal 7 hari (S9) & 6/20 run dengan ≥ 1 alarm salah
+(maks 1,43 per hari); dengan elektroda kedua juga 6/20 (maks 1,29) & L1
 0/20 run \\
 \end{longtable}
 }
 
 \emph{Sumber: HE, RQ3 (\texttt{evaluasi\_l2},
 \texttt{evaluasi\_l2\ ganda}, \texttt{evaluasi\_l2\ s9},
-\texttt{cv\ -\/-seeds\ 20}), seed uji 0--19.}
+\texttt{cv\ -\/-seeds\ 20}), seed uji 0--19; model anomali dilatih ulang
+14 November 2026 setelah muka dasar KP4 0,8 m.}
 
 \begin{itemize}
 \tightlist
@@ -1752,12 +1763,13 @@ Alarm salah, air normal 7 hari (S9) & 5/20 run dengan ≥ 1 alarm salah
   S2 lolos ambang pH L1 tetapi konduktivitasnya tinggi, sehingga hanya
   L2 yang menangkapnya. S3 tidak tertangkap L2; L1 turbiditas yang
   menangkapnya. Dugaan penyebabnya (belum diuji): data latih anomali
-  memuat debit 0 dan muka air KP4 0--2 m dari jadwal gerbang acak,
+  memuat debit 0 dan muka air KP4 0,8--2,47 m dari jadwal gerbang acak,
   sehingga debit ×6 tidak cukup menyimpang.
 \item
-  Alarm salah L2 pada S9 muncul pada 5 dari 20 run, dengan atau tanpa
-  elektroda kedua, jadi sumbernya bukan aturan drift satu elektroda.
-  Evaluator tidak mencatat sebab tiap alarm salah.
+  Alarm salah L2 pada S9 muncul pada 6 dari 20 run (5/20 sebelum model
+  dilatih ulang). Jumlah run tidak berubah dengan elektroda kedua, jadi
+  aturan drift bukan sebab utama; evaluator tidak mencatat sebab tiap
+  alarm salah.
 \end{itemize}
 
 Kamera (20 dataset citra render; set uji di luar rentang pencahayaan dan
@@ -1803,16 +1815,32 @@ Ambang oranye per \emph{seed} & 0,252 (0,244--0,264); min 0,188, maks
   (malam, matahari rendah) terlalu gelap sehingga warna tidak dinilai.
   S4 pada malam hari kemungkinan besar terlewat.
 \item
-  Deteksi S4 pada rekaman demo: lihat HE, RQ3 "Rekaman live". Angka
-  kamera di tabel hanya berlaku untuk citra dataset.
+  Rekaman demo (stack live, rekaman 30×; HE, RQ3 "Rekaman live"): pada
+  S4 indeks oranye melewati 0,188 pada 204 dari 241 pesan L2 (median
+  0,34, maks 0,43), pertama ±2 s jam dinding setelah air tiba; L2
+  menutup gerbang, pemicu \texttt{kamera} sampai ke KP4 dan batch mulai
+  dengan tahap pH 10,5. Volume yang lolos 0,47 m³ pada rekaman 30× (satu
+  citra per detik = 30 s simulasi); pada 1× belum diukur. Pada air
+  normal kamera membaca muka air dengan selisih median 0,006 m (maks
+  0,09 m) dan tidak memberi alarm warna atau oranye.
+\item
+  Pada sedimen pekat tanpa Fe(OH)₃ indeks oranye juga melewati ambang:
+  S3 pada 525 dari 714 pesan, S7 pada 3.639 dari 6.085. Gerbang tertutup
+  (arah aman; S3 sudah ditutup L1), tetapi batch hujan ikut diolah
+  sampai pH 10,5 dan menunggu lab Fe/Mn. Saat KP4 penuh (S7, muka 2,47
+  m) rambu duga tertutup air dan kamera membaca muka −0,55 m.
+\item
+  Angka kamera di tabel hanya berlaku untuk citra dataset.
 \end{itemize}
 
 Latensi L2 per pesan pada container 1 CPU / 1 GiB: telemetri p50/p95
-1,04 / 1,11 ms, citra 320×240 2,76 / 2,85 ms, memori puncak 97,5 MiB
-(HE, \texttt{bench}). Fail-safe L0 (S8) diuji di tes unit simulator dan
-demo live; waktunya tidak diukur ulang di HE. Scene 3D berjalan 60 FPS
-(dibatasi) pada 1920×1080, kapasitas render tanpa batas 515,5 FPS (HE,
-"FPS scene 3D").
+1,37 / 1,95 ms, citra 320×240 4,01 / 4,52 ms, memori puncak 98,7 MiB
+(HE, \texttt{bench}, diukur ulang 14 November 2026). Pada 0,5 CPU p95
+naik ke ±53--60 ms. Saat demo live, ketika CPU dipakai bersama
+simulator, broker, dan browser, p95 telemetri 8,9 ms dan kamera 12,0 ms.
+Fail-safe L0 (S8) diuji di tes unit simulator dan demo live; waktunya
+tidak diukur ulang di HE. Scene 3D berjalan 60 FPS (dibatasi) pada
+1920×1080, kapasitas render tanpa batas 515,5 FPS (HE, "FPS scene 3D").
 
 Batasan hasil. Tidak ada validasi dengan perangkat atau air tambang
 nyata. Citra kamera adalah hasil render tanpa pantulan, hujan, atau
@@ -1880,9 +1908,9 @@ gerbang dan KP4.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.282}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.346}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.368}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.295}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.331}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.369}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Risiko
@@ -1934,14 +1962,28 @@ turbiditas; fouling turbiditas diuji di S6 dan S10; wiper sensor
 Endapan besi koloid (S4) hanya terdeteksi kamera (L1 dan anomali 0/20) &
 Kamera gagal (malam, lensa kotor, hujan) berarti Fe partikulat tidak
 terdeteksi online; 57,5 \% citra deret satu hari terlalu gelap untuk
-dinilai. Deteksi pada rekaman demo: lihat hasil-evaluasi RQ3 & Sampel
-Fe/Mn harian; kamera dengan penerangan; alarm bila kamera tidak dapat
-menilai warna \\
+dinilai. Pada rekaman demo S4 terdeteksi (204/241 pesan), tetapi 0,47 m³
+lolos pada rekaman 30×; 1× belum diukur & Sampel Fe/Mn harian; kamera
+dengan penerangan; alarm bila kamera tidak dapat menilai warna \\
+Indeks oranye salah pada sedimen pekat (S3, S7 di scene live) & Batch
+hujan ikut ditahan, diolah sampai pH 10,5, dan menunggu lab Fe/Mn; arah
+aman, tetapi kapur, asam, dan uji lab bertambah & Kalibrasi lokus
+sedimen dengan citra air keruh lokal (§4.11 langkah 2); ambang oranye
+dari data validasi lokasi \\
+Artefak pergantian skenario di demo (citra skenario sebelumnya masih
+terbaca beberapa pesan pertama) & Pemicu kamera palsu pada awal skenario
+berikutnya & Hanya terjadi di demo; jalur pemicu diperiksa uji unit
+tanpa artefak \\
+Kamera membaca muka air salah saat KP4 penuh (muka 2,47 m; terbaca −0,55
+m, di luar rentang latih 0,5--2,0 m) & Muka air dari kamera tidak dapat
+menjadi cadangan sensor level saat KP4 hampir penuh & Sensor muka air
+ultrasonik tetap sumber utama; data latih kamera diperluas sampai rambu
+terendam \\
 Faktor TSS--turbiditas (K\_NTU 1,5) adalah ASUMSI & Ambang L1 227 NTU
 bisa terlalu longgar atau ketat & Kalibrasi lokal ≥ 20 pasang sampel
 (§4.11) sebelum ambang dipakai \\
 Alarm warna palsu kamera sekitar tengah hari (151/1.440 citra, 6 acara
-per hari pada deret evaluasi) dan alarm salah L2 pada 5/20 run S9 &
+per hari pada deret evaluasi) dan alarm salah L2 pada 6/20 run S9 &
 Penutupan gerbang yang tidak perlu & Konfirmasi berturut-turut; ambang
 dari data validasi; mencatat sebab tiap alarm salah (belum dilakukan
 evaluator) \\
@@ -2305,9 +2347,9 @@ pompa flokulan dan asam, pompa resirkulasi, komputer edge.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.178}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.595}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.222}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.172}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.617}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.205}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Opsi
@@ -2325,9 +2367,10 @@ dari Tokopedia, pintu sorong bengkel lokal, PLC lokal, mini PC &
 ±Rp180,8 juta -- Rp238,6 juta \\
 B. Merek industri & Endress+Hauser (pH, turbiditas, konduktivitas,
 transmitter, radar level), Parshall flume FRP, Grundfos, Siemens,
-Rotork, Tsurumi; harga distributor AS dikonversi pada USD 1 =
-Rp18.250,53 (kurs ExchangeRate-API, bukan kurs BI), belum bea masuk dan
-PPN & ±Rp785,0 juta -- Rp875,7 juta \\
+Rotork, Tsurumi. Harga E+H, flume, Grundfos, dan IPC Siemens adalah
+harga distributor AS yang dikonversi pada USD 1 = Rp18.250,53 (kurs
+ExchangeRate-API, bukan kurs BI), belum bea masuk dan PPN; sisanya
+listing reseller dalam negeri & ±Rp785,0 juta -- Rp875,7 juta \\
 \end{longtable}
 }
 
@@ -2337,12 +2380,12 @@ PPN & ±Rp785,0 juta -- Rp875,7 juta \\
 flume (±14--16 \%).
 
 Belum termasuk: pekerjaan sipil KP4 dan dudukan gerbang, Parshall flume
-rupiah dan pompa slurry kapur (opsi A), pintu sorong merek industri
-(opsi B, harga tidak terbit), logger SPARING, PPN, dan ongkos kirim.
-Harga yang tidak dipublikasikan vendor ditulis "Hubungi kami" apa adanya
-(mis. sensor turbiditas industri {[}T23{]}). Tambang yang sudah memasang
-SPARING mungkin dapat memakai bersama sensor pH, TSS, dan debitnya lewat
-Open API atau Modbus {[}R4{]}; hal ini belum diperiksa.
+rupiah (opsi A), pompa slurry kapur (kedua opsi), pintu sorong merek
+industri (opsi B, harga tidak terbit), logger SPARING, PPN, dan ongkos
+kirim. Harga yang tidak dipublikasikan vendor ditulis "Hubungi kami" apa
+adanya (mis. sensor turbiditas industri {[}T23{]}). Tambang yang sudah
+memasang SPARING mungkin dapat memakai bersama sensor pH, TSS, dan
+debitnya lewat Open API atau Modbus {[}R4{]}; hal ini belum diperiksa.
 
 \subsubsection{10.4 Biaya per Kejadian}\label{biaya-per-kejadian}
 
@@ -2789,9 +2832,9 @@ Umum dan karya sejenis
   \url{https://doi.org/10.1016/j.wri.2020.100136} (klasik)
 \item
   \textbf{{[}G17{]}} Balai Laboratorium Kesehatan Masyarakat Palembang,
-  halaman tarif layanan (tarif PNBP berdasarkan PMK 45/2024; parameter
-  Fe dan Mn, waktu analisis paket air limbah 10 hari kerja), diakses
-  November 2026. \url{https://labkesmas-palembang.go.id/tarif_layanan}
+  halaman tarif layanan (tarif PNBP; parameter Fe dan Mn, waktu analisis
+  paket air limbah 10 hari kerja), diakses November 2026.
+  \url{https://labkesmas-palembang.go.id/tarif_layanan}
 \end{itemize}
 
 \end{document}
