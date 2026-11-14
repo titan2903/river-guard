@@ -127,8 +127,8 @@ DEMO = {
     "normal": {"air": "normal"},
     "s1": {"air": "s1", "rekam": (60, 480, 1.5)},   # siklus batch penuh sampai lepas (±6,7 jam simulasi)
     "s2": {"air": "s2", "rekam": (60, 480, 1.5)},
-    "s3": {"air": "s3", "rekam": (30, 60, 0.5)},
-    "s4": {"air": "s4", "rekam": (30, 60, 0.5)},
+    "s3": {"air": "s3", "rekam": (30, 360, 1.5)},   # > TAHAN_KAMERA_S 300 s jam dinding (edge keputusan.py)
+    "s4": {"air": "s4", "rekam": (30, 360, 1.5)},
     "s5": {"air": "normal", "ph": {"drift_per_jam": 1.0}, "rekam": (60, 60, 0.5)},
     "s5b": {"air": "normal", "ph": {"drift_per_jam": -0.5}},
     "s6": {"air": "s1", "turbiditas": {"faktor_fouling": 10.0}, "rekam": (30, 40, 0.5)},

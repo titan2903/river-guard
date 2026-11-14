@@ -4,10 +4,10 @@ Lapis L2 (proposal §4.4–4.6) untuk air tambang batubara di titik penaatan KP4
 
 | Modul | Isi | Keputusan |
 | :-- | :-- | :-- |
-| `cv.py` | Indeks kekeruhan, indeks oranye (Fe(OH)₃ "yellow boy"), dan muka air dari citra kamera rambu duga KP4 (OpenCV, metode klasik; Task 9) | Oranye (indeks > `ORANYE_AMBANG`) → `alih` + `pemicu_logam: ["kamera"]` di `l2/status`; warna tidak wajar → `alih`. Saat gerbang tertutup (`gerbang/status`), kamera menilai air yang ditahan di KP4: tidak memperpanjang `alih` (tetap di `pemicu_logam`); citra yang tiba < 2 s setelah gerbang terbuka diabaikan |
+| `cv.py` | Indeks kekeruhan, indeks oranye (Fe(OH)₃ "yellow boy"), dan muka air dari citra kamera rambu duga KP4 (OpenCV, metode klasik; Task 9) | Oranye (indeks > `ORANYE_AMBANG`) → `alih` + `pemicu_logam: ["kamera"]` di `l2/status`; warna tidak wajar → `alih`. Saat gerbang tertutup (`gerbang/status`), kamera menilai air yang ditahan di KP4: tidak memperpanjang `alih` (tetap di `pemicu_logam`); citra yang tiba < 2 s setelah gerbang terbuka diabaikan (`KAMERA_SEGAR_S`, ASUMSI). Alih karena kamera ditahan ≥ 300 s jam dinding (`TAHAN_KAMERA_S`, ASUMSI: saat tertutup kamera tidak melihat air masuk) |
 | `anomali.py` | Isolation Forest pada pH, konduktivitas, turbiditas, debit, dan muka air KP4, **diekspor ke ONNX** dan dijalankan dengan ONNX Runtime | Anomali (8 pesan berturut) → `alih` |
 | `drift.py` | Kesehatan sensor pH: macet, drift (konsistensi pH–konduktivitas), fouling (t90 respons) | Macet/drift → `alih` + alarm kalibrasi; fouling → alarm perawatan |
-| `keputusan.py` | Aturan keputusan L2, dipakai **bersama** oleh `node_l2` (live) dan `evaluasi_l2` (offline) | Kembali `lepas` setelah tidak ada masalah selama 60 s |
+| `keputusan.py` | Aturan keputusan L2, dipakai **bersama** oleh `node_l2` (live) dan `evaluasi_l2` (offline) | Kembali `lepas` setelah tidak ada masalah selama 60 s; alih karena kamera paling sedikit 300 s jam dinding |
 
 Gerbang menggabungkan L1 dan L2: `alih` bila salah satu meminta.
 

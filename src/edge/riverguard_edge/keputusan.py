@@ -5,7 +5,8 @@
   air oranye (Fe(OH)₃ "yellow boy", indeks oranye > ORANYE_AMBANG; juga pemicu logam (c) §5.3), atau warna air tidak
   wajar menurut kamera. Kamera menilai isi KP4; saat gerbang tertutup itu air yang sedang ditahan, jadi masalah kamera
   tidak memperpanjang "alih" (kalau ikut, gerbang tak pernah dibuka lagi), tetapi tetap jadi pemicu logam di node_l2.
-- "lepas" bila tidak ada masalah selama TAHAN_S (waktu telemetri), sama dengan L1.
+- "lepas" bila tidak ada masalah selama TAHAN_S (waktu telemetri), sama dengan L1; alih karena kamera paling sedikit
+  TAHAN_KAMERA_S jam dinding.
 - Fouling = alarm perawatan, tidak mengalihkan.
 """
 # = riverguard_sim.verifikasi.ORANYE_AMBANG (diuji di tests/test_keputusan.py): persentil 99 oranye_indeks 153 citra latih
@@ -17,6 +18,10 @@ except ImportError:       # container edge hanya membawa riverguard_edge (Docker
     ORANYE_AMBANG = _ORANYE_CADANGAN
 
 TAHAN_S = 60.0
+# ASUMSI: alih karena kamera ditahan ≥ 300 s jam dinding. Saat gerbang tertutup kamera hanya melihat air yang ditahan di
+# KP4, bukan air yang masuk, jadi tidak dapat memastikan kejadian sudah lewat; tanpa tahan ini gerbang membuka-tutup
+# selama kejadian S4.
+TAHAN_KAMERA_S = 300.0
 
 
 def oranye(kamera: dict | None) -> bool:
@@ -43,15 +48,20 @@ def masalah(sensor_ph: set, anomali: bool, skor: float, ambang: float, kamera: d
 class KeputusanL2:
     def __init__(self, tahan_s=TAHAN_S):
         self.tahan_s, self.keputusan, self.alasan, self.normal_sejak = tahan_s, None, "", None
+        self.kamera_sampai = -float("inf")   # jam dinding akhir tahan kamera
 
-    def proses(self, ts: float, daftar_masalah: list[str]) -> bool:
-        """Perbarui keputusan; True bila keputusan berubah."""
+    def proses(self, ts: float, daftar_masalah: list[str], jam: float | None = None) -> bool:
+        """Perbarui keputusan; True bila keputusan berubah. `jam` = jam dinding (node live) untuk TAHAN_KAMERA_S;
+        tanpa jam (evaluasi offline, tanpa kamera) tahan kamera tidak berlaku."""
         lama = self.keputusan
         if daftar_masalah:
             self.normal_sejak = None
             self.keputusan, self.alasan = "alih", "; ".join(daftar_masalah)
+            if jam is not None and any("kamera" in m for m in daftar_masalah):
+                self.kamera_sampai = jam + TAHAN_KAMERA_S
         else:
             self.normal_sejak = ts if self.normal_sejak is None else self.normal_sejak
-            if self.keputusan != "lepas" and ts - self.normal_sejak >= self.tahan_s:
+            ditahan_kamera = jam is not None and jam < self.kamera_sampai
+            if self.keputusan != "lepas" and ts - self.normal_sejak >= self.tahan_s and not ditahan_kamera:
                 self.keputusan, self.alasan = "lepas", f"L2 normal ≥ {self.tahan_s:.0f} s"
         return self.keputusan != lama

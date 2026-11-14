@@ -5,6 +5,7 @@ Rekaman diputar scene 3D tanpa backend (?mock=demo-s1), sebagai cadangan present
     src/sim/.venv/bin/python scripts/rekam-demo.py [s7 …]  # ±25 menit (semua); Chrome headless membuka scene agar kamera
                                                           # virtual mengirim citra ke Edge AI (perlu untuk S4)
     REKAM_LOG=docs/hasil/live-2026-11-14 src/sim/.venv/bin/python scripts/rekam-demo.py  # + log MQTT ringkas (ringkas_live.py)
+    REKAM_LOG=… REKAM_KEC=1 REKAM_DURASI=720 … rekam-demo.py s4   # kecepatan/durasi lain: hanya log, mock tidak ditimpa
 """
 import gzip
 import json
@@ -106,10 +107,15 @@ def main():
     try:
         time.sleep(8)
         pilih = sys.argv[1:] or [*RENCANA, "s11"]
+        ganti = os.environ.get("REKAM_KEC")
         for sk, (kec, durasi, selang) in ((k, v) for k, v in RENCANA.items() if k in pilih):
+            if ganti:
+                kec, durasi = float(ganti), float(os.environ.get("REKAM_DURASI", durasi))
             post("/api/demo/demo", {"skenario": sk, "kecepatan": kec})
             time.sleep(1.5)
-            simpan(sk, rekam("/ws/lokasi/demo", durasi, selang, lambda d, sk=sk: (d.get("demo") or {}).get("skenario") == sk), selang)
+            frames = rekam("/ws/lokasi/demo", durasi, selang, lambda d, sk=sk: (d.get("demo") or {}).get("skenario") == sk)
+            if not ganti:
+                simpan(sk, frames, selang)
         if "s11" in pilih:
             simpan("s11", rekam("/ws/s11", 20, 1.0, lambda d: bool(d.get("s11"))), 1.0)
         post("/api/demo/demo", {"skenario": "normal", "kecepatan": 20})

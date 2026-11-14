@@ -28,7 +28,7 @@ from .keputusan import KeputusanL2, masalah, oranye
 V = "v1"
 KIRIM_ULANG = 20
 KAMERA_KEDALUWARSA_S = 10.0     # citra lebih tua dari ini (jam dinding) tidak dipakai
-KAMERA_SEGAR_S = 2.0            # citra diterima < 2 s (dua citra kamera) setelah gerbang terbuka bisa masih menampilkan air yang ditahan
+KAMERA_SEGAR_S = 2.0            # ASUMSI: citra diterima < 2 s (dua citra) setelah gerbang terbuka bisa masih menampilkan air yang ditahan
 MAKS_CITRA = 2_000_000          # byte
 KUNCI_KAMERA = ("kekeruhan_indeks", "oranye_indeks", "muka_air_m", "warna_tidak_wajar")   # l2/status.kamera (§5.10)
 LOG = logging.getLogger(__name__)
@@ -81,7 +81,7 @@ def telemetri(L, p):
     L.lat_tel.append((time.perf_counter() - t0) * 1e3)
     kam = L.kamera if L.kamera and time.time() - L.kamera["diterima"] < KAMERA_KEDALUWARSA_S else None
     abaikan_kamera = L.gerbang_tutup or bool(kam) and kam["diterima"] < L.buka_w + KAMERA_SEGAR_S
-    berubah = L.kep.proses(ts, masalah(sensor, anomali, skor, L.anom.ambang, kam, abaikan_kamera))
+    berubah = L.kep.proses(ts, masalah(sensor, anomali, skor, L.anom.ambang, kam, abaikan_kamera), time.time())
     kep, alasan = L.kep.keputusan, L.kep.alasan
     if kep and (berubah or L.n % KIRIM_ULANG == 0):
         kirim(L.klien, f"{L.root}/gerbang/perintah", {"skema": "gerbang-perintah/1", "ts": ts, "target": kep,

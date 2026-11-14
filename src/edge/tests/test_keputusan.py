@@ -41,3 +41,18 @@ def test_kamera_tidak_memperpanjang_alih_saat_gerbang_tutup():
         assert masalah(set(), False, 0.0, -0.1, kam, gerbang_tutup=True) == []
         assert masalah(set(), False, 0.0, -0.1, kam, gerbang_tutup=False)
     assert masalah({"macet"}, False, 0.0, -0.1, kamera(ORANYE_AMBANG + 0.2), gerbang_tutup=True) == ["sensor pH macet"]
+
+
+def test_alih_karena_kamera_ditahan_minimal_tahan_kamera_s():
+    """Ronde 2: alih karena kamera ditahan ≥ TAHAN_KAMERA_S jam dinding (kamera tidak melihat air masuk saat tutup)."""
+    from riverguard_edge.keputusan import TAHAN_KAMERA_S
+    k = KeputusanL2(tahan_s=60)
+    m = masalah(set(), False, 0.0, -0.1, kamera(ORANYE_AMBANG + 0.1))
+    assert k.proses(0, m, jam=1000.0) and k.keputusan == "alih"
+    assert not k.proses(1, [], jam=1001.0)                         # gerbang tertutup: kamera tidak lagi bermasalah
+    assert not k.proses(200, [], jam=1000.0 + TAHAN_KAMERA_S - 1) and k.keputusan == "alih"   # 60 s lewat, tahan kamera belum
+    assert k.proses(201, [], jam=1000.0 + TAHAN_KAMERA_S) and k.keputusan == "lepas"
+    k = KeputusanL2(tahan_s=60)                                    # masalah lain: tetap 60 s
+    assert k.proses(0, masalah({"macet"}, False, 0.0, -0.1), jam=1000.0)
+    assert not k.proses(1, [], jam=1001.0)
+    assert k.proses(61, [], jam=1061.0) and k.keputusan == "lepas"

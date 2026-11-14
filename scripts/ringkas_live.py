@@ -84,12 +84,21 @@ def main(path="docs/hasil/live-2026-11-14/mqtt.jsonl.gz"):
     print("\n## Gerbang (gerbang/status: perubahan target, t = menit simulasi sejak skenario mulai)")
     for sk in mulai:
         g = [r for r in rec if r["j"] == "gerbang/status" and r["k"].get("sk") == sk]
-        lalu, ubah = None, []
+        lalu, ubah, tutup = None, [], []   # tutup = [(w, t) mulai alih, (w, t) mulai lepas berikutnya]
         for r in g:
             if r["p"].get("target") != lalu:
                 lalu = r["p"]["target"]
                 ubah.append(f"{r['k'].get('t', 0) / 60:.1f}′ {lalu} ({r['p'].get('sumber')})")
+                if lalu == "alih" and r["p"].get("sumber") != "reset":
+                    tutup.append([(r["w"], r["k"].get("t", 0)), None])
+                elif lalu == "lepas" and tutup and tutup[-1][1] is None:
+                    tutup[-1][1] = (r["w"], r["k"].get("t", 0))
         print(f"{sk}: " + " → ".join(ubah))
+        muka = [r["muka"] for r in rec if r["j"] == "kebenaran" and r["sk"] == sk]
+        print(f"   tutup {len(tutup)}×, dibuka lagi {sum(b is not None for _, b in tutup)}×; lama tutup (jam dinding s / menit "
+              "simulasi): " + ", ".join(f"{b[0] - a[0]:.0f} s / {(b[1] - a[1]) / 60:.1f}′" if b else "sampai akhir log"
+                                        for a, b in tutup)
+              + f"; muka KP4 maks {max(muka):.2f} m (isi ≈ {(max(muka) - 0.8) * 1200:.0f} m³ di atas muka dasar)")
 
     print("\n## Siklus KP4 (kolam/status: perubahan fase, t = menit simulasi)")
     for sk in mulai:
