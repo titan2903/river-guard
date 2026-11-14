@@ -96,10 +96,10 @@ KOLAM = {"skema": "kolam-status/1", "ts": 1010.0, "isi_m3": 500.0, "kapasitas_m3
          "fase": "kapur_10.5", "sisa_fase_s": 1200, "alarm": False, "keputusan": None, "kapur_g_l": 0.292,
          "flokulan_mg_l": 1.0, "uji_lab": UJI_LAB, "pemicu_logam": ["ph"]}
 KEBENARAN = {"ts": 1010.0, "skenario": "s1", "kecepatan": 20, "t": 10.0,
-             "tampilan": {"saluran": "#8a6a3a", "kolam": "#d9822b"},
+             "tampilan": {"saluran": "#8a6a3a", "kolam": "#d9822b", "tss_saluran": 60.0, "tss_kolam": 480.0},
              "total": {"kapur_kg": 1.0, "flokulan_g": 2.0, "lolos_m3": 0.0, "luapan_m3": 0.5, "lumpur_kg": 42.0}}
 SENSOR = {"ph", "turbiditas_ntu", "tss_mg_l", "konduktivitas_us_cm", "debit_m3_hari", "muka_air_m"}
-KUNCI_KOLAM = {"level", "warna", "isi_m3", "kapasitas_m3", "muka_air_m", "fase", "sisa_fase_s", "alarm", "keputusan",
+KUNCI_KOLAM = {"level", "warna", "tss", "isi_m3", "kapasitas_m3", "muka_air_m", "fase", "sisa_fase_s", "alarm", "keputusan",
                "kapur_g_l", "flokulan_mg_l", "uji_lab", "pemicu_logam"}
 
 
@@ -113,17 +113,18 @@ def test_ke_scene_kontrak(be):
     d = be.ke_scene(be.STATE[lok], lok)
     assert set(d) == {"t", "sensor", "saluran", "kolam", "gerbang", "pompa", "status", "lapis", "perangkat", "demo", "log"}
     assert set(d["sensor"]) == SENSOR and d["sensor"]["tss_mg_l"] == 112.0
-    assert d["saluran"] == {"warna": "#8a6a3a"}
+    assert d["saluran"] == {"warna": "#8a6a3a", "tss": 60.0}   # TSS benar air tampak (opasitas), bukan sensor 112
     assert set(d["kolam"]) == KUNCI_KOLAM
-    assert d["kolam"]["level"] == 0.25 and d["kolam"]["warna"] == "#d9822b"
+    assert d["kolam"]["level"] == 0.25 and d["kolam"]["warna"] == "#d9822b" and d["kolam"]["tss"] == 480.0
     assert d["kolam"]["uji_lab"] == UJI_LAB and d["kolam"]["pemicu_logam"] == ["ph"]   # diteruskan apa adanya
-    assert d["pompa"] == {"kapur": True, "flokulan": False, "resirkulasi": False}
+    assert d["pompa"] == {"kapur": True, "flokulan": False, "resirkulasi": True, "asam": False}   # kapur lewat resirkulasi
     assert d["demo"] == {"skenario": "s1", "kecepatan": 20, "t_sim": 10.0, "lolos_m3": 0.0, "luapan_m3": 0.5,
                          "lumpur_kg": 42.0}
     assert [e["detail"]["fase"] for e in d["log"] if e["jenis"] == "kolam"] == ["kapur_10.5"]
-    for fase, pompa in (("endap", "flokulan"), ("asam_8.5", None), ("kembali", "resirkulasi")):
+    for fase, pompa in (("endap", {"flokulan"}), ("asam_8.5", {"asam", "resirkulasi"}), ("kembali", {"resirkulasi"}),
+                        ("verifikasi", set()), ("lepas", set())):
         kirim(be, f"{rg}/kolam/status", {**KOLAM, "fase": fase})
-        assert {k for k, v in be.ke_scene(be.STATE[lok], lok)["pompa"].items() if v} == ({pompa} - {None}), fase
+        assert {k for k, v in be.ke_scene(be.STATE[lok], lok)["pompa"].items() if v} == pompa, fase
     kirim(be, f"{rg}/kolam/status", {**KOLAM, "fase": "endap", "flokulan_mg_l": 0})   # dosis jar-test 0: pompa diam
     assert not be.ke_scene(be.STATE[lok], lok)["pompa"]["flokulan"]
 
@@ -133,8 +134,8 @@ def test_frame_tanpa_kolam_default(be):
     kirim(be, f"{rg}/node/ukur-01/telemetri", TELEMETRI)
     d = be.ke_scene(be.STATE[lok], lok)
     assert d["kolam"] == {k: None for k in KUNCI_KOLAM} | {"level": 0, "warna": "#3a7d6e"}
-    assert d["saluran"]["warna"] == "#3a7d6e" and d["demo"] is None
-    assert d["pompa"] == {"kapur": False, "flokulan": False, "resirkulasi": False}
+    assert d["saluran"] == {"warna": "#3a7d6e", "tss": None} and d["demo"] is None
+    assert d["pompa"] == {"kapur": False, "flokulan": False, "resirkulasi": False, "asam": False}
     kirim(be, f"{rg}/kolam/status", {"fase": "menampung"})   # payload tidak lengkap dari jaringan
     assert be.ke_scene(be.STATE[lok], lok)["kolam"]["level"] == 0
 

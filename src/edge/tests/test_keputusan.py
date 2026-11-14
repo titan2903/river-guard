@@ -33,3 +33,11 @@ def test_ambang_cadangan_sama_dengan_simulator():
     """Container edge tidak membawa riverguard_sim: nilai cadangan harus ikut verifikasi.ORANYE_AMBANG."""
     from riverguard_sim.verifikasi import ORANYE_AMBANG as acuan
     assert keputusan._ORANYE_CADANGAN == acuan
+
+
+def test_kamera_tidak_memperpanjang_alih_saat_gerbang_tutup():
+    """Gerbang tertutup: kamera menilai isi KP4 (air yang ditahan), jadi tidak menahan gerbang lagi (review scene I-3)."""
+    for kam in (kamera(ORANYE_AMBANG + 0.2), kamera(warna=True)):
+        assert masalah(set(), False, 0.0, -0.1, kam, gerbang_tutup=True) == []
+        assert masalah(set(), False, 0.0, -0.1, kam, gerbang_tutup=False)
+    assert masalah({"macet"}, False, 0.0, -0.1, kamera(ORANYE_AMBANG + 0.2), gerbang_tutup=True) == ["sensor pH macet"]

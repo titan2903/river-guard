@@ -61,3 +61,49 @@ def test_reset_membuang_bacaan_kamera():
     L.lat_kam.append(1.0)
     L.reset()
     assert L.kamera is None and list(L.lat_kam) == [1.0]
+
+
+def test_gerbang_tutup_kamera_tetap_pemicu_tidak_menahan():
+    """I-3: setelah gerbang/status = tutup, kamera oranye hanya dilaporkan di pemicu_logam; L2 kembali lepas."""
+    import time
+    from riverguard_edge.node_l2 import KAMERA_SEGAR_S, gerbang
+    k, rng = Klien(), random.Random(2)
+    L = Lokasi("uji", None, MODEL, k, "edge-01")
+    gerbang(L, {"posisi": 1.0, "target": "alih"})
+    for i in range(70):
+        nilai = {"ph": 7.2 + rng.gauss(0, 0.02), "debit_m3_hari": 5000.0, "turbiditas_ntu": 40.0,
+                 "konduktivitas_us_cm": 800.0, "muka_air_m": 1.2}
+        L.kamera = {"kekeruhan_indeks": 0.2, "oranye_indeks": 0.9, "muka_air_m": 1.2, "warna_tidak_wajar": True,
+                    "diterima": time.time()}
+        telemetri(L, {"skema": "telemetri/1", "ts": i * 1.25, "seq": i, "nilai": nilai})
+    s = [p for t, p in k.pesan if t == ["l2", "status"]][-1]
+    assert s["keputusan"] == "lepas" and s["pemicu_logam"] == ["kamera"]
+    gerbang(L, {"posisi": 0.0, "target": "lepas"})
+    L.kamera["diterima"] = time.time() + KAMERA_SEGAR_S                                  # citra segar setelah terbuka
+    telemetri(L, {"skema": "telemetri/1", "ts": 100.0, "seq": 100, "nilai": nilai})
+    assert [p for t, p in k.pesan if t == ["l2", "status"]][-1]["keputusan"] == "alih"   # gerbang buka: kamera berlaku
+
+
+def test_citra_sebelum_gerbang_terbuka_tidak_menutup_lagi():
+    """Citra yang dirender saat gerbang masih tertutup (air yang ditahan) tiba setelah gerbang terbuka: diabaikan
+    sampai citra segar (KAMERA_SEGAR_S); rekaman live 60× sempat berosilasi buka-tutup karena ini."""
+    import time
+    from riverguard_edge.node_l2 import KAMERA_SEGAR_S, gerbang
+    k, rng = Klien(), random.Random(3)
+    L = Lokasi("uji", None, MODEL, k, "edge-01")
+
+    def kirim(i):
+        telemetri(L, {"skema": "telemetri/1", "ts": i * 1.25, "seq": i,
+                      "nilai": {"ph": 7.2 + rng.gauss(0, 0.02), "debit_m3_hari": 5000.0, "turbiditas_ntu": 40.0,
+                                "konduktivitas_us_cm": 800.0, "muka_air_m": 0.8}})
+        return ([None] + [p for t, p in k.pesan if t == ["l2", "status"]])[-1]
+
+    kam = {"kekeruhan_indeks": 0.2, "oranye_indeks": 0.0, "muka_air_m": 0.8, "warna_tidak_wajar": True}
+    gerbang(L, {"posisi": 1.0, "target": "alih"})
+    L.kamera = kam | {"diterima": time.time()}            # citra air yang ditahan
+    gerbang(L, {"posisi": 0.4, "target": "lepas"})       # gerbang terbuka sesudahnya
+    for i in range(70):
+        s = kirim(i)
+    assert s["keputusan"] == "lepas"
+    L.kamera = kam | {"diterima": time.time() + KAMERA_SEGAR_S}   # citra segar setelah terbuka: berlaku lagi
+    assert kirim(70)["keputusan"] == "alih"

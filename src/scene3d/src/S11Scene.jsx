@@ -1,4 +1,4 @@
-import { Model, BASE, LateHtml, opasitas } from './Scene.jsx'
+import { AIR, Model, BASE, LateHtml, opasitas } from './Scene.jsx'
 import { f } from './Panel.jsx'
 
 // Demo S11 (spesifikasi pivot §5.6, §5.11): tiga bejana jar-test kapur A/B/C berdampingan. Scene hanya menampilkan state.
@@ -14,7 +14,7 @@ function Wadah({ x, a }) {
       <Model name="titik-ukur" position={[0, 0, -1.3]} />
       <mesh position={[0, WATER_H / 2, 0]}>
         <cylinderGeometry args={[R, R, WATER_H, 48]} />
-        <meshStandardMaterial color={a.warna ?? '#7d9a86'} transparent opacity={opasitas(a.sensor?.tss_mg_l)} />
+        <meshStandardMaterial color={a.warna ?? AIR} transparent opacity={opasitas(a.sensor?.tss_mg_l)} />
       </mesh>
       <LateHtml position={[0, 3.3, 0]} center distanceFactor={9} zIndexRange={[5, 0]}>
         <div style={{ background: '#000c', color: '#fff', padding: '6px 8px', borderRadius: 6, fontSize: 12, width: 190, lineHeight: 1.4 }}>
@@ -68,7 +68,7 @@ export function TitrasiPanel({ state, theme: c }) {
           <span key={a.id}><span style={{ display: 'inline-block', width: 14, height: 3, background: LINE[a.id], verticalAlign: 'middle', marginRight: 4 }} />{a.id}</span>
         ))}
       </div>
-      <div style={{ opacity: 0.8, maxWidth: W }}>{state.catatan ?? 'A = AAT (SP-39), B = air larian TSS tinggi pH 6,8, C = AAT Mn tinggi. Komposisi = asumsi; angka sensor = ilustrasi.'}</div>
+      <div style={{ opacity: 0.8, maxWidth: W }}>{state.catatan ?? 'A = AAT keasaman laten disetel (kurva [T2]), B = air larian TSS tinggi pH 6,8, C = AAT Mn tinggi. Komposisi = asumsi; angka sensor = ilustrasi.'}</div>
     </figure>
   )
 }

@@ -22,7 +22,7 @@ export function lengkapi(s) {
     saluran: { ...s.saluran, warna: s.saluran?.warna ?? AIR },
     kolam: { ...k, level: k.level ?? 0, warna: k.warna ?? AIR },
     gerbang: { ...s.gerbang, posisi: s.gerbang?.posisi ?? 1 },   // default = tertutup (fail-safe L0)
-    pompa: { kapur: !!p.kapur, flokulan: !!p.flokulan, resirkulasi: !!p.resirkulasi },
+    pompa: { kapur: !!p.kapur, flokulan: !!p.flokulan, resirkulasi: !!p.resirkulasi, asam: !!p.asam },
     status: { lapisan: '-', keputusan: '-', ...s.status },
   }
 }

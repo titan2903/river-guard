@@ -81,6 +81,19 @@ def test_kamera_melihat_air_masuk_saat_gerbang_terbuka_walau_ada_batch():
     assert k["tampilan"]["kolam"] == k["tampilan"]["saluran"] != Simulator(CFG, SKENARIO["normal"]).kebenaran()["tampilan"]["saluran"]
 
 
+def test_tampilan_tss_kolam_dari_isi_kp4_bukan_sensor():
+    # review scene C-1: opasitas KP4 = TSS air yang ditahan, saluran = TSS benar air yang tiba di S (hanya tampilan)
+    sim = Simulator(Konfigurasi(gerbang_awal="alih"), SKENARIO["s1"])
+    for _ in range(round((MULAI + LAMA + 120) / CFG.dt)):
+        sim.langkah()
+    k = sim.kebenaran()
+    assert k["tampilan"]["tss_saluran"] == pytest.approx(k["titik_ukur"]["tss_mg_l"])
+    assert k["tampilan"]["tss_kolam"] == pytest.approx(sim.kolam_air.tss_mg_l)
+    assert k["tampilan"]["tss_kolam"] > 1.5 * k["tampilan"]["tss_saluran"]   # batch berisi AAT, saluran sudah normal
+    lintas = Simulator(CFG, SKENARIO["normal"]).kebenaran()["tampilan"]      # gerbang terbuka: KP4 = air alir-lewat
+    assert lintas["tss_kolam"] == lintas["tss_saluran"]
+
+
 def test_muka_air_naik_di_atas_dasar():
     sim = Simulator(Konfigurasi(gerbang_awal="alih"), SKENARIO["normal"])
     for _ in range(100):
@@ -119,7 +132,7 @@ def test_kebenaran_kunci_kontrak():
     assert set(k) == {"t", "titik_ukur", "tampilan", "gerbang", "kolam", "olah", "total"}
     assert set(k["titik_ukur"]) == {"ph", "debit_m3_hari", "turbiditas_ntu", "tss_mg_l", "konduktivitas_us_cm",
                                     "fe_mg_l", "mn_mg_l", "fe_oh3_mg_l", "muka_air_m"}
-    assert set(k["tampilan"]) == {"saluran", "kolam"} and k["tampilan"]["saluran"].startswith("#")
+    assert set(k["tampilan"]) == {"saluran", "kolam", "tss_saluran", "tss_kolam"} and k["tampilan"]["saluran"].startswith("#")
     assert set(k["gerbang"]) == {"posisi", "target"}
     assert set(k["kolam"]) == {"isi_m3", "kapasitas_m3", "ph", "muka_air_m"}
     assert set(k["olah"]) == {"fase", "sisa_s", "alarm", "keputusan", "kapur_g_l", "flokulan_mg_l", "kelas_sensor",

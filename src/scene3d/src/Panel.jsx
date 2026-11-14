@@ -2,6 +2,9 @@ import { KECEPATAN, REKAMAN, SKENARIO } from './skenario.js'
 
 const WARNA = { alih: '#d08a00', tahan: '#d08a00', lepas: '#2e9e4f', L0: '#c62828', mati: '#6b7178' }
 export const f = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d) : '–')
+const FASE = { menampung: 'Menampung', 'kapur_8.5': 'Kapur → pH 8,5', 'kapur_10.5': 'Kapur → pH 10,5 (endapkan Mn)',
+  endap: 'Endap', 'asam_8.5': 'Asam → pH 8,5', verifikasi: 'Verifikasi', lepas: 'Lepas ke sungai', kembali: 'Pompa kembali ke KP1' }
+const fase = (x) => FASE[x] ?? x ?? '–'
 
 export function Kotak({ c, judul, children, style }) {
   return (
@@ -126,7 +129,7 @@ export function Status({ c, s }) {
       </Kotak>
       <Kotak c={c} judul="Kolam penaatan KP4 (batch)">
         <div>Isi <b>{f(k.isi_m3, 0)}</b> / {f(k.kapasitas_m3, 0)} m³ ({f((k.level ?? 0) * 100, 0)}%) · muka air {f(k.muka_air_m, 2)} m {k.alarm && <Chip teks="ALARM > 80%" warna={WARNA.L0} />}</div>
-        <div>Fase <b>{k.fase ?? '–'}</b>{k.fase !== 'menampung' && k.sisa_fase_s ? ` · sisa ${f(k.sisa_fase_s / 60, 0)} menit` : ''}</div>
+        <div>Fase <b>{fase(k.fase)}</b>{k.fase !== 'menampung' && k.sisa_fase_s ? ` · sisa ${f(k.sisa_fase_s / 60, 0)} menit` : ''}</div>
         <div>Dosis jar-test: kapur <b>{f(k.kapur_g_l, 2)}</b> g/L Ca(OH)₂ · flokulan <b>{f(k.flokulan_mg_l, 1)}</b> mg/L
           {k.keputusan && <> · verifikasi <b>{k.keputusan}</b></>}</div>
         <div>Fe/Mn (lab terakhir): {lab ? <b>Fe {f(lab.fe, 1)} · Mn {f(lab.mn, 1)} mg/L</b> : k.uji_lab ? <b>menunggu hasil lab</b> : '–'}
@@ -147,7 +150,7 @@ function ringkas(e) {
   switch (e.jenis) {
     case 'perintah': return `${d.sumber} → ${d.target}${d.alasan ? `: ${d.alasan}` : ''}`
     case 'gerbang': return `target ${d.target} (${d.sumber})${d.l0 ? ' · L0 aktif' : ''}`
-    case 'kolam': return `fase ${d.fase}${d.keputusan ? ` · ${d.keputusan}` : ''}`
+    case 'kolam': return `fase ${fase(d.fase)}${d.keputusan ? ` · ${d.keputusan}` : ''}`
     case 'l2': return `${d.keputusan ?? '–'}${d.sensor_ph?.length ? ` · sensor pH: ${d.sensor_ph.join(', ')}` : ''}${d.alarm?.length ? ` · ${d.alarm.join('; ')}` : ''}`
     case 'node': case 'edge': return d.online ? 'online' : 'OFFLINE'
     case 'demo': return `skenario ${d.skenario ?? '–'}${d.kecepatan ? ` · ${d.kecepatan}×` : ''}`

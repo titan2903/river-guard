@@ -156,13 +156,15 @@ def ke_scene(s, lokasi=None):
         "t": round(tel["ts"] - s["t0"], 1),
         "sensor": {x: n.get(x) for x in ("ph", "turbiditas_ntu", "tss_mg_l", "konduktivitas_us_cm", "debit_m3_hari",
                                           "muka_air_m")},
-        "saluran": {"warna": tamp.get("saluran") or AIR},
+        # tss = TSS benar air yang tampak (kebenaran.tampilan, hanya opasitas scene); None -> scene memakai sensor.tss_mg_l
+        "saluran": {"warna": tamp.get("saluran") or AIR, "tss": tamp.get("tss_saluran")},
         "gerbang": {"posisi": g.get("posisi", 1.0), "target": g.get("target"), "sumber": g.get("sumber"), "l0": g.get("l0")},
         "kolam": {"level": isi / kap if _angka(isi) and _angka(kap) and kap > 0 else 0, "warna": tamp.get("kolam") or AIR,
-                  **{x: k.get(x) for x in KOLAM}},
-        # pompa = representasi tahap olah KP4: kapur_*, flokulan di awal endap (bila dosis jar-test > 0), resirkulasi KP4->KP1
+                  "tss": tamp.get("tss_kolam"), **{x: k.get(x) for x in KOLAM}},
+        # pompa = representasi tahap olah KP4: kapur_*/asam_* dibubuhkan ke batch KP4 lewat loop resirkulasi, flokulan
+        # di awal endap (bila dosis jar-test > 0), resirkulasi juga memompa batch gagal kembali ke KP1
         "pompa": {"kapur": fase.startswith("kapur"), "flokulan": fase == "endap" and bool(k.get("flokulan_mg_l")),
-                  "resirkulasi": fase == "kembali"},
+                  "resirkulasi": fase.startswith(("kapur", "asam")) or fase == "kembali", "asam": fase.startswith("asam")},
         "status": {"lapisan": "L0" if g.get("l0") else g.get("sumber", "-"), "keputusan": g.get("target", "-")},
         "lapis": {
             "L0": {"aktif": bool(g.get("l0"))},

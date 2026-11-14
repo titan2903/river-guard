@@ -12,12 +12,13 @@ const X_GATE = L / 2
 export const BASE = -0.3       // muka tanah = dasar saluran; titik asal model .glb ada di dasarnya
 export const DALAM = 2.5       // kedalaman kolam = rentang rambu duga 0-2,5 m
 // Kolam galian [x0, x1, lebar z]. KP4 visual 28 × 28 m, tidak berskala terhadap luas model 1.200 m²; KP1-KP3 & sump = ukuran visual saja.
+// Batasan tata letak (review I-1): pintu inlet/bypass KP3→S tidak digambar; batch KP4 diolah terisolasi dari outlet.
 const KP4 = [-L / 2 - 28, -L / 2, 28]
 const KP = [[-87, -75, 12], [-72.5, -60.5, 12], [-58, -46, 12]]
 const SUMP = [-94, -89.5, 5]
 export const RAMBU = [KP4[1] - 5, BASE - DALAM, 0]   // rambu duga berdiri di dasar KP4 (angka 0), muka menghadap kamera S
 const TERPAKAI = [KP4, ...KP, SUMP]
-export const AIR = '#7d9a86'   // air jernih kehijauan; warna sebenarnya dari simulator (tampilan)
+export const AIR = '#3a7d6e'   // air jernih kehijauan (tampilan.JERNIH di src/sim); warna sebenarnya dari simulator
 const LABEL_JARAK = 80         // distanceFactor label: scene ±125 m dilihat dari ±130 m
 
 // Model dari src/blender/buat-aset.py. Di-clone agar satu model bisa dipakai di beberapa tempat.
@@ -155,16 +156,20 @@ function Pipa({ on, c }) {
 }
 
 const pusat = ([x0, x1]) => (x0 + x1) / 2
-export const mukaKolam = (k) => (typeof k.muka_air_m === 'number' ? k.muka_air_m : (k.level ?? 0) * DALAM)
+// tanpa muka_air_m (mock lama): muka dasar 0,8 m + level × (muka penuh 2,47 − 0,8) seperti simulator
+export const mukaKolam = (k) => (typeof k.muka_air_m === 'number' ? k.muka_air_m : 0.8 + (k.level ?? 0) * (2.47 - 0.8))
 
 export default function Scene({ state: s, theme: c }) {
-  const k = s.kolam, tutup = s.gerbang.posisi >= 0.5, air = s.saluran.warna, keruh = s.sensor.tss_mg_l
+  const k = s.kolam, tutup = s.gerbang.posisi >= 0.5, air = s.saluran.warna
+  // opasitas = TSS benar air yang tampak (simulator tampilan); sensor.tss_mg_l hanya cadangan untuk mock lama
+  const keruh = s.saluran.tss ?? s.sensor.tss_mg_l, keruhKP4 = k.tss ?? keruh
   const muka = mukaKolam(k)
+  const luap = tutup && (k.level ?? 0) >= 0.999   // KP4 penuh + gerbang tutup -> pelimpah ke sungai (S7)
   return (
     <>
       <Tanah c={c} />
 
-      {/* sump -> KP1-KP3 (statis 70 %) -> KP4. ASUMSI visual: warna/opasitas sump & KP1-KP3 memakai nilai outlet S (tidak disimulasikan, §5.1) */}
+      {/* sump -> KP1-KP3 (statis 70 %) -> KP4. ASUMSI visual: warna/opasitas sump & KP1-KP3 memakai air yang tiba di S (tidak disimulasikan, §5.1) */}
       <Kolam k={SUMP} muka={0.6 * DALAM} warna={air} keruh={keruh} c={c} />
       <Label position={[pusat(SUMP), 1.5, 0]}>Sump pit</Label>
       <Channel from={SUMP[1] + 0.3} to={KP[0][0] - 0.3} color={air} wall={c.wall} />
@@ -175,7 +180,7 @@ export default function Scene({ state: s, theme: c }) {
           <Channel from={kp[1] + 0.3} to={(KP[i + 1] ?? KP4)[0] - 0.3} color={air} wall={c.wall} />
         </group>
       ))}
-      <Kolam k={KP4} muka={muka} warna={k.warna} keruh={keruh} c={c} />
+      <Kolam k={KP4} muka={muka} warna={k.warna} keruh={keruhKP4} c={c} />
       <Label position={[pusat(KP4), 1, -KP4[2] / 2 - 1]}>KP4 kolam penaatan · isi {f((k.level ?? 0) * 100, 0)}% · muka air {f(muka, 2)} m</Label>
       <Model name="rambu-duga" position={RAMBU} />
       <Label position={[RAMBU[0], 0, RAMBU[2] + 6]}>Rambu duga 0–2,5 m</Label>
@@ -186,18 +191,20 @@ export default function Scene({ state: s, theme: c }) {
       <Pump position={[pusat(KP[0]) + 2.5, 0, -KP[0][2] / 2 - 3.5]} on={s.pompa.kapur} nama="Kapur" />
       <Pump position={[pusat(KP[0]) + 5.5, 0, -KP[0][2] / 2 - 3.5]} on={s.pompa.flokulan} nama="Flokulan" ly={4} />
       <Pump position={[KP4[0] + 4, 0, Z_PIPA - 1.5]} on={s.pompa.resirkulasi} nama="Resirkulasi KP4→KP1" />
+      <Pump position={[KP4[0] + 8, 0, Z_PIPA - 1.5]} on={s.pompa.asam} nama="Asam (KP4)" ly={4} />
       <Pipa on={s.pompa.resirkulasi} c={c} />
 
       {/* saluran keluar: titik ukur S -> gerbang -> sungai */}
       <Channel from={KP4[1] + 0.3} to={X_GATE - 0.9} color={air} wall={c.wall} />
       <Model name="titik-ukur" position={[X_SENSOR, BASE, -1.1]} />
       <Label position={[X_SENSOR, 3, -1.1]}>
-        S · pH {f(s.sensor.ph)} · {f(s.sensor.turbiditas_ntu, 0)} NTU · TSS {f(s.sensor.tss_mg_l, 0)} mg/L
+        S · pH {f(s.sensor.ph)} · {f(s.sensor.turbiditas_ntu, 0)} NTU · TSS {f(s.sensor.tss_mg_l, 0)} mg/L · debit {f(s.sensor.debit_m3_hari, 0)} m³/hari
       </Label>
       <Gate posisi={s.gerbang.posisi} />
-      <Label position={[X_GATE, 2.9, 0]}>G · {tutup ? 'TUTUP' : 'buka'} · {s.status.lapisan}: {s.status.keputusan}</Label>
-      <Channel from={X_GATE + 0.9} to={X_GATE + 9} color={tutup ? c.empty : air} wall={c.wall} />
-      <mesh position={[X_GATE + 13, BASE + 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[6, 30]} /><meshStandardMaterial color="#2f6f8f" /></mesh>
+      <Label position={[X_GATE, 2.9, 0]}>G · alat penghenti aliran outlet (Kepmen ESDM 1827 Lamp. V huruf g) · {tutup ? 'TUTUP' : 'buka'} · {s.status.lapisan}: {s.status.keputusan}</Label>
+      <Channel from={X_GATE + 0.9} to={X_GATE + 9} color={luap ? k.warna : tutup ? c.empty : air} wall={c.wall} />
+      {luap && <Label position={[X_GATE + 5, 1.5, 0]}>PELIMPAH (luapan)</Label>}
+      <mesh position={[X_GATE + 13, BASE + 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[6, 30]} /><meshStandardMaterial color={luap ? k.warna : '#2f6f8f'} /></mesh>
       <Label position={[X_GATE + 13, 1, -6]}>Sungai</Label>
     </>
   )

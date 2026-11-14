@@ -1,6 +1,8 @@
 """Node Edge AI L2 (proposal §4.4–4.6): berlangganan telemetri dan citra kamera, menerbitkan status L2, perintah
 gerbang (sumber "L2"), dan heartbeat untuk watchdog L0. Telemetri cukup berisi pH, konduktivitas, turbiditas, debit,
-dan muka air; `ph_b` dan kamera opsional (tanpa kamera: `kamera` = null di l2/status).
+dan muka air; `ph_b` dan kamera opsional (tanpa kamera: `kamera` = null di l2/status). Status gerbang (gerbang/status)
+dibaca agar kamera tidak menahan gerbang yang sudah tertutup (keputusan.masalah), dan citra yang tiba < KAMERA_SEGAR_S
+setelah gerbang terbuka (masih menampilkan air yang ditahan) tidak menutupnya lagi.
 
     python -m riverguard_edge.node_l2 --lokasi demo
 
@@ -26,6 +28,7 @@ from .keputusan import KeputusanL2, masalah, oranye
 V = "v1"
 KIRIM_ULANG = 20
 KAMERA_KEDALUWARSA_S = 10.0     # citra lebih tua dari ini (jam dinding) tidak dipakai
+KAMERA_SEGAR_S = 2.0            # citra diterima < 2 s (dua citra kamera) setelah gerbang terbuka bisa masih menampilkan air yang ditahan
 MAKS_CITRA = 2_000_000          # byte
 KUNCI_KAMERA = ("kekeruhan_indeks", "oranye_indeks", "muka_air_m", "warna_tidak_wajar")   # l2/status.kamera (§5.10)
 LOG = logging.getLogger(__name__)
@@ -45,6 +48,7 @@ class Lokasi:
         self.root = f"riverguard/{V}/{nama}"
         self.anom = Anomali(dir_model)   # sesi ONNX dibuat sekali: membuatnya di callback MQTT menunda heartbeat (L0)
         self.lat_kam = deque(maxlen=200)
+        self.gerbang_tutup, self.buka_w = False, 0.0   # dari gerbang/status; tidak direset bersama node sensor
         self.reset()
         self.dicatat = set()             # jenis masukan yang sudah dicatat ke log (sekali per jenis)
 
@@ -76,7 +80,8 @@ def telemetri(L, p):
     anomali, skor = L.anom.proses(n)
     L.lat_tel.append((time.perf_counter() - t0) * 1e3)
     kam = L.kamera if L.kamera and time.time() - L.kamera["diterima"] < KAMERA_KEDALUWARSA_S else None
-    berubah = L.kep.proses(ts, masalah(sensor, anomali, skor, L.anom.ambang, kam))
+    abaikan_kamera = L.gerbang_tutup or bool(kam) and kam["diterima"] < L.buka_w + KAMERA_SEGAR_S
+    berubah = L.kep.proses(ts, masalah(sensor, anomali, skor, L.anom.ambang, kam, abaikan_kamera))
     kep, alasan = L.kep.keputusan, L.kep.alasan
     if kep and (berubah or L.n % KIRIM_ULANG == 0):
         kirim(L.klien, f"{L.root}/gerbang/perintah", {"skema": "gerbang-perintah/1", "ts": ts, "target": kep,
@@ -93,6 +98,14 @@ def telemetri(L, p):
             "latensi_ms": {"telemetri_p50": _persentil(L.lat_tel, 50), "telemetri_p95": _persentil(L.lat_tel, 95),
                            "kamera_p50": _persentil(L.lat_kam, 50), "kamera_p95": _persentil(L.lat_kam, 95)},
         })
+
+
+def gerbang(L, p):
+    # tutup = sedang/akan menahan; sama dengan ambang simulator (posisi ≥ 0,5 -> KP4 tampak sebagai air yang ditahan)
+    tutup = p.get("target") == "alih" or (p.get("posisi") or 0) >= 0.5
+    if L.gerbang_tutup and not tutup:
+        L.buka_w = time.time()
+    L.gerbang_tutup = tutup
 
 
 def citra(L, data):
@@ -142,7 +155,7 @@ def main(argv=None):
 
     def on_connect(c, *_):
         for L in lok.values():
-            c.subscribe([(f"{L.root}/node/+/telemetri", 0), (f"{L.root}/kamera/+/citra", 0)])
+            c.subscribe([(f"{L.root}/node/+/telemetri", 0), (f"{L.root}/kamera/+/citra", 0), (f"{L.root}/gerbang/status", 0)])
 
     def on_message(_c, _u, msg):
         parts = msg.topic.split("/")
@@ -156,7 +169,7 @@ def main(argv=None):
         except ValueError:
             return
         if isinstance(p, dict):
-            telemetri(L, p)
+            (gerbang if msg.topic.endswith("/gerbang/status") else telemetri)(L, p)
 
     def berhenti(*_):   # SIGTERM (docker stop): keluar rapi dan umumkan offline; PID 1 di container mengabaikannya bila tanpa handler
         raise KeyboardInterrupt

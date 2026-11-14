@@ -3,7 +3,8 @@
 
 - "alih" bila ada masalah: sensor pH macet/drift (bacaan tidak dapat dipercaya), anomali multivariat, kamera melihat
   air oranye (Fe(OH)₃ "yellow boy", indeks oranye > ORANYE_AMBANG; juga pemicu logam (c) §5.3), atau warna air tidak
-  wajar menurut kamera.
+  wajar menurut kamera. Kamera menilai isi KP4; saat gerbang tertutup itu air yang sedang ditahan, jadi masalah kamera
+  tidak memperpanjang "alih" (kalau ikut, gerbang tak pernah dibuka lagi), tetapi tetap jadi pemicu logam di node_l2.
 - "lepas" bila tidak ada masalah selama TAHAN_S (waktu telemetri), sama dengan L1.
 - Fouling = alarm perawatan, tidak mengalihkan.
 """
@@ -22,8 +23,10 @@ def oranye(kamera: dict | None) -> bool:
     return bool(kamera) and kamera["oranye_indeks"] > ORANYE_AMBANG
 
 
-def masalah(sensor_ph: set, anomali: bool, skor: float, ambang: float, kamera: dict | None = None) -> list[str]:
+def masalah(sensor_ph: set, anomali: bool, skor: float, ambang: float, kamera: dict | None = None,
+            gerbang_tutup: bool = False) -> list[str]:
     out = []
+    kamera = None if gerbang_tutup else kamera
     if "macet" in sensor_ph:
         out.append("sensor pH macet")
     if "drift" in sensor_ph:

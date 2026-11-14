@@ -249,6 +249,7 @@ class Simulator:
         warna = srgb(air)
         v = b.verifikasi if b and self._terverifikasi else None
         lab = v and v["uji_lab"]
+        kolam = self.kolam_air if self.kolam_air and (self.posisi >= 0.5 or self._terverifikasi) else None
         if lab and self.fase == "verifikasi":
             lab = {**lab, "hasil": None, "keputusan": None}   # sampel sedang di lab
         return {
@@ -262,8 +263,9 @@ class Simulator:
             # permukaan KP4 = batch saat gerbang menahan atau setelah verifikasi (hasil olah), selain itu air alir-lewat
             # (shortcut: batch yang sedang diolah saat gerbang terbuka tidak tampak; cukup selama warna KP4 hanya untuk
             # scene/kamera, ganti dengan campuran volume dasar + batch bila kamera dipakai menilai hasil olah)
-            "tampilan": {"saluran": warna, "kolam": srgb(self.kolam_air) if self.kolam_air and (
-                self.posisi >= 0.5 or self._terverifikasi) else warna},
+            # tss_* = TSS benar air yang tampak (opasitas scene), sama aturannya dengan warna
+            "tampilan": {"saluran": warna, "kolam": srgb(kolam) if kolam else warna, "tss_saluran": air.tss_mg_l,
+                         "tss_kolam": kolam.tss_mg_l if kolam else air.tss_mg_l},
             "gerbang": {"posisi": self.posisi, "target": self.target},
             "kolam": {"isi_m3": self.kolam_m3, "kapasitas_m3": c.kapasitas_kolam_m3,
                       "ph": self._ph_kolam_kini() if self.kolam_air else ph_,
