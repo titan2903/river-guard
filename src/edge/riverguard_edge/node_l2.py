@@ -44,14 +44,15 @@ class Lokasi:
         self.nama, self.model_cv, self.dir_model, self.klien, self.node = nama, model_cv, dir_model, klien, node
         self.root = f"riverguard/{V}/{nama}"
         self.anom = Anomali(dir_model)   # sesi ONNX dibuat sekali: membuatnya di callback MQTT menunda heartbeat (L0)
+        self.lat_kam = deque(maxlen=200)
         self.reset()
-        self.kamera, self.lat_kam = None, deque(maxlen=200)
         self.dicatat = set()             # jenis masukan yang sudah dicatat ke log (sekali per jenis)
 
     def reset(self):
         self.det, self.anom.berturut, self.kep = DeteksiSensor(), 0, KeputusanL2()
         self.seq, self.n = -1, 0
         self.lat_tel = deque(maxlen=500)
+        self.kamera = None               # citra skenario lama tidak terbawa setelah node dimulai ulang
 
     def catat_sekali(self, jenis, pesan, *arg):
         if jenis not in self.dicatat:

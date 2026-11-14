@@ -79,7 +79,7 @@ Field lain (`split`, `seed`, `fe_oh3_mg_l`, `rona`, …) hanya label untuk `labe
 
 ## Tata letak dan skala
 
-1 unit = 1 m. Urutan objek mengikuti spesifikasi pivot §5.1/§5.11: sump → saluran → KP1–KP3 (statis, air 70 %) → KP4 kolam penaatan (28 × 28 × 2,5 m ≈ 2.000 m³, ASUMSI; bidang air naik-turun mengikuti `kolam.muka_air_m`/`kolam.level`) → saluran keluar L = 31 m dengan titik ukur S, rambu duga (di dalam KP4 dekat outlet, menghadap kamera S), kamera → gerbang (pintu sorong; daun turun = tutup) → sungai. Unit kapur (silo + pompa kapur + pompa flokulan) di sisi KP1; pipa + pompa resirkulasi KP4 → KP1 di belakang kolam (hijau saat jalan). Ukuran KP1–KP3 dan sump hanya visual. Ubah konstanta di `src/Scene.jsx` bila asumsi berubah.
+1 unit = 1 m. Urutan objek mengikuti spesifikasi pivot §5.1/§5.11: sump → saluran → KP1–KP3 (statis, air 70 %) → KP4 kolam penaatan (visual 28 × 28 m, tidak berskala terhadap luas model 1.200 m²; bidang air naik-turun mengikuti `kolam.muka_air_m`/`kolam.level`) → saluran keluar L = 31 m dengan titik ukur S, rambu duga (di dalam KP4 dekat outlet, menghadap kamera S), kamera → gerbang (pintu sorong; daun turun = tutup) → sungai. Unit kapur (silo + pompa kapur + pompa flokulan) di sisi KP1; pipa + pompa resirkulasi KP4 → KP1 di belakang kolam (hijau saat jalan). Ukuran KP1–KP3 dan sump hanya visual. Ubah konstanta di `src/Scene.jsx` bila asumsi berubah.
 
 ## Aset
 

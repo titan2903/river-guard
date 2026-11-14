@@ -61,3 +61,10 @@ def test_oranye_kamera_l2_kedaluwarsa_diabaikan():
     L.kamera = (0.32, now)
     assert L.oranye(now + 1) == 0.32
     assert L.oranye(now + KAMERA_KEDALUWARSA_S + 0.1) == 0.0      # sama dengan aturan node_l2
+
+
+def test_ganti_skenario_membuang_bacaan_kamera():
+    L = Lokasi("uji", "normal", Konfigurasi(), 3.0)
+    L.kamera = (0.9, time.time())                            # oranye dari skenario sebelumnya
+    L.ganti_skenario("s5")
+    assert L.oranye(time.time()) == 0.0

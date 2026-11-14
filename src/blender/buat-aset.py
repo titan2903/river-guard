@@ -88,7 +88,7 @@ def gerbang():
 
 
 def tangki():
-    # Tangki karantina terbuka (atas tanpa tutup) agar permukaan air terlihat dari atas.
+    # Kolam penaatan KP4 terbuka (atas tanpa tutup) agar permukaan air terlihat dari atas.
     reset()
     m = mat("beton", BETON, 0, 0.9)
     shell = cyl("dinding", 3.2, 5.6, (0, 0, 2.8), m, verts=64, fill="NOTHING")

@@ -29,7 +29,7 @@ import numpy as np
 
 from .anomali import MODEL, sesi_onnx
 
-# shortcut: impor simulator lewat path repo seperti offline.py (offline sedang diubah Task 8); hapus setelah offline.py stabil
+# shortcut: impor simulator lewat path repo seperti offline.py (tanpa paket terpasang); ganti dengan paket bila src/sim dipaketkan
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "sim"))
 from riverguard_sim.dosing import (BATAS_WAKTU, DERAU_PH, T_AERASI_JAR, ambil_sampel, dosis,  # noqa: E402
                                    jartest_umpan_balik, pid)

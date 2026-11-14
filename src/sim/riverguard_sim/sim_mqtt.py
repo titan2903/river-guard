@@ -56,6 +56,7 @@ class Lokasi:
         air = DEMO[nama]["air"]
         self.skenario, self.sim = nama, Simulator(self.cfg, SKENARIO[air], FAKTOR_DEBIT[air])
         self.permintaan, self.ganti, self.sumber_perintah = {}, None, "reset"   # posisi awal gerbang = alih (L0)
+        self.kamera = (0.0, 0.0)       # bacaan oranye skenario lama tidak boleh memicu batch baru
 
     def oranye(self, now):
         """Indeks oranye kamera L2 terakhir untuk pemicu logam (c) §5.3; 0 bila kedaluwarsa."""

@@ -65,6 +65,8 @@ def main(argv=None):
             k = json.loads(msg.payload)
         except ValueError:
             return
+        if not isinstance(k, dict) or "t" not in k:
+            return
         L = lok[n]
         if L["t"] is not None and k["t"] < L["t"]:      # skenario dimulai ulang
             reset(n, L["i"])

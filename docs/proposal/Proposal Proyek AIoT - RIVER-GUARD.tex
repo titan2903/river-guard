@@ -190,8 +190,9 @@ asumsi kecepatan endap hidroksida: bila nilainya separuh, batch yang
 lolos pada siklus pertama turun dari 100 \% ke 0 \%. Kamera membedakan
 air berendapan besi dengan AUC 0,925 pada citra render; pada rekaman
 demo, indeks oranye kamera menandai air S4 dan memaksa batch KP4 ke
-tahap logam. Semua hasil belum divalidasi dengan perangkat atau air
-tambang nyata.
+tahap logam, meski 0,47 m³ tetap lolos pada rekaman 30× dan sedimen
+pekat juga memicu oranye salah. Semua hasil belum divalidasi dengan
+perangkat atau air tambang nyata.
 
 Ide inovasi dan keunikannya dijelaskan di §9. Pengguna, pembayar, biaya,
 dan risiko sanksi dibahas di §10.
@@ -1826,7 +1827,7 @@ Ambang oranye per \emph{seed} & 0,252 (0,244--0,264); min 0,188, maks
 \item
   Pada sedimen pekat tanpa Fe(OH)₃ indeks oranye juga melewati ambang:
   S3 pada 525 dari 714 pesan, S7 pada 3.639 dari 6.085. Gerbang tertutup
-  (arah aman; S3 sudah ditutup L1), tetapi batch hujan ikut diolah
+  (arah aman; S3 sudah ditutup L1), tetapi batch hujan akan ikut diolah
   sampai pH 10,5 dan menunggu lab Fe/Mn. Saat KP4 penuh (S7, muka 2,47
   m) rambu duga tertutup air dan kamera membaca muka −0,55 m.
 \item
@@ -1836,8 +1837,8 @@ Ambang oranye per \emph{seed} & 0,252 (0,244--0,264); min 0,188, maks
 Latensi L2 per pesan pada container 1 CPU / 1 GiB: telemetri p50/p95
 1,37 / 1,95 ms, citra 320×240 4,01 / 4,52 ms, memori puncak 98,7 MiB
 (HE, \texttt{bench}, diukur ulang 14 November 2026). Pada 0,5 CPU p95
-naik ke ±53--60 ms. Saat demo live, ketika CPU dipakai bersama
-simulator, broker, dan browser, p95 telemetri 8,9 ms dan kamera 12,0 ms.
+naik ke ±53--60 ms. Latensi lebih tinggi saat demo live (tidak dicatat
+ke log), ketika CPU dipakai bersama simulator, broker, dan browser.
 Fail-safe L0 (S8) diuji di tes unit simulator dan demo live; waktunya
 tidak diukur ulang di HE. Scene 3D berjalan 60 FPS (dibatasi) pada
 1920×1080, kapasitas render tanpa batas 515,5 FPS (HE, "FPS scene 3D").
@@ -1966,8 +1967,8 @@ dinilai. Pada rekaman demo S4 terdeteksi (204/241 pesan), tetapi 0,47 m³
 lolos pada rekaman 30×; 1× belum diukur & Sampel Fe/Mn harian; kamera
 dengan penerangan; alarm bila kamera tidak dapat menilai warna \\
 Indeks oranye salah pada sedimen pekat (S3, S7 di scene live) & Batch
-hujan ikut ditahan, diolah sampai pH 10,5, dan menunggu lab Fe/Mn; arah
-aman, tetapi kapur, asam, dan uji lab bertambah & Kalibrasi lokus
+hujan ikut ditahan, akan diolah sampai pH 10,5, dan menunggu lab Fe/Mn;
+arah aman, tetapi kapur, asam, dan uji lab bertambah & Kalibrasi lokus
 sedimen dengan citra air keruh lokal (§4.11 langkah 2); ambang oranye
 dari data validasi lokasi \\
 Artefak pergantian skenario di demo (citra skenario sebelumnya masih

@@ -141,13 +141,13 @@ export function Status({ c, s }) {
   )
 }
 
-const JENIS = { perintah: 'perintah', gerbang: 'gerbang', kolam: 'kolam', tangki: 'kolam', alarm: 'ALARM', l2: 'L2', node: 'node', edge: 'edge', demo: 'demo' }
+const JENIS = { perintah: 'perintah', gerbang: 'gerbang', kolam: 'kolam', alarm: 'ALARM', l2: 'L2', node: 'node', edge: 'edge', demo: 'demo' }
 function ringkas(e) {
   const d = e.detail
   switch (e.jenis) {
     case 'perintah': return `${d.sumber} → ${d.target}${d.alasan ? `: ${d.alasan}` : ''}`
     case 'gerbang': return `target ${d.target} (${d.sumber})${d.l0 ? ' · L0 aktif' : ''}`
-    case 'kolam': case 'tangki': return `fase ${d.fase}${d.keputusan ? ` · ${d.keputusan}` : ''}`
+    case 'kolam': return `fase ${d.fase}${d.keputusan ? ` · ${d.keputusan}` : ''}`
     case 'l2': return `${d.keputusan ?? '–'}${d.sensor_ph?.length ? ` · sensor pH: ${d.sensor_ph.join(', ')}` : ''}${d.alarm?.length ? ` · ${d.alarm.join('; ')}` : ''}`
     case 'node': case 'edge': return d.online ? 'online' : 'OFFLINE'
     case 'demo': return `skenario ${d.skenario ?? '–'}${d.kecepatan ? ` · ${d.kecepatan}×` : ''}`

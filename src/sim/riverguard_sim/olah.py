@@ -1,4 +1,4 @@
-"""Satu siklus olah batch di tangki karantina KP4 (spek pivot §5.3, §5.8) + verifikasi.
+"""Satu siklus olah batch di kolam penaatan KP4 (spek pivot §5.3, §5.8) + verifikasi.
 
 Tanpa pemicu logam (ph/konduktivitas/kamera): kapur ke pH 8,5 → jar-test flokulan → endap 2 jam → verifikasi.
 Dengan pemicu logam (risiko Mn): kapur ke pH 10,5 (Mn tersisih lengkap, kurva [T17]; ASUMSI pilihan operasi) → jar-test flokulan → endap 2 jam →
@@ -59,7 +59,7 @@ def nilai_benar(air: Air) -> dict:
 
 
 def pemicu_batch(air: Air, kr: KriteriaLepas) -> set[str]:
-    # shortcut: indeks oranye kamera tidak tersedia dari komposisi batch (0); simulator (Task 6) memberi pemicu online
+    # shortcut: indeks oranye kamera tidak tersedia dari komposisi batch (0); siklus KP4 simulator memberi pemicu online (kamera dari l2/status)
     return pemicu_logam(ph(air), konduktivitas_us_cm(air) / konduktivitas_us_cm(AIR_NORMAL), 0.0, 0.0, kr)
 
 

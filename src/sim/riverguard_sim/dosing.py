@@ -1,4 +1,4 @@
-"""Netralisasi kapur di tangki karantina KP4: jar-test + feedforward + umpan balik vs baseline PID (spek pivot §5.8, RQ2).
+"""Netralisasi kapur di kolam penaatan KP4: jar-test + feedforward + umpan balik vs baseline PID (spek pivot §5.8, RQ2).
 
 Model tangki (ASUMSI, semua dapat disetel):
 - pompa kapur Ca(OH)₂ dan asam H₂SO₄ encer dengan laju maksimum R_MAKS g/L per menit ekuivalen kapur terhadap volume

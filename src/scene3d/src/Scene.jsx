@@ -11,7 +11,7 @@ export const X_SENSOR = -L / 2 + 2
 const X_GATE = L / 2
 export const BASE = -0.3       // muka tanah = dasar saluran; titik asal model .glb ada di dasarnya
 export const DALAM = 2.5       // kedalaman kolam = rentang rambu duga 0-2,5 m
-// Kolam galian [x0, x1, lebar z]. KP4 28 × 28 × 2,5 m ≈ 2.000 m³ (ASUMSI §5.1); KP1-KP3 & sump = ukuran visual saja.
+// Kolam galian [x0, x1, lebar z]. KP4 visual 28 × 28 m, tidak berskala terhadap luas model 1.200 m²; KP1-KP3 & sump = ukuran visual saja.
 const KP4 = [-L / 2 - 28, -L / 2, 28]
 const KP = [[-87, -75, 12], [-72.5, -60.5, 12], [-58, -46, 12]]
 const SUMP = [-94, -89.5, 5]

@@ -51,3 +51,13 @@ def test_status_membawa_kamera_dan_kedaluwarsa():
     assert set(s["kamera"]) == set(KUNCI_KAMERA) | {"umur_s"} and s["pemicu_logam"] == ["kamera"]
     s = status(2, time.time() - KAMERA_KEDALUWARSA_S - 1)
     assert s["kamera"] is None and s["pemicu_logam"] == []
+
+
+def test_reset_membuang_bacaan_kamera():
+    """Node dimulai ulang (seq mundur, mis. ganti skenario): citra skenario lama tidak boleh terbawa."""
+    k = Klien()
+    L = Lokasi("uji", None, MODEL, k, "edge-01")
+    L.kamera = {"oranye_indeks": 0.9, "diterima": 0.0}
+    L.lat_kam.append(1.0)
+    L.reset()
+    assert L.kamera is None and list(L.lat_kam) == [1.0]
