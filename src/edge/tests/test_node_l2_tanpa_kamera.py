@@ -48,7 +48,7 @@ def test_status_membawa_kamera_dan_kedaluwarsa():
         return [p for t, p in k.pesan if t == ["l2", "status"]][-1]
 
     s = status(1, time.time())
-    assert set(s["kamera"]) == set(KUNCI_KAMERA) | {"umur_s"} and s["pemicu_logam"] == ["kamera"]
+    assert set(s["kamera"]) == set(KUNCI_KAMERA) | {"umur_s", "di_luar_rentang"} and s["pemicu_logam"] == ["kamera"]
     s = status(2, time.time() - KAMERA_KEDALUWARSA_S - 1)
     assert s["kamera"] is None and s["pemicu_logam"] == []
 
@@ -107,3 +107,26 @@ def test_citra_sebelum_gerbang_terbuka_tidak_menutup_lagi():
     assert s["keputusan"] == "lepas"
     L.kamera = kam | {"diterima": time.time() + KAMERA_SEGAR_S}   # citra segar setelah terbuka: berlaku lagi
     assert kirim(70)["keputusan"] == "alih"
+
+
+def test_kamera_diabaikan_di_atas_rentang_latih():
+    """Ronde 4: muka air node > MUKA_KAMERA_MAKS_M -> kamera tidak ikut keputusan dan pemicu, ditandai di_luar_rentang."""
+    import time
+    from riverguard_edge.keputusan import MUKA_KAMERA_MAKS_M
+    k, rng = Klien(), random.Random(4)
+    L = Lokasi("uji", None, MODEL, k, "edge-01")
+
+    def kirim(i, muka):
+        L.kamera = {"kekeruhan_indeks": 0.2, "oranye_indeks": 0.9, "muka_air_m": -0.5, "warna_tidak_wajar": True,
+                    "diterima": time.time()}
+        telemetri(L, {"skema": "telemetri/1", "ts": i * 1.25, "seq": i,
+                      "nilai": {"ph": 7.2 + rng.gauss(0, 0.02), "debit_m3_hari": 5000.0, "turbiditas_ntu": 40.0,
+                                "konduktivitas_us_cm": 800.0, "muka_air_m": muka}})
+        return ([None] + [p for t, p in k.pesan if t == ["l2", "status"]])[-1]
+
+    for i in range(70):
+        s = kirim(i, MUKA_KAMERA_MAKS_M + 0.4)
+    assert s["keputusan"] == "lepas" and s["pemicu_logam"] == []
+    assert s["kamera"]["di_luar_rentang"] is True and s["kamera"]["warna_tidak_wajar"] is True   # tetap diterbitkan
+    s = [kirim(70 + j, MUKA_KAMERA_MAKS_M - 0.4) for j in range(2)][-1]
+    assert s["keputusan"] == "alih" and s["pemicu_logam"] == ["kamera"] and s["kamera"]["di_luar_rentang"] is False

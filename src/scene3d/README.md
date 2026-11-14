@@ -40,7 +40,7 @@ Tombol **Tema** di kanan atas berganti urut: sistem → terang → gelap. Mode *
 | `gerbang.target`, `gerbang.sumber`, `gerbang.l0` | teks/bool | Target gabungan, sumber perintah (mis. `L1+L2`), fail-safe aktif |
 | `pompa.{kapur, flokulan, resirkulasi, asam}` | bool | Pompa slurry kapur dan flokulan (di KP1), pompa resirkulasi KP4 → KP1 (menyala pada fase `kapur_*`, `asam_*`, dan `kembali`: kapur & asam dibubuhkan ke batch KP4 lewat loop resirkulasi), pompa asam di KP4 (fase `asam_*`). `asam` tidak ada di rekaman lama → mati |
 | `status.lapisan`, `status.keputusan` | teks | Lapisan proteksi yang memutuskan (L0/L1/L2) dan keputusannya |
-| `lapis.L0.aktif`, `lapis.L1.{target, alasan}`, `lapis.L2.{target, alasan, sensor_ph, t90_ph_s, alarm, anomali, kamera, latensi_ms}` | | Keputusan per lapis. `L2.kamera = {kekeruhan_indeks, oranye_indeks, muka_air_m, warna_tidak_wajar, umur_s}` |
+| `lapis.L0.aktif`, `lapis.L1.{target, alasan}`, `lapis.L2.{target, alasan, sensor_ph, t90_ph_s, alarm, anomali, kamera, latensi_ms}` | | Keputusan per lapis. `L2.kamera = {kekeruhan_indeks, oranye_indeks, muka_air_m, warna_tidak_wajar, umur_s, di_luar_rentang}` (`di_luar_rentang` = muka air node > 2,0 m: kamera hanya dilaporkan) |
 | `perangkat.node.{online, umur_telemetri_s}`, `perangkat.edge.{online, umur_s}` | | Kesehatan perangkat |
 | `demo.{skenario, kecepatan, t_sim, lolos_m3, luapan_m3, lumpur_kg}` | | Nama skenario dan metrik simulator (kebenaran), hanya untuk tampilan |
 | `log[]` | `{ts, t, jenis, detail}` | Kejadian sejak skenario terakhir dimulai; `t` = detik simulasi |
@@ -85,7 +85,7 @@ Field lain (`split`, `seed`, `fe_oh3_mg_l`, `rona`, …) hanya label untuk `labe
 
 **Batasan tata letak (I-1):** Batch KP4 diolah terisolasi dari outlet (pintu inlet/bypass KP3→S tidak digambar di 3D); pengenceran pulsa oleh volume mati KP4 (±960 m³) tidak dimodelkan — pulsa tiba di S tanpa pengenceran (konservatif untuk deteksi).
 
-**Batasan kamera muka air (I-4):** Kamera muka air valid pada rentang latih 0,5–2,0 m; di atas 2,0 m (zona alarm 80 % ≈ 2,13 m dan penuh 2,47 m) pembacaan tidak andal — muka air untuk kendali tetap dari sensor level node, kamera hanya pembanding.
+**Batasan kamera muka air (I-4):** Kamera muka air valid pada rentang latih 0,5–2,0 m; di atas 2,0 m (zona alarm 80 % ≈ 2,13 m dan penuh 2,47 m) pembacaan tidak andal — muka air untuk kendali tetap dari sensor level node, kamera hanya pembanding. Edge L2 mengabaikan kamera untuk keputusan dan pemicu logam bila muka air node > 2,0 m (`kamera.di_luar_rentang`).
 
 ## Aset
 

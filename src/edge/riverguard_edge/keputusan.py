@@ -17,6 +17,15 @@ try:
 except ImportError:       # container edge hanya membawa riverguard_edge (Dockerfile)
     ORANYE_AMBANG = _ORANYE_CADANGAN
 
+# Batas atas muka air rentang latih kamera = riverguard_sim.dataset_citra.MUKA_AIR_M[1] (ASUMSI dataset citra). Di atasnya
+# rambu duga hampir terendam dan kamera tidak andal (batasan I-4): kamera tidak ikut keputusan dan pemicu logam.
+_MUKA_KAMERA_MAKS_CADANGAN = 2.0
+try:
+    from riverguard_sim.dataset_citra import MUKA_AIR_M
+    MUKA_KAMERA_MAKS_M = MUKA_AIR_M[1]
+except ImportError:
+    MUKA_KAMERA_MAKS_M = _MUKA_KAMERA_MAKS_CADANGAN
+
 TAHAN_S = 60.0
 # ASUMSI: alih karena kamera ditahan ≥ 300 s jam dinding. Saat gerbang tertutup kamera hanya melihat air yang ditahan di
 # KP4, bukan air yang masuk, jadi tidak dapat memastikan kejadian sudah lewat; tanpa tahan ini gerbang membuka-tutup

@@ -10,7 +10,7 @@ alih, "lepas" hanya bila semua sumber yang pernah mengirim perintah meminta lepa
 Mode --kontrol: topic sim/v1/{lokasi}/kontrol {"skenario": "s3", "kecepatan": 30} memulai ulang simulator dengan
 sumber air skenario.DEMO[...]["air"] (jam ts tetap maju, agar log dan L0 tidak mundur). Nama skenario ikut di
 topic kebenaran; node virtual memakainya untuk menerapkan gangguan sensor/jaringan.
-Simulator membaca `l2/status.kamera.oranye_indeks` (bacaan > 10 s diabaikan) sebagai pemicu logam (c) siklus KP4 (§5.3).
+Simulator membaca `l2/status.kamera.oranye_indeks` (bacaan > 10 s atau `di_luar_rentang` diabaikan) sebagai pemicu logam (c) siklus KP4 (§5.3).
 """
 import argparse
 import json
@@ -82,6 +82,13 @@ class Lokasi:
         return ("lepas", "+".join(sorted(minta))) if not self.l0_aktif(now) else (None, None)
 
 
+def baca_l2(L, p):
+    """Simpan indeks oranye kamera dari l2/status; di luar rentang latih kamera (`di_luar_rentang`) dibaca sebagai 0."""
+    kam = p.get("kamera")
+    if isinstance(kam, dict) and isinstance(kam.get("oranye_indeks"), (int, float)):
+        L.kamera = (0.0 if kam.get("di_luar_rentang") else float(kam["oranye_indeks"]), time.time())
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--skenario", default="s1", choices=sorted(set(SKENARIO) - set(S11)) + ["s11"])
@@ -131,10 +138,7 @@ def main(argv=None):
                 L.l0_edge.denyut(time.time())
             return
         if msg.topic == L.tp["l2_status"]:
-            kam = p.get("kamera")
-            if isinstance(kam, dict) and isinstance(kam.get("oranye_indeks"), (int, float)):
-                L.kamera = (float(kam["oranye_indeks"]), time.time())
-            return
+            return baca_l2(L, p)
         if msg.topic == L.tp["kontrol"]:
             if a.kontrol and p.get("skenario") in DEMO:
                 L.ganti = p["skenario"]          # dikerjakan di loop utama (bukan di thread paho)

@@ -23,7 +23,7 @@ import paho.mqtt.client as mqtt
 from .anomali import MODEL, NAMA_FITUR, Anomali, fitur
 from .cv import analisis
 from .drift import DeteksiSensor
-from .keputusan import KeputusanL2, masalah, oranye
+from .keputusan import MUKA_KAMERA_MAKS_M, KeputusanL2, masalah, oranye
 
 V = "v1"
 KIRIM_ULANG = 20
@@ -80,7 +80,8 @@ def telemetri(L, p):
     anomali, skor = L.anom.proses(n)
     L.lat_tel.append((time.perf_counter() - t0) * 1e3)
     kam = L.kamera if L.kamera and time.time() - L.kamera["diterima"] < KAMERA_KEDALUWARSA_S else None
-    abaikan_kamera = L.gerbang_tutup or bool(kam) and kam["diterima"] < L.buka_w + KAMERA_SEGAR_S
+    luar = n["muka_air_m"] > MUKA_KAMERA_MAKS_M   # di atas rentang latih kamera: kamera hanya dilaporkan (I-4)
+    abaikan_kamera = L.gerbang_tutup or luar or bool(kam) and kam["diterima"] < L.buka_w + KAMERA_SEGAR_S
     berubah = L.kep.proses(ts, masalah(sensor, anomali, skor, L.anom.ambang, kam, abaikan_kamera), time.time())
     kep, alasan = L.kep.keputusan, L.kep.alasan
     if kep and (berubah or L.n % KIRIM_ULANG == 0):
@@ -93,8 +94,9 @@ def telemetri(L, p):
             "skema": "l2-status/1", "ts": ts, "node": L.node, "keputusan": kep, "alasan": alasan,
             "sensor_ph": sorted(sensor), "t90_ph_s": L.det.t90_terakhir, "alarm": alarm,
             "anomali": {"skor": round(skor, 4), "ambang": round(L.anom.ambang, 4), "aktif": anomali},
-            "kamera": kam and {k: kam[k] for k in KUNCI_KAMERA} | {"umur_s": round(time.time() - kam["diterima"], 1)},
-            "pemicu_logam": ["kamera"] if oranye(kam) else [],   # pemicu logam (c) §5.3 untuk simulator/KP4
+            "kamera": kam and {k: kam[k] for k in KUNCI_KAMERA} | {"umur_s": round(time.time() - kam["diterima"], 1),
+                                                                  "di_luar_rentang": luar},
+            "pemicu_logam": ["kamera"] if oranye(kam) and not luar else [],   # pemicu logam (c) §5.3 untuk simulator/KP4
             "latensi_ms": {"telemetri_p50": _persentil(L.lat_tel, 50), "telemetri_p95": _persentil(L.lat_tel, 95),
                            "kamera_p50": _persentil(L.lat_kam, 50), "kamera_p95": _persentil(L.lat_kam, 95)},
         })

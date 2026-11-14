@@ -68,3 +68,15 @@ def test_ganti_skenario_membuang_bacaan_kamera():
     L.kamera = (0.9, time.time())                            # oranye dari skenario sebelumnya
     L.ganti_skenario("s5")
     assert L.oranye(time.time()) == 0.0
+
+
+def test_kamera_di_luar_rentang_tidak_jadi_pemicu():
+    """Ronde 4: l2/status.kamera.di_luar_rentang (muka air > rentang latih kamera) -> oranye tidak dipakai pemicu logam."""
+    from riverguard_sim.sim_mqtt import baca_l2
+    L = Lokasi("uji", "normal", Konfigurasi(gerbang_awal="alih"), 3.0)
+    baca_l2(L, {"kamera": {"oranye_indeks": 0.45, "di_luar_rentang": True}})
+    assert L.oranye(time.time()) == 0.0
+    baca_l2(L, {"kamera": {"oranye_indeks": 0.45, "di_luar_rentang": False}})
+    assert L.oranye(time.time()) == 0.45
+    baca_l2(L, {"kamera": {"oranye_indeks": 0.30}})                 # pesan lama tanpa penanda: tetap dipakai
+    assert L.oranye(time.time()) == 0.30

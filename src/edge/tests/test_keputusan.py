@@ -56,3 +56,9 @@ def test_alih_karena_kamera_ditahan_minimal_tahan_kamera_s():
     assert k.proses(0, masalah({"macet"}, False, 0.0, -0.1), jam=1000.0)
     assert not k.proses(1, [], jam=1001.0)
     assert k.proses(61, [], jam=1061.0) and k.keputusan == "lepas"
+
+
+def test_muka_kamera_maks_sama_dengan_rentang_latih():
+    """Ronde 4: batas atas rentang latih kamera = dataset_citra.MUKA_AIR_M[1] (cadangan untuk container edge)."""
+    from riverguard_sim.dataset_citra import MUKA_AIR_M
+    assert keputusan._MUKA_KAMERA_MAKS_CADANGAN == keputusan.MUKA_KAMERA_MAKS_M == MUKA_AIR_M[1]
