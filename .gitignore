@@ -61,3 +61,6 @@ src/scene3d/dist/
 
 # Agents
 .claude/
+
+# scripts
+scripts/import_claude.py
