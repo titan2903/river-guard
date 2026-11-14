@@ -189,10 +189,10 @@ dengan pH sedikit melampaui target. Hasil olah bergantung pada satu
 asumsi kecepatan endap hidroksida: bila nilainya separuh, batch yang
 lolos pada siklus pertama turun dari 100 \% ke 0 \%. Kamera membedakan
 air berendapan besi dengan AUC 0,925 pada citra render; pada rekaman
-demo, indeks oranye kamera menandai air S4 dan memaksa batch KP4 ke
-tahap logam, meski 0,47 m³ tetap lolos pada rekaman 30× dan sedimen
-pekat juga memicu oranye salah. Semua hasil belum divalidasi dengan
-perangkat atau air tambang nyata.
+demo S4 kamera menutup gerbang dan memaksa batch KP4 ke tahap logam,
+dengan 0,01 m³ lolos pada rekaman 30× dan 0,55 m³ pada 1×, karena
+gerbang sempat dibuka di tengah kejadian. Semua hasil belum divalidasi
+dengan perangkat atau air tambang nyata.
 
 Ide inovasi dan keunikannya dijelaskan di §9. Pengguna, pembayar, biaya,
 dan risiko sanksi dibahas di §10.
@@ -495,6 +495,11 @@ Metodologi}\label{arsitektur-dan-metodologi}
   lewat loop resirkulasi, pengendapan, verifikasi, lalu dilepas lewat
   gerbang atau dipompa kembali ke KP1.
 \item
+  Batasan tata letak: Batch KP4 diolah terisolasi dari outlet (pintu
+  inlet/bypass KP3→S tidak digambar di 3D); pengenceran pulsa oleh
+  volume mati KP4 (±960 m³) tidak dimodelkan --- pulsa tiba di S tanpa
+  pengenceran (konservatif untuk deteksi).
+\item
   Titik ukur S berada di saluran keluar sebelum gerbang: pH, turbiditas,
   konduktivitas, debit (flume), muka air KP4, dan kamera yang membidik
   rambu duga 0--2,5 m.
@@ -692,7 +697,8 @@ menyimpang \\
 }
 
 AI tidak menggantikan interlock. Keputusan tahan = L0 ATAU L1 ATAU L2.
-Gerbang kembali dibuka hanya setelah semua lapis normal ≥ 60 s.
+Gerbang kembali dibuka hanya setelah semua lapis normal ≥ 60 s;
+penutupan oleh kamera ditahan paling sedikit 300 s (ASUMSI, §4.6).
 
 Tiga jenis ambang (baku mutu dari {[}R1{]}):
 
@@ -880,10 +886,10 @@ rumit hanya dipertahankan jika terbukti lebih baik pada set uji.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.168}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.353}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.156}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.318}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.164}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.328}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.351}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Modul
@@ -907,9 +913,13 @@ oranye) & Ambang turbiditas L1; sensor muka air & Citra 320×240, sama
 dengan citra kalibrasi. Indeks oranye juga diteruskan ke siklus KP4:
 simulator membaca indeks oranye dari pesan status L2, nilai maksimum
 selama KP4 terisi menjadi pemicu logam (c), dan bacaan yang lebih tua
-dari 10 s diabaikan. Hanya diuji pada citra render; pemetaan ke kamera
-nyata belum tervalidasi. Malam hari (air terlalu gelap) warna tidak
-dinilai \\
+dari 10 s diabaikan. Aturan kendali (ASUMSI): penutupan oleh kamera
+ditahan paling sedikit 300 s, karena setelah gerbang tertutup kamera
+hanya melihat air yang ditahan di KP4; citra yang tiba \textless{} 2 s
+setelah gerbang dibuka diabaikan; kamera diabaikan untuk keputusan dan
+pemicu logam bila muka air dari sensor level node \textgreater{} 2,0 m.
+Hanya diuji pada citra render; pemetaan ke kamera nyata belum
+tervalidasi. Malam hari (air terlalu gelap) warna tidak dinilai \\
 Deteksi anomali multivariat & Isolation Forest {[}G3{]} pada pH,
 konduktivitas, turbiditas, debit, muka air KP4; metode yang sama dipakai
 untuk data sensor air tambang oleh {[}G15{]} & Ambang tetap per
@@ -927,6 +937,11 @@ parsial (§4.5) & Regresi linear & Hasil dibaca terhadap jar-test penuh;
 tidak dipakai menggantikan jar-test bila tidak lebih aman \\
 \end{longtable}
 }
+
+Batasan kamera: Kamera muka air: valid pada rentang latih 0,5--2,0 m; di
+atas 2,0 m (zona alarm 80 \% ≈ 2,13 m dan penuh 2,47 m) pembacaan tidak
+andal --- muka air untuk kendali tetap dari sensor level node, kamera
+hanya pembanding.
 
 Deployment edge. Model anomali diekspor ke ONNX dan dijalankan dengan
 ONNX Runtime {[}G5{]} di container dengan batas sumber daya eksplisit
@@ -1816,20 +1831,31 @@ Ambang oranye per \emph{seed} & 0,252 (0,244--0,264); min 0,188, maks
   (malam, matahari rendah) terlalu gelap sehingga warna tidak dinilai.
   S4 pada malam hari kemungkinan besar terlewat.
 \item
-  Rekaman demo (stack live, rekaman 30×; HE, RQ3 "Rekaman live"): pada
-  S4 indeks oranye melewati 0,188 pada 204 dari 241 pesan L2 (median
-  0,34, maks 0,43), pertama ±2 s jam dinding setelah air tiba; L2
-  menutup gerbang, pemicu \texttt{kamera} sampai ke KP4 dan batch mulai
-  dengan tahap pH 10,5. Volume yang lolos 0,47 m³ pada rekaman 30× (satu
-  citra per detik = 30 s simulasi); pada 1× belum diukur. Pada air
-  normal kamera membaca muka air dengan selisih median 0,006 m (maks
-  0,09 m) dan tidak memberi alarm warna atau oranye.
+  Rekaman demo (stack live; HE, RQ3 "Rekaman live", Ronde 2 dan 4): pada
+  S4 30× indeks oranye melewati 0,188 pada 202 dari 241 pesan L2 selama
+  air oranye (median 0,33, maks 0,43); L2 menutup gerbang satu kali,
+  pemicu \texttt{kamera} sampai ke KP4 dan batch mulai dengan tahap pH
+  10,5; 0,01 m³ lolos. Tahan 300 s jam dinding sama dengan 2,5 jam
+  simulasi pada 30×, sehingga KP4 menampung 488 m³ air yang sudah
+  normal. Pada 1× tahan 300 s lebih pendek dari kejadian 10 menit:
+  gerbang dibuka pada menit 7,1 selagi air oranye masih datang, ±12 s
+  kemudian kamera melihatnya lagi dan L2 menutup; 0,55 m³ lolos.
 \item
-  Pada sedimen pekat tanpa Fe(OH)₃ indeks oranye juga melewati ambang:
-  S3 pada 525 dari 714 pesan, S7 pada 3.639 dari 6.085. Gerbang tertutup
-  (arah aman; S3 sudah ditutup L1), tetapi batch hujan akan ikut diolah
-  sampai pH 10,5 dan menunggu lab Fe/Mn. Saat KP4 penuh (S7, muka 2,47
-  m) rambu duga tertutup air dan kamera membaca muka −0,55 m.
+  Pada S1 dan S2 (60×) siklus batch berjalan sampai lepas (S1 pada menit
+  416, S2 pada menit 402 simulasi; lab Mn 0,0 dan 0,04 mg/L). Pada air
+  normal (1.661 pesan dengan kamera) tidak ada alarm oranye atau warna;
+  pada muka air ≤ 2,0 m selisih muka kamera median 0,006 m (maks 0,07
+  m).
+\item
+  Indeks oranye salah pada sedimen pekat tanpa Fe(OH)₃ muncul hampir
+  hanya saat gerbang sudah tertutup, ketika kamera melihat endapan yang
+  ditahan di KP4: S3 174 dari 629 pesan (164 saat tertutup), S7 3.726
+  dari 5.964 (3.712 saat tertutup); pada S1 dan S6 tidak ada. Pada S3
+  gerbang sudah ditutup L1, jadi tidak ada penutupan oleh kamera dan 0
+  m³ lolos, tetapi pemicu \texttt{kamera} tetap memaksa batch ke tahap
+  pH 10,5 dan lab Fe/Mn. Pada S7 kamera diabaikan selama muka air
+  \textgreater{} 2,0 m: gerbang dibuka pada menit 243,2 dan tetap
+  terbuka setelah kejadian, luapan 3.002,3 m³.
 \item
   Angka kamera di tabel hanya berlaku untuk citra dataset.
 \end{itemize}
@@ -1909,9 +1935,9 @@ gerbang dan KP4.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.295}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.331}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.369}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.296}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.341}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.358}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Risiko
@@ -1963,23 +1989,36 @@ turbiditas; fouling turbiditas diuji di S6 dan S10; wiper sensor
 Endapan besi koloid (S4) hanya terdeteksi kamera (L1 dan anomali 0/20) &
 Kamera gagal (malam, lensa kotor, hujan) berarti Fe partikulat tidak
 terdeteksi online; 57,5 \% citra deret satu hari terlalu gelap untuk
-dinilai. Pada rekaman demo S4 terdeteksi (204/241 pesan), tetapi 0,47 m³
-lolos pada rekaman 30×; 1× belum diukur & Sampel Fe/Mn harian; kamera
-dengan penerangan; alarm bila kamera tidak dapat menilai warna \\
-Indeks oranye salah pada sedimen pekat (S3, S7 di scene live) & Batch
-hujan ikut ditahan, akan diolah sampai pH 10,5, dan menunggu lab Fe/Mn;
-arah aman, tetapi kapur, asam, dan uji lab bertambah & Kalibrasi lokus
-sedimen dengan citra air keruh lokal (§4.11 langkah 2); ambang oranye
-dari data validasi lokasi \\
+dinilai. Pada rekaman demo S4 terdeteksi (202/241 pesan) dengan 0,01 m³
+lolos pada 30×, tetapi pada 1× gerbang sempat dibuka di tengah kejadian
+dan 0,55 m³ lolos & Sampel Fe/Mn harian; kamera dengan penerangan; alarm
+bila kamera tidak dapat menilai warna \\
+Indeks oranye salah pada sedimen pekat yang ditahan di KP4 (S3 di scene
+live, saat gerbang sudah ditutup L1) & Batch hujan akan diolah sampai pH
+10,5, dan menunggu lab Fe/Mn; arah aman, tetapi kapur, asam, dan uji lab
+bertambah & Kalibrasi lokus sedimen dengan citra air keruh lokal (§4.11
+langkah 2); ambang oranye dari data validasi lokasi \\
 Artefak pergantian skenario di demo (citra skenario sebelumnya masih
 terbaca beberapa pesan pertama) & Pemicu kamera palsu pada awal skenario
 berikutnya & Hanya terjadi di demo; jalur pemicu diperiksa uji unit
 tanpa artefak \\
-Kamera membaca muka air salah saat KP4 penuh (muka 2,47 m; terbaca −0,55
-m, di luar rentang latih 0,5--2,0 m) & Muka air dari kamera tidak dapat
-menjadi cadangan sensor level saat KP4 hampir penuh & Sensor muka air
-ultrasonik tetap sumber utama; data latih kamera diperluas sampai rambu
-terendam \\
+Kamera tidak andal di atas muka air 2,0 m (zona alarm 80 \% ≈ 2,13 m,
+penuh 2,47 m), sehingga diabaikan (ASUMSI) & Fe(OH)₃ yang datang saat
+KP4 \textgreater{} 2,0 m tidak terlihat kamera; muka air dari kamera
+tidak dapat menjadi cadangan sensor level & Sensor level node sumber
+muka air untuk kendali; sampel Fe/Mn harian; data latih kamera diperluas
+sampai rambu terendam \\
+Tahan minimum 300 s untuk penutupan oleh kamera (ASUMSI) & Gerbang
+tertutup lebih lama dari kejadian: pada rekaman 30× KP4 menampung 488 m³
+air yang sudah normal. Pada 1× tahan lebih pendek dari kejadian 10
+menit, gerbang dibuka di tengah kejadian dan S4 masih meloloskan 0,55 m³
+& Lama tahan disetel per lokasi dari lama kejadian dan waktu tempuh
+saluran; diuji ulang pada kecepatan 1× \\
+Pintu inlet/bypass KP3→S tidak dimodelkan dan pengenceran pulsa oleh
+volume mati KP4 (±960 m³) tidak dimodelkan & Pulsa tiba di S tanpa
+pengenceran (konservatif untuk deteksi); konsentrasi dan volume di
+lapangan dapat berbeda & Rancangan hidraulik KP4 dan bypass ditetapkan
+bersama pengelola air tambang \\
 Faktor TSS--turbiditas (K\_NTU 1,5) adalah ASUMSI & Ambang L1 227 NTU
 bisa terlalu longgar atau ketat & Kalibrasi lokal ≥ 20 pasang sampel
 (§4.11) sebelum ambang dipakai \\
