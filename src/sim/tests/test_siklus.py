@@ -1,6 +1,6 @@
 import pytest
 
-from riverguard_sim.simulator import Konfigurasi, jalankan, kendali_l1
+from riverguard_sim.simulator import Konfigurasi, Simulator, jalankan, kendali_l1
 from riverguard_sim.skenario import FAKTOR_DEBIT, LAMA, LAMA_S7, MULAI, SKENARIO
 from riverguard_sim.verifikasi import KriteriaLepas
 
@@ -59,3 +59,23 @@ def test_batch_dibatalkan_bila_air_masuk_saat_diolah():
         return SKENARIO["s1"](t) if t < 3000 else SKENARIO["s1"](t - 2400)
     sim = jalankan(cfg, dua, 4 * 3600, kendali_l1())
     assert sim.total["batch_batal"] >= 1
+
+
+def _batch_s4(oranye):
+    """S4 (air oranye, pH 7) ditahan operator selama kejadian; kamera memberi indeks oranye selama KP4 terisi."""
+    cfg = Konfigurasi(olah_otomatis=True, seed=1, gerbang_awal="alih")
+    sim = Simulator(cfg, SKENARIO["s4"], FAKTOR_DEBIT["s4"])
+    while sim.batch is None:
+        sim.oranye = oranye
+        sim.perintah_gerbang("alih" if sim.t < MULAI + LAMA + 120 else "lepas")
+        sim.langkah()
+    return sim
+
+
+def test_pemicu_kamera_sampai_ke_siklus_kp4():
+    # pemicu logam (c) §5.3: indeks oranye kamera > ORANYE_AMBANG selama KP4 terisi -> kapur pH 10,5 + lab Fe/Mn
+    sim = _batch_s4(0.32)
+    assert "kamera" in sim.batch.verifikasi["pemicu_logam"]
+    assert sim.batch.tahap[0] == "kapur_10.5"
+    assert "kamera" in sim.kebenaran()["olah"]["pemicu_logam"]
+    assert "kamera" not in _batch_s4(0.0).batch.verifikasi["pemicu_logam"]   # offline: oranye 0

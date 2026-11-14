@@ -1,5 +1,5 @@
 {
- "ambang": -0.14774830639362335,
+ "ambang": -0.14565058052539825,
  "fitur": [
   "ph",
   "konduktivitas_us_cm",
@@ -10,6 +10,6 @@
  "konfirmasi": 8,
  "n_latih": 86400,
  "n_validasi": 345600,
- "skor_validasi_min": -0.13774830102920532,
- "skor_validasi_p1": -0.10055404901504517
+ "skor_validasi_min": -0.13565057516098022,
+ "skor_validasi_p1": -0.098715640604496
 }

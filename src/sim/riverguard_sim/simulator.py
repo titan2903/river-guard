@@ -91,8 +91,9 @@ class Simulator:
         self._lepas_sejak = None
         self._alarm = False
         self._n_batch = 0
-        # pemicu logam online (§5.3): median κ 1 jam di S (jendela geser terurut), pH min dan rasio κ maks selama
-        # KP4 terisi; indeks oranye kamera tidak ada di simulator (0).
+        # pemicu logam online (§5.3): median κ 1 jam di S (jendela geser terurut), pH min, rasio κ maks, dan indeks
+        # oranye kamera maks selama KP4 terisi. `oranye` = bacaan kamera L2 terakhir (diisi sim_mqtt; offline 0).
+        self.oranye, self._oranye_maks = 0.0, 0.0
         self._n_jam = math.ceil(3600 / cfg.dt)
         self._kappa_jejak, self._kappa_urut = deque(), []
         self._ph_min, self._kond_rasio = math.inf, 0.0
@@ -112,7 +113,7 @@ class Simulator:
         self.target = POSISI[target]
 
     def _pemicu(self) -> set[str]:
-        return pemicu_logam(self._ph_min, self._kond_rasio, 0.0, self.t - self._lab_fe_mn_t, self.cfg.kriteria)
+        return pemicu_logam(self._ph_min, self._kond_rasio, self._oranye_maks, self.t - self._lab_fe_mn_t, self.cfg.kriteria)
 
     # --- siklus olah KP4 -----------------------------------------------------------------------------------
     def _mulai_olah(self):
@@ -183,7 +184,7 @@ class Simulator:
                 t["lumpur_kg"] += h.lumpur_kg_m3 * v
                 t["asam_mol"] += h.asam_mmol_l * v        # mmol/L × m³ = mol
                 self.kolam_m3, self.kolam_air = 0.0, None
-                self._ph_min, self._kond_rasio = math.inf, 0.0
+                self._ph_min, self._kond_rasio, self._oranye_maks = math.inf, 0.0, 0.0
                 self.antrian = []
                 self._fase_berikut()
             return
@@ -219,6 +220,7 @@ class Simulator:
             median = self._kappa_urut[len(self._kappa_urut) // 2]
             self._ph_min = min(self._ph_min, ph_s)
             self._kond_rasio = max(self._kond_rasio, kappa / median if median > 0 else 1.0)
+            self._oranye_maks = max(self._oranye_maks, self.oranye)
             bagian = [(ke_kolam, keluar)] + ([(self.kolam_m3, self.kolam_air)] if self.kolam_m3 > 0 else [])
             self.kolam_air = campur(bagian)
             self.kolam_m3 += ke_kolam

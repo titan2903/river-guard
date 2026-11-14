@@ -1,6 +1,6 @@
 # Hasil Evaluasi RIVER-GUARD (purwarupa virtual, air tambang batubara)
 
-Semua angka di dokumen ini adalah **kinerja di bawah asumsi model simulator**, bukan kinerja lapangan. Komposisi air, sebaran batch, karakteristik sensor, kecepatan endap, dan ambang adalah asumsi yang dicatat di kode dan README tiap modul. Tidak ada perangkat fisik dan tidak ada air tambang nyata. Setiap tabel menyebut perintah yang menghasilkannya (dijalankan dari folder modulnya: `src/sim` dengan `.venv/bin/python`, `src/edge` dengan `.venv/bin/python`) dan *seed*-nya. Angka disalin dari keluaran perintah yang dijalankan ulang pada 13 Nov 2026 (HEAD `57a6e04`; kode evaluasi sama dengan `9a918fc`). Kecuali disebut lain: N = 20 *seed*, diringkas sebagai median (rentang antarkuartil, IQR). Desimal di tabel salinan keluaran memakai titik, seperti keluaran program.
+Semua angka di dokumen ini adalah **kinerja di bawah asumsi model simulator**, bukan kinerja lapangan. Komposisi air, sebaran batch, karakteristik sensor, kecepatan endap, dan ambang adalah asumsi yang dicatat di kode dan README tiap modul. Tidak ada perangkat fisik dan tidak ada air tambang nyata. Setiap tabel menyebut perintah yang menghasilkannya (dijalankan dari folder modulnya: `src/sim` dengan `.venv/bin/python`, `src/edge` dengan `.venv/bin/python`) dan *seed*-nya. Angka disalin dari keluaran perintah yang dijalankan ulang pada 13 Nov 2026 (HEAD `57a6e04`; kode evaluasi sama dengan `9a918fc`). Angka RQ3 L2/sensor/S9 dan latensi L2 dijalankan ulang pada 14 Nov 2026 (Task 6c) setelah KP4 diberi muka dasar 0,8 m dan model anomali dilatih ulang; angka simulator (RQ1, RQ2, sensitivitas, kolam, s7, s10) tidak berubah karena tidak memakai muka air, luas KP4, atau model anomali. Kecuali disebut lain: N = 20 *seed*, diringkas sebagai median (rentang antarkuartil, IQR). Desimal di tabel salinan keluaran memakai titik, seperti keluaran program.
 
 Diukur pada laptop pengembangan: Intel Core i7-1165G7 (8 utas), RAM 14 GiB, Linux. Dua perintah evaluasi berjalan bersamaan, jadi waktu jalan lebih lama daripada di mesin kosong (tabel waktu di akhir).
 
@@ -25,12 +25,12 @@ Perintah: kolom Sumber (rincian, perintah lengkap, dan seed di bagian RQ1–RQ3)
 | S1 | AAT SP-34 [T3]: pH 2,57, TSS 520, Fe 32,6, Mn 18,2 mg/L | L1 20/20 dalam 0,1 mnt; L2 (anomali) 20/20 dalam 0,2 mnt. Air tidak memenuhi yang lolos ke sungai: 0,00 m³ pada L = 31 m untuk t90 × 1–10 (median 0,35 m³ pada t90 × 20). Siklus olah: lepas siklus pertama 20/20 (100 %) | `evaluasi_l2`, `evaluasi sensitivitas`, `evaluasi siklus` |
 | S2 | AAT separuh ternetral pH 6,5, Fe 2,1, Mn 14 mg/L | L1 0/20 (pH dalam 6,3–8,7); L2 anomali 20/20 dalam 0,2 mnt. Siklus dua tahap: lepas siklus pertama 100 %, Mn keluar 0,07 mg/L | `evaluasi_l2`, `evaluasi siklus` |
 | S3 | Hujan: debit ×6, TSS 1.067 mg/L [T1] | L1 (turbiditas) 20/20 dalam 0,1 mnt; **L2 0/20** (L1 yang menangkap) | `evaluasi_l2` |
-| S4 | "Yellow boy": pH 7, 80 NTU, Fe partikulat 7,39 mg/L | Tanpa kamera: L1 0/20; L2 dua elektroda 0/20 (satu elektroda: 1/20, lewat aturan *drift*, bukan karena Fe). Kamera (20 dataset citra): deteksi Fe ≥ 7 mg/L 0,974 (0,961–1,000) | `evaluasi_l2`, `cv --seeds 20` |
-| S5 / S5b | Drift pH +1 / −0,5 pH/jam | Satu elektroda: L2 8/20 dan 1/20; L1 akhirnya salah baca pada 92,4 / 110,6 mnt. Dua elektroda: 20/20 dalam 24,1 / 42,0 mnt | `evaluasi_l2`, `evaluasi_l2 ganda` |
+| S4 | "Yellow boy": pH 7, 80 NTU, Fe partikulat 7,39 mg/L | Tanpa kamera: L1 0/20; L2 dua elektroda 0/20 (satu elektroda: 1/20, lewat aturan *drift*, bukan karena Fe). Kamera (20 dataset citra): deteksi Fe ≥ 7 mg/L 0,974 (0,961–1,000). Live: indeks oranye > 0,188 pada 204/241 pesan, pemicu `kamera` sampai ke siklus KP4 (`kapur_10.5`); 0,47 m³ lolos pada rekaman 30× | `evaluasi_l2`, `cv --seeds 20`, rekaman live |
+| S5 / S5b | Drift pH +1 / −0,5 pH/jam | Satu elektroda: L2 8/20 dan 6/20; L1 akhirnya salah baca pada 92,4 / 110,6 mnt. Dua elektroda: 20/20 dalam 24,1 / 41,9 mnt | `evaluasi_l2`, `evaluasi_l2 ganda` |
 | S6 / S10 | Fouling sensor pH & turbiditas (t90 × 1–20) + S1 | 0,0 m³ lolos sampai t90 × 10; 0,3 m³ pada t90 × 20 (L = 31 m, galat sampel 5 % dan 15 %) | `evaluasi s10` |
 | S7 | S1 + hujan 4 jam (±5.000 m³) | KP4 2.000 m³: alarm isi tercatat, luapan 2.998,5 m³ (batas fisik). KP4 6.000 m³: 0 m³ | `evaluasi s7` |
 | S8 | Node diam 20 s | Tidak ada perintah evaluasi; perilaku L0 diuji di `src/sim/tests` dan demo live (tidak diukur ulang di sini) | - |
-| S9 | Normal bervariasi 7 hari | L1: 0/20 run dengan alarm salah. L2: **5/20 run** (maks 1,43 per hari; dua elektroda 5/20, maks 1,29). Kamera, deret 1 hari seed 2: 0 alarm oranye salah, 6 acara `warna_tidak_wajar` salah | `evaluasi_l2 s9`, `cv --deret` |
+| S9 | Normal bervariasi 7 hari | L1: 0/20 run dengan alarm salah. L2: **6/20 run** (maks 1,43 per hari; dua elektroda 6/20, maks 1,29). Kamera, deret 1 hari seed 2: 0 alarm oranye salah, 6 acara `warna_tidak_wajar` salah | `evaluasi_l2 s9`, `cv --deret` |
 | S11 | Tiga air jar-test | Kapur sampai pH 8,5: S11-a 0,528 kg/m³, S11-c 0,122 kg/m³ (jar-test, galat sampel 5 %); siklus olah 100 % lepas siklus pertama | `evaluasi dosing`, `evaluasi siklus` |
 
 ## RQ1: ketepatan keputusan lepas
@@ -159,7 +159,7 @@ Perintah: `cd src/sim && .venv/bin/python -m riverguard_sim.evaluasi dosing` · 
 - Galat sampel 15 % membuat jar-test sendiri melampaui target (pH transien sampai 10,78 pada S11-a), lalu dikoreksi asam.
 - Label S11-a = AAT keasaman laten dengan komposisi yang disetel agar cocok dengan satu titik kurva [T2]; bukan data SP-39.
 
-**Siklus olah lengkap: kapur, flokulan, lumpur, waktu, lepas siklus pertama.** Satu siklus = netralisasi → jar flokulan → endap 2 jam → (tahap logam: asam kembali ke 8,5) → verifikasi + lab. Jam siklus = netralisasi + endap + jeda lab + jar-test flokulan 30 mnt per endap (**untuk kedua metode**) + (jar-test kapur) titrasi 30 mnt per tahap netralisasi. Tidak ada batch yang memicu fallback flokulan 4 mg/L (semua 1,0 mg/L).
+**Siklus olah lengkap: kapur, flokulan, lumpur, waktu, lepas siklus pertama.** Satu siklus = netralisasi → jar flokulan → endap 2 jam → (tahap logam: asam kembali ke 8,5) → verifikasi + lab. Jam siklus = netralisasi + endap + jeda lab + jar-test flokulan 30 mnt per endap (**untuk kedua metode**) + (jar-test kapur) titrasi 30 mnt per tahap netralisasi. Flokulan: median dan IQR 1,0 mg/L pada semua air; fallback 4 mg/L tidak terlihat dalam IQR.
 Perintah: `cd src/sim && .venv/bin/python -m riverguard_sim.evaluasi siklus` · Seed: 0–19 (N = 20) · debit 5.000 m³/hari, kelas penambangan.
 
 | Air | Metode | Lepas siklus pertama | Kembali ke KP1 | Kapur (kg/m³) | Asam (mmol/L) | Flokulan (mg/L) | Lumpur (kg/m³) | Jam siklus | Fe keluar (mg/L) | Mn keluar (mg/L) | TSS keluar (mg/L) |
@@ -247,7 +247,7 @@ Kapur dan pH maks = median; tabel lengkap (5 metode × 5 kasus, 40 uji Wilcoxon)
 
 ## RQ3: nilai tambah Edge AI (L2)
 
-**Deteksi kejadian: L1 vs L2.** Latar = air normal bervariasi (ASUMSI); kejadian disisipkan t = 30 mnt selama 10 mnt; gangguan sensor mulai t = 30 mnt. Model anomali dilatih pada seed 1000–1009, ambang dari 2000–2004. Kamera tidak dievaluasi di sini (butuh render; lihat bagian kamera).
+**Deteksi kejadian: L1 vs L2.** Latar = air normal bervariasi (ASUMSI); kejadian disisipkan t = 30 mnt selama 10 mnt; gangguan sensor mulai t = 30 mnt. Model anomali dilatih pada seed 1000–1009, ambang dari 2000–2004 (dilatih ulang 14 Nov 2026 setelah muka dasar KP4 0,8 m; ambang −0,1457, sebelumnya −0,1477). Kamera tidak dievaluasi di sini (butuh render; lihat bagian kamera).
 Perintah: `cd src/edge && .venv/bin/python -m riverguard_edge.evaluasi_l2` (satu elektroda) dan `… evaluasi_l2 ganda` (elektroda pH kedua) · Seed uji: 0–19 (N = 20). Format sel: terdeteksi · menit (IQR) · sebab.
 
 | Skenario | L1 | L2, satu elektroda | L2, dua elektroda | Run dengan alarm salah L1 / L2 (satu; dua) |
@@ -257,12 +257,12 @@ Perintah: `cd src/edge && .venv/bin/python -m riverguard_edge.evaluasi_l2` (satu
 | S2 pH 6,5 lolos L1, Mn 14 mg/L | 0/20 | **20/20 · 0.2 (0.2–0.2) · anomali** | 20/20 · 0.2 (0.2–0.2) · anomali | 0/20 / 0/20; 0/20 / 0/20 |
 | S3 hujan TSS 1.067 mg/L, debit ×6 | **20/20 · 0.1 (0.1–0.1)** | 0/20 | 0/20 | 0/20 / 0/20; 0/20 / 0/20 |
 | S4 yellow boy (tanpa kamera) | 0/20 | 1/20 · 1.7 · drift | 0/20 | 0/20 / 1/20; 0/20 / 0/20 |
-| S5 drift pH +1/jam | 20/20 · 92.4 (81.3–97.7) | 8/20 · 76.9 (39.7–112.6) · anomali, drift | **20/20 · 24.1 (23.9–24.2) · drift** | 0/20 / 0/20; 0/20 / 0/20 |
-| S5b drift pH −0,5/jam | 20/20 · 110.6 (89.8–121.6) | 1/20 · 152.3 · anomali | **20/20 · 42.0 (41.9–42.4) · drift** | 0/20 / 0/20; 0/20 / 0/20 |
+| S5 drift pH +1/jam | 20/20 · 92.4 (81.3–97.7) | 8/20 · 74.8 (39.7–111.9) · anomali, drift | **20/20 · 24.1 (23.9–24.2) · drift** | 0/20 / 0/20; 0/20 / 0/20 |
+| S5b drift pH −0,5/jam | 20/20 · 110.6 (89.8–121.6) | 6/20 · 131.0 (62.6–154.3) · anomali | **20/20 · 41.9 (41.8–42.4) · anomali, drift** | 0/20 / 0/20; 0/20 / 0/20 |
 | pH macet | 0/20 | 20/20 · 0.6 (0.6–0.6) · macet | 20/20 · 0.6 (0.6–0.6) · macet | 0/20 / 0/20; 0/20 / 0/20 |
 
 - **S1 dan S2 tertangkap L2** (anomali multivariat, 0,2 mnt). S2 lolos ambang pH L1 tetapi konduktivitasnya tinggi; inilah kasus yang tidak dilihat L1.
-- **S3 tidak tertangkap L2**; **L1 turbiditas** (≤ 227 NTU) yang menangkapnya. Dugaan (belum diuji terpisah): data latih anomali memuat debit 0 dan muka air KP4 0–2 m (jadwal gerbang acak, ASUMSI), sehingga debit ×6 tidak cukup menyimpang.
+- **S3 tidak tertangkap L2**; **L1 turbiditas** (≤ 227 NTU) yang menangkapnya. Dugaan (belum diuji terpisah): data latih anomali memuat debit 0 dan muka air KP4 0,8–2,47 m (jadwal gerbang acak, ASUMSI), sehingga debit ×6 tidak cukup menyimpang.
 - **S4 tidak terlihat tanpa kamera**: L1 dan L2 0/20 (satu run dengan satu elektroda ditandai karena aturan *drift*, dihitung juga sebagai alarm salah; itu bukan deteksi Fe).
 - Pada drift, "deteksi" L1 92,4 / 110,6 mnt berarti bacaan pH yang sudah bergeser menembus ambang L1, yaitu penutupan karena bacaan palsu.
 
@@ -280,17 +280,17 @@ Perintah: `cd src/edge && .venv/bin/python -m riverguard_edge.evaluasi_sensor` d
 | Fouling pH t90 × 5 + S1 | fouling | 20/20 · 4.4 (4.4–4.4) | 20/20 · 4.4 (4.4–4.4) | 0/20; 0/20 | 0/20 |
 | pH macet | macet | 20/20 · 0.6 (0.6–0.6) | 20/20 · 0.6 (0.6–0.6) | 0/20; 0/20 | 0/20 |
 
-Pada latar konstan, aturan konsistensi pH–konduktivitas (satu elektroda) menangkap drift 20/20. Pada latar bervariasi (tabel sebelumnya) hanya 8/20 dan 1/20, sedangkan dua elektroda tetap 20/20. Baseline rentang + laju perubahan tidak menangkap satu pun.
+Pada latar konstan, aturan konsistensi pH–konduktivitas (satu elektroda) menangkap drift 20/20. Pada latar bervariasi (tabel sebelumnya) hanya 8/20 dan 6/20, sedangkan dua elektroda tetap 20/20. Baseline rentang + laju perubahan tidak menangkap satu pun.
 
 **Alarm salah S9 (normal bervariasi 7 hari).**
 Perintah: `cd src/edge && .venv/bin/python -m riverguard_edge.evaluasi_l2 s9` dan `… evaluasi_l2 s9 ganda` · Seed: 0–19 (7 hari × 20 seed).
 
 | Konfigurasi | L1 per hari: median (maks) | L2 per hari: median (maks) | Run dengan ≥ 1 alarm salah: L1 / L2 |
 | :-- | :-- | :-- | :-- |
-| Satu elektroda pH | 0.00 (0.00) | 0.00 (1.43) | 0/20 / **5/20** |
-| Dua elektroda pH | 0.00 (0.00) | 0.00 (1.29) | 0/20 / **5/20** |
+| Satu elektroda pH | 0.00 (0.00) | 0.00 (1.43) | 0/20 / **6/20** |
+| Dua elektroda pH | 0.00 (0.00) | 0.00 (1.29) | 0/20 / **6/20** |
 
-Alarm salah L2 muncul pada 5 dari 20 run, dengan elektroda kedua atau tidak, jadi sumbernya bukan aturan drift satu elektroda. Evaluator tidak mencatat sebab per alarm salah; dugaan model anomali **belum diverifikasi**. Alarm salah kamera dihitung terpisah (bagian berikut).
+Alarm salah L2 muncul pada 6 dari 20 run (sebelum model dilatih ulang: 5/20). Jumlah run tidak berubah dengan elektroda kedua, jadi aturan drift bukan sebab utama; sebab tidak dicatat evaluator (dugaan model anomali **belum diverifikasi**). Alarm salah kamera dihitung terpisah (bagian berikut).
 
 **Sensitivitas fouling pH & turbiditas (S6/S10) dan jarak L.** Volume air tidak memenuhi yang lolos ke sungai per kejadian (median, maks), hanya proteksi.
 Perintah: `cd src/sim && .venv/bin/python -m riverguard_sim.evaluasi sensitivitas` · Seed: 0–19.
@@ -337,18 +337,18 @@ Perintah: `cd src/edge && .venv/bin/python -m riverguard_edge.cv --deret` (seed 
 
 Indeks oranye tidak pernah melewati ambang pada air normal, tetapi `warna_tidak_wajar` memberi 6 acara alarm salah per hari (sekitar tengah hari, cahaya terkuat). Lebih dari separuh citra (malam, matahari rendah) terlalu gelap sehingga warna tidak dinilai; S4 pada malam hari kemungkinan besar terlewat.
 
-**Rekaman live (stack demo, 14 Nov 2026).** KP4 kini selalu berair sampai muka dasar 0,8 m (volume mati di bawah ambang outlet, ASUMSI); tanpa batch, air di KP4 = air yang mengalir lewat. Pada rekaman `scripts/rekam-demo.py` (scene di Chrome headless dengan render perangkat lunak; satu citra per detik jam dinding) kamera membaca muka air 0,81–0,89 m pada muka benar 0,80–0,88 m (selisih maks 0,03 m pada air normal). Air normal (skenario normal, S5, S8; 1.788 pesan L2): `warna_tidak_wajar` 0, indeks oranye maks 0,026. **S4: indeks oranye > `ORANYE_AMBANG` 0,188 pada 205 dari 241 pesan L2 selama air oranye di titik ukur (median 0,32, maks 0,43), pertama ±1 s jam dinding setelah air tiba; `pemicu_logam` = `["kamera"]` pada 205 pesan itu; L2 menutup lewat `kamera_oranye`.** Rekaman S4 tetap mencatat 0,30 m³ lolos: pada kecepatan rekam 30× satu citra/detik = 30 s simulasi, lebih lama dari waktu tempuh titik ukur → gerbang (29 m / 0,8 m/s ≈ 36 s) dikurangi waktu aktuasi 20 s. Alarm oranye salah: S3 (TSS 1.067 mg/L) indeks oranye > 0,188 pada 511 dari 706 pesan (maks 0,53) dan S7 pada 3.657 dari 6.005; S1 10/904, S6 32/479. Pemicu `kamera` pada `l2/status` belum dibaca siklus KP4 simulator (`kolam/status.pemicu_logam` tanpa `kamera`). Metrik akhir rekaman: S1, S3, S5, S6, S8 0,0 m³ lolos; S4 0,30 m³; S7 luapan 3.030,1 m³ (lolos 2.999,2 m³).
+**Rekaman live (stack demo, 14 Nov 2026, diulang setelah pemicu kamera dihubungkan ke siklus KP4).** KP4 selalu berair sampai muka dasar 0,8 m (volume mati di bawah ambang outlet, ASUMSI; luas 1.200 m², ASUMSI); tanpa batch, air di KP4 = air yang mengalir lewat. Perintah: `EDGE=venv ./scripts/demo.sh`, lalu `src/sim/.venv/bin/python scripts/rekam-demo.py` (scene di Chrome headless dengan render perangkat lunak; satu citra per detik jam dinding; kecepatan rekam 30×, S5/S7 60×); log `l2/status` dan `kolam/status` dicatat dari MQTT selama rekaman · Seed: - (rekaman live). Kamera membaca muka air 0,81–0,89 m pada muka benar 0,80–0,89 m pada air normal (skenario normal, S5, S8; 1.728 pesan L2): selisih median 0,006 m, maks 0,09 m (19 pesan > 0,03 m, semuanya S5 saat muka naik pada 60×). Air normal: `warna_tidak_wajar` 0 dan indeks oranye maks 0,026; 8 pesan pertama S8 masih memakai citra terakhir S7 (lihat di bawah) dan tidak dihitung. **S4: indeks oranye > `ORANYE_AMBANG` 0,188 pada 204 dari 241 pesan L2 selama air oranye di titik ukur (median 0,34, maks 0,43), pertama ±2 s jam dinding setelah air tiba; L2 menutup lewat `kamera_oranye`. Simulator kini membaca `l2/status.kamera.oranye_indeks` (indeks maks selama KP4 terisi; bacaan > 10 s diabaikan): `kolam/status.pemicu_logam` = `["kamera"]` dan batch S4 mulai dengan tahap `kapur_10.5` (tahap logam + lab Fe/Mn).** Catatan rekaman: pada rekaman ini `kamera` sudah masuk pemicu pada 0,5 s pertama S4 dari citra terakhir S3 (indeks 0,395; artefak ganti skenario di demo), dan batch `kapur_10.5` dibatalkan saat L2 menutup gerbang dan air oranye masuk lagi; rekaman berakhir sebelum batch berikutnya diverifikasi. Uji unit `test_pemicu_kamera_sampai_ke_siklus_kp4` memeriksa jalur pemicu tanpa artefak itu. Rekaman S4 mencatat 0,47 m³ lolos (rekaman sebelumnya 0,30 m³): pada kecepatan rekam 30× satu citra/detik = 30 s simulasi, lebih lama dari waktu tempuh titik ukur → gerbang (29 m / 0,8 m/s ≈ 36 s) dikurangi waktu aktuasi 20 s. Pada 1× (demo jam nyata) volume ini **tidak diukur**. Alarm oranye salah pada sedimen pekat (tanpa Fe(OH)₃): S3 (TSS 1.067 mg/L) indeks oranye > 0,188 pada 525 dari 714 pesan (maks 0,49), S7 pada 3.639 dari 6.085, S6 35/486, S1 12/910. Kini alarm itu juga masuk pemicu logam KP4 (S3: `kolam/status.pemicu_logam` = `["kamera"]`, sehingga batch hujan diolah sampai pH 10,5 dan menunggu lab Fe/Mn). Arahnya aman (gerbang ditutup; S3 sudah ditutup L1), tetapi menambah kapur, asam, dan uji lab. Saat KP4 penuh (S7, muka 2,47 m) kamera membaca muka −0,55 m dan `warna_tidak_wajar` pada 322 pesan: rambu duga tertutup air di luar rentang latih (0,5–2,0 m). Metrik akhir rekaman: S1, S3, S5, S6, S8 0,0 m³ lolos; S4 0,47 m³; S7 luapan 3.046,8 m³ (lolos 2.999,7 m³).
 
 **Latensi L2 per pesan** (masukan sintetis, jalur kode sama dengan node L2; container dibangun ulang dari kode saat ini).
 Perintah: `cd src/edge && .venv/bin/python -m riverguard_edge.bench`; `docker compose run --rm --entrypoint python edge -m riverguard_edge.bench`; `docker run --rm --cpus 0.5 --memory 256m --entrypoint python edge-edge -m riverguard_edge.bench` · Seed: 0 (`random.Random(0)` di `bench.py`).
 
 | Lingkungan | Telemetri p50 / p95 | Citra 320×240 p50 / p95 | Memori puncak |
 | :-- | :-- | :-- | :-- |
-| Laptop, tanpa batas | 0,94 / 0,97 ms | 2,72 / 2,82 ms | 99,1 MiB |
-| Container 1 CPU, 1 GiB | 1,04 / 1,11 ms | 2,76 / 2,85 ms | 97,5 MiB |
-| Container 0,5 CPU, 256 MiB | 0,97 / 3,39 ms | 2,65 / 53,63 ms | 100,8 MiB |
+| Laptop, tanpa batas | 1,31 / 1,84 ms | 3,85 / 4,51 ms | 100,5 MiB |
+| Container 1 CPU, 1 GiB | 1,37 / 1,95 ms | 4,01 / 4,52 ms | 98,7 MiB |
+| Container 0,5 CPU, 256 MiB | 3,62 / 53,41 ms | 9,25 / 59,53 ms | 100,3 MiB |
 
-Pada 0,5 CPU, p95 citra naik ke ±54 ms (kuota CPU habis). Saat live, `l2/status` melaporkan latensi lebih tinggi karena CPU dipakai bersama simulator, broker, backend, dan browser (rekaman S4: telemetri p95 18,1 ms, kamera p95 21,3 ms). Tidak ada klaim kesetaraan dengan perangkat edge industri tertentu.
+Diukur ulang 14 Nov 2026 (model anomali baru), segera setelah evaluasi 20 seed selesai; dua ulangan laptop berikutnya memberi telemetri 1,26 / 1,36–1,38 ms dan citra 3,69–3,70 / 3,92–4,06 ms, jadi angka ±30 % di atas run 13 Nov mencerminkan keadaan mesin, bukan model. Pada 0,5 CPU, p95 telemetri dan citra naik ke ±53–60 ms (kuota CPU habis). Saat live, `l2/status` melaporkan latensi lebih tinggi karena CPU dipakai bersama simulator, broker, backend, dan browser (rekaman S4 14 Nov, frame terakhir: telemetri p95 8,9 ms, kamera p95 12,0 ms). Tidak ada klaim kesetaraan dengan perangkat edge industri tertentu.
 
 **FPS scene 3D** (`scripts/ukur-fps.py`, Chrome headless dengan GPU, 30 s setelah pemanasan 10 s; rekaman S4 lewat `vite preview`; renderer ANGLE / Mesa Intel Iris Xe).
 Perintah: `src/sim/.venv/bin/python scripts/ukur-fps.py "http://127.0.0.1:4173/?mock=demo-s4" 1920 1080` (dan dengan `TANPA_BATAS=1`) · Seed: - (rekaman).
@@ -370,32 +370,36 @@ Target ≥ 30 FPS terpenuhi pada laptop ini; laptop presentasi belum diukur.
 6. **Data pengendapan [T8] berasal dari air bauksit**, bukan air tambang batubara.
 7. **Kurva kapur [T2] hanya cocok pada satu titik** (pH 3 → 6,32 pada CaO 0,30 g/L) dengan komposisi yang disetel (S11-a); titik lain kurva tidak cocok (model 6,0–6,2 vs lapangan 3,35–5,01).
 8. **Konstanta Singer–Stumm semi-terverifikasi** (via PHREEQC); konduktivitas tanpa koreksi kekuatan ion.
-9. **CV hanya pada citra render** (*domain gap*: tanpa pantulan, derau kamera, atau air nyata). Hyperparameter dipilih pada seed 1; `ORANYE_AMBANG` 0,188 = ambang seed 1 = nilai terendah dari 20 seed (0,188–0,287). Warna tidak dinilai pada ±57 % citra deret (malam, matahari rendah); `warna_tidak_wajar` memberi 6 acara alarm salah per hari di sekitar tengah hari. Pada rekaman live (muka dasar KP4 0,8 m) S4 terdeteksi lewat indeks oranye, tetapi sedimen pekat S3/S7 juga melewati ambang oranye.
-10. **Data latih anomali memuat jadwal gerbang acak** (debit 0, muka air naik; ASUMSI). Akibatnya S3 (debit ×6) tidak terdeteksi L2.
-11. **Alarm salah L2 pada S9: 5/20 run** (maks 1,43 per hari), dengan atau tanpa elektroda kedua; sebabnya belum dicatat evaluator.
+9. **CV hanya pada citra render** (*domain gap*: tanpa pantulan, derau kamera, atau air nyata). Hyperparameter dipilih pada seed 1; `ORANYE_AMBANG` 0,188 = ambang seed 1 = nilai terendah dari 20 seed (0,188–0,287). Warna tidak dinilai pada ±57 % citra deret (malam, matahari rendah); `warna_tidak_wajar` memberi 6 acara alarm salah per hari di sekitar tengah hari. Pada rekaman live (muka dasar KP4 0,8 m) S4 terdeteksi lewat indeks oranye (204/241 pesan).
+10. **Data latih anomali memuat jadwal gerbang acak** (debit 0, muka air 0,8–2,47 m; ASUMSI). Akibatnya S3 (debit ×6) tidak terdeteksi L2. Model anomali dilatih ulang 14 Nov 2026 setelah muka dasar KP4 berubah (0 → 0,8 m); angka RQ3 L2/S9 di atas berasal dari model baru.
+11. **Alarm salah L2 pada S9: 6/20 run** (maks 1,43 per hari), dengan atau tanpa elektroda kedua; jumlah run tidak berubah dengan elektroda kedua, jadi aturan drift bukan sebab utama; sebab tidak dicatat evaluator.
 12. **Pemicu konduktivitas memakai baseline dua rezim ASUMSI** (0,5 lonjakan dari air normal, 0,5 AAT menerus).
 13. **Waktu jar-test ASUMSI** (titrasi teraerasi 30 mnt + jar flokulan 30 mnt); waktu lab Fe/Mn 4 jam mengasumsikan lab internal tambang. Efek flokulan biner di model.
 14. **Fe/Mn tanpa sensor online**: hanya lewat lab; pemicu logam adalah proksi.
 15. Elektroda pH kedua hanya diuji offline (node virtual belum mengirim `ph_b`); dua elektroda hanya menunjukkan ketidakcocokan, bukan elektroda mana yang salah, dan drift identik pada keduanya tidak terdeteksi.
 16. ML dosis tidak mempercepat siklus (aerasi 30 mnt dominan); hanya satu jenis penyangga lain (bikarbonat) yang diuji.
+17. **Sedimen pekat memicu alarm oranye salah pada scene live**: S3 525/714 dan S7 3.639/6.085 pesan L2 di atas ambang oranye. Gerbang ditutup (arah aman; S3 sudah ditutup L1), tetapi kini pemicu `kamera` juga memaksa batch ke tahap pH 10,5 dan lab Fe/Mn (biaya kapur, asam, dan uji lab bertambah). Pada KP4 penuh (muka 2,47 m) kamera membaca muka air salah (−0,55 m).
+18. **Muka dasar KP4 0,8 m dan luas KP4 1.200 m² adalah ASUMSI** (volume mati di bawah ambang outlet; muka maks ≈ 2,47 m pada rambu 0–2,5 m). Model anomali L2 dilatih ulang setelah perubahan muka dasar; angka RQ3 L2/S9 di atas berasal dari model baru.
+19. **S4 live masih meloloskan 0,47 m³** pada kecepatan rekam 30× (1 citra/detik jam dinding = 30 s simulasi); volume pada 1× tidak diukur.
 
 ## Waktu jalan evaluasi
 
 Perintah: masing-masing perintah di atas, dibungkus pencatat waktu · Seed: seperti di atas.
-Waktu dinding per perintah (13 Nov 2026, dua perintah berjalan bersamaan kecuali bench dan FPS; beban mesin 13–26).
+Waktu dinding per perintah (13 Nov 2026, dua perintah berjalan bersamaan kecuali bench dan FPS; beban mesin 13–26). Perintah edge yang diulang 14 Nov 2026 (Task 6c, juga dua bersamaan) memakai waktu baru.
 
 | Perintah | Waktu | Perintah | Waktu |
 | :-- | --: | :-- | --: |
 | `evaluasi rq1-fe-mn` | 1.315 s | `cv --seeds 20` | 2.306 s |
 | `evaluasi lab` | 738 s | `cv --deret` (seed 2) | 336 s |
 | `evaluasi rq1` | 230 s | `cv` deret seed 1 | 173 s |
-| `evaluasi rq1-tanpa-pemicu` | 234 s | `evaluasi_l2` | 264 s |
-| `evaluasi matriks` | 120 s | `evaluasi_l2 ganda` | 195 s |
-| `evaluasi dosing` | 212 s | `evaluasi_l2 s9` | 770 s |
-| `evaluasi siklus` | 199 s | `evaluasi_l2 s9 ganda` | 693 s |
-| `evaluasi sensitivitas` | 217 s | `evaluasi_sensor` | 186 s |
-| `evaluasi hidroksida` | 112 s | `evaluasi_sensor ganda` | 121 s |
-| `evaluasi s10` | 38 s | `bench` (laptop / 1 CPU / 0,5 CPU) | 9 / 10 / 22 s |
-| `evaluasi kolam` | 31 s | `scripts/rekam-demo.py` | 656 s |
+| `evaluasi rq1-tanpa-pemicu` | 234 s | `evaluasi_l2` | 358 s |
+| `evaluasi matriks` | 120 s | `evaluasi_l2 ganda` | 299 s |
+| `evaluasi dosing` | 212 s | `evaluasi_l2 s9` | 661 s |
+| `evaluasi siklus` | 199 s | `evaluasi_l2 s9 ganda` | 422 s |
+| `evaluasi sensitivitas` | 217 s | `evaluasi_sensor` | 328 s |
+| `evaluasi hidroksida` | 112 s | `evaluasi_sensor ganda` | 161 s |
+| `evaluasi s10` | 38 s | `bench` (laptop / 1 CPU / 0,5 CPU) | 12 / 14 / 61 s |
+| `evaluasi kolam` | 31 s | `scripts/rekam-demo.py` | 655 s |
 | `evaluasi s7` | 16 s | `ukur-fps.py` (× 2) | 42 / 41 s |
+| | | `anomali` (latih ulang) | 163 s |
 | `evaluasi sampel`, `keputusan` | < 1 s | `dosis_ml` | tidak dijalankan ulang (Task 10) |

@@ -10,6 +10,7 @@ alih, "lepas" hanya bila semua sumber yang pernah mengirim perintah meminta lepa
 Mode --kontrol: topic sim/v1/{lokasi}/kontrol {"skenario": "s3", "kecepatan": 30} memulai ulang simulator dengan
 sumber air skenario.DEMO[...]["air"] (jam ts tetap maju, agar log dan L0 tidak mundur). Nama skenario ikut di
 topic kebenaran; node virtual memakainya untuk menerapkan gangguan sensor/jaringan.
+Simulator membaca `l2/status.kamera.oranye_indeks` (bacaan > 10 s diabaikan) sebagai pemicu logam (c) siklus KP4 (§5.3).
 """
 import argparse
 import json
@@ -21,6 +22,8 @@ from .kimia import oksidasi, ph, tambah_kapur
 from .mqtt_io import kirim, klien, topik
 from .simulator import Konfigurasi, Simulator
 from .skenario import DEMO, FAKTOR_DEBIT, S11, SKENARIO
+
+KAMERA_KEDALUWARSA_S = 10.0   # = riverguard_edge.node_l2.KAMERA_KEDALUWARSA_S: bacaan kamera L2 lebih tua diabaikan
 
 
 def kurva_kapur(air, maks_g_l=1.0, langkah=0.05):
@@ -43,6 +46,7 @@ class Lokasi:
         self.permintaan = {}           # sumber -> "alih"/"lepas" terakhir
         self.sumber_perintah = "L0"
         self.ganti = None              # skenario baru dari topic kontrol (thread paho); dikerjakan di loop utama
+        self.kamera = (0.0, 0.0)       # (oranye_indeks terakhir dari l2/status, waktu terima jam dinding)
         self.t0 = time.time() if t0 is None else t0   # ts = t0 + waktu simulasi
         self.skenario, self.sim = skenario, Simulator(cfg, SKENARIO[skenario], FAKTOR_DEBIT[skenario])
 
@@ -52,6 +56,11 @@ class Lokasi:
         air = DEMO[nama]["air"]
         self.skenario, self.sim = nama, Simulator(self.cfg, SKENARIO[air], FAKTOR_DEBIT[air])
         self.permintaan, self.ganti, self.sumber_perintah = {}, None, "reset"   # posisi awal gerbang = alih (L0)
+
+    def oranye(self, now):
+        """Indeks oranye kamera L2 terakhir untuk pemicu logam (c) §5.3; 0 bila kedaluwarsa."""
+        nilai, diterima = self.kamera
+        return nilai if now - diterima < KAMERA_KEDALUWARSA_S else 0.0
 
     def terhubung(self, ya):
         for l0 in (self.l0, self.l0_edge):
@@ -96,7 +105,7 @@ def main(argv=None):
         for L in lok.values():
             L.terhubung(True)
             c.subscribe([(L.tp["gerbang_perintah"], 1), (L.tp["telemetri"]("+"), 0), (L.tp["status_edge"]("+"), 0),
-                         (L.tp["kontrol"], 1)])
+                         (L.tp["kontrol"], 1), (L.tp["l2_status"], 0)])
 
     def on_disconnect(*_):
         for L in lok.values():
@@ -119,6 +128,11 @@ def main(argv=None):
         if "/edge/" in msg.topic:
             if L.l0_edge is not None and p.get("online"):
                 L.l0_edge.denyut(time.time())
+            return
+        if msg.topic == L.tp["l2_status"]:
+            kam = p.get("kamera")
+            if isinstance(kam, dict) and isinstance(kam.get("oranye_indeks"), (int, float)):
+                L.kamera = (float(kam["oranye_indeks"]), time.time())
             return
         if msg.topic == L.tp["kontrol"]:
             if a.kontrol and p.get("skenario") in DEMO:
@@ -152,6 +166,7 @@ def main(argv=None):
                 if L.ganti:
                     L.ganti_skenario(L.ganti)
                 sim = L.sim
+                sim.oranye = L.oranye(now)
                 l0 = L.l0_aktif(now)
                 if l0:
                     sim.perintah_gerbang("alih")

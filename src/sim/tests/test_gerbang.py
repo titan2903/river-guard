@@ -51,3 +51,13 @@ def test_jeda_cpu_simulator_menggeser_denyut_l0():
     l0.denyut(100.0)
     geser_denyut(l0, 5.0)                                    # olah_batch menahan loop 5 s
     assert not l0.aktif(107.9) and l0.aktif(108.1)
+
+
+def test_oranye_kamera_l2_kedaluwarsa_diabaikan():
+    from riverguard_sim.sim_mqtt import KAMERA_KEDALUWARSA_S
+    L = Lokasi("uji", "normal", Konfigurasi(gerbang_awal="alih"), 3.0)
+    now = time.time()
+    assert L.oranye(now) == 0.0                                  # belum ada l2/status
+    L.kamera = (0.32, now)
+    assert L.oranye(now + 1) == 0.32
+    assert L.oranye(now + KAMERA_KEDALUWARSA_S + 0.1) == 0.0      # sama dengan aturan node_l2

@@ -52,7 +52,7 @@ def main(n=5000, n_citra=500):
     lat = []
     for i in range(n):
         nilai = {"ph": 7.2 + rng.gauss(0, 0.02), "konduktivitas_us_cm": 800 + rng.gauss(0, 5), "turbiditas_ntu": 40 + rng.gauss(0, 0.5),
-                 "debit_m3_hari": 5000 + rng.gauss(0, 12), "muka_air_m": 0.5 + rng.gauss(0, 0.005)}
+                 "debit_m3_hari": 5000 + rng.gauss(0, 12), "muka_air_m": 0.8 + rng.gauss(0, 0.005)}
         t0 = time.perf_counter()
         det.proses(i * 1.25, nilai["ph"], nilai["konduktivitas_us_cm"])
         anom.proses(nilai)

@@ -40,8 +40,8 @@ print(sim.total)   # volume ke sungai, tidak memenuhi baku mutu, ditampung KP4, 
 | `interlock.py` | L1: pH 6,3-8,7, turbiditas ≤ 227 NTU (penambangan) / 113 (pengolahan); konfirmasi 3 s, kembali `lepas` setelah normal 60 s. L0: heartbeat hilang atau gerbang putus → tutup |
 | `dosing.py` | Jar-test titrasi kapur + umpan balik, dan baseline PID pada pH KP4 |
 | `olah.py` | Satu batch olah: kapur ke pH 8,5, atau tahap logam (kapur ke pH 10,5, endap 2 jam, asam kembali ke 8,5), jar flokulan, verifikasi |
-| `simulator.py` | Saluran plug-flow ke gerbang, KP4 batch tertutup (fase isi, kapur, endap, verifikasi, lepas/kembali), "kembali" = pompa resirkulasi ke KP1, luapan hanya saat KP4 penuh dan gerbang tertutup, alarm 80 % |
-| `sim_mqtt.py`, `node_mqtt.py`, `mqtt_io.py` | Simulator dan node sensor virtual + L1/L0 lewat MQTT; mode `--kontrol` untuk demo |
+| `simulator.py` | Saluran plug-flow ke gerbang, KP4 batch tertutup (fase isi, kapur, endap, verifikasi, lepas/kembali), "kembali" = pompa resirkulasi ke KP1, luapan hanya saat KP4 penuh dan gerbang tertutup, alarm 80 %. KP4 2.000 m³ volume kerja di atas muka dasar 0,8 m, luas 1.200 m² (keduanya ASUMSI; muka air 0,8–2,47 m). Pemicu logam batch: pH min, rasio κ maks, dan indeks oranye kamera maks selama KP4 terisi (offline: oranye 0) |
+| `sim_mqtt.py`, `node_mqtt.py`, `mqtt_io.py` | Simulator dan node sensor virtual + L1/L0 lewat MQTT; mode `--kontrol` untuk demo. `sim_mqtt` membaca `l2/status.kamera.oranye_indeks` (bacaan > 10 s diabaikan) sebagai pemicu logam kamera siklus KP4 |
 | `dataset_citra.py` | Daftar sampel citra CV kamera S (`sampel.json`) + label (`label.csv`, `meta.json`) |
 | `evaluasi.py` | Evaluasi offline, lihat tabel di bawah |
 

@@ -6,8 +6,8 @@ yang lolos ambang pH L1 (S2: pH 6,5 dengan sulfat dan Mn tinggi) tetap tampak se
     python -m riverguard_edge.anomali     # latih + ekspor model/anomali.onnx + model/anomali.json (ambang)
 
 Data latih/validasi = air normal bervariasi (riverguard_sim.skenario.normal_bervariasi, ASUMSI) lewat simulator dan
-sensor virtual, dengan jadwal gerbang acak (`_gerbang`): debit 0 (gerbang tertutup) dan muka air KP4 0–2 m adalah
-keadaan operasi normal, bukan anomali kualitas air.
+sensor virtual, dengan jadwal gerbang acak (`_gerbang`): debit 0 (gerbang tertutup) dan muka air KP4 0,8–2,47 m
+(muka dasar + isi) adalah keadaan operasi normal, bukan anomali kualitas air.
 Seed: latih 1000–1009, validasi 2000–2004 (24 jam), uji (S9, evaluasi_l2) 0–19. Ambang ditetapkan dari validasi
 sebelum pengujian: skor minimum validasi − 0,01 (nol alarm pada validasi), dengan konfirmasi KONFIRMASI pesan berturut-turut.
 """
