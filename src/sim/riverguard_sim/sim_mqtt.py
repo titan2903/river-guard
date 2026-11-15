@@ -47,6 +47,7 @@ class Lokasi:
         self.sumber_perintah = "L0"
         self.ganti = None              # skenario baru dari topic kontrol (thread paho); dikerjakan di loop utama
         self.kamera = (0.0, 0.0)       # (oranye_indeks terakhir dari l2/status, waktu terima jam dinding)
+        self.bacaan = None             # (pH, κ) telemetri node terakhir: pemicu logam (a), (b) §5.3
         self.t0 = time.time() if t0 is None else t0   # ts = t0 + waktu simulasi
         self.skenario, self.sim = skenario, Simulator(cfg, SKENARIO[skenario], FAKTOR_DEBIT[skenario])
 
@@ -57,6 +58,7 @@ class Lokasi:
         self.skenario, self.sim = nama, Simulator(self.cfg, SKENARIO[air], FAKTOR_DEBIT[air])
         self.permintaan, self.ganti, self.sumber_perintah = {}, None, "reset"   # posisi awal gerbang = alih (L0)
         self.kamera = (0.0, 0.0)       # bacaan oranye skenario lama tidak boleh memicu batch baru
+        self.bacaan = None
 
     def oranye(self, now):
         """Indeks oranye kamera L2 terakhir untuk pemicu logam (c) §5.3; 0 bila kedaluwarsa."""
@@ -89,6 +91,16 @@ def baca_l2(L, p):
         L.kamera = (0.0 if kam.get("di_luar_rentang") else float(kam["oranye_indeks"]), time.time())
 
 
+def baca_telemetri(L, payload):
+    """Simpan pH dan κ terbaca node (telemetri/1) untuk pemicu logam (a), (b) siklus KP4."""
+    try:
+        n = json.loads(payload).get("nilai", {})
+    except (ValueError, AttributeError):
+        return
+    if isinstance(n, dict) and all(isinstance(n.get(x), (int, float)) for x in ("ph", "konduktivitas_us_cm")):
+        L.bacaan = (float(n["ph"]), float(n["konduktivitas_us_cm"]))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--skenario", default="s1", choices=sorted(set(SKENARIO) - set(S11)) + ["s11"])
@@ -99,11 +111,12 @@ def main(argv=None):
     ap.add_argument("--dosing", default="jartest", choices=["jartest", "pid"])
     ap.add_argument("--kontrol", action="store_true", help="jalan terus; skenario diganti lewat topic kontrol")
     ap.add_argument("--watchdog-edge", action="store_true", help="L0 juga aktif bila heartbeat proses edge (L2) hilang")
+    ap.add_argument("--kelas", default="penambangan", choices=["penambangan", "pengolahan"], help="baku mutu TSS")
     ap.add_argument("--host", default="localhost")
     ap.add_argument("--port", type=int, default=1883)
     a = ap.parse_args(argv)
 
-    cfg = Konfigurasi(gerbang_awal="alih", olah_otomatis=True, metode_dosing=a.dosing)  # default gerbang = alih (L0, §4.4)
+    cfg = Konfigurasi(gerbang_awal="alih", olah_otomatis=True, metode_dosing=a.dosing, kelas=a.kelas)  # default gerbang = alih (L0, §4.4)
     pasangan = [(k, k) for k in S11] if a.skenario == "s11" else [(a.lokasi, a.skenario)]
     t0 = time.time()
     lok = {n: Lokasi(n, sk, cfg, a.l0, a.watchdog_edge, t0) for n, sk in pasangan}
@@ -126,6 +139,7 @@ def main(argv=None):
             return
         if msg.topic.endswith("/telemetri"):
             L.l0.denyut(time.time())
+            baca_telemetri(L, msg.payload)
             return
         try:
             p = json.loads(msg.payload)
@@ -171,7 +185,7 @@ def main(argv=None):
                 if L.ganti:
                     L.ganti_skenario(L.ganti)
                 sim = L.sim
-                sim.oranye = L.oranye(now)
+                sim.oranye, sim.bacaan = L.oranye(now), L.bacaan
                 l0 = L.l0_aktif(now)
                 if l0:
                     sim.perintah_gerbang("alih")
@@ -205,6 +219,7 @@ def main(argv=None):
                                                  "keputusan": o["keputusan"],
                                                  "kapur_g_l": o["kapur_g_l"] and round(o["kapur_g_l"], 3),
                                                  "flokulan_mg_l": o["flokulan_mg_l"], "uji_lab": o["uji_lab"],
+                                                 "lab_terakhir": o["lab_terakhir"],
                                                  "pemicu_logam": o["pemicu_logam"]}, retain=True)
             time.sleep(cfg.dt / kecepatan[0])
     finally:

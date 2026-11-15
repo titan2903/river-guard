@@ -94,7 +94,8 @@ export function Status({ c, s }) {
   const { sensor: n = {}, gerbang: g = {}, lapis = {}, perangkat: p = {}, kolam: k = {}, demo } = s
   const L2 = lapis.L2 ?? {}
   const umur = p.node?.umur_telemetri_s
-  const lab = k.uji_lab?.hasil, pemicu = teks(k.pemicu_logam)
+  // hasil Fe/Mn batch ini bila sudah keluar, selain itu hasil lab Fe/Mn terakhir (§5.11)
+  const lab = k.uji_lab?.hasil?.fe != null ? k.uji_lab.hasil : k.lab_terakhir?.hasil, pemicu = teks(k.pemicu_logam)
   const tahan = g.target === 'alih' || g.target === 'tahan'
   return (
     <>
@@ -133,7 +134,7 @@ export function Status({ c, s }) {
         <div>Fase <b>{fase(k.fase)}</b>{k.fase !== 'menampung' && k.sisa_fase_s ? ` · sisa ${f(k.sisa_fase_s / 60, 0)} menit` : ''}</div>
         <div>Dosis jar-test: kapur <b>{f(k.kapur_g_l, 2)}</b> g/L Ca(OH)₂ · flokulan <b>{f(k.flokulan_mg_l, 1)}</b> mg/L
           {k.keputusan && <> · verifikasi <b>{k.keputusan}</b></>}</div>
-        <div>Fe/Mn (lab terakhir): {lab ? <b>Fe {f(lab.fe, 1)} · Mn {f(lab.mn, 1)} mg/L</b> : k.uji_lab ? <b>menunggu hasil lab</b> : '–'}
+        <div>Fe/Mn (lab terakhir): {k.uji_lab && !k.uji_lab.hasil ? <b>menunggu hasil lab</b> : lab ? <b>Fe {f(lab.fe, 1)} · Mn {f(lab.mn, 1)} mg/L</b> : '–'}
           {' '}· pemicu logam: {pemicu ? <b style={{ color: WARNA.alih }}>{pemicu}</b> : 'tidak ada'}</div>
       </Kotak>
       {demo && (

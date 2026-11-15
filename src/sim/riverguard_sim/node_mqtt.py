@@ -13,7 +13,7 @@ import argparse
 import json
 import time
 
-from .interlock import InterlockL1
+from .interlock import InterlockL1, ambang_l1
 from .kimia import K_NTU
 from .mqtt_io import kirim, klien, topik
 from .sensor import sensor_default
@@ -26,6 +26,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--node", default="ukur-01")
     ap.add_argument("--lokasi", default="demo", help="satu atau beberapa, dipisah koma")
+    ap.add_argument("--kelas", default="penambangan", choices=["penambangan", "pengolahan"],
+                    help="ambang turbiditas L1: 227 NTU (penambangan) / 113 NTU (pengolahan), §5.7")
     ap.add_argument("--host", default="localhost")
     ap.add_argument("--port", type=int, default=1883)
     ap.add_argument("--seed", type=int, default=None)
@@ -37,7 +39,7 @@ def main(argv=None):
     def reset(n, i):
         sensor = sensor_default(None if a.seed is None else a.seed + 10 * i)
         sensor["ph"].faktor_fouling = a.fouling
-        lok[n] = {"tp": topik(n), "sensor": sensor, "l1": InterlockL1(), "t": None, "seq": 0, "alasan": "",
+        lok[n] = {"tp": topik(n), "sensor": sensor, "l1": InterlockL1(ambang_l1(a.kelas)), "t": None, "seq": 0, "alasan": "",
                   "i": i, "diam_sampai": 0.0, "gangguan": False}
 
     for i, n in enumerate(a.lokasi.split(",")):

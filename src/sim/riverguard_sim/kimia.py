@@ -32,10 +32,8 @@ from pathlib import Path
 KW = 1e-14
 # pKa pada 25 °C (nilai buku teks; mis. CRC Handbook of Chemistry and Physics)
 PKA = {
-    "fosfat": (2.15, 7.20, 12.35),
+    "fosfat": (2.15, 7.20, 12.35),   # hanya untuk uji validasi Henderson–Hasselbalch (tests/test_kimia.py)
     "karbonat": (6.35, 10.33),
-    "asetat": (4.76,),
-    "format": (3.75,),   # asam format (HCOOH); dipakai sebagai penyangga uji di luar data latih ML dosis
     "sulfat": (1.99,),   # HSO₄⁻ ⇌ H⁺ + SO₄²⁻
 }
 M_FE_OH3 = 106.87    # g/mol
@@ -231,8 +229,6 @@ LAMBDA.update({"Ca": 59.5, "SO4": 80.0, "Fe2": 54.0, "Mn2": 53.5})
 LAMBDA_PENYANGGA = {
     "fosfat": (0.0, 31.8, 103.6, 206.8),    # H3PO4, H2PO4⁻, HPO4²⁻, PO4³⁻
     "karbonat": (0.0, 44.3, 143.5),         # H2CO3*, HCO3⁻, CO3²⁻
-    "asetat": (0.0, 40.9),                  # CH3COOH, CH3COO⁻
-    "format": (0.0, 54.6),                  # HCOOH, HCOO⁻ (aqion, nilai dari CRC Vanýsek)
 }
 
 

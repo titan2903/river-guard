@@ -50,7 +50,7 @@ function kartu(nama, s) {
     : g.target === 'alih' ? `<span class="badge warn">alih · ${esc(g.sumber)}</span>`
     : g.target === 'lepas' ? `<span class="badge ok">lepas · ${esc(g.sumber)}</span>` : '–'
   const isi = k?.kapasitas_m3 ? (100 * k.isi_m3 / k.kapasitas_m3) : 0
-  const lab = k?.uji_lab?.hasil, pemicu = (Array.isArray(k?.pemicu_logam) ? k.pemicu_logam.join(', ') : k?.pemicu_logam) || '–'
+  const lab = k?.uji_lab?.hasil?.fe != null ? k.uji_lab.hasil : k?.lab_terakhir?.hasil, pemicu = (Array.isArray(k?.pemicu_logam) ? k.pemicu_logam.join(', ') : k?.pemicu_logam) || '–'
   return `<div class="card"><h2>${esc(nama)} ${online}</h2><table>
     <tr><td>pH</td><td class="v">${f(n.ph, 2)}</td></tr>
     <tr><td>Turbiditas (NTU)</td><td class="v">${f(n.turbiditas_ntu)}</td></tr>

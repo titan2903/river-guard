@@ -22,7 +22,7 @@ from bisect import bisect_left, insort
 from collections import deque
 from dataclasses import dataclass, field
 
-from .interlock import AmbangL1, InterlockL1
+from .interlock import AmbangL1, InterlockL1, ambang_l1
 from .kimia import M_FE_OH3, Air, campur, konduktivitas_us_cm, ph
 from .olah import nilai_benar, olah_batch
 from .sensor import sensor_default
@@ -102,6 +102,10 @@ class Simulator:
         self._lab_fe_mn_t = 0.0   # ASUMSI: hasil lab Fe/Mn harian terakhir pada t = 0
         # tindak lanjut sampel harian yang tidak menahan batch (§5.3): (t hasil keluar, keputusan lab)
         self._tindak_lab, self._wajib_lab, self._tutup_lab_sampai = None, False, -math.inf
+        self._lab_terakhir = None   # hasil lab Fe/Mn terakhir yang sudah keluar (panel §5.11)
+        # (pH, κ) terbaca node sensor, diisi kendali_l1 / sim_mqtt; pemicu logam (a), (b) memakainya (§5.3).
+        # shortcut: None (run tanpa node) -> nilai sebenarnya di S
+        self.bacaan = None
 
     def _ok(self, air: Air) -> bool:
         return "gagal" not in nilai_kelas(nilai_benar(air), self.cfg.kelas, _BM).values()
@@ -147,6 +151,10 @@ class Simulator:
         self._fase_berikut()
 
     def _fase_berikut(self):
+        if self.fase == "verifikasi" and all(f != "verifikasi" for f, _ in self.antrian):   # hasil lab keluar
+            lab = self.batch.verifikasi["uji_lab"]
+            if lab and "fe" in lab["parameter"] and not self.batch.verifikasi["lab_tanpa_tahan"]:
+                self._lab_terakhir = lab
         if not self.antrian:
             self.fase, self.batch, self._terverifikasi = "menampung", None, False
             return
@@ -157,7 +165,7 @@ class Simulator:
         if self.fase == "verifikasi" and lab and "fe" in lab["parameter"]:
             self._lab_fe_mn_t = self.t   # sampel Fe/Mn diambil saat verifikasi (batch batal sebelumnya tidak dihitung)
             if self.batch.verifikasi["lab_tanpa_tahan"]:   # batch tetap dilepas; hasil harian keluar setelah jeda lab
-                self._tindak_lab = (self.t + lab["jeda_s"], lab["keputusan"])
+                self._tindak_lab = (self.t + lab["jeda_s"], lab)
         if self._terverifikasi:
             # isi KP4 = hasil olah sejak verifikasi terakhir (shortcut: olah_batch tidak memberi isi antar-tahap, jadi
             # pH/warna KP4 sebelum itu = air masuk)
@@ -213,7 +221,8 @@ class Simulator:
         self.sel.insert(0, self._sel(self.sumber(self.t)))
 
         if self._tindak_lab and self.t >= self._tindak_lab[0]:
-            if self._tindak_lab[1] == "kembali":   # hasil harian melanggar: gerbang ditutup, batch berikutnya wajib lab
+            self._lab_terakhir = self._tindak_lab[1]
+            if self._lab_terakhir["keputusan"] == "kembali":   # hasil harian melanggar: gerbang ditutup, batch berikutnya wajib lab
                 self._wajib_lab, self._tutup_lab_sampai = True, self.t + TUTUP_LAB_HARIAN_S
                 t["lab_harian_gagal"] += 1
             self._tindak_lab = None
@@ -224,6 +233,8 @@ class Simulator:
         self.posisi += max(-langkah_maks, min(langkah_maks, target - self.posisi))
 
         _, ph_s, _, kappa = self.sel[self.i_sensor]
+        if self.bacaan:
+            ph_s, kappa = self.bacaan
         self._kappa_jejak.append(kappa)
         insort(self._kappa_urut, kappa)
         if len(self._kappa_jejak) > self._n_jam:
@@ -296,23 +307,27 @@ class Simulator:
                                 else max(0.0, self.sisa_fase) if b else 0.0),
                      "keputusan": v and (v["keputusan_akhir"] if self.fase in ("lepas", "kembali") else v["keputusan"]),
                      "kapur_g_l": b.kapur_g_l if b else None, "flokulan_mg_l": b.flokulan_mg_l if b else None,
-                     "kelas_sensor": v and v["kelas"], "uji_lab": lab,
+                     "kelas_sensor": v and v["kelas"], "uji_lab": lab, "lab_terakhir": self._lab_terakhir,
                      "pemicu_logam": b.verifikasi["pemicu_logam"] if b else sorted(self._pemicu())},
             "total": {k: self.total[k] for k in TOTAL_KONTRAK},
         }
 
 
-def kendali_l1(seed=0, fouling=1.0, ambang: AmbangL1 = AmbangL1()):
+def kendali_l1(seed=0, fouling=1.0, ambang: AmbangL1 | None = None):
     """Sensor virtual + interlock L1 seperti node_mqtt, untuk run offline (`jalankan(..., kendali)`).
-    fouling = pengali t90 sensor pH dan turbiditas (S10)."""
-    sen, l1 = sensor_default(seed), InterlockL1(ambang)
+    fouling = pengali t90 sensor pH dan turbiditas (S10). ambang None = ambang_l1(kelas simulator) (§5.7).
+    Bacaan pH dan κ juga diberikan ke simulator sebagai masukan pemicu logam (sim.bacaan)."""
+    sen, l1 = sensor_default(seed), None
     for n in ("ph", "turbiditas"):
         sen[n].faktor_fouling = fouling
 
     def k(sim):
+        nonlocal l1
+        l1 = l1 or InterlockL1(ambang or ambang_l1(sim.cfg.kelas))
         tu, dt = sim.kebenaran()["titik_ukur"], sim.cfg.dt
-        keputusan, _ = l1.proses(sim.t, {"ph": sen["ph"].baca(tu["ph"], dt),
-                                         "turbiditas_ntu": sen["turbiditas"].baca(tu["turbiditas_ntu"], dt)})
+        ph_ = sen["ph"].baca(tu["ph"], dt)
+        sim.bacaan = (ph_, sen["konduktivitas"].baca(tu["konduktivitas_us_cm"], dt))
+        keputusan, _ = l1.proses(sim.t, {"ph": ph_, "turbiditas_ntu": sen["turbiditas"].baca(tu["turbiditas_ntu"], dt)})
         if keputusan:
             sim.perintah_gerbang(keputusan)
     return k

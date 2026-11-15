@@ -101,7 +101,7 @@ KEBENARAN = {"ts": 1010.0, "skenario": "s1", "kecepatan": 20, "t": 10.0,
 SENSOR = {"ph", "turbiditas_ntu", "tss_mg_l", "konduktivitas_us_cm", "debit_m3_hari", "muka_air_m"}
 KUNCI_KOLAM = {"level", "warna", "tss", "isi_m3", "kapasitas_m3", "muka_air_m", "fase", "sisa_fase_s", "alarm",
                "alarm_operator", "keputusan",
-               "kapur_g_l", "flokulan_mg_l", "uji_lab", "pemicu_logam"}
+               "kapur_g_l", "flokulan_mg_l", "uji_lab", "lab_terakhir", "pemicu_logam"}
 
 
 def test_ke_scene_kontrak(be):

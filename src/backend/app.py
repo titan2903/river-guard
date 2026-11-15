@@ -144,7 +144,7 @@ def _umur(x, now):
 
 AIR = "#3a7d6e"   # warna air jernih (tampilan.JERNIH di src/sim) sebelum simulator mengirim tampilan
 KOLAM = ("isi_m3", "kapasitas_m3", "muka_air_m", "fase", "sisa_fase_s", "alarm", "alarm_operator", "keputusan", "kapur_g_l", "flokulan_mg_l",
-         "uji_lab", "pemicu_logam")
+         "uji_lab", "lab_terakhir", "pemicu_logam")
 
 
 def ke_scene(s, lokasi=None):

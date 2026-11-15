@@ -7,7 +7,9 @@ Baku mutu: Kepmen LH 113/2003 air limbah pertambangan batubara [R1]: pH 6–9, T
 import random
 from dataclasses import dataclass, field
 
-ORANYE_AMBANG = 0.188   # persentil 99 oranye_indeks 153 citra latih tanpa Fe(OH)₃ (data/citra seed 1; cv.json oranye_ambang, Task 9)
+# persentil 99 oranye_indeks 153 citra latih tanpa Fe(OH)₃ (data/citra seed 1; cv.json oranye_ambang, Task 9). Syarat §5.6
+# "di atas persentil 99 air normal S9" terpenuhi: indeks maks deret air normal (Fe(OH)₃ 0,5 mg/L) 0,111 (seed 2), 0,14 (seed 1)
+ORANYE_AMBANG = 0.188
 LOGAM = ("fe", "mn")
 DARI_SENSOR = ("ph", "tss")
 # pemicu logam yang menahan batch sampai hasil lab (§5.3); "lab_harian" = hasil lab harian terakhir melanggar, diberi

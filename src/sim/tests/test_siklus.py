@@ -1,7 +1,9 @@
+from dataclasses import replace
+
 import pytest
 
 from riverguard_sim.simulator import Konfigurasi, Simulator, jalankan, kendali_l1
-from riverguard_sim.skenario import FAKTOR_DEBIT, LAMA, LAMA_S7, MULAI, SKENARIO
+from riverguard_sim.skenario import AIR_NORMAL, FAKTOR_DEBIT, LAMA, LAMA_S7, MULAI, SKENARIO
 from riverguard_sim.verifikasi import KriteriaLepas
 
 
@@ -28,6 +30,8 @@ def test_siklus_s1_sampai_lepas():
     assert fase == ["menampung", "kapur_10.5", "endap", "asam_8.5", "verifikasi", "lepas", "menampung"]
     assert t["kapur_kg"] > 0 and t["lumpur_kg"] > 0 and t["uji_lab"] == 1
     assert 0.05 <= t["kapur_kg"] / t["kolam_m3"] <= 2.7      # kg/m³, rentang MEND [T14]
+    lab = sim.kebenaran()["olah"]["lab_terakhir"]             # §5.11: hasil lab Fe/Mn tetap tampil setelah batch selesai
+    assert sim.batch is None and lab["keputusan"] == "lepas" and set(lab["hasil"]) >= {"fe", "mn"}
 
 
 def test_s2_dikembalikan_bila_gagal_dua_kali():
@@ -54,6 +58,25 @@ def test_alarm_operator_selama_batch_dipompa_kembali():
         sim.langkah()
         alarm.add((sim.fase, sim.kebenaran()["olah"]["alarm_operator"]))
     assert ("kembali", True) in alarm and not any(a for f, a in alarm if f != "kembali")
+
+
+def test_pemicu_logam_dari_bacaan_node_bukan_nilai_sebenarnya():
+    # §5.3 (a): pH minimum yang terbaca node; elektroda yang membaca 5,5 pada air normal memicu, nilai benar tidak dipakai
+    def pemicu(bacaan):
+        sim = Simulator(Konfigurasi(gerbang_awal="alih"), SKENARIO["normal"])
+        sim.bacaan = bacaan
+        for _ in range(10):
+            sim.langkah()
+        return sim.kebenaran()["olah"]["pemicu_logam"]
+    assert pemicu((5.5, 800.0)) == ["ph"] and pemicu((7.2, 800.0)) == [] and pemicu(None) == []
+
+
+def test_kendali_l1_memakai_ambang_kelas():
+    # §5.7: turbiditas ≤ 227 NTU (penambangan) atau ≤ 113 NTU (pengolahan)
+    air = replace(AIR_NORMAL, tss_kasar_mg_l=AIR_NORMAL.tss_kasar_mg_l + 165)
+    assert 113 < air.turbiditas_ntu < 227
+    posisi = {k: jalankan(Konfigurasi(kelas=k), lambda t: air, 120, kendali_l1()).posisi for k in ("penambangan", "pengolahan")}
+    assert posisi == {"penambangan": 0.0, "pengolahan": 1.0}
 
 
 def test_lab_harian_melanggar_tutup_gerbang_dan_batch_berikutnya_wajib_lab():

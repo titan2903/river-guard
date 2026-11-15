@@ -136,7 +136,7 @@ def test_kebenaran_kunci_kontrak():
     assert set(k["gerbang"]) == {"posisi", "target"}
     assert set(k["kolam"]) == {"isi_m3", "kapasitas_m3", "ph", "muka_air_m"}
     assert set(k["olah"]) == {"fase", "sisa_s", "alarm", "alarm_operator", "keputusan", "kapur_g_l", "flokulan_mg_l", "kelas_sensor",
-                              "uji_lab", "pemicu_logam"}
+                              "uji_lab", "lab_terakhir", "pemicu_logam"}
     assert set(k["total"]) == {"kapur_kg", "flokulan_g", "lolos_m3", "luapan_m3", "lumpur_kg"}
     assert k["titik_ukur"]["fe_mg_l"] == pytest.approx(0.5) and k["titik_ukur"]["mn_mg_l"] == pytest.approx(0.3)
     assert k["titik_ukur"]["konduktivitas_us_cm"] == pytest.approx(800) and k["olah"]["pemicu_logam"] == []

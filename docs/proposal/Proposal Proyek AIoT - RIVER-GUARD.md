@@ -70,7 +70,7 @@ Dua kurva titrasi kapur tohor lapangan menunjukkan hal ini. AAT SP-39 ber-pH 3 m
 
 **d. pH lepas 6–9 bertentangan dengan pengendapan Mn**
 
-Mn baru tersisih di atas pH 9: hanya 15,9 % pada pH 8,2, dan perlu pH 10,5 untuk penyisihan lengkap [T17]. Pengapuran sampai pH 8,5 cukup untuk Fe tetapi tidak untuk Mn. Air yang dinaikkan ke pH 10,5 harus diturunkan lagi sebelum dibuang, karena batas pH lepas 9. Karena itu RIVER-GUARD memakai dua mode olah (§4.5): satu tahap ke pH 8,5 bila tidak ada pemicu logam, dua tahap (pH 10,5 lalu asam ke 8,5) bila ada.
+Sebagian besar Mn baru tersisih di atas pH 9: pada pH 8,2 hanya 15,9 % yang tersisih, dan perlu pH 10,5 untuk penyisihan lengkap [T17]. Di antara kedua titik itu model menginterpolasi linear (±27 % tersisih pada pH 8,5; ASUMSI). Pengapuran sampai pH 8,5 cukup untuk Fe tetapi tidak untuk Mn. Air yang dinaikkan ke pH 10,5 harus diturunkan lagi sebelum dibuang, karena batas pH lepas 9. Karena itu RIVER-GUARD memakai dua mode olah (§4.5): satu tahap ke pH 8,5 bila tidak ada pemicu logam, dua tahap (pH 10,5 lalu asam ke 8,5) bila ada.
 
 ### 2.2 Rumusan Masalah
 

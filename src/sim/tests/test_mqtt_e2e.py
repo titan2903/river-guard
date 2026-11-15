@@ -74,7 +74,8 @@ def test_s1_live_l0_lalu_l1_lepas_lalu_l1_alih():
     nilai = p.telemetri[-1]["nilai"]
     assert nilai["debit_m3_hari"] < 50 and nilai["muka_air_m"] > 0                                  # gerbang tutup, KP4 terisi
     assert set(p.kolam[-1]) == {"skema", "ts", "isi_m3", "kapasitas_m3", "muka_air_m", "fase", "sisa_fase_s", "alarm",
-                                "alarm_operator", "keputusan", "kapur_g_l", "flokulan_mg_l", "uji_lab", "pemicu_logam"}
+                                "alarm_operator", "keputusan", "kapur_g_l", "flokulan_mg_l", "uji_lab", "lab_terakhir",
+                                "pemicu_logam"}
     assert "ph" in p.kolam[-1]["pemicu_logam"]                                                  # pH < 6 saat KP4 terisi
     assert hasil["lolos_m3"] < 0.05   # L = L_min: idealnya 0; ruang kecil untuk latensi broker
 
