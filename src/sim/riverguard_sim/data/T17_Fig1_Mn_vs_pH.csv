@@ -1,5 +1,5 @@
 # Balintova & Petrilakova 2011 (T17), Chem. Eng. Trans. (PRES'11): fraksi Mn tersisih (0-1) vs pH, AMD Smolnik (pH 3,06; Mn 23,9 mg/L), NaOH
-# Hanya dua titik yang tersedia sebagai angka di teks: "At pH 8.2 was precipitated only 15.9 % of total Mn" dan "pH 10.5 is necessary for complete removal of manganese"
+# Hanya dua titik yang tersedia sebagai angka di teks: "At pH 8.2 was precipitated only 15.9 % of total Mn" (data T17) dan "Sometimes the pH 10.5 is necessary for complete removal of manganese" (kutipan T17 dari Sheremata & Kuyucak 1996, bukan data T17)
 # Titik pH 8,0 -> 0 adalah ASUMSI (Mn praktis tidak tersisih di bawah pH 8-9; T18); di antara titik dipakai interpolasi linear, bukan digitasi kurva Fig. 1
 ph,fraksi_mn_tersisih
 8.0,0.0

@@ -60,7 +60,7 @@ Pembeda dari SPARING. SPARING mencatat pH, TSS, dan debit untuk pelaporan. Ketik
 
 Fe dan Mn hanya diketahui dari laboratorium. Analyzer kolorimetri daring untuk Fe ada (mis. Hach EZ1024sc, batas deteksi 0,005 mg/L) tetapi harganya tidak dipublikasikan [T26]. Yang bisa dibaca murah adalah indikatornya:
 - Fe(OH)₃ partikulat berwarna oranye-kuning ("yellow boy") di atas pH 3,5 [T17] dan menambah kekeruhan; pada air sirkum-netral, Fe partikulat ≈ 0,092 × kekeruhan + 0,031 mg/L [T20].
-- Mn²⁺ terlarut tidak berwarna dan sebagian besar baru tersisih di atas pH 9; pada pH 8,2 hanya 15,9 % yang mengendap [T17, T18]. Satu-satunya tanda online adalah asal airnya: pH rendah atau konduktivitas yang melonjak karena sulfat dan ion logam.
+- Mn²⁺ terlarut tidak berwarna. Menurut literatur yang dikutip [T17], Mn biasanya mengendap pada pH 9,0–9,5; pada AAT yang diuji Balintova & Petrilakova, pH 8,2 hanya mengendapkan 15,9 % Mn [T17]. Satu-satunya tanda online adalah asal airnya: pH rendah atau konduktivitas yang melonjak karena sulfat dan ion logam.
 
 Di lapangan, Mn sering lebih tinggi daripada Fe. Inlet settling pond SP-39 di Kutai Timur ber-pH 3 dengan Mn 13,95 mg/L dan Fe 2,12 mg/L [T2]; efluen SP-34 di Kalimantan Timur ber-pH 2,57 dengan Fe 32,61 dan Mn 18,22 mg/L [T3].
 
@@ -70,7 +70,7 @@ Dua kurva titrasi kapur tohor lapangan menunjukkan hal ini. AAT SP-39 ber-pH 3 m
 
 **d. pH lepas 6–9 bertentangan dengan pengendapan Mn**
 
-Sebagian besar Mn baru tersisih di atas pH 9: pada pH 8,2 hanya 15,9 % yang tersisih, dan perlu pH 10,5 untuk penyisihan lengkap [T17]. Di antara kedua titik itu model menginterpolasi linear (±27 % tersisih pada pH 8,5; ASUMSI). Pengapuran sampai pH 8,5 cukup untuk Fe tetapi tidak untuk Mn. Air yang dinaikkan ke pH 10,5 harus diturunkan lagi sebelum dibuang, karena batas pH lepas 9. Karena itu RIVER-GUARD memakai dua mode olah (§4.5): satu tahap ke pH 8,5 bila tidak ada pemicu logam, dua tahap (pH 10,5 lalu asam ke 8,5) bila ada.
+Pada pengendapan dengan basa saja, Mn biasanya baru mengendap pada pH 9,0–9,5 dan kadang perlu pH 10,5 untuk penyisihan lengkap. Kedua angka ini adalah kutipan literatur di dalam [T17] (Sheremata & Kuyucak, 1996), bukan hasil uji [T17]. Data [T17] sendiri: pada pH 8,2 hanya 15,9 % Mn yang tersisih, sedangkan setelah Fe²⁺ dioksidasi H₂O₂ lalu dinetralkan NaOH, Mn tersisih 89,49 % pada rentang pH 5,5–9,98 [T17]. Model RIVER-GUARD memakai kurva dua titik (15,9 % pada pH 8,2, lengkap pada pH 10,5) dengan interpolasi linear (±27 % tersisih pada pH 8,5; ASUMSI); kurva ini konservatif dibanding data [T17] setelah oksidasi. Pengapuran sampai pH 8,5 cukup untuk Fe tetapi tidak untuk Mn. Air yang dinaikkan ke pH 10,5 harus diturunkan lagi sebelum dibuang, karena batas pH lepas 9. Karena itu RIVER-GUARD memakai dua mode olah (§4.5): satu tahap ke pH 8,5 bila tidak ada pemicu logam, dua tahap (pH 10,5 lalu asam ke 8,5) bila ada. Target 10,5 adalah pilihan konservatif (ASUMSI); jalur lain dibahas di §4.5.
 
 ### 2.2 Rumusan Masalah
 
@@ -164,6 +164,14 @@ Volume yang masuk ke KP4 selama gerbang tertutup adalah Q × t. Tabel berikut ha
 
 Hujan deras adalah kasus yang menentukan. Kepmen 1827/2018 meminta kapasitas penampungan dan pengendapan seluruh sistem ≥ 1,25 kali volume air tambang pada hujan tertinggi 84 jam [R11]; KP4 hanya sebagian dari kapasitas itu. Skenario S7 (AAT ditambah hujan 4 jam) menguji keadaan ketika KP4 penuh saat gerbang tertutup. Simulator mencatat air yang melimpah sebagai `luapan_m3`. Dalam kondisi nyata kolam akan meluap lewat pelimpahnya; RIVER-GUARD tidak membuka gerbang dengan sengaja untuk mengosongkan KP4.
 
+Hitungan kasarnya: pada debit rancangan 5.000 m³/hari, hujan ×6 [T1] memberi 30.000 m³/hari atau 1.250 m³/jam, sehingga KP4 2.000 m³ penuh dalam ±1,6 jam bila gerbang tertutup. Satu siklus olah butuh 6,4–7,8 jam (median S1, S2, S11; §6.4), dan batch dibatalkan bila air baru masuk sebelum siklus selesai. Jadi KP4 2.000 m³ hanya cukup untuk kejadian pendek pada debit normal (kejadian 30 menit ±104 m³). Untuk menampung hujan ×6 selama satu siklus 7,7 jam diperlukan ±9.600 m³ (1.250 × 7,7), dan pada S7 (hujan 4 jam) KP4 6.000 m³ tidak meluap, sedangkan KP4 2.000 m³ meluap 2.998,5 m³ (§6.4). Kapasitas hujan sistem tetap tanggung jawab KP1–KP3 menurut aturan 1,25 × hujan 84 jam [R11]; RIVER-GUARD tidak menggantikannya.
+
+Prosedur saat KP4 penuh (usulan; yang sudah disimulasikan hanya alarm 80 % dan luapan):
+1. Alarm isi ≥ 80 % ke operator.
+2. Operator mengurangi aliran masuk ke KP4, mis. menghentikan pompa sump atau menahan air di KP1–KP3 selama kapasitasnya masih ada.
+3. Bila KP4 tetap penuh, air melimpah lewat pelimpah. Gerbang tidak dibuka paksa, dan volume luapan dicatat sebagai kejadian untuk pelaporan. Pada kejadian ini RIVER-GUARD tidak mencegah pelanggaran; perannya mencatat dan memberi peringatan.
+4. Ukuran KP4 per lokasi ditetapkan dari debit hujan lokasi dan waktu siklus hasil jar-test, bukan dari angka 2.000 m³ purwarupa.
+
 Waktu siklus terdiri dari netralisasi (bergantung batch), endap 2 jam (ASUMSI), dan jeda lab bila ada pemicu logam. Waktu siklus hasil simulator untuk S1 adalah 7,68 jam dengan jar-test dan 6,57 jam dengan PID, termasuk jeda lab di lokasi 2–4 jam (ASUMSI), bukan 10 hari kerja (§6.4). Selama siklus, air baru yang tiba harus tetap ditampung; bila air baru masuk sebelum siklus selesai, batch dibatalkan dan diulang.
 
 Waktu verifikasi tiap kelompok parameter:
@@ -227,7 +235,7 @@ Tujuannya menentukan dosis untuk batch yang sedang ditahan dari batch itu sendir
 3. Eksekusi dengan umpan balik. Dosis jar-test menjadi *feedforward*, lalu pengendali umpan balik mengoreksi lewat loop resirkulasi: dosis kecil, campur, tunggu, ukur. Laju pompa kapur maksimum 0,15 g/L per menit dan konstanta waktu pencampuran 120 s (ASUMSI).
 4. Dua mode target:
    - tanpa pemicu logam: kapur ke pH 8,5, endap 2 jam, verifikasi;
-   - dengan pemicu logam: kapur ke pH 10,5 (Mn tersisih lengkap [T17]), endap 2 jam, asam H₂SO₄ menurunkan pH ke 8,5, verifikasi termasuk lab Fe/Mn.
+   - dengan pemicu logam: kapur ke pH 10,5 (target konservatif; pH 10,5 "kadang" diperlukan untuk Mn lengkap menurut literatur yang dikutip [T17]; ASUMSI), endap 2 jam, asam H₂SO₄ menurunkan pH ke 8,5, verifikasi termasuk lab Fe/Mn.
 5. Bila verifikasi gagal, siklus diulang sekali. Gagal lagi: alarm operator dan batch dipompa kembali ke KP1. Metrik waktu sampai lepas mencatatnya sebagai gagal.
 
 Peran ML terbatas: model regresi (Gradient Boosting) mengusulkan dosis kapur dari pH, konduktivitas, turbiditas, dan tiga titik titrasi parsial (0,1; 0,2; 0,3 g/L). Model ini dibandingkan dengan regresi linear, jar-test penuh, dan PID (§6).
@@ -235,6 +243,14 @@ Peran ML terbatas: model regresi (Gradient Boosting) mengusulkan dosis kapur dar
 Lumpur hasil pengapuran berisi Fe(OH)₃, endapan Mn, dan sedimen. Lumpur hidroksida konvensional jarang lebih dari 2–3 % padatan [T14]. Pengelolaannya mengikuti PP 22/2021 [R6]; status B3 atau non-B3 perlu ditetapkan dari karakteristik lumpur.
 
 Bahan kimia yang dimodelkan: Ca(OH)₂, H₂SO₄ encer, dan flokulan polimer. Karena purwarupa virtual, tim tidak menangani bahan kimia.
+
+**Jalur penyisihan Mn: pilihan dan konsekuensinya.** Mode dua tahap (pH 10,5 lalu asam ke 8,5) dipilih karena sederhana dimodelkan dengan kapur saja, bukan karena terbukti paling baik. Konsekuensinya di model (§6.4): asam H₂SO₄ 0,44–0,78 mmol/L untuk kembali ke pH 8,5, yaitu tambahan sulfat ±42–75 mg/L yang ikut menaikkan konduktivitas, dan kapur S1 naik dari 0,244 ke 0,314 kg/m³. Di lapangan, jalur ini juga berarti penyimpanan dan penanganan asam sulfat (bahan korosif) serta lumpur tambahan; biaya dan prosedur keselamatannya belum dihitung. Jalur yang belum dimodelkan dan harus dibandingkan dengan jar-test pada air lokasi:
+
+| Jalur | Prinsip | Status di proposal ini |
+| :-- | :-- | :-- |
+| Kapur ke pH 9,0–9,5 | Rentang pengendapan Mn yang biasa menurut literatur yang dikutip [T17]; asam yang dibutuhkan lebih sedikit, tetapi pH > 9 tetap harus diturunkan sebelum lepas [R1] | Belum diuji di simulator |
+| Oksidasi Mn²⁺ terkatalisis (aerasi, bed batu kapur dengan pirolusit/oksida Mn, mikroba) | Oksidasi Mn²⁺ oleh O₂ lambat pada pH netral, tetapi dipercepat permukaan oksida Mn dan mikroba pengoksidasi Mn; tanpa pH tinggi dan tanpa asam [T28] | Bukti [T28] skala laboratorium dengan Mn 2 mg/L; belum dikaji untuk Mn 14–18 mg/L |
+| Oksidan kimia atau NaOH | Alternatif pengoksidasi/basa | Belum dikaji |
 
 ### 4.6 Modul Deteksi (Edge AI)
 
@@ -258,7 +274,7 @@ Simulator Python adalah inti purwarupa. Visualisasi 3D hanya menampilkan state s
 - Hidraulika: aliran *plug-flow* di saluran sepanjang L dengan kecepatan v; gerbang dengan waktu aktuasi terbatas. Sensor debit membaca 0 saat gerbang tertutup.
 - Kimia air: kesetimbangan muatan dengan asam sulfat (HSO₄⁻ pKa 1,99), karbonat, Ca²⁺, Fe²⁺, Fe³⁺, dan Mn²⁺. Kapur Ca(OH)₂ menambah dua ekuivalen basa dan satu Ca²⁺ per mol [T7, T14]. Suhu tetap 25 °C, aktivitas = konsentrasi (ASUMSI).
 - Oksidasi Fe²⁺: −d[Fe²⁺]/dt = (k₀ + k₁·[OH⁻]²·pO₂)·[Fe²⁺], dengan k₁ = 1,5 × 10¹³ L² mol⁻² atm⁻¹ min⁻¹ pada 20,5 °C [T15], dipakai pada 25 °C tanpa koreksi suhu (ASUMSI), dan k₀ = 2,91 × 10⁻⁹ s⁻¹ dari contoh PHREEQC [T16]. Nilai k₀ semi-terverifikasi (teks contoh dibaca dari kutipan, halaman asli tidak dibuka).
-- Fe³⁺ di atas pH 3,5 mengendap sebagai Fe(OH)₃ dan melepas 3 H⁺ [T17]. Mn tersisih mengikuti kurva Balintova & Petrilakova (15,9 % pada pH 8,2, lengkap pada 10,5) [T17]. Endapan Fe(OH)₃ dan Mn tidak larut kembali bila pH turun (ASUMSI; kurva [T17] adalah kurva pengendapan titrasi, bukan kesetimbangan pelarutan).
+- Fe³⁺ di atas pH 3,5 mengendap sebagai Fe(OH)₃ dan melepas 3 H⁺ [T17]. Mn tersisih menurut kurva dua titik: 15,9 % pada pH 8,2 (data [T17]) dan lengkap pada pH 10,5 (kutipan literatur di dalam [T17]), interpolasi linear di antaranya dan 0 di bawah pH 8,0 (ASUMSI). Kurva ini lebih pesimistis daripada data [T17] setelah oksidasi H₂O₂ (89,49 % pada pH 5,5–9,98), sehingga model memaksa tahap pH 10,5 untuk batch berpemicu. Endapan Fe(OH)₃ dan Mn tidak larut kembali bila pH turun (ASUMSI; kurva [T17] adalah kurva pengendapan titrasi, bukan kesetimbangan pelarutan).
 - Konduktivitas dihitung dengan hukum Kohlrausch dari konduktivitas ionik molar batas [G6], tanpa koreksi kekuatan ion (ASUMSI; melebih-lebihkan konduktivitas larutan pekat).
 - Pengendapan: tiap kompartemen alir-kontinu diperlakukan sebagai kolam ideal Hazen, fraksi tersisih = 1 − exp(−v_s·A/Q); kolam diam (batch KP4): fraksi = min(1, v_s·t/h). Prosedur Stokes mengikuti Permen LHK 5/2022 [R5]. Ada tiga kelas partikel: kasar, halus, dan hidroksida (Fe(OH)₃ + endapan Mn).
 - Sensor virtual: derau, *drift*, waktu respons orde-1 yang bisa memburuk (fouling), nilai macet.
@@ -411,7 +427,7 @@ Kejadian dimulai pada t = 120 s dan berlangsung 10 menit kecuali disebut lain.
 | :-- | :-- | :-- |
 | Proteksi | Volume air tidak memenuhi baku mutu yang lolos per kejadian terhadap L, t_sensor, dan lapis yang mendeteksi | Pada kondisi desain 0 m³ (uji kewajaran). Kurva S10 dilaporkan apa adanya |
 | Ketepatan keputusan (RQ1) | Confusion matrix lepas/tahan terhadap nilai sebenarnya simulator, dipisah pH/TSS dan Fe/Mn; tiga mode Fe/Mn: dengan pemicu, olah dua tahap tanpa uji lab, tanpa pemicu | Target nol lepas palsu (masukan mentor). Bila tidak tercapai, dilaporkan beserta trade-off terhadap tahan palsu dan jumlah uji lab |
-| Kelayakan (RQ2) | Waktu sampai lepas, % batch lolos siklus pertama, kapur dan lumpur per m³, flokulan, jumlah uji lab per kejadian | Lumpur dibandingkan rentang [T14] (0,05–2,7 dan 0,4–0,72 kg/m³) |
+| Kelayakan (RQ2) | Waktu sampai lepas, % batch lolos siklus pertama, kapur dan lumpur per m³, flokulan, jumlah uji lab per kejadian | Kapur dibandingkan rentang konsumsi kapur lapangan [T14] (0,05–2,7 kg/m³); lumpur dibandingkan dua nilai produksi lumpur [T14] (0,4 dan 0,72 kg/m³) |
 | Dosing | pH akhir, pH maksimum (overshoot), total kapur dan asam, waktu | Jar-test + umpan balik vs PID vs ML (linear dan Gradient Boosting) pada batch dan *seed* yang sama |
 | Fail-safe | Posisi gerbang pada S8 | 100 % tertutup |
 | Deteksi (RQ3) | *Time-to-detect*, kejadian terlewat, alarm salah per hari | L2 bernilai bila menangkap S2, S4, S5 yang terlewat L1 tanpa alarm salah berlebihan. Batas numerik alarm salah tidak ditetapkan; dilaporkan apa adanya |
@@ -492,7 +508,7 @@ RQ2: kelayakan dan dosing.
 
 - PID lebih cepat daripada jar-test pada S1, S2, dan S11-c karena tidak menunggu titrasi teraerasi 30 menit (S1: selisih −37,8 menit, Wilcoxon p < 0,001); pada S11-a PID sedikit lebih lambat. PID memakai sedikit lebih banyak kapur dan melampaui target lebih jauh (pH maks 8,68–9,1 vs 8,51–8,55). Siklus PID ±1,1 jam lebih singkat; Mn keluar lebih tinggi tetapi di bawah baku mutu (HE, RQ2).
 - Galat sampel 15 % membuat jar-test sendiri melampaui target, sampai pH 10,78 pada S11-a, lalu dikoreksi asam.
-- Lumpur S1 (0,463 kg/m³) dan S11-a (0,676 kg/m³) berada di dalam rentang [T14]; S2 dan S11-c (0,106 kg/m³) di dalam rentang lebar 0,05–2,7 kg/m³ tetapi di bawah 0,4–0,72 kg/m³. S11-b tidak termasuk tabel siklus HE.
+- Kapur siklus semua air (0,107–0,584 kg/m³) berada di dalam rentang konsumsi kapur lapangan [T14] (0,05–2,7 kg/m³). Lumpur S1 (0,463 kg/m³) dan S11-a (0,676 kg/m³) berada di antara dua nilai produksi lumpur [T14] (0,4 dan 0,72 kg/m³); S2 dan S11-c (0,106 kg/m³) di bawahnya. S11-b tidak termasuk tabel siklus HE.
 - Model dosis ML: Gradient Boosting dengan tiga titik titrasi parsial menurunkan galat dosis menjadi ±0,23× regresi linear dalam rentang latih (median 0,0045 vs 0,0199 g/L) dan tetap lebih baik di luar rentang dan pada penyangga bikarbonat. Waktunya tidak berbeda bermakna dari jar-test penuh (S1 64,0 menit, p = 0,443), karena aerasi 30 menit tetap dominan; keuntungannya langkah titrasi lebih sedikit (S1: 6 vs 15). Dosis dari sensor saja (FF ML sensor + PID) cepat tetapi melampaui target: pH maks 9,34 pada S1 dan 9,72 pada S2 (HE, "ML usulan dosis kapur").
 - Sensitivitas v_s hidroksida × 0,5: lepas siklus pertama S1 dan S2 turun 100 % → 0 %, jam siklus ±14,9 jam, dan 10 dari 20 batch S1 tetap gagal setelah dua siklus lalu dikembalikan ke KP1; air akhir S1 berisi Fe 6,90 dan Mn 3,94 mg/L (HE, "Sensitivitas v_s hidroksida").
 - KP4 terhadap debit: simulasi sedikit di atas rumus Q × t (jeda deteksi, konfirmasi, aktuasi, masa tahan); pada 5.000 m³/hari, kejadian 30 menit butuh 107,9 m³ dan menahan sampai lab luar 2 hari butuh 10.000 m³, lima kali KP4 rancangan (HE, `evaluasi kolam`, `evaluasi keputusan`).
@@ -615,7 +631,7 @@ Sebagian komponen sudah dikenal dalam praktik tambang (kolam pengendap, pengapur
 | 1 | Bertindak sebelum air keluar. Air yang tidak memenuhi batas aman ditahan di KP4 | SPARING berorientasi pelaporan [R2, R4]; Kepmen 1827/2018 sudah mewajibkan alat penghenti aliran di outlet [R11], tetapi tidak menentukan cara memicunya |
 | 2 | Menutup celah Fe/Mn dengan pemicu uji lab. pH minimum, lonjakan konduktivitas, dan warna oranye di kamera menentukan kapan batch wajib diuji Fe/Mn sebelum dilepas | Fe dan Mn termasuk baku mutu [R1] tetapi tidak termasuk parameter SPARING [R2, R3]; pelanggarannya dihitung 30 hari [R10] |
 | 3 | Dosis kapur per batch lewat jar-test otomatis yang membaca keasaman laten | Pada dua AAT lapangan, air yang lebih asam justru butuh kapur lebih sedikit [T2, T7]; pengapuran berlebih menaikkan biaya [G2] |
-| 4 | Mode olah dua tahap untuk Mn: pH 10,5 lalu kembali ke 8,5 | Mn tersisih lengkap baru pada pH 10,5 [T17], sedangkan pH lepas maksimum 9 [R1] |
+| 4 | Mode olah dua tahap untuk Mn: pH 10,5 lalu kembali ke 8,5 | Mn biasanya mengendap pada pH 9,0–9,5 dan kadang perlu 10,5 (literatur yang dikutip [T17]), sedangkan pH lepas maksimum 9 [R1]. Target 10,5 adalah ASUMSI konservatif; jalur oksidasi terkatalisis belum dibandingkan (§4.5) |
 | 5 | Proteksi berlapis: AI sebagai lapis tambahan | Fail-safe L0 dan interlock L1 tetap lapis utama; posisi default gerbang tertutup |
 | 6 | Kamera rambu duga sebagai sensor ganda: muka air, kekeruhan, dan warna besi | Satu kamera memberi cadangan pengukuran muka air dan indikator Fe partikulat [T17, T20] |
 | 7 | Desain diturunkan dari fisika sistem: jarak sensor–gerbang, volume KP4 terhadap debit hujan, dan waktu siklus | §4.2, §4.3; Kepmen 1827/2018 Lampiran II [R11] |
@@ -667,7 +683,7 @@ Bab ini menjawab masukan mentor bahwa kelemahan utama proposal ada pada nilai bi
 | Penyedia SPARING dan pengujian lingkungan | Mitra / kanal | Contoh: SUCOFINDO mencantumkan layanan pengujian air limbah dan konsultasi SPARING [G10] |
 | Regulator (KLH/BPLH, ESDM, DLH) | Bukan pembayar | Data RIVER-GUARD bukan data kepatuhan resmi |
 
-Pasar. Per November 2025 terdapat 854 IUP operasi produksi batubara, 59 PKP2B, dan 25 IUPK mineral dan batubara, sehingga pasar inti sekitar 900 badan usaha [R14]. Angka ini kutipan media dari data Kementerian ESDM; angka lain yang beredar berkisar 826–962. Produksi batubara nasional 836 juta ton pada 2024 dan 790 juta ton pada 2025 [R12, R13]. Setiap badan usaha wajib SPARING dan memiliki minimal satu kolam pengendap. Jumlah titik penaatan per tambang tidak tersedia sebagai statistik resmi; contoh satu perusahaan memiliki 15 settling pond [T3].
+Pasar. Per November 2025 terdapat 854 IUP operasi produksi batubara, 59 PKP2B, dan 25 IUPK (tidak dirinci per komoditas), sehingga pasar inti sekitar 900 badan usaha [R14]. Angka ini kutipan media dari data Kementerian ESDM; angka lain yang beredar berkisar 826–962. Produksi batubara nasional 836 juta ton pada 2024 dan 790 juta ton pada 2025 [R12, R13]. Setiap badan usaha wajib SPARING dan memiliki minimal satu kolam pengendap. Jumlah titik penaatan per tambang tidak tersedia sebagai statistik resmi; contoh satu perusahaan memiliki 15 settling pond [T3].
 
 ### 10.2 Risiko yang Dihindari
 
@@ -769,7 +785,7 @@ Rujukan bertanda (regulasi), (standar), atau (klasik) berumur lebih dari 5 tahun
 
 Regulasi dan data resmi
 
-- **[R1]** Keputusan Menteri Negara Lingkungan Hidup No. 113 Tahun 2003 tentang Baku Mutu Air Limbah bagi Usaha dan atau Kegiatan Pertambangan Batu Bara (Pasal 1, 2, 8, 10; Lampiran I–II). Salinan non-resmi: http://komara.weebly.com/uploads/6/5/3/7/6537907/f_kepmen_lh_113_2003_baku_mutu_air_limbah_pertambangan_batu_bara.pdf ; metadata: https://jdih.bandung.go.id/home/produk-hukum/peraturan-perundang-undangan-pusat/14376 (regulasi)
+- **[R1]** Keputusan Menteri Negara Lingkungan Hidup No. 113 Tahun 2003 tentang Baku Mutu Air Limbah bagi Usaha dan atau Kegiatan Pertambangan Batu Bara (Pasal 1, 2, 8, 10; Lampiran I–II). Salinan non-resmi: http://komara.weebly.com/uploads/6/5/3/7/6537907/f_kepmen_lh_113_2003_baku_mutu_air_limbah_pertambangan_batu_bara.pdf ; metadata: https://jdih.bandung.go.id/home/produk-hukum/peraturan-perundang-undangan-pusat/14376 . Angka baku mutu yang sama tercantum di Lampiran II.A Permen LHK 5/2022 [R5] (sumber resmi). (regulasi)
 - **[R2]** Peraturan Menteri LHK No. P.93/MENLHK/SETJEN/KUM.1/8/2018 tentang Pemantauan Kualitas Air Limbah secara Terus Menerus dan Dalam Jaringan bagi Usaha dan/atau Kegiatan (Pasal 2, 5, 7, 12, 14; Lampiran I). https://peraturan.go.id/files/bn1236-2018.pdf (regulasi)
 - **[R3]** Peraturan Menteri LHK No. P.80/MENLHK/SETJEN/KUM.1/10/2019 tentang Perubahan atas P.93/2018 (Pasal 1 angka 13, Pasal 2, Pasal 5; Lampiran II–III). https://peraturan.bpk.go.id/Download/156879/Permen%20LHK%20Nomor%20%2080%20Tahun%202019.pdf (regulasi)
 - **[R4]** Keputusan Menteri LH/Kepala BPLH No. 3441 Tahun 2025 tentang Standar Sistem Pemantauan Air Limbah secara Terus Menerus dan Dalam Jaringan untuk Pemantauan Titik Penaatan Air Limbah, ditetapkan 23 Desember 2025 (Lampiran I butir 6.2.3, 6.2.6; Lampiran II). Salinan diberikan mentor pada Checkpoint 2.
@@ -779,7 +795,7 @@ Regulasi dan data resmi
 - **[R8]** Peraturan Menteri LH/Kepala BPLH No. 7 Tahun 2025 tentang Program Penilaian Peringkat Kinerja Perusahaan dalam Pengelolaan Lingkungan Hidup (PROPER), Lampiran I hlm. 40–42. https://jdih.kemenlh.go.id/admin/storage/dokumen_hukum/68d3f69e60868.pdf
 - **[R9]** Peraturan Pemerintah No. 36 Tahun 2024 tentang Jenis dan Tarif atas Jenis PNBP yang Berlaku pada Kementerian LHK (Pasal 9; Penjelasan Pasal 9; Lampiran XII.A). https://sipnbp.phl.kehutanan.go.id/v2/peraturan/PP_Nomor_36_Tahun_2024.pdf
 - **[R10]** Peraturan Menteri LH/Kepala BPLH No. 6 Tahun 2026 tentang Pengawasan dan Sanksi Administratif Bidang Lingkungan Hidup (Pasal 43, 44, 46; Lampiran VII), berlaku 15 Juni 2026. https://peraturan.bpk.go.id/Details/351291/permen-lhbplh-no-6-tahun-2026
-- **[R11]** Keputusan Menteri ESDM No. 1827 K/30/MEM/2018 tentang Pedoman Pelaksanaan Kaidah Teknik Pertambangan yang Baik (Lampiran II; Lampiran V huruf g dan m). https://jdih.esdm.go.id/dokumen/view?id=1805 (regulasi)
+- **[R11]** Keputusan Menteri ESDM No. 1827 K/30/MEM/2018 tentang Pedoman Pelaksanaan Kaidah Teknik Pertambangan yang Baik (Lampiran II; Lampiran V huruf g dan m), dicabut sebagian oleh Kepmen ESDM No. 111.K/MB.01/MEM.B/2024 (hanya Lampiran VI huruf D angka 4, pembukaan kembali area reklamasi; lampiran yang dikutip di sini tetap berlaku). https://jdih.esdm.go.id/dokumen/view?id=1805 ; https://jdih.esdm.go.id/dokumen/view?id=2443 (regulasi)
 - **[R12]** Kementerian ESDM, Siaran Pers No. 008.Pers/04/SJI/2025, "Kinerja Sektor ESDM 2024", 3 Februari 2025. https://www.esdm.go.id/id/media-center/arsip-berita/kinerja-sektor-esdm-2024-lampui-target-penuhi-kebutuhan-domestik-dan-tingkatkan-ketahanan-energi-
 - **[R13]** Kementerian ESDM, Siaran Pers No. 002.Pers/04/SJI/2026, "Capaian Positif Tahun 2025", 9 Januari 2026. https://www.esdm.go.id/id/media-center/arsip-berita/capaian-positif-tahun-2025-negara-hadir-penuhi-kebutuhan-energi-masyarakat
 - **[R14]** Indonesian Mining Association (mengutip Bloomberg Technoz, data Kementerian ESDM), "ESDM: IUP Mineral dan Batu Bara Capai 4.252 per November 2025", 5 Desember 2025. https://ima-api.org/esdm-iup-mineral-dan-batu-bara-capai-4-252-per-november-2025/
@@ -792,22 +808,22 @@ Teknis air tambang
 - **[T1]** Azhari, P. S., Rande, S. A., & Adnyano, A. A. I. A. (2023). Study of Total Suspended Solid (TSS) Reduction in Coal Mine Water Management in Block III of PT. Antang Gunung Meratus. *Journal of Applied Sciences, Management and Engineering Technology*, 4(2), 86–93. https://pdfs.semanticscholar.org/a51b/8092b66f03fa51ddc71fa27713cad35109d7.pdf
 - **[T2]** Naufal, R., & Asrifah, R. D. (2026). Efektivitas Pengolahan Aktif-Pasif Kapur dan Wetland terhadap Parameter pH dan Mangan Air Asam Tambang. *KURVATEK*, 11(1), 101–110. https://journal.itny.ac.id/index.php/krvtk/article/download/6439/2266/18634
 - **[T3]** Maulida, S. A., & Purwanti, I. F. (2023). Kajian Pengolahan Air Asam Tambang Industri Pertambangan Batu Bara dengan Constructed Wetland. *Jurnal Teknik ITS*, 12(1). https://pdfs.semanticscholar.org/3452/37d20e0b3cce6523db6bae4963737f941737.pdf
-- **[T4]** Winarno, A., dkk. (2024). Studi Penurunan Konsentrasi Air Limbah Penambangan Batubara pada Sump Pit A2 di PT. Indomining, Sanga-Sanga. *Jurnal Chemurgy*, 8(1), 17–26. https://e-journals.unmul.ac.id/index.php/TK/article/download/10675/pdf
-- **[T5]** Perly, R., Sari, A. S., & Cahyono, Y. D. G. (2024). Evaluasi Pengelolaan Buangan Air Asam Tambang Berdasarkan pH dan TSS pada Settling Pond 04 PT. Angsana Jaya Energi. *Jurnal Pertambangan dan Lingkungan*, 5(2), 72–80. https://doi.org/10.31764/jpl.v5i2.25908
+- **[T4]** Magdalena, H., Sitepu, A. A., & Winarno, A. (2024). Studi Penurunan Konsentrasi Air Limbah Penambangan Batubara pada Sump Pit A2 di PT. Indomining, Sanga-Sanga. *Jurnal Chemurgy*, 8(1), 17–26. https://e-journals.unmul.ac.id/index.php/TK/article/download/10675/pdf
+- **[T5]** Perly, R., Cahyono, Y. D. G., & Sari, A. S. (2024). Evaluasi Pengelolaan Buangan Air Asam Tambang Berdasarkan pH dan TSS pada Settling Pond 04 Pit AJE Blok Central PT. Angsana Jaya Energi Kabupaten Tanah Bumbu Kalimantan Selatan. *Jurnal Pertambangan dan Lingkungan*, 5(2), 72–80. https://doi.org/10.31764/jpl.v5i2.25908
 - **[T6]** Rahmi, H., Nelvi, A., & Situmorang, B. (2023). Pengaruh Fly Ash dan Kapur Tohor terhadap Kualitas Air Asam Tambang (pH dan TSS) di PT. Bara Prima Pratama. *E-Journal Teknologi Infrastruktur*, 2(1). https://jurnal.upb.ac.id/index.php/ft/article/download/356/314/770
-- **[T7]** Umar, dkk. (2023). Pemantauan dan Pengelolaan Air pada Tambang Batubara PT Bukit Makmur Mandiri Utama, Berau. *Journal of Mining Insight*, 1(1), 1–7. https://doi.org/10.58227/jmi.v1i1.32
+- **[T7]** Sukamto, P., Widodo, S., Nawir, A., & Thamsi, A. B. (2023). Pemantauan dan Pengelolaan Air pada Tambang Batubara PT Bukit Makmur Mandiri Utama Kabupaten Berau Provinsi Kalimantan Timur. *Journal of Mining Insight*, 1(1), 1–7. https://doi.org/10.58227/jmi.v1i1.32
 - **[T8]** Sairuddin, R. M., Rachmanto, T. A., & Maulana, A. D. (2026). Analisis Efektivitas Settling Pond dalam Menurunkan Mutu Air Limbah Tambang Bijih Bauksit. *Jati Emas*, 10(2). https://pdis-jatim.or.id/index.php/jatiemas/article/download/509/303
 - **[T14]** SENES Consultants (1994). *Acid Mine Drainage – Status of Chemical Treatment and Sludge Management Practices*. MEND Report 3.32.1. https://mend-nedem.org/wp-content/uploads/3321.pdf (klasik)
 - **[T15]** Stumm, W., & Lee, G. F. (1961). Oxygenation of Ferrous Iron. *Industrial and Engineering Chemistry*, 53(2), 143–146. https://www.gfredlee.com/SurfaceWQ/StummOxygenFerrous.pdf (klasik)
 - **[T16]** Parkhurst, D. L., & Appelo, C. A. J. PHREEQC Version 3 manual, Example 9 (laju Singer & Stumm 1970). https://water.usgs.gov/water-resources/software/PHREEQC/documentation/phreeqc3-html/phreeqc3-71.htm ; sumber primer: Singer, P. C., & Stumm, W. (1970). *Science*, 167, 1121–1123. https://doi.org/10.1126/science.167.3921.1121 (klasik; semi-terverifikasi)
 - **[T17]** Balintova, M., & Petrilakova, A. (2011). Study of pH Influence on Selective Precipitation of Heavy Metals from Acid Mine Drainage. *Chemical Engineering Transactions* (PRES'11). https://skoge.folk.ntnu.no/prost/proceedings/pres2011-and-icheap10/PRES11/217Balintova.pdf (klasik)
-- **[T18]** Learman, D. R., Voelker, B. M., Madden, A. S., & Hansel, C. M. (2013). Constraints on superoxide mediated formation of manganese oxides. *Frontiers in Microbiology*, 4, 262. https://doi.org/10.3389/fmicb.2013.00262 (klasik)
 - **[T20]** Opitz, J., Alte, M., Bauer, M., & Peiffer, S. (2020). Quantifying iron removal efficiency of a passive mine water treatment system using turbidity as a proxy for (particulate) iron. *Applied Geochemistry*, 122, 104731. https://doi.org/10.1016/j.apgeochem.2020.104731 (klasik; hanya abstrak dibaca)
 - **[T22]** Hach. *Solitax sc Turbidity & Suspended Solids Sensors*, lembar data DOC053.53.35118 (rev. 2025). https://cdn.hach.com/7FYZVWYB/at/sr4bggrc2nbjgh595tmbfhg7/DOC0535335118-Solitax_sc.pdf
 - **[T23]** Hach, halaman produk Solitax ts-line sc LXV423.99.10100 (harga "Contact Us"). https://www.hach.com/p-solitax-ts-line-sc-turbidity-0001-4000-ntu-and-suspended-solids-0001-50-gl-immersion-probe-with-wiper-pvc/LXV423.99.10100
-- **[T24]** Hach. *pHD sc Digital Differential pH/ORP Sensors User Manual*, DOC023.52.03251 (Table 1). https://cdn.hach.com/7FYZVWYB/at/bmwq3hc7qv8t8xx8ms5m95/DOC0235203251Jun05.pdf (standar/manual)
+- **[T24]** Hach. *pHD sc Digital Differential pH/ORP Sensors User Manual*, DOC023.52.03251 (Table 1). https://cdn.hach.com/7FYZVWYB/at/bmwq3hc7qv8t8xx8ms5m95/DOC0235203251Jun05.pdf (manual 2005, klasik)
 - **[T26]** Hach, halaman produk EZ1024sc Iron Colorimetric Analyzer. https://www.hach.com/p-ez1024sc-iron-colorimetric-analyzer-1-stream-4x-ma-output/EZ1024.9700140T
 - **[T27]** Droujko, J., & Molnar, P. (2022). Open-source, low-cost, in-situ turbidity sensor for river network monitoring. *Scientific Reports*, 12, 10341. https://doi.org/10.1038/s41598-022-14228-4
+- **[T28]** Christenson, H., Pope, J., Trumm, D., Uster, B., Newman, N., & Young, M. (2016). Manganese removal from New Zealand coal mine drainage using limestone leaching beds. *Proceedings IMWA 2016, Mining Meets Water – Conflicts and Solutions*, Freiberg. https://www.imwa.info/docs/imwa_2016/IMWA2016_Christenson_74.pdf (klasik)
 
 Umum dan karya sejenis
 

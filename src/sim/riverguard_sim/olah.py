@@ -1,7 +1,7 @@
 """Satu siklus olah batch di kolam penaatan KP4 (spek pivot §5.3, §5.8) + verifikasi.
 
 Tanpa pemicu logam (ph/konduktivitas/kamera): kapur ke pH 8,5 → jar-test flokulan → endap 2 jam → verifikasi.
-Dengan pemicu logam (risiko Mn): kapur ke pH 10,5 (Mn tersisih lengkap, kurva [T17]; ASUMSI pilihan operasi) → jar-test flokulan → endap 2 jam →
+Dengan pemicu logam (risiko Mn): kapur ke pH 10,5 (target konservatif: pH 10,5 "kadang" perlu untuk Mn lengkap menurut literatur yang dikutip [T17]; ASUMSI pilihan operasi) → jar-test flokulan → endap 2 jam →
 asam H₂SO₄ umpan balik ke pH 8,5 → verifikasi dengan lab Fe/Mn (verifikasi.py mewajibkan Fe/Mn bila ada pemicu).
 Bila keputusan akhir "kembali", seluruh siklus diulang sekali pada isi tangki; gagal lagi → "kembali" (ke KP1).
 
@@ -26,7 +26,7 @@ from .verifikasi import MENAHAN, KriteriaLepas, LabVirtual, baku_mutu, pemicu_lo
 FLOKULAN_UJI = [0, 1, 2, 4]    # mg/L polimer (ASUMSI; [T1] memakai 3,5 + 0,5 ppm)
 T_JAR_S = 30 * 60              # s, endap jar-test flokulan (ASUMSI; ditinjau di Task 7)
 KEDALAMAN_JAR_M = 0.1          # ASUMSI, beaker 1 L
-PH_LOGAM = 10.5                # ASUMSI pilihan operasi: Mn tersisih lengkap [T17]
+PH_LOGAM = 10.5                # ASUMSI pilihan operasi (konservatif); [T17] mengutip pH 10,5 "kadang" perlu untuk Mn lengkap
 T_ENDAP_S = 2 * 3600.0         # ASUMSI
 
 

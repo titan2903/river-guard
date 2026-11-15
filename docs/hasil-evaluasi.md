@@ -174,7 +174,7 @@ Perintah: `cd src/sim && .venv/bin/python -m riverguard_sim.evaluasi siklus` · 
 | S11-c AAT Mn tinggi [T2] | PID | 100 % | 0 | 0.194 (0.194–0.194) | 0.78 (0.78–0.78) | 1.0 (1.0–1.0) | 0.106 (0.106–0.106) | 6.43 (6.13–6.69) | 0.00 (0.00–0.00) | 0.26 (0.26–0.27) | 32 (32–32) |
 
 - Kapur siklus (dua tahap sampai pH 10,5) lebih besar dari kapur netralisasi saja (S1 0,314 vs 0,244 kg/m³).
-- **Lumpur** S1 0,463 kg/m³ dan S11-a 0,676 kg/m³ berada di dalam kedua rentang MEND [T14] (0,05–2,7 dan 0,4–0,72 kg/m³); S2 dan S11-c 0,106 kg/m³ di dalam rentang lebar 0,05–2,7 tetapi di bawah 0,4–0,72.
+- **Kapur** siklus semua air (0,107–0,584 kg/m³) berada di dalam rentang konsumsi kapur lapangan MEND [T14] (0,05–2,7 kg/m³). **Lumpur** S1 0,463 kg/m³ dan S11-a 0,676 kg/m³ berada di antara dua nilai produksi lumpur MEND [T14] (0,4 dan 0,72 kg/m³); S2 dan S11-c 0,106 kg/m³ di bawahnya.
 - Siklus PID ±1,1 jam lebih singkat (S1 6,57 vs 7,68 jam) karena tidak menunggu titrasi; Mn keluar lebih tinggi (0,55 vs 0,22 mg/L) tetapi tetap di bawah baku mutu 4 mg/L.
 
 **Sensitivitas v_s hidroksida (tebing).** v_s Fe(OH)₃/endapan Mn tanpa flokulan (2,0e-5 m/s) dan dengan flokulan (3,0e-4 m/s) keduanya ASUMSI, dan keduanya dikali faktor.
