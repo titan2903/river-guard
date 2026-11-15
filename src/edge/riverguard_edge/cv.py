@@ -1,15 +1,34 @@
-"""Modul CV L2: tutupan busa dan indeks warna dari citra kamera titik ukur S (proposal §4.6, metrik CV §6.2).
+"""Modul CV L2: indeks kekeruhan, indeks oranye (Fe(OH)₃ "yellow boy") dan muka air dari citra kamera S yang membidik
+rambu duga 0–2,5 m di KP4 (spesifikasi pivot §5.9; keluaran = l2/status.kamera §5.10 tanpa umur_s).
 
 Metode klasik (tanpa jaringan saraf):
-1. White balance gray-world: tiap kanal dibagi rata-ratanya (dinding saluran netral mendominasi citra), lalu diskala
-   ke rata-rata 0,5. Ini membuat fitur tidak bergantung pada intensitas dan rona cahaya.
-2. ROI tetap di bagian bawah citra (air terdekat dari kamera), dipilih dari KANDIDAT_ROI dengan set latih saja.
-   Piksel busa = min(R, G, B) > t_busa (putih dan terang). Sisanya = air; rata-ratanya diubah ke CIELAB.
-3. Indeks warna kamera = ΔE*ab antara air dan acuan air bening (rata-rata citra latih tanpa zat warna).
-4. Kalibrasi linear pada set latih: fraksi piksel busa -> tutupan busa, ΔE kamera -> ΔE model (label).
+1. Rambu duga: kolom dengan tepi horizontal terbanyak (pola skala rambu; permukaan air halus). Pada pita kolom itu,
+   profil baris "keputihan" = maks min(R, G, B); baris panel putih di atas air > 0,85 × persentil 95 profil (rambu terendam ≤ ±0,73). Baris
+   terang pertama = tepi atas rambu (2,5 m), baris terang terakhir (subpiksel) = garis air.
+2. White balance pakai panel putih rambu di atas air (white patch), bukan gray-world: air mengisi hampir seluruh
+   bingkai, jadi gray-world menghapus warna air itu sendiri. Rona dan intensitas cahaya ikut hilang.
+3. muka_air_m = regresi linear (set latih) dari jarak piksel tepi atas -> garis air.
+4. kekeruhan_indeks = regresi linear dari rasio kontras r = |rambu terendam − air di sampingnya| / |panel putih −
+   air|, ke 1 − e^(−TSS/150) (bobot keruh scene 3D, ASUMSI visual: 0 jernih, ±1 pada TSS ≥ 500 mg/L).
+5. oranye_indeks: warna air (CIELAB, di bawah rambu, setelah white balance) dibandingkan dengan "lokus sedimen" =
+   a*, b* yang diharapkan untuk air tanpa Fe(OH)₃ pada rasio kontras r yang sama (polinom derajat 3 dalam r, citra latih
+   tanpa Fe). Sisa (Δa*, Δb*) diproyeksikan ke arah oranye (kroma sisa × cos(rona sisa − θ), regresi linear ke Fe(OH)₃/20
+   mg Fe/L, bobot oranye tampilan.py). Tanpa lokus ini sedimen pekat (coklat, TSS > 600) dan oranye hampir searah di
+   a*b* (beda ±6°), sehingga ambang persentil 99 citra tanpa Fe berada di atas air S4.
+6. warna_tidak_wajar = ΔE air terhadap acuan air normal (rerata citra latih air_normal) > persentil 99 ΔE citra latih
+   air_normal. ΔE = ΔE*ab dengan bobot lightness 1/2 (kL = 2, seperti CMC 2:1): kecerahan air relatif terhadap panel
+   rambu masih bergantung pada elevasi matahari (bidang air mendatar, rambu tegak). Air lebih gelap dari citra latih
+   tergelap (L* < `l_min`, mis. malam / matahari < ±20°) = warna tidak dinilai (False): rona air hampir hitam tidak
+   terbaca.
+ORANYE_AMBANG (riverguard_sim.verifikasi) = persentil 99 oranye_indeks citra latih tanpa Fe(OH)₃ (`oranye_ambang`).
+
+Pengungkapan tuning: ambang rambu 0,85, LOKUS_DERAJAT = 3, BOBOT_LAB (kL = 2) dan penjaga gelap `l_min` dipilih setelah
+melihat dataset seed 1, deret seed 1 dan pasangan render S4/normal. Seed 1 = SEED PENGEMBANGAN: angka seed 1 (termasuk
+alarm salah) bias optimistis. Evaluasi akhir: `evaluasi_seeds` (seed 0–19, ringkasan juga tanpa seed 1) dan
+`evaluasi_deret` seed 2.
 
     python -m riverguard_edge.cv --data ../../data/citra       # latih + evaluasi, simpan model/cv.json
-    python -m riverguard_edge.cv --seeds 20                     # §6.2: 20 dataset (seed 0–19), median (IQR); ±25 menit
+    python -m riverguard_edge.cv --seeds 20                     # 20 dataset (seed 0–19), median (IQR)
     python -m riverguard_edge.cv --deret                        # alarm salah kamera: 1 hari air normal, 1 citra/menit
 
 Hanya berlaku untuk citra render (src/scene3d); pemetaan ke kamera nyata belum tervalidasi (domain gap, §6.2).
@@ -26,10 +45,16 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-ROI = (0.70, 0.98, 0.36, 0.50)      # (y0, y1, x0, x1) fraksi citra; default bila model lama tidak menyimpan ROI
-# Kandidat ROI di bagian bawah citra (air terdekat). Pilihan akhir = galat tutupan busa terkecil pada set LATIH.
-KANDIDAT_ROI = [(y0, 0.98, x0, x0 + w) for y0 in (0.60, 0.70, 0.80) for x0 in (0.30, 0.36, 0.42) for w in (0.08, 0.14)]
-T_BUSA = np.round(np.arange(0.40, 0.70, 0.01), 2)
+ROI = (0.80, 0.97)       # baris air (fraksi tinggi citra) di bawah rambu duga: acuan warna air
+LEBAR = 12               # setengah lebar pita pencarian rambu (piksel, citra 320×240)
+SAMPING = (4, 20)        # kolom air di samping rambu (piksel dari tepi panel putih)
+TERENDAM = (3, 21)       # baris rambu terendam yang dibaca kontrasnya (piksel di bawah garis air; ±0,3 m)
+FE_SKALA = 20.0          # mg Fe/L -> indeks oranye 1 (= FE_JENUH_MG_L tampilan.py)
+SEED_PENGEMBANGAN = 1    # dataset/deret yang dilihat saat memilih metode dan angka tuning
+TSS_SKALA = 150.0        # mg/L, skala bobot keruh opasitas air scene 3D (Scene.jsx, ASUMSI visual)
+BOBOT_LAB = np.array([0.5, 1.0, 1.0])   # ΔE dengan kL = 2 (lightness setengah bobot); ASUMSI, dituning pada seed 1
+PUTIH_WB = 0.8           # target panel putih setelah white balance (ASUMSI; < 1 agar warna air tidak terpotong)
+LOKUS_DERAJAT = 3        # dituning pada seed 1;       # polinom a*, b* air tanpa Fe terhadap rasio kontras (derajat 2: ambang naik, S4 lebih tipis)
 
 
 def _root():
@@ -37,70 +62,92 @@ def _root():
     return Path(__file__).resolve().parents[3]
 
 
-def _normal(img_bgr):
+def _lab(bgr):
+    return cv2.cvtColor(np.clip(np.asarray(bgr, np.float32), 0, 1).reshape(1, 1, 3), cv2.COLOR_BGR2Lab)[0, 0]
+
+
+def fitur(img_bgr: np.ndarray) -> dict:
+    """Fitur mentah: jarak piksel tepi atas rambu -> garis air, rasio kontras rambu terendam, CIELAB air (white balance)."""
     f = img_bgr.astype(np.float32) / 255
-    return f / np.maximum(f.reshape(-1, 3).mean(0), 1e-3) * 0.5
-
-
-def _piksel(f, roi):
     h, w = f.shape[:2]
-    y0, y1, x0, x1 = roi
-    return f[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w)].reshape(-1, 3)
+    s = np.convolve(np.abs(np.diff(f, axis=0)).sum((0, 2)), np.ones(5) / 5, "same")   # perataan 5 kolom (ASUMSI)
+    xc = int(s.argmax())
+    p0 = max(0, xc - LEBAR)
+    pita = f[:, p0:xc + LEBAR]
+    putih = pita.min(2)
+    prof = putih.max(1)
+    ambang = 0.85 * np.percentile(prof, 95)   # ASUMSI, dituning pada seed 1: rambu terendam di air paling jernih ±0,73
+    terang = np.flatnonzero(prof > ambang)   # < 10 baris (±0,15 m rambu) = rambu tidak terlihat (ASUMSI)
+    if len(terang) < 10 or terang[-1] + TERENDAM[1] >= h:
+        raise ValueError("rambu duga tidak ditemukan")
+    atas, bawah = int(terang[0]), int(terang[-1])
+    garis = bawah + (prof[bawah] - ambang) / max(prof[bawah] - prof[bawah + 1], 1e-6)
+    kol = np.flatnonzero(np.median(putih[atas:bawah + 1], 0) > ambang)
+    if len(kol) == 0:
+        raise ValueError("panel putih rambu duga tidak ditemukan")
+    x0, x1 = p0 + int(kol[0]), p0 + int(kol[-1]) + 1
+    panel = pita[atas:bawah + 1][putih[atas:bawah + 1] > ambang].mean(0)
+    g = f / np.maximum(panel, 1e-3) * PUTIH_WB
+    y0, y1 = int(garis) + TERENDAM[0], int(garis) + TERENDAM[1]
+    sisi = np.r_[max(0, x0 - SAMPING[1]):max(0, x0 - SAMPING[0]), x1 + SAMPING[0]:min(w, x1 + SAMPING[1])]
+    tepi = np.median(g[y0:y1, sisi].reshape(-1, 3), 0)
+    terendam = np.median(g[y0:y1, x0:x1].reshape(-1, 3), 0)
+    r = float(np.linalg.norm(terendam - tepi) / max(np.linalg.norm(PUTIH_WB - tepi), 1e-6))
+    luar = np.r_[   # air jauh dari rambu: lewati 3 × LEBAR di kiri-kanan (bayangan/pantulan rambu; ASUMSI)
+        0:max(0, x0 - 3 * LEBAR), min(w, x1 + 3 * LEBAR):w]
+    air = np.median(g[int(ROI[0] * h):int(ROI[1] * h), luar].reshape(-1, 3), 0)
+    return {"px": float(garis - atas), "kontras": r, "lab": _lab(air)}
 
 
-def _fitur_piksel(px, t_busa):
-    busa = px.min(1) > t_busa
-    air = px[~busa] if (~busa).sum() >= 20 else px   # hampir seluruh ROI busa: pakai semua piksel
-    lab = cv2.cvtColor(np.clip(air.mean(0), 0, 1).reshape(1, 1, 3).astype(np.float32), cv2.COLOR_BGR2Lab)[0, 0]
-    return float(busa.mean()), lab
+def _de(lab, ref):
+    return np.linalg.norm((np.asarray(lab) - ref) * BOBOT_LAB, axis=-1)
 
 
-def fitur(img_bgr: np.ndarray, t_busa: float, roi=ROI) -> tuple[float, np.ndarray]:
-    """(fraksi piksel busa di ROI, CIELAB rata-rata air non-busa)."""
-    return _fitur_piksel(_piksel(_normal(img_bgr), roi), t_busa)
+def _sisa(lab, kontras, lokus, rentang):
+    """(Δa*, Δb*) warna air terhadap lokus sedimen (a*, b* air tanpa Fe(OH)₃ pada kontras yang sama). Kontras di-clip ke
+    rentang latih: polinom derajat 3 di luar rentang (mis. air lebih jernih dari latih) bisa memicu oranye palsu."""
+    k = np.clip(np.atleast_1d(kontras), *rentang)
+    return np.asarray(lab)[..., 1:] - np.vander(k, LOKUS_DERAJAT + 1) @ np.asarray(lokus)
 
 
 def analisis(img_bgr: np.ndarray, m: dict) -> dict:
-    fb, lab = fitur(img_bgr, m["t_busa"], m.get("roi", ROI))
-    busa = float(np.clip(m["busa"][0] * fb + m["busa"][1], 0, 1))
-    de = max(0.0, m["delta_e"][0] * float(np.linalg.norm(lab - m["lab_bening"])) + m["delta_e"][1])
-    return {"busa": busa, "delta_e": de, "ada_busa": busa > m["busa_ambang"], "warna_tidak_wajar": de > m["delta_e_ambang"]}
+    x = fitur(img_bgr)
+    lab = x["lab"]
+    oranye = float(_sisa(lab, x["kontras"], m["lokus_sedimen"], m["kontras_rentang"])[0] @ m["oranye"][:2] + m["oranye"][2])
+    return {"kekeruhan_indeks": float(np.clip(m["kekeruhan"][0] * x["kontras"] + m["kekeruhan"][1], 0, 1)),
+            "oranye_indeks": float(np.clip(oranye, 0, 1)),
+            "muka_air_m": float(m["muka_air"][0] * x["px"] + m["muka_air"][1]),
+            "warna_tidak_wajar": bool(lab[0] >= m["l_min"] and _de(lab, m["lab_normal"]) > m["delta_e_ambang"])}
 
 
-def latih(img: list, busa: np.ndarray, delta_e: np.ndarray, meta: dict) -> dict:
-    """ROI dan t_busa dipilih dari grid (galat tutupan terkecil setelah kalibrasi linear); lalu acuan air bening dan
-    kalibrasi ΔE. Hanya memakai citra latih."""
-    norm = [_normal(i) for i in img]
-
-    def galat(px, t):
-        fb = np.array([float((p.min(1) > t).mean()) for p in px])
-        a, b = np.polyfit(fb, busa, 1)
-        return np.abs(a * fb + b - busa).mean(), (a, b)
-
-    terbaik = None
-    for roi in KANDIDAT_ROI:
-        px = [_piksel(f, roi) for f in norm]
-        for t in T_BUSA:
-            g, ab = galat(px, t)
-            if terbaik is None or g < terbaik[0]:
-                terbaik = (g, roi, float(t), ab, px)
-    _, roi, t, ab, px = terbaik
-    labs = np.array([_fitur_piksel(p, t)[1] for p in px])
-    bening = delta_e < 1.0
-    assert bening.sum() >= 5, "set latih butuh citra air tanpa zat warna untuk acuan"
-    ref = labs[bening].mean(0)
-    de = np.linalg.norm(labs - ref, axis=1)
-    return {"roi": [float(v) for v in roi], "t_busa": t, "busa": [float(v) for v in ab], "lab_bening": [float(v) for v in ref],
-            "delta_e": [float(v) for v in np.polyfit(de, delta_e, 1)],
-            "delta_e_ambang": meta["delta_e_ambang"], "busa_ambang": meta["busa_ambang"]}
+def _target(b) -> dict:
+    tss, fe = float(b["tss_mg_l"]), float(b["fe_oh3_mg_l"])
+    return {"kekeruhan": 1 - np.exp(-tss / TSS_SKALA), "oranye": min(fe / FE_SKALA, 1.0), "muka_air": float(b["muka_air_m"])}
 
 
-def prf(pred, benar) -> dict:
-    pred, benar = np.asarray(pred, bool), np.asarray(benar, bool)
-    tp, fp, fn = (pred & benar).sum(), (pred & ~benar).sum(), (~pred & benar).sum()
-    p = tp / (tp + fp) if tp + fp else float("nan")
-    r = tp / (tp + fn) if tp + fn else float("nan")
-    return {"presisi": p, "recall": r, "f1": 2 * p * r / (p + r) if p + r else float("nan")}
+def latih(img: list, baris: list[dict]) -> dict:
+    """Kalibrasi linear (kuadrat terkecil) pada citra LATIH saja; ambang = persentil 99 citra latih normal."""
+    x = [fitur(i) for i in img]
+    t = [_target(b) for b in baris]
+    satu = np.ones(len(x))
+
+    def fit(kol, k):
+        return [float(v) for v in np.linalg.lstsq(np.c_[*kol, satu], [ti[k] for ti in t], rcond=None)[0]]
+    lab = np.array([xi["lab"] for xi in x])
+    kontras = np.array([xi["kontras"] for xi in x])
+    normal = np.array([b["air_normal"] == "1" for b in baris])
+    tanpa_fe = np.array([float(b["fe_oh3_mg_l"]) == 0 for b in baris])
+    assert normal.sum() >= 5 and tanpa_fe.sum() >= 5, "set latih butuh citra air normal dan tanpa Fe(OH)₃"
+    lokus = np.linalg.lstsq(np.vander(kontras[tanpa_fe], LOKUS_DERAJAT + 1), lab[tanpa_fe, 1:], rcond=None)[0]
+    rentang = [float(kontras.min()), float(kontras.max())]
+    sisa = _sisa(lab, kontras, lokus, rentang)
+    m = {"muka_air": fit([[xi["px"] for xi in x]], "muka_air"), "kekeruhan": fit([kontras], "kekeruhan"),
+         "lokus_sedimen": lokus.tolist(), "kontras_rentang": rentang, "oranye": fit([sisa[:, 0], sisa[:, 1]], "oranye")}
+    ref = lab[normal].mean(0)
+    oranye = np.clip(sisa @ m["oranye"][:2] + m["oranye"][2], 0, 1)
+    return m | {"lab_normal": [float(v) for v in ref],
+                "delta_e_ambang": float(np.percentile(_de(lab[normal], ref), 99)), "l_min": float(lab[:, 0].min()),
+                "oranye_ambang": float(np.percentile(oranye[tanpa_fe], 99))}
 
 
 def _muat(data: Path):
@@ -110,12 +157,37 @@ def _muat(data: Path):
     return baris, img
 
 
+def ringkas(out: list[dict], bs: list[dict], ambang: float, gelap: list[bool]) -> dict:
+    """Metrik satu split: MAE muka air (m), MAE indeks vs target, AUC oranye (Fe(OH)₃ > 0 vs 0), deteksi pada ambang."""
+    from sklearn.metrics import roc_auc_score
+    t = [_target(b) for b in bs]
+    fe = np.array([float(b["fe_oh3_mg_l"]) for b in bs])
+    tss = np.array([float(b["tss_mg_l"]) for b in bs])
+    o = np.array([d["oranye_indeks"] for d in out])
+    normal = np.array([b["air_normal"] == "1" for b in bs])
+    warna = np.array([d["warna_tidak_wajar"] for d in out])
+
+    def rasio(x):
+        return float(x.mean()) if len(x) else float("nan")
+    return {
+        "n": len(bs),
+        "muka_air_mae_m": float(np.mean([abs(d["muka_air_m"] - ti["muka_air"]) for d, ti in zip(out, t)])),
+        "kekeruhan_mae": float(np.mean([abs(d["kekeruhan_indeks"] - ti["kekeruhan"]) for d, ti in zip(out, t)])),
+        "kekeruhan_spearman_tss": float(np.corrcoef(np.argsort(np.argsort([d["kekeruhan_indeks"] for d in out])),
+                                                    np.argsort(np.argsort(tss)))[0, 1]),
+        "oranye_mae": float(np.mean(np.abs(o - [ti["oranye"] for ti in t]))),
+        "oranye_auc": float(roc_auc_score(fe > 0, o)) if 0 < (fe > 0).sum() < len(fe) else float("nan"),
+        "oranye_deteksi_fe_ge_7": rasio(o[fe >= 7] > ambang),     # Fe ≥ baku mutu 7 mg/L
+        "oranye_alarm_salah_fe_0": rasio(o[fe == 0] > ambang),
+        "warna_alarm_salah_normal": rasio(warna[normal]), "warna_deteksi_tidak_normal": rasio(warna[~normal]),
+        "warna_tidak_dinilai": rasio(np.array(gelap, bool)),   # L* air < l_min
+    }
+
+
 def evaluasi(data: Path, keluar: Path) -> dict:
     baris, img = _muat(data)
-    meta = json.loads((data / "meta.json").read_text())
     lat = [b for b in baris if b["split"] == "latih"]
-    m = latih([img[b["id"]] for b in lat], np.array([float(b["busa"]) for b in lat]),
-              np.array([float(b["delta_e"]) for b in lat]), meta)
+    m = latih([img[b["id"]] for b in lat], lat)
     keluar.parent.mkdir(parents=True, exist_ok=True)
     keluar.write_text(json.dumps(m, indent=1))
     hasil = {}
@@ -126,16 +198,9 @@ def evaluasi(data: Path, keluar: Path) -> dict:
             t0 = time.perf_counter_ns()
             out.append(analisis(img[b["id"]], m))
             dur.append((time.perf_counter_ns() - t0) / 1e6)
-        hasil[split] = {
-            "n": len(bs),
-            "busa_mae": float(np.mean([abs(o["busa"] - float(b["busa"])) for o, b in zip(out, bs)])),
-            "busa": prf([o["ada_busa"] for o in out], [b["ada_busa"] == "1" for b in bs]),
-            "delta_e_mae": float(np.mean([abs(o["delta_e"] - float(b["delta_e"])) for o, b in zip(out, bs)])),
-            "warna": prf([o["warna_tidak_wajar"] for o in out], [b["warna_tidak_wajar"] == "1" for b in bs]),
-            # pembanding: ambang tetap L1 160 Pt-Co pada Pt-Co acuan (sensor ideal tanpa galat)
-            "warna_L1_ptco": prf([float(b["ptco_acuan"]) > 160 for b in bs], [b["warna_tidak_wajar"] == "1" for b in bs]),
-            "latensi_ms_p50_p95": [float(np.percentile(dur, 50)), float(np.percentile(dur, 95))],
-        }
+        gelap = [fitur(img[b["id"]])["lab"][0] < m["l_min"] for b in bs]
+        hasil[split] = ringkas(out, bs, m["oranye_ambang"], gelap) | {
+            "latensi_ms_p50_p95": [float(np.percentile(dur, 50)), float(np.percentile(dur, 95))]}
     return hasil
 
 
@@ -151,7 +216,8 @@ def _iqr(xs, d=2):
 
 
 def evaluasi_seeds(n=20, n_citra=400):
-    """§6.2: n dataset independen (seed 0..n-1), masing-masing dilatih + diuji; ringkasan median (IQR) set uji."""
+    """n dataset independen (seed 0..n-1), masing-masing dilatih + diuji; ringkasan median (IQR) set uji. Juga
+    `tanpa_seed_pengembangan`: ringkasan yang sama tanpa seed 1 (seed tempat metode dituning, lihat docstring modul)."""
     from . import offline  # noqa: F401  (memasang path src/sim)
     from riverguard_sim.dataset_citra import buat, tulis
     kerja = _root() / "data" / "citra-seeds"
@@ -160,22 +226,21 @@ def evaluasi_seeds(n=20, n_citra=400):
         d = kerja / str(seed)
         tulis(buat(n_citra, seed), d)
         _render(d)
-        hs.append(evaluasi(d, d / "cv.json")["uji"])
+        hs.append(evaluasi(d, d / "cv.json")["uji"] | {"oranye_ambang": json.loads((d / "cv.json").read_text())["oranye_ambang"]})
         shutil.rmtree(d / "img")          # citra dibangkitkan ulang dari seed bila perlu
-    ambil = lambda f: [f(h) for h in hs]
-    ringkas = {
-        "n_seed": n, "n_uji_per_seed": hs[0]["n"],
-        "busa_mae": _iqr(ambil(lambda h: h["busa_mae"]), 3), "busa_f1": _iqr(ambil(lambda h: h["busa"]["f1"])),
-        "busa_presisi": _iqr(ambil(lambda h: h["busa"]["presisi"])), "busa_recall": _iqr(ambil(lambda h: h["busa"]["recall"])),
-        "delta_e_mae": _iqr(ambil(lambda h: h["delta_e_mae"]), 1), "warna_f1": _iqr(ambil(lambda h: h["warna"]["f1"])),
-        "l1_ptco_f1": _iqr(ambil(lambda h: h["warna_L1_ptco"]["f1"])),
-    }
-    (kerja / "ringkasan.json").write_text(json.dumps(ringkas, indent=1, ensure_ascii=False))
-    return ringkas
+    kunci = ("muka_air_mae_m", "kekeruhan_mae", "kekeruhan_spearman_tss", "oranye_mae", "oranye_auc", "oranye_ambang",
+             "oranye_deteksi_fe_ge_7", "oranye_alarm_salah_fe_0", "warna_alarm_salah_normal", "warna_deteksi_tidak_normal", "warna_tidak_dinilai")
+    hasil = {"n_seed": n, "n_uji_per_seed": hs[0]["n"]} | {k: _iqr([h[k] for h in hs], 3) for k in kunci}
+    lain = [h for i, h in enumerate(hs) if i != SEED_PENGEMBANGAN]
+    if len(lain) >= 2:
+        hasil["tanpa_seed_pengembangan"] = {k: _iqr([h[k] for h in lain], 3) for k in kunci}
+    (kerja / "ringkasan.json").write_text(json.dumps(hasil, indent=1, ensure_ascii=False))
+    return hasil
 
 
-def evaluasi_deret(model: Path, seed=1, hari=1.0, selang_s=60.0):
-    """Alarm salah kamera (§6.2 'false alarm/hari'): deret citra air normal tanpa busa, cahaya mengikuti siklus harian."""
+def evaluasi_deret(model: Path, seed=2, hari=1.0, selang_s=60.0):
+    """Alarm salah kamera (false alarm/hari): deret citra air normal, cahaya mengikuti siklus harian. Default seed 2:
+    deret seed 1 dipakai saat tuning (seed pengembangan)."""
     from . import offline  # noqa: F401
     from riverguard_sim.dataset_citra import deret, tulis
     d = _root() / "data" / "citra-deret"
@@ -184,11 +249,17 @@ def evaluasi_deret(model: Path, seed=1, hari=1.0, selang_s=60.0):
     baris, img = _muat(d)
     m = json.loads(model.read_text())
     out = [analisis(img[b["id"]], m) for b in baris]
-    acara = lambda k: sum(1 for i, o in enumerate(out) if o[k] and (i == 0 or not out[i - 1][k]))   # citra berturut = 1
+    oranye = [o["oranye_indeks"] > m["oranye_ambang"] for o in out]
+    warna = [o["warna_tidak_wajar"] for o in out]
+    gelap = [fitur(img[b["id"]])["lab"][0] < m["l_min"] for b in baris]
+
+    def acara(xs):   # citra berturut = 1 acara
+        return sum(1 for i, x in enumerate(xs) if x and (i == 0 or not xs[i - 1]))
     return {"hari": hari, "selang_s": selang_s, "n_citra": len(out),
-            "citra_busa_salah": sum(o["ada_busa"] for o in out), "acara_busa_salah_per_hari": acara("ada_busa") / hari,
-            "citra_warna_salah": sum(o["warna_tidak_wajar"] for o in out),
-            "busa_maks": round(max(o["busa"] for o in out), 3), "delta_e_maks": round(max(o["delta_e"] for o in out), 1)}
+            "citra_oranye_salah": sum(oranye), "acara_oranye_salah_per_hari": acara(oranye) / hari,
+            "citra_warna_salah": sum(warna), "acara_warna_salah_per_hari": acara(warna) / hari,
+            "warna_tidak_dinilai": round(sum(gelap) / len(gelap), 3), "oranye_maks": round(max(o["oranye_indeks"] for o in out), 3),
+            "muka_air_mae_m": round(float(np.mean([abs(o["muka_air_m"] - float(b["muka_air_m"])) for o, b in zip(out, baris)])), 4)}
 
 
 if __name__ == "__main__":
@@ -204,9 +275,5 @@ if __name__ == "__main__":
         print(json.dumps(evaluasi_deret(a.model), indent=1, ensure_ascii=False))
     else:
         h = evaluasi(a.data, a.model)
-        f = lambda d: f"P {d['presisi']:.2f} R {d['recall']:.2f} F1 {d['f1']:.2f}"
         print(f"model -> {a.model}: {json.loads(a.model.read_text())}")
-        for s, r in h.items():
-            print(f"{s} (n={r['n']}): busa MAE {r['busa_mae']:.3f}, deteksi busa {f(r['busa'])} | ΔE MAE {r['delta_e_mae']:.1f}, "
-                  f"warna tidak wajar {f(r['warna'])} | L1 160 Pt-Co {f(r['warna_L1_ptco'])} | latensi p50/p95 "
-                  f"{r['latensi_ms_p50_p95'][0]:.2f}/{r['latensi_ms_p50_p95'][1]:.2f} ms")
+        print(json.dumps(h, indent=1, ensure_ascii=False))

@@ -25,6 +25,17 @@ cat > "$T/header.tex" <<'TEX'
 \newunicodechar{Λ}{\ensuremath{\Lambda}}
 \newunicodechar{⁰}{\textsuperscript{0}}
 \newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{⟦}{[\kern-0.15em[}
+\newunicodechar{⟧}{]\kern-0.15em]}
+\newunicodechar{₀}{\textsubscript{0}}
+\newunicodechar{₁}{\textsubscript{1}}
+\newunicodechar{¹}{\textsuperscript{1}}
+\newunicodechar{⁵}{\textsuperscript{5}}
+\newunicodechar{⁹}{\textsuperscript{9}}
+\newunicodechar{⁴}{\textsuperscript{4}}
+\newunicodechar{⁺}{\textsuperscript{+}}
+\newunicodechar{κ}{\ensuremath{\kappa}}
+\newunicodechar{µ}{\ensuremath{\mu}}
 \renewcommand{\contentsname}{Daftar Isi}
 TEX
 pandoc -f markdown-smart+lists_without_preceding_blankline+autolink_bare_uris "$P.md" -s --toc --toc-depth=3 \

@@ -12,7 +12,7 @@ import { Kendali, Log, Rekaman, Status } from './Panel.jsx'
 
 const P = new URLSearchParams(location.search)
 const S11 = P.get('demo') === 's11'
-const VIEW = S11 ? { cam: [0, 6, 10], target: [0, 1, 0] } : { cam: [3, 30, 38], target: [5, 0, 3] }
+const VIEW = S11 ? { cam: [0, 6, 10], target: [0, 1, 0] } : { cam: [-31, 85, 62], target: [-31, -3, 3] }
 
 // FPS rata-rata per detik (metrik visualisasi §6.2: ≥ 30 FPS pada laptop uji)
 function HitungFps({ lapor }) {
@@ -55,7 +55,7 @@ function App() {
         <span>purwarupa virtual · {source}{putus ? ' · TERPUTUS, menyambung ulang…' : ''} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'} · {fps ?? '–'} FPS</span>
         <span style={{ flex: 1 }} />
         <span style={{ pointerEvents: 'auto', display: 'flex', gap: 6 }}>
-          <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} aria-current={S11 ? undefined : 'page'} style={{ ...tombol, ...(S11 ? {} : aktifTab), textDecoration: 'none' }}>Saluran (S1–S8)</a>
+          <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} aria-current={S11 ? undefined : 'page'} style={{ ...tombol, ...(S11 ? {} : aktifTab), textDecoration: 'none' }}>Kolam &amp; outlet (S1–S8)</a>
           <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} aria-current={S11 ? 'page' : undefined} style={{ ...tombol, ...(S11 ? aktifTab : {}), textDecoration: 'none' }}>Tiga air (S11)</a>
           <button onClick={() => setPanel(!panel)} aria-pressed={panel} style={tombol}>Panel</button>
           <button onClick={next} aria-label={`Tema: ${mode}. Klik untuk ganti`} style={tombol}>Tema: {mode}</button>

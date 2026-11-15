@@ -1,64 +1,117 @@
 import pytest
 
-from riverguard_sim.sensor import SensorCOD
-from riverguard_sim.verifikasi import KriteriaLepas, LabVirtual, baku_mutu, keputusan_sensor, nilai_kelas, verifikasi
+from riverguard_sim.kimia import ph
+from riverguard_sim.skenario import AIR_S2
+from riverguard_sim.verifikasi import (ORANYE_AMBANG, KriteriaLepas, LabVirtual, baku_mutu, keputusan_sensor, nilai_kelas,
+                                       pemicu_logam, verifikasi)
 
-BAIK = {"ph": 7.2, "suhu_c": 30, "warna_ptco": 100, "cod_mg_l": 80, "tss_mg_l": 15}
+BAIK = {"ph": 7.2, "tss": 60.0}                   # dari sensor: tanpa Fe/Mn
+BENAR = {**BAIK, "fe": 0.5, "mn": 0.3}            # sampel sebenarnya (untuk lab virtual)
 
 
-@pytest.mark.parametrize("debit, cod, tss", [(50, 150, 50), (100, 125, 40), (500, 125, 40), (1000, 115, 30), (1200, 115, 30)])
-def test_kelas_debit(debit, cod, tss):
-    bm = baku_mutu(debit)
-    assert (bm["cod_mg_l"], bm["tss_mg_l"]) == (cod, tss)
+def test_baku_mutu_kelas():
+    assert baku_mutu() == {"ph": (6.0, 9.0), "tss": 400, "fe": 7.0, "mn": 4.0}
+    assert baku_mutu("pengolahan")["tss"] == 200
+    with pytest.raises(ValueError, match="penambangan"):
+        baku_mutu("tidak_ada")
+    with pytest.raises(ValueError):
+        KriteriaLepas(ulangan_lab=0)
 
 
 def test_zona():
     kr = KriteriaLepas(k=0.8)
-    assert nilai_kelas({**BAIK, "cod_mg_l": 92}, 1200, kr)["cod_mg_l"] == "lolos"   # 0,8 × 115 = 92
-    assert nilai_kelas({**BAIK, "cod_mg_l": 93}, 1200, kr)["cod_mg_l"] == "abu"
-    assert nilai_kelas({**BAIK, "cod_mg_l": 116}, 1200, kr)["cod_mg_l"] == "gagal"
-    assert nilai_kelas({**BAIK, "ph": 6.2}, 1200, kr)["ph"] == "abu"
-    assert nilai_kelas({**BAIK, "ph": 5.9}, 1200, kr)["ph"] == "gagal"
-    assert keputusan_sensor(nilai_kelas(BAIK, 1200, kr)) == "lepas"
+    assert nilai_kelas({**BAIK, "tss": 320}, "penambangan", kr)["tss"] == "lolos"   # 0,8 × 400 = 320
+    assert nilai_kelas({**BAIK, "tss": 321}, "penambangan", kr)["tss"] == "abu"
+    assert nilai_kelas({**BAIK, "tss": 401}, "penambangan", kr)["tss"] == "gagal"
+    assert nilai_kelas({**BAIK, "tss": 201}, "pengolahan", kr)["tss"] == "gagal"
+    assert nilai_kelas({**BAIK, "ph": 6.2}, "penambangan", kr)["ph"] == "abu"
+    assert nilai_kelas({**BAIK, "ph": 5.9}, "penambangan", kr)["ph"] == "gagal"
+    assert keputusan_sensor(nilai_kelas(BAIK, "penambangan", kr)) == "lepas"
+    assert keputusan_sensor({"ph": "gagal", "tss": "lolos"}) == "kembali"
+
+
+def test_pemicu_logam():
+    kr = KriteriaLepas()
+    assert pemicu_logam(7.0, 1.2, 0.1, 3600, kr) == set()
+    assert pemicu_logam(5.9, 1.51, ORANYE_AMBANG + 0.01, 25 * 3600, kr) == {"ph", "konduktivitas", "kamera", "harian"}
+    assert pemicu_logam(6.0, 1.5, ORANYE_AMBANG, 24 * 3600, kr) == set()   # tepat di ambang: tidak memicu
 
 
 def test_abu_ke_lab_dengan_jeda_dan_putusan_lab():
     lab = LabVirtual(galat_relatif_sd=0.0, seed=1)
-    sensor = {**BAIK, "cod_mg_l": 105}
-    lepas = verifikasi(sensor, {**BAIK, "cod_mg_l": 110}, 1200, lab)
-    tolak = verifikasi(sensor, {**BAIK, "cod_mg_l": 130}, 1200, lab)   # sensor meremehkan; lab menangkap
-    assert lepas["keputusan"] == "lepas" and tolak["keputusan"] == "tolak"
-    assert 2.5 * 3600 <= lepas["jeda_s"] <= 3 * 3600 and lab.jumlah_uji == 2
+    sensor = {**BAIK, "tss": 360}                                   # > 0,85 × 400 = 340
+    lepas = verifikasi(sensor, {**BENAR, "tss": 380}, "penambangan", lab)
+    kembali = verifikasi(sensor, {**BENAR, "tss": 420}, "penambangan", lab)   # sensor meremehkan; lab menangkap
+    assert lepas["keputusan"] == kembali["keputusan"] == "lab"
+    assert lepas["keputusan_akhir"] == "lepas" and kembali["keputusan_akhir"] == "kembali"
+    assert lepas["uji_lab"]["parameter"] == ["tss"]
+    assert 2.5 * 3600 <= lepas["uji_lab"]["jeda_s"] <= 3 * 3600 and lab.jumlah_uji == 2
 
 
 def test_lab_hanya_untuk_abu():
     lab = LabVirtual(seed=1)
-    assert verifikasi(BAIK, BAIK, 1200, lab)["jeda_s"] == 0 and lab.jumlah_uji == 0
+    v = verifikasi(BAIK, BENAR, "penambangan", lab)
+    assert v["keputusan"] == v["keputusan_akhir"] == "lepas" and v["uji_lab"] is None and lab.jumlah_uji == 0
 
 
-def test_sensor_cod_galat_dan_bias_warna():
-    s = SensorCOD(galat_relatif_sd=0.05, bias_per_ptco=0.0, seed=2)
-    xs = [s.baca(100, 0) for _ in range(4000)]
-    dalam = sum(90 <= x <= 110 for x in xs) / len(xs)
-    assert 0.93 < dalam < 0.97                                   # ±10% [R19] diperlakukan sebagai ±2σ
-    s2 = SensorCOD(galat_relatif_sd=0.0, bias_per_ptco=0.05)
-    assert s2.baca(100, 400) == pytest.approx(120)
+def test_pemicu_ph_menahan_sampai_lab():
+    lab = LabVirtual(galat_relatif_sd=0.0, seed=1)
+    v = verifikasi(BAIK, BENAR, "penambangan", lab, pemicu={"ph"})
+    assert v["keputusan"] == "tahan" and not v["lab_tanpa_tahan"] and v["pemicu_logam"] == ["ph"]
+    assert {"fe", "mn"} <= set(v["uji_lab"]["parameter"])
+    assert 2 * 3600 <= v["uji_lab"]["jeda_s"] <= 4 * 3600
+    assert v["keputusan_akhir"] == "lepas"
+    v = verifikasi(BAIK, {**BENAR, "fe": 9.0}, "penambangan", lab, pemicu={"kamera"})
+    assert v["keputusan"] == "tahan" and v["keputusan_akhir"] == "kembali"
 
 
-def test_kalibrasi_cod_hanya_berlaku_pada_warna_saat_kalibrasi():
-    s = SensorCOD(galat_relatif_sd=0.0, bias_per_ptco=0.05)
-    s.kalibrasi(nilai_lab=100, bacaan_sensor=s.baca(100, 400))   # sensor 120, lab 100 -> koreksi 20
-    assert s.baca(100, 400) == pytest.approx(100)
-    assert s.baca(100, 0) == pytest.approx(80)                   # warna berubah -> bias kembali (salah arah)
+def test_pemicu_harian_tidak_menahan():
+    lab = LabVirtual(galat_relatif_sd=0.0, seed=1)
+    v = verifikasi(BAIK, {**BENAR, "mn": 6.0}, "penambangan", lab, pemicu={"harian"})
+    assert v["keputusan"] == v["keputusan_akhir"] == "lepas" and v["lab_tanpa_tahan"]
+    assert set(v["uji_lab"]["parameter"]) == {"fe", "mn"}
+    assert v["uji_lab"]["keputusan"] == "kembali"        # hasil harian melanggar -> tindak lanjut di pemanggil
+
+
+def test_mn_tinggi_ph_lolos_tertangkap_lewat_pemicu():
+    # S2 (AIR_S2): pH 6,5 dan TSS 112 lolos, tetapi Mn 13,95 > 4 mg/L [T2]
+    a = AIR_S2
+    sensor = {"ph": ph(a), "tss": a.tss_mg_l}
+    benar = {**sensor, "fe": (a.fe2 + a.fe3 + a.fe_oh3) * 55_850, "mn": (a.mn2 + a.mn_endap) * 54_940}
+    lab = LabVirtual(galat_relatif_sd=0.0, seed=1)
+    tanpa = verifikasi(sensor, benar, "penambangan", lab)
+    assert tanpa["keputusan"] == "lepas" and tanpa["uji_lab"] is None   # lepas palsu: Mn tidak diuji
+    dengan = verifikasi(sensor, benar, "penambangan", lab, pemicu={"konduktivitas"})
+    assert dengan["keputusan"] == "tahan" and dengan["keputusan_akhir"] == "kembali"
+    assert {"fe", "mn"} <= set(dengan["uji_lab"]["parameter"])
+
+
+def test_ph_abu_tanpa_pemicu_lab_ph_saja():
+    # pH 6,2 di zona abu-abu (6,0–6,3): lab hanya menguji pH, Mn tinggi tetap lolos tanpa pemicu
+    sensor = {"ph": 6.2, "tss": 112.0}
+    v = verifikasi(sensor, {**sensor, "fe": 2.12, "mn": 13.95}, "penambangan", LabVirtual(galat_relatif_sd=0.0, seed=1))
+    assert v["keputusan"] == "lab" and v["uji_lab"]["parameter"] == ["ph"] and v["keputusan_akhir"] == "lepas"
+
+
+def test_sensor_gagal_langsung_kembali_tanpa_lab():
+    lab = LabVirtual(seed=1)
+    v = verifikasi({**BAIK, "tss": 450}, BENAR, "penambangan", lab, pemicu={"ph"})
+    assert v["keputusan"] == v["keputusan_akhir"] == "kembali" and v["uji_lab"] is None and lab.jumlah_uji == 0
 
 
 def test_duplo_dan_margin_lab():
-    from riverguard_sim.verifikasi import KriteriaLepas, LabVirtual, verifikasi
-    benar = {"ph": 7.5, "suhu_c": 30.0, "warna_ptco": 100.0, "cod_mg_l": 105.0, "tss_mg_l": 20.0}
-    sensor = dict(benar)                                         # COD 105 > 0,85 × 115 -> zona abu-abu -> lab
+    benar = {"ph": 7.5, "tss": 370.0, "fe": 0.5, "mn": 0.3}
+    sensor = {"ph": 7.5, "tss": 370.0}                           # TSS 370 > 0,85 × 400 -> zona abu-abu -> lab
     lab = LabVirtual(galat_relatif_sd=0.0, seed=1)
-    assert verifikasi(sensor, benar, 1200.0, lab, KriteriaLepas())["keputusan"] == "lepas"
-    v = verifikasi(sensor, benar, 1200.0, lab, KriteriaLepas(margin_lab=0.9, ulangan_lab=2))
-    assert v["keputusan"] == "tolak" and lab.jumlah_uji == 3     # 105 > 0,9 × 115; duplo = 2 uji
-    v = verifikasi(sensor, benar, 1200.0, lab, KriteriaLepas(lab_semua=True))
-    assert set(v["hasil_lab"]) == set(benar)
+    assert verifikasi(sensor, benar, "penambangan", lab, KriteriaLepas())["keputusan_akhir"] == "lepas"
+    v = verifikasi(sensor, benar, "penambangan", lab, KriteriaLepas(margin_lab=0.9, ulangan_lab=2))
+    assert v["keputusan_akhir"] == "kembali" and lab.jumlah_uji == 3   # 370 > 0,9 × 400; duplo = 2 uji
+    v = verifikasi(sensor, benar, "penambangan", lab, KriteriaLepas(lab_semua=True))
+    assert set(v["uji_lab"]["hasil"]) == {"ph", "tss"}
+    v = verifikasi(sensor, benar, "penambangan", lab, KriteriaLepas(lab_semua=True), pemicu={"ph"})
+    assert set(v["uji_lab"]["hasil"]) == set(benar)
+
+
+def test_k_per_tss():
+    kr = KriteriaLepas(k_per={"tss": 0.5})
+    assert nilai_kelas({**BAIK, "tss": 250}, "penambangan", kr)["tss"] == "abu"

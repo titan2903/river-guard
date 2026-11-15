@@ -5,7 +5,8 @@ Jalankan (headless):
 
 Satuan meter. Titik asal tiap model di dasar (tanah). Blender Z-atas; eksporter glTF
 mengubahnya ke Y-atas, sehingga sumbu X Blender = X scene dan -Y Blender = Z scene.
-Ukuran mengikuti konstanta di src/scene3d/src/Scene.jsx (saluran lebar 1,6 m, tangki r = 3 m, t = 5,3 m).
+Ukuran mengikuti konstanta di src/scene3d/src/Scene.jsx (saluran lebar 1,6 m, kolam KP4 dalam 2,5 m).
+tangki.glb kini hanya dipakai bejana jar-test S11 (skala 0,35).
 """
 import os
 import sys
@@ -69,10 +70,12 @@ BETON = (0.62, 0.62, 0.6)
 KUNING = (0.88, 0.63, 0.19)
 BIRU = (0.3, 0.55, 0.84)
 GELAP = (0.15, 0.17, 0.2)
+PUTIH = (0.92, 0.92, 0.9)
+MERAH = (0.75, 0.12, 0.1)
 
 
 def gerbang():
-    # Rangka 1,8 x 1,8 m di atas saluran + daun pintu "daun" (diputar scene: 0 = lepas, 90° = alih).
+    # Rangka 1,8 x 1,8 m di atas saluran + daun pintu "daun" (scene memutarnya 90° melintang saluran lalu menaikkan = buka / menurunkan = tutup).
     reset()
     for i, (x, y) in enumerate([(-0.85, -0.85), (0.85, -0.85), (-0.85, 0.85), (0.85, 0.85)]):
         box(f"tiang{i}", (0.1, 0.1, 1.8), (x, y, 0.9), mat("baja", BAJA, 0.6, 0.4))
@@ -85,7 +88,7 @@ def gerbang():
 
 
 def tangki():
-    # Tangki karantina terbuka (atas tanpa tutup) agar permukaan air terlihat dari atas.
+    # Bejana jar-test S11 terbuka (atas tanpa tutup) agar permukaan air terlihat dari atas.
     reset()
     m = mat("beton", BETON, 0, 0.9)
     shell = cyl("dinding", 3.2, 5.6, (0, 0, 2.8), m, verts=64, fill="NOTHING")
@@ -125,5 +128,32 @@ def pompa():
     export("pompa.glb")
 
 
-for f in (gerbang, tangki, titik_ukur, pompa):
+def silo_kapur():
+    # Silo kapur Ca(OH)2 di tepi KP1: badan silinder di atas 4 kaki, corong bawah ke tangki pelarut (slurry).
+    reset()
+    m = mat("silo", PUTIH, 0.2, 0.5)
+    for i, (x, y) in enumerate([(-0.9, -0.9), (0.9, -0.9), (-0.9, 0.9), (0.9, 0.9)]):
+        box(f"kaki{i}", (0.12, 0.12, 2.6), (x, y, 1.3), mat("baja", BAJA, 0.6, 0.4))
+    cyl("badan", 1.2, 3.5, (0, 0, 4.35), m, verts=48)
+    bpy.ops.mesh.primitive_cone_add(radius1=0.15, radius2=1.2, depth=1.2, location=(0, 0, 2.0), vertices=48)
+    done(bpy.context.object, "corong", m)
+    cyl("tutup", 1.25, 0.1, (0, 0, 6.15), mat("baja", BAJA, 0.6, 0.4), verts=48)
+    cyl("pelarut", 0.6, 0.9, (1.8, 0, 0.45), mat("pelarut", BIRU, 0.3, 0.5), verts=32)
+    export("silo-kapur.glb")
+
+
+def rambu_duga():
+    # Rambu duga (papan skala) 0-2,5 m, titik asal = angka 0 (dasar KP4). Pola E: blok merah 0,1 m bergantian kiri,
+    # garis hitam penuh tiap 0,5 m, agar garis air terbaca kamera S. Muka papan menghadap +X (ke kamera S).
+    reset()
+    box("tiang", (0.1, 0.1, 3.0), (-0.06, 0, 1.5), mat("baja", BAJA, 0.6, 0.4))
+    box("papan", (0.02, 0.25, 2.5), (0, 0, 1.25), mat("papan", PUTIH, 0, 0.8))
+    for i in range(0, 25, 2):
+        box(f"skala{i}", (0.01, 0.12, 0.1), (0.015, 0.06, 0.05 + i * 0.1), mat("skala", MERAH, 0, 0.8))
+    for i in range(6):
+        box(f"meter{i}", (0.012, 0.25, 0.025), (0.016, 0, min(2.4875, max(0.0125, i * 0.5))), mat("garis", GELAP, 0, 0.8))
+    export("rambu-duga.glb")
+
+
+for f in (gerbang, tangki, titik_ukur, pompa, silo_kapur, rambu_duga):
     f()

@@ -1,13 +1,10 @@
 import pytest
 
-from riverguard_sim.interlock import AmbangL1, FailSafeL0, InterlockL1
-from riverguard_sim.kimia import kurva_titrasi
-from riverguard_sim.sensor import sensor_default
-from riverguard_sim.spektral import ptco_dari_kanal
-from riverguard_sim.simulator import Konfigurasi, jalankan
-from riverguard_sim.skenario import S11, SKENARIO
+from riverguard_sim.interlock import AmbangL1, FailSafeL0, InterlockL1, ambang_l1
+from riverguard_sim.simulator import Konfigurasi, jalankan, kendali_l1
+from riverguard_sim.skenario import FAKTOR_DEBIT, LAMA, MULAI, SKENARIO
 
-NORMAL = {"ph": 7.5, "suhu_c": 28, "turbiditas_ntu": 20, "warna_ptco": 80}
+NORMAL = {"ph": 7.5, "turbiditas_ntu": 40}
 
 
 def test_l1_butuh_konfirmasi_lalu_alih():
@@ -28,11 +25,20 @@ def test_l1_lonjakan_singkat_tidak_memicu():
 def test_l1_kembali_lepas_setelah_tahan():
     l1 = InterlockL1(AmbangL1(tahan_s=60))
     for t in range(0, 10):
-        l1.proses(t, {**NORMAL, "warna_ptco": 350})
+        l1.proses(t, {**NORMAL, "turbiditas_ntu": 700})
     assert l1.keputusan == "alih"
     assert l1.proses(10, NORMAL) == (None, None)
     assert l1.proses(69, NORMAL) == (None, None)
     assert l1.proses(70, NORMAL)[0] == "lepas"
+
+
+def test_l1_turbiditas_227():
+    assert AmbangL1().turbiditas_maks == 227.0 and ambang_l1("penambangan").turbiditas_maks == 227.0
+    assert ambang_l1("pengolahan").turbiditas_maks == 113.0      # 0,85 × 200 / 1,5
+    l1 = InterlockL1()
+    assert l1.pelanggaran({**NORMAL, "turbiditas_ntu": 226}) == []
+    assert "turbiditas" in l1.pelanggaran({**NORMAL, "turbiditas_ntu": 228})[0]
+    assert l1.pelanggaran({**NORMAL, "lain": 900}) == []          # hanya pH dan turbiditas yang diperiksa
 
 
 def test_l0_tanpa_denyut_aktif_dan_putus_aktif():
@@ -45,46 +51,26 @@ def test_l0_tanpa_denyut_aktif_dan_putus_aktif():
     assert l0.aktif(13.3)
 
 
-def _kendali_sensor_l1(seed=0):
-    sensor, l1 = sensor_default(seed), InterlockL1()
-    def kendali(sim):
-        tu = sim.kebenaran()["titik_ukur"]
-        n = {"ph": sensor["ph"].baca(tu["ph"], sim.cfg.dt), "suhu_c": tu["suhu"],
-             "turbiditas_ntu": tu["turbiditas_ntu"], "warna_ptco": ptco_dari_kanal(sensor["warna"].baca(tu["zat_warna"]))}
-        keputusan, _ = l1.proses(sim.t, n)
-        if keputusan:
-            sim.perintah_gerbang(keputusan)
-    return kendali
-
-
-@pytest.mark.parametrize("sk", ["s1", "s2"])
+@pytest.mark.parametrize("sk", ["s1", "s3"])   # s1: pH 2,57 [T3]; s3: TSS 1.067 mg/L ≈ 711 NTU [T1], debit ×6
 def test_offline_l1_menahan_lonjakan(sk):
-    # Gerbang mulai "lepas"; sensor pH t90 = 15 s + L1: L = L_min, jadi tidak ada air asam yang lolos
-    sim = jalankan(Konfigurasi(), SKENARIO[sk], 1200, _kendali_sensor_l1())
-    assert sim.total["sungai_tidak_memenuhi_m3"] == 0 and sim.tangki_m3 > 0
+    # gerbang mulai "lepas"; sensor + L1 menutup gerbang sebelum air mencapainya (waktu tempuh 36 s)
+    sim = jalankan(Konfigurasi(), SKENARIO[sk], MULAI + 300, kendali_l1(), FAKTOR_DEBIT[sk])
+    assert sim.total["lolos_m3"] == 0 and sim.kolam_m3 > 0
 
 
-@pytest.mark.parametrize("fouling, lolos", [(2.0, False), (10.0, True)])
-def test_offline_l1_fouling(fouling, lolos):
-    # S10. Untuk lonjakan besar (7,5 -> 2), ambang 6,3 terlewati jauh sebelum t90, jadi fouling 2x masih tertahan;
-    # baru fouling berat yang membuat deteksi + aktuasi melebihi waktu tempuh titik ukur -> gerbang.
-    sensor_f = sensor_default(0)
-    sensor_f["ph"].faktor_fouling = fouling
-    l1 = InterlockL1()
-    def kendali(sim):
-        tu = sim.kebenaran()["titik_ukur"]
-        keputusan, _ = l1.proses(sim.t, {"ph": sensor_f["ph"].baca(tu["ph"], sim.cfg.dt)})
-        if keputusan:
-            sim.perintah_gerbang(keputusan)
-    sim = jalankan(Konfigurasi(), SKENARIO["s1"], 1200, kendali)
-    assert (sim.total["sungai_tidak_memenuhi_m3"] > 0) == lolos
+def test_offline_l1_normal_tidak_alih():
+    assert jalankan(Konfigurasi(), SKENARIO["normal"], 600, kendali_l1()).total["kolam_m3"] == 0
+    # S2: pH 6,5 dan TSS 112 di dalam ambang L1 -> lolos ke sungai; Mn 14 > 4 mg/L hanya terdeteksi lewat lab
+    # (risiko yang dinyatakan, §8 proposal)
+    s2 = jalankan(Konfigurasi(), SKENARIO["s2"], MULAI + LAMA + 100, kendali_l1()).total
+    assert s2["kolam_m3"] == 0 and s2["lolos_m3"] == pytest.approx(Konfigurasi().q * LAMA, rel=0.01)
 
 
-def test_s11_c_ditahan_ab_dilepas_dan_a_penyangga_kuat():
-    hasil = {}
-    for lok in S11:
-        sim = jalankan(Konfigurasi(gerbang_awal="alih"), SKENARIO[lok], 200, _kendali_sensor_l1())
-        hasil[lok] = sim.target
-    assert hasil == {"s11-a": 0.0, "s11-b": 0.0, "s11-c": 1.0}
-    ph_setelah_1mM = {lok: dict(map(tuple, kurva_titrasi(air)))[1.0] for lok, (_, air) in S11.items()}
-    assert ph_setelah_1mM["s11-a"] > 6.5 and ph_setelah_1mM["s11-b"] < 3.5
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_offline_l1_fouling(seed):
+    # S10: fouling memperpanjang t90 sensor pH dan turbiditas. Lonjakan S1 jauh melewati ambang, jadi fouling 2× masih
+    # tertahan; ×10 pun hampir tidak menembus L1 (lolos 0–0,005 m³, bergantung derau), baru ×20 membuat deteksi +
+    # aktuasi jelas melebihi waktu tempuh titik ukur -> gerbang (lolos ±0,3 m³).
+    def lolos(f):
+        return jalankan(Konfigurasi(), SKENARIO["s1"], MULAI + 300, kendali_l1(seed, f)).total["lolos_m3"]
+    assert lolos(2.0) == 0 and lolos(20.0) > 0.1

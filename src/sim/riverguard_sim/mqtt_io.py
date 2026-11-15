@@ -13,7 +13,7 @@ def topik(lokasi):
         "status_node": lambda node: f"{root}/node/{node}/status",
         "gerbang_perintah": f"{root}/gerbang/perintah",
         "gerbang_status": f"{root}/gerbang/status",
-        "tangki_status": f"{root}/tangki/status",
+        "kolam_status": f"{root}/kolam/status",          # kolam penaatan KP4
         "jartest_hasil": f"{root}/jartest/hasil",
         "l2_status": f"{root}/l2/status",
         "status_edge": lambda node: f"{root}/edge/{node}/status",
@@ -38,7 +38,7 @@ def klien(client_id, host, port, will=None, on_connect=None):
 def hapus_retained(c, lokasi, node="ukur-01"):
     """Kosongkan pesan retained satu lokasi (dipakai uji agar tidak meninggalkan lokasi palsu di dashboard)."""
     tp = topik(lokasi)
-    for t in (tp["gerbang_status"], tp["tangki_status"], tp["jartest_hasil"], tp["status_node"](node)):
+    for t in (tp["gerbang_status"], tp["kolam_status"], tp["jartest_hasil"], tp["status_node"](node)):
         c.publish(t, b"", qos=1, retain=True).wait_for_publish(2)
 
 

@@ -3,8 +3,8 @@
     uvicorn app:app --port 8000          # dari src/backend; env MQTT_HOST, MQTT_PORT, DB_PATH
 
 Backend hanya memakai topic perangkat (riverguard/v1/...) untuk angka dan keputusan perangkat. Topic simulator
-sim/v1/.../kebenaran dipakai HANYA untuk tampilan scene 3D (warna air, busa), nama/kecepatan skenario demo, dan
-"metrik simulator" (volume lolos, luapan) yang di scene diberi label terpisah sebagai nilai sebenarnya simulator. Kendali demo (POST /api/demo) menerbitkan sim/v1/{lokasi}/kontrol. Kamera virtual (scene 3D di
+sim/v1/.../kebenaran dipakai HANYA untuk tampilan scene 3D (warna air), nama/kecepatan skenario demo, dan
+"metrik simulator" (volume lolos, luapan, lumpur) yang di scene diberi label terpisah sebagai nilai sebenarnya simulator. Kendali demo (POST /api/demo) menerbitkan sim/v1/{lokasi}/kontrol. Kamera virtual (scene 3D di
 browser) mengirim citra ke POST /api/kamera/{lokasi}; backend meneruskannya ke topic kamera perangkat
 (perangkat fisik akan menerbitkan langsung ke topic yang sama).
 """
@@ -27,7 +27,7 @@ HERE = Path(__file__).parent
 DB = sqlite3.connect(os.environ.get("DB_PATH", HERE / "kejadian.sqlite"), check_same_thread=False)
 DB.execute("CREATE TABLE IF NOT EXISTS kejadian (ts REAL, lokasi TEXT, jenis TEXT, detail TEXT)")
 LOCK = threading.Lock()
-STATE: dict = {}   # lokasi -> {telemetri, node, edge, gerbang, tangki, perintah{sumber}, jartest, l2, tampilan, demo, t0}
+STATE: dict = {}   # lokasi -> {telemetri, node, edge, gerbang, kolam, perintah{sumber}, jartest, l2, tampilan, demo, t0}
 NAMA = re.compile(r"^[a-z0-9-]{1,32}$")   # lokasi / skenario: tidak boleh memuat / + # (topic MQTT)
 MAKS_CITRA = 2_000_000
 
@@ -57,7 +57,7 @@ def on_message(_c, _u, msg):
             s["tampilan"] = p.get("tampilan")
             tot = p.get("total") or {}   # metrik simulator (kebenaran), ditampilkan terpisah dari data perangkat
             s["demo"] = {"skenario": p.get("skenario"), "kecepatan": p.get("kecepatan"), "t_sim": p.get("t"),
-                         "lolos_m3": tot.get("sungai_tidak_memenuhi_m3"), "luapan_m3": tot.get("luapan_m3")}
+                         **{k: tot.get(k) for k in ("lolos_m3", "luapan_m3", "lumpur_kg")}}
         elif jenis.endswith("/telemetri"):
             s["telemetri"] = {**p, "ts": ts, "diterima": time.time()}
             if s.get("t0") is None:
@@ -72,8 +72,8 @@ def on_message(_c, _u, msg):
             s.setdefault("perintah", {})[str(p.get("sumber"))] = p
         elif jenis == "l2/status":
             s["l2"] = p
-        elif jenis == "tangki/status":
-            s["tangki"] = p
+        elif jenis == "kolam/status":
+            s["kolam"] = p
         elif jenis == "jartest/hasil":
             s["jartest"] = p
     # log transisi, bukan tiap pesan
@@ -88,12 +88,15 @@ def on_message(_c, _u, msg):
         g0 = lama.get("gerbang", {})
         if (g0.get("target"), g0.get("l0")) != (p.get("target"), p.get("l0")):
             catat(ts, lokasi, "gerbang", {k: p.get(k) for k in ("target", "sumber", "l0")})
-    if jenis == "tangki/status":
-        t0 = lama.get("tangki", {})
-        if t0.get("fase") != p.get("fase"):
-            catat(ts, lokasi, "tangki", {k: p.get(k) for k in ("fase", "isi_m3", "keputusan", "dosis_al_mg_l", "uji_lab")})
-        if p.get("alarm") and not t0.get("alarm"):
-            catat(ts, lokasi, "alarm", {"pesan": "tangki > 80%: minta pabrik kurangi debit", "isi_m3": p.get("isi_m3")})
+    if jenis == "kolam/status":
+        k0 = lama.get("kolam", {})
+        if k0.get("fase") != p.get("fase"):
+            catat(ts, lokasi, "kolam", {k: p.get(k) for k in ("fase", "isi_m3", "keputusan", "kapur_g_l", "uji_lab")})
+        if p.get("alarm") and not k0.get("alarm"):
+            catat(ts, lokasi, "alarm", {"pesan": "KP4 ≥ 80%: kurangi aliran masuk", "isi_m3": p.get("isi_m3")})
+        if p.get("alarm_operator") and not k0.get("alarm_operator"):
+            catat(ts, lokasi, "alarm", {"pesan": "verifikasi gagal dua siklus: batch dipompa kembali ke KP1, periksa "
+                                                 "operator", "isi_m3": p.get("isi_m3")})
     if jenis == "gerbang/perintah" and lama.get("perintah", {}).get(str(p.get("sumber")), {}).get("target") != p.get("target"):
         catat(ts, lokasi, "perintah", {k: p.get(k) for k in ("target", "sumber", "alasan")})
 
@@ -118,7 +121,7 @@ def snapshot():
         return copy.deepcopy(STATE)
 
 
-JAM_SIM = {"gerbang", "tangki", "alarm", "perintah", "l2"}   # ts = jam simulasi perangkat; jenis lain = jam dinding
+JAM_SIM = {"gerbang", "kolam", "alarm", "perintah", "l2"}   # ts = jam simulasi perangkat; jenis lain = jam dinding
 
 
 def _log(lokasi, t0, n=10):
@@ -131,34 +134,49 @@ def _log(lokasi, t0, n=10):
              "detail": json.loads(d)} for ts, j, d in rows]
 
 
+def _angka(x):
+    return isinstance(x, (int, float))
+
+
+def _umur(x, now):
+    return round(now - x["diterima"], 1) if x and "diterima" in x else None
+
+
+AIR = "#3a7d6e"   # warna air jernih (tampilan.JERNIH di src/sim) sebelum simulator mengirim tampilan
+KOLAM = ("isi_m3", "kapasitas_m3", "muka_air_m", "fase", "sisa_fase_s", "alarm", "alarm_operator", "keputusan", "kapur_g_l", "flokulan_mg_l",
+         "uji_lab", "lab_terakhir", "pemicu_logam")
+
+
 def ke_scene(s, lokasi=None):
-    """State satu lokasi -> kontrak scene 3D (src/scene3d/README.md)."""
-    tel, g, tk, tamp = s.get("telemetri"), s.get("gerbang", {}), s.get("tangki", {}), s.get("tampilan") or {}
+    """State satu lokasi -> kontrak scene 3D (spek §5.10; src/scene3d/README.md)."""
+    tel, g, k, tamp = s.get("telemetri"), s.get("gerbang", {}), s.get("kolam") or {}, s.get("tampilan") or {}
     if not tel or s.get("t0") is None:
         return None
     n = tel["nilai"] if isinstance(tel.get("nilai"), dict) else {}
     l2, perintah, now = s.get("l2") or {}, s.get("perintah", {}), time.time()
-    umur = lambda x: round(now - x["diterima"], 1) if x and "diterima" in x else None
+    isi, kap, fase = k.get("isi_m3"), k.get("kapasitas_m3"), str(k.get("fase") or "")
     return {
         "t": round(tel["ts"] - s["t0"], 1),
-        "sensor": {k: n.get(k) for k in ("ph", "turbiditas_ntu", "warna_ptco", "konduktivitas_us_cm", "suhu_c",
-                                          "debit_m3_hari", "cod_mg_l")},
-        "saluran": {"warna": tamp.get("saluran") or "#8f8a6a", "busa": tamp.get("busa") or 0},
+        "sensor": {x: n.get(x) for x in ("ph", "turbiditas_ntu", "tss_mg_l", "konduktivitas_us_cm", "debit_m3_hari",
+                                          "muka_air_m")},
+        # tss = TSS benar air yang tampak (kebenaran.tampilan, hanya opasitas scene); None -> scene memakai sensor.tss_mg_l
+        "saluran": {"warna": tamp.get("saluran") or AIR, "tss": tamp.get("tss_saluran")},
         "gerbang": {"posisi": g.get("posisi", 1.0), "target": g.get("target"), "sumber": g.get("sumber"), "l0": g.get("l0")},
-        "tangki": {"level": tk["isi_m3"] / tk["kapasitas_m3"] if tk else 0, "warna": tamp.get("tangki") or "#8f8a6a",
-                   "flok": 1 if tk.get("fase") in ("koagulasi", "endap") else 0,      # flok = representasi fase
-                   **{k: tk.get(k) for k in ("isi_m3", "kapasitas_m3", "fase", "sisa_fase_s", "alarm", "keputusan",
-                                              "dosis_al_mg_l", "basa_mmol_l", "uji_lab")}},
-        "pompa": {"netralisasi": tk.get("fase") == "netralisasi", "pac": tk.get("fase") == "koagulasi"},
+        "kolam": {"level": isi / kap if _angka(isi) and _angka(kap) and kap > 0 else 0, "warna": tamp.get("kolam") or AIR,
+                  "tss": tamp.get("tss_kolam"), **{x: k.get(x) for x in KOLAM}},
+        # pompa = representasi tahap olah KP4: kapur_*/asam_* dibubuhkan ke batch KP4 lewat loop resirkulasi, flokulan
+        # di awal endap (bila dosis jar-test > 0), resirkulasi juga memompa batch gagal kembali ke KP1
+        "pompa": {"kapur": fase.startswith("kapur"), "flokulan": fase == "endap" and bool(k.get("flokulan_mg_l")),
+                  "resirkulasi": fase.startswith(("kapur", "asam")) or fase == "kembali", "asam": fase.startswith("asam")},
         "status": {"lapisan": "L0" if g.get("l0") else g.get("sumber", "-"), "keputusan": g.get("target", "-")},
         "lapis": {
             "L0": {"aktif": bool(g.get("l0"))},
-            "L1": {k: perintah.get("L1", {}).get(k) for k in ("target", "alasan")},
-            "L2": {"target": l2.get("keputusan"), **{k: l2.get(k) for k in ("alasan", "sensor_ph", "t90_ph_s", "alarm",
+            "L1": {x: perintah.get("L1", {}).get(x) for x in ("target", "alasan")},
+            "L2": {"target": l2.get("keputusan"), **{x: l2.get(x) for x in ("alasan", "sensor_ph", "t90_ph_s", "alarm",
                                                                           "anomali", "kamera", "latensi_ms")}},
         },
-        "perangkat": {"node": {"online": (s.get("node") or {}).get("online"), "umur_telemetri_s": umur(s.get("telemetri"))},
-                      "edge": {"online": (s.get("edge") or {}).get("online"), "umur_s": umur(s.get("edge"))}},
+        "perangkat": {"node": {"online": (s.get("node") or {}).get("online"), "umur_telemetri_s": _umur(s.get("telemetri"), now)},
+                      "edge": {"online": (s.get("edge") or {}).get("online"), "umur_s": _umur(s.get("edge"), now)}},
         "demo": s.get("demo"),
         "log": _log(lokasi, s.get("t0")) if lokasi else [],
     }
@@ -175,10 +193,9 @@ def ke_s11(st):
         alasan = "L0: heartbeat node putus" if g.get("l0") else "; ".join(
             x["alasan"] for x in p.values() if x.get("target") == "alih" and x.get("alasan")) or (
             p.get("L1", {}).get("alasan") or "menunggu L1")
-        out.append({"id": lok[-1].upper(), "nama": j.get("sampel", lok), "warna": sc["saluran"]["warna"],
-                    "busa": sc["saluran"]["busa"], "sensor": sc["sensor"],
+        out.append({"id": lok[-1].upper(), "nama": j.get("sampel", lok), "warna": sc["saluran"]["warna"], "sensor": sc["sensor"],
                     "keputusan": "tahan" if g.get("target") == "alih" else "lepas", "sumber": g.get("sumber"),
-                    "alasan": alasan, "titrasi": j.get("kurva", [])})
+                    "alasan": alasan, "titrasi": j.get("kurva", [])})   # [[Ca(OH)₂ g/L, pH], …] dari simulator
     return {"t": out and ke_scene(st["s11-a"])["t"], "s11": out,
             "catatan": "Data live simulator. Komposisi air = asumsi; jar-test virtual tanpa galat sampel."}
 
@@ -218,7 +235,7 @@ def api_kejadian(limit: int = 50):
     limit = max(1, min(limit, 500))
     with LOCK:
         rows = DB.execute("SELECT ts, lokasi, jenis, detail FROM kejadian ORDER BY rowid DESC LIMIT ?", (limit,)).fetchall()
-    return [{"ts": ts, "lokasi": l, "jenis": j, "detail": json.loads(d)} for ts, l, j, d in rows]
+    return [{"ts": ts, "lokasi": lok, "jenis": j, "detail": json.loads(d)} for ts, lok, j, d in rows]
 
 
 @app.post("/api/demo/{lokasi}")

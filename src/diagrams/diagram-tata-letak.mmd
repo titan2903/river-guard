@@ -1,9 +1,9 @@
 flowchart LR
-    IPAL["IPAL pabrik"] --> S["Titik ukur S<br/>sensor + kamera"]
-    S -->|"saluran sepanjang L"| G{"Gerbang 3-arah G"}
-    G -->|normal| R["Sungai"]
-    G -->|alih| T["Tangki karantina T"]
-    T --> P["Netralisasi + koagulasi<br/>(dosis dari jar-test)"]
-    P --> V{"Verifikasi<br/>kriteria lepas"}
-    V -->|lolos| R
-    V -->|gagal| IPAL
+    SUMP["Sump / pit tambang"] --> KP1["KP1"]
+    KP1 --> KP2["KP2"] --> KP3["KP3"]
+    KP3 --> S["Titik ukur S<br/>sensor + kamera"]
+    S -->|"saluran sepanjang L"| G{"Gerbang outlet G"}
+    G -->|"buka"| R["Sungai"]
+    G -->|"tutup: air ditahan"| KP4["Kolam penaatan KP4<br/>kapur + flokulan<br/>(dosis dari jar-test)"]
+    KP4 -->|"lolos verifikasi"| R
+    KP4 -->|"gagal: pompa resirkulasi"| KP1

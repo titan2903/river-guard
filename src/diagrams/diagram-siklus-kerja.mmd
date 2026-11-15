@@ -1,9 +1,9 @@
 flowchart LR
     A["Baca<br/>sensor + kamera"] --> B{"Memenuhi<br/>batas aman?"}
-    B -->|ya| R["Lepas ke sungai"]
-    B -->|tidak| C["Alihkan ke<br/>tangki karantina"]
-    C --> D["Jar-test otomatis<br/>tentukan dosis batch"]
-    D --> E["Netralisasi + koagulasi<br/>dengan umpan balik"]
-    E --> F{"Verifikasi<br/>baku mutu"}
+    B -->|ya| R["Gerbang buka:<br/>lepas ke sungai"]
+    B -->|tidak| C["Tutup gerbang:<br/>tahan di KP4"]
+    C --> D["Jar-test kapur<br/>dan flokulan"]
+    D --> E["Pengapuran + endap<br/>(dua tahap bila ada pemicu logam)"]
+    E --> F{"Verifikasi<br/>(lab Fe/Mn bila dipicu)"}
     F -->|lolos| R
-    F -->|gagal| G["Kembali ke inlet IPAL"]
+    F -->|gagal| G["Pompa kembali ke KP1"]

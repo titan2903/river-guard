@@ -1,13 +1,16 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import Scene, { BASE, LabelCtx, X_SENSOR } from './Scene.jsx'
+import Scene, { BASE, DALAM, LabelCtx, RAMBU, X_SENSOR } from './Scene.jsx'
+import { lengkapi } from './useSimState.js'
 import { THEMES } from './theme.js'
 
 // Mode generator citra (?citra=1), dijalankan oleh scripts/render-citra.mjs: tiap sampel dari /__citra/sampel.json
 // (riverguard_sim.dataset_citra) dirender dari kamera titik ukur S, lalu PNG dikirim ke /__citra/img/<id>.png.
+// Kamera S membidik ke hulu: rambu duga 0-2,5 m dan permukaan air KP4 (indeks kekeruhan, oranye, muka air; spesifikasi §5.9).
 export const UKURAN = [320, 240]
+export const FOV = 28                            // rambu duga (13°–33° di bawah horizon, 7 m) tetap di bingkai walau titik bidik digeser 0,6 m
 const KAMERA = [X_SENSOR, BASE + 2.08, -0.2]   // di bawah kotak "kamera" model titik-ukur (src/blender/buat-aset.py)
-const PUSAT_ROI = [X_SENSOR + 2, 0.31, 0]        // titik bidik dasar kamera
+const PUSAT_ROI = [RAMBU[0], RAMBU[1] + DALAM / 2, RAMBU[2]]   // titik bidik dasar = tengah rambu duga
 const RAD = Math.PI / 180
 
 export function aturKamera(camera, geser_m = 0, arah_deg = 0) {
@@ -29,11 +32,11 @@ export function Pencahayaan({ intensitas = 1, cahaya = '#e4d7d0', matahari_deg =
   )
 }
 
-const state = (s) => ({
-  t: 0, sensor: { ph: 7, turbiditas_ntu: 0, warna_ptco: s.ptco_acuan },
-  saluran: { warna: s.warna, busa: s.busa, seed: s.seed },   // warna sudah termasuk albedo dasar (tampilan.py)
-  gerbang: { posisi: 0 }, tangki: { level: 0, warna: s.warna, flok: 0 },
-  pompa: { netralisasi: false, pac: false }, status: { lapisan: '-', keputusan: '-' },
+// Masukan render: warna (hex dari simulator), tss_mg_l (opasitas air), muka_air_m (tinggi air di rambu duga).
+// fe_oh3_mg_l dan field lain = label saja (ikut ke label.csv), tidak dibaca renderer.
+const state = (s) => lengkapi({
+  t: 0, sensor: { tss_mg_l: s.tss_mg_l }, saluran: { warna: s.warna },
+  kolam: { muka_air_m: s.muka_air_m ?? DALAM / 2, warna: s.warna }, gerbang: { posisi: 0 },
 })
 
 const kirim = (path, body) => fetch(`/__citra/${path}`, { method: 'POST', body })
@@ -46,7 +49,7 @@ function Rekam({ s, next }) {
     aturKamera(camera, s.geser_m, s.geser_arah_deg)
   }, [s])
   useFrame(() => {
-    if (++frame.current !== 3) return   // 2 frame setelah state berganti: peta bayangan & instanced mesh sudah ter-update
+    if (++frame.current !== 3) return   // 2 frame setelah state berganti: peta bayangan sudah ter-update
     gl.domElement.toBlob((b) => kirim(`img/${s.id}.png`, b).then(next), 'image/png')
   })
   return null
@@ -65,7 +68,7 @@ export default function Citra() {
   if (!s) return null
   return (
     <Canvas dpr={1} style={{ width: UKURAN[0], height: UKURAN[1] }} shadows
-      gl={{ preserveDrawingBuffer: true }} camera={{ fov: 60, near: 0.05, far: 200 }}>
+      gl={{ preserveDrawingBuffer: true }} camera={{ fov: FOV, near: 0.05, far: 300 }}>
       <Pencahayaan {...s} />
       <Suspense fallback={null}>
         <LabelCtx.Provider value={false}><Scene state={state(s)} theme={THEMES.light} /></LabelCtx.Provider>

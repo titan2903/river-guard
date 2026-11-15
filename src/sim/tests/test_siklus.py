@@ -1,57 +1,139 @@
+from dataclasses import replace
+
 import pytest
 
-from riverguard_sim.interlock import InterlockL1
-from riverguard_sim.sensor import sensor_default
-from riverguard_sim.simulator import Konfigurasi, jalankan
-from riverguard_sim.skenario import LAMA, LAMA_S7, MULAI, SKENARIO
-from riverguard_sim.spektral import ptco_dari_kanal
+from riverguard_sim.simulator import Konfigurasi, Simulator, jalankan, kendali_l1
+from riverguard_sim.skenario import AIR_NORMAL, FAKTOR_DEBIT, LAMA, LAMA_S7, MULAI, SKENARIO
+from riverguard_sim.verifikasi import KriteriaLepas
 
 
-def kendali_l1(seed=0, fouling=1.0):
-    s, l1 = sensor_default(seed), InterlockL1()
-    s["ph"].faktor_fouling = fouling
+def catat_fase(kendali):
+    """Bungkus kendali: catat urutan fase KP4 yang dilalui."""
+    fase = []
     def k(sim):
-        tu = sim.kebenaran()["titik_ukur"]
-        n = {"ph": s["ph"].baca(tu["ph"], sim.cfg.dt), "suhu_c": tu["suhu"], "turbiditas_ntu": tu["turbiditas_ntu"],
-             "warna_ptco": ptco_dari_kanal(s["warna"].baca(tu["zat_warna"]))}
-        keputusan, _ = l1.proses(sim.t, n)
-        if keputusan:
-            sim.perintah_gerbang(keputusan)
-    return k
+        if not fase or fase[-1] != sim.fase:
+            fase.append(sim.fase)
+        kendali(sim)
+    return k, fase
 
 
-def test_s1_siklus_penuh_tangki_diolah_lalu_dilepas():
+def test_siklus_s1_sampai_lepas():
     cfg = Konfigurasi(olah_otomatis=True, seed=1)
-    sim = jalankan(cfg, SKENARIO["s1"], 3 * 3600, kendali_l1())
+    k, fase = catat_fase(kendali_l1())
+    sim = jalankan(cfg, SKENARIO["s1"], 9 * 3600, k)
     t = sim.total
-    assert t["sungai_tidak_memenuhi_m3"] == 0
-    assert t["batch_selesai"] == 1 and t["salah_lepas_m3"] == 0
-    assert t["dilepas_setelah_olah_m3"] == pytest.approx(t["tangki_m3"], rel=1e-6)
-    assert sim.fase == "menampung" and sim.tangki_m3 == 0
-    assert t["basa_mol"] > 0 and t["pac_al_g"] > 0
+    assert t["lolos_m3"] == 0 and t["luapan_m3"] == 0
+    assert t["batch_selesai"] == 1 and t["salah_lepas_m3"] == 0 and t["batch_kembali"] == 0
+    assert t["dilepas_setelah_olah_m3"] == pytest.approx(t["kolam_m3"], rel=1e-6)
+    assert sim.fase == "menampung" and sim.kolam_m3 == 0
+    # pH minimum < 6 selama KP4 terisi -> pemicu logam -> dua tahap (kapur pH 10,5, asam ke 8,5) + lab Fe/Mn
+    assert fase == ["menampung", "kapur_10.5", "endap", "asam_8.5", "verifikasi", "lepas", "menampung"]
+    assert t["kapur_kg"] > 0 and t["lumpur_kg"] > 0 and t["uji_lab"] == 1
+    assert 0.05 <= t["kapur_kg"] / t["kolam_m3"] <= 2.7      # kg/m³, rentang MEND [T14]
+    lab = sim.kebenaran()["olah"]["lab_terakhir"]             # §5.11: hasil lab Fe/Mn tetap tampil setelah batch selesai
+    assert sim.batch is None and lab["keputusan"] == "lepas" and set(lab["hasil"]) >= {"fe", "mn"}
 
 
-def test_s11_c_dikembalikan_ke_ipal():
-    cfg = Konfigurasi(olah_otomatis=True, seed=1, gerbang_awal="alih")
-    # air C terus-menerus: tangki hanya diolah bila aliran kembali normal -> pakai sumber C selama 10 menit
-    from riverguard_sim.skenario import AIR_NORMAL, S11
-    c = S11["s11-c"][1]
-    sim = jalankan(cfg, lambda t: c if t < 600 else AIR_NORMAL, 6 * 3600, kendali_l1())
+def test_s2_dikembalikan_bila_gagal_dua_kali():
+    # S2 (pH 6,5) lolos L1; operator menahan gerbang selama kejadian. Lonjakan κ -> pemicu logam -> lab Fe/Mn,
+    # yang dipaksa gagal (margin_lab sangat ketat) -> siklus diulang sekali -> gagal lagi -> pompa kembali ke KP1.
+    cfg = Konfigurasi(olah_otomatis=True, seed=1, gerbang_awal="alih", kriteria=KriteriaLepas(margin_lab=0.001))
+    k, fase = catat_fase(lambda sim: sim.perintah_gerbang("alih" if sim.t < MULAI + LAMA + 120 else "lepas"))
+    sim = jalankan(cfg, SKENARIO["s2"], 16 * 3600, k)
     t = sim.total
-    assert t["batch_selesai"] == 1 and t["kembali_ipal_m3"] > 0 and t["dilepas_setelah_olah_m3"] == 0
+    dua = ["kapur_10.5", "endap", "asam_8.5", "verifikasi"]
+    assert fase == ["menampung", *dua, *dua, "kembali", "menampung"]
+    assert t["batch_selesai"] == 1 and t["batch_kembali"] == 1 and t["dilepas_setelah_olah_m3"] == 0
+    assert t["kembali_m3"] == pytest.approx(t["kolam_m3"], rel=1e-6) and sim.kolam_m3 == 0
+    assert t["lolos_m3"] == 0
 
 
-def test_s7_tangki_penuh_alarm_dan_luapan_tercatat():
+def test_alarm_operator_selama_batch_dipompa_kembali():
+    # §5.8: gagal dua siklus -> "tahan + alarm operator", batch dipompa kembali ke KP1
+    cfg = Konfigurasi(olah_otomatis=True, seed=1, gerbang_awal="alih", kriteria=KriteriaLepas(margin_lab=0.001))
+    sim = Simulator(cfg, SKENARIO["s2"])
+    alarm = set()
+    while sim.t < 16 * 3600 and sim.total["batch_selesai"] == 0:
+        sim.perintah_gerbang("alih" if sim.t < MULAI + LAMA + 120 else "lepas")
+        sim.langkah()
+        alarm.add((sim.fase, sim.kebenaran()["olah"]["alarm_operator"]))
+    assert ("kembali", True) in alarm and not any(a for f, a in alarm if f != "kembali")
+
+
+def test_pemicu_logam_dari_bacaan_node_bukan_nilai_sebenarnya():
+    # §5.3 (a): pH minimum yang terbaca node; elektroda yang membaca 5,5 pada air normal memicu, nilai benar tidak dipakai
+    def pemicu(bacaan):
+        sim = Simulator(Konfigurasi(gerbang_awal="alih"), SKENARIO["normal"])
+        sim.bacaan = bacaan
+        for _ in range(10):
+            sim.langkah()
+        return sim.kebenaran()["olah"]["pemicu_logam"]
+    assert pemicu((5.5, 800.0)) == ["ph"] and pemicu((7.2, 800.0)) == [] and pemicu(None) == []
+
+
+def test_kendali_l1_memakai_ambang_kelas():
+    # §5.7: turbiditas ≤ 227 NTU (penambangan) atau ≤ 113 NTU (pengolahan)
+    air = replace(AIR_NORMAL, tss_kasar_mg_l=AIR_NORMAL.tss_kasar_mg_l + 165)
+    assert 113 < air.turbiditas_ntu < 227
+    posisi = {k: jalankan(Konfigurasi(kelas=k), lambda t: air, 120, kendali_l1()).posisi for k in ("penambangan", "pengolahan")}
+    assert posisi == {"penambangan": 0.0, "pengolahan": 1.0}
+
+
+def test_lab_harian_melanggar_tutup_gerbang_dan_batch_berikutnya_wajib_lab():
+    # §5.3: pemicu (d) harian tidak menahan batch; bila hasilnya melanggar, gerbang ditutup dan batch berikutnya wajib lab
+    cfg = Konfigurasi(olah_otomatis=True, seed=1, gerbang_awal="alih", kriteria=KriteriaLepas(margin_lab=0.001))
+    sim = Simulator(cfg, SKENARIO["s4"], FAKTOR_DEBIT["s4"])
+    sim._lab_fe_mn_t = -25 * 3600          # hasil lab Fe/Mn terakhir > 24 jam -> pemicu harian saja
+    while sim.batch is None:
+        sim.perintah_gerbang("alih" if sim.t < MULAI + LAMA + 120 else "lepas")
+        sim.langkah()
+    v = sim.batch.verifikasi
+    assert v["pemicu_logam"] == ["harian"] and v["lab_tanpa_tahan"] and v["uji_lab"]["keputusan"] == "kembali"
+    assert sim.batch.tahap[0] == "kapur_8.5"
+    while sim.total["lab_harian_gagal"] == 0:
+        sim.langkah()                       # gerbang "lepas" dari operator; hasil lab keluar setelah batch dilepas
+    assert sim.tutup_lab and sim.kebenaran()["gerbang"]["target"] == 1.0
+    while sim.tutup_lab:
+        sim.langkah()
+    assert sim.posisi > 0.9 and sim.kolam_m3 > 0    # langkah terakhir gerbang mulai dibuka; air tertampung = batch berikutnya
+    while sim.batch is None:
+        sim.langkah()
+    assert "lab_harian" in sim.batch.verifikasi["pemicu_logam"] and sim.batch.tahap[0] == "kapur_10.5"
+    assert sim.batch.verifikasi["keputusan"] == "tahan"   # batch ditahan sampai hasil lab
+
+
+def test_s7_kolam_penuh_alarm_dan_luapan_tercatat():
     cfg = Konfigurasi(olah_otomatis=True, seed=1)
-    sim = jalankan(cfg, SKENARIO["s7"], MULAI + LAMA_S7 + 600, kendali_l1())
+    sim = jalankan(cfg, SKENARIO["s7"], MULAI + LAMA_S7 + 600, kendali_l1(), FAKTOR_DEBIT["s7"])
     t = sim.total
-    assert t["alarm_tangki"] >= 1
-    assert t["luapan_m3"] == pytest.approx(1200 / 86400 * LAMA_S7 - 150, rel=0.05)
-    assert t["sungai_tidak_memenuhi_m3"] == pytest.approx(t["luapan_m3"], rel=0.02)   # luapan = air asam ke sungai
+    assert t["alarm_kolam"] >= 1
+    assert t["luapan_m3"] == pytest.approx(cfg.q * 6 * LAMA_S7 - cfg.kapasitas_kolam_m3, rel=0.05)
+    assert t["lolos_m3"] == pytest.approx(t["luapan_m3"], rel=0.02)   # luapan = AAT ke sungai
 
 
 def test_batch_dibatalkan_bila_air_masuk_saat_diolah():
     cfg = Konfigurasi(olah_otomatis=True, seed=1)
-    dua = lambda t: SKENARIO["s1"](t) if t < 3000 else SKENARIO["s1"](t - 2400)   # lonjakan kedua di tengah olah
+    def dua(t):   # lonjakan kedua di tengah olah
+        return SKENARIO["s1"](t) if t < 3000 else SKENARIO["s1"](t - 2400)
     sim = jalankan(cfg, dua, 4 * 3600, kendali_l1())
     assert sim.total["batch_batal"] >= 1
+
+
+def _batch_s4(oranye):
+    """S4 (air oranye, pH 7) ditahan operator selama kejadian; kamera memberi indeks oranye selama KP4 terisi."""
+    cfg = Konfigurasi(olah_otomatis=True, seed=1, gerbang_awal="alih")
+    sim = Simulator(cfg, SKENARIO["s4"], FAKTOR_DEBIT["s4"])
+    while sim.batch is None:
+        sim.oranye = oranye
+        sim.perintah_gerbang("alih" if sim.t < MULAI + LAMA + 120 else "lepas")
+        sim.langkah()
+    return sim
+
+
+def test_pemicu_kamera_sampai_ke_siklus_kp4():
+    # pemicu logam (c) §5.3: indeks oranye kamera > ORANYE_AMBANG selama KP4 terisi -> kapur pH 10,5 + lab Fe/Mn
+    sim = _batch_s4(0.32)
+    assert "kamera" in sim.batch.verifikasi["pemicu_logam"]
+    assert sim.batch.tahap[0] == "kapur_10.5"
+    assert "kamera" in sim.kebenaran()["olah"]["pemicu_logam"]
+    assert "kamera" not in _batch_s4(0.0).batch.verifikasi["pemicu_logam"]   # offline: oranye 0

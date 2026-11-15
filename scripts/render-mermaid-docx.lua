@@ -4,7 +4,7 @@ function CodeBlock(el)
   end
 
   local image
-  if el.text:match("IPAL%[") then
+  if el.text:match("SUMP%[") then
     image = "assets/diagrams/diagram-tata-letak.jpg"
   elseif el.text:match("Baca") then
     image = "assets/diagrams/diagram-siklus-kerja.jpg"

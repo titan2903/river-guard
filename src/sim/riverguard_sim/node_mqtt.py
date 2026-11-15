@@ -4,19 +4,20 @@ terbitkan telemetri dengan topic/payload yang sama dengan perangkat fisik. Inter
     python -m riverguard_sim.node_mqtt --node ukur-01 --lokasi demo
     python -m riverguard_sim.node_mqtt --lokasi s11-a,s11-b,s11-c
 
-Gangguan demo: nama skenario di topic kebenaran -> skenario.DEMO (ph = atribut sensor pH sejak t_gangguan;
-putus_s = node berhenti mengirim telemetri N detik jam dinding, S8: koneksi/proses mati, memicu L0).
+Gangguan demo: nama skenario di topic kebenaran -> skenario.DEMO (kunci = nama sensor di sensor_default, nilainya
+atribut SensorOrde1 yang diubah sejak t_gangguan, mis. S6 turbiditas fouling ×10; putus_s = node berhenti mengirim
+telemetri N detik jam dinding, S8: koneksi/proses mati, memicu L0).
 Saat waktu simulasi mundur (skenario dimulai ulang), sensor, L1, dan seq direset.
 """
 import argparse
 import json
 import time
 
-from .interlock import InterlockL1
+from .interlock import InterlockL1, ambang_l1
+from .kimia import K_NTU
 from .mqtt_io import kirim, klien, topik
 from .sensor import sensor_default
 from .skenario import DEMO
-from .spektral import ptco_dari_kanal
 
 KIRIM_ULANG = 20  # keputusan L1 dikirim ulang tiap N pesan (idempoten) agar gerbang pulih setelah L0
 
@@ -25,6 +26,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--node", default="ukur-01")
     ap.add_argument("--lokasi", default="demo", help="satu atau beberapa, dipisah koma")
+    ap.add_argument("--kelas", default="penambangan", choices=["penambangan", "pengolahan"],
+                    help="ambang turbiditas L1: 227 NTU (penambangan) / 113 NTU (pengolahan), §5.7")
     ap.add_argument("--host", default="localhost")
     ap.add_argument("--port", type=int, default=1883)
     ap.add_argument("--seed", type=int, default=None)
@@ -36,7 +39,7 @@ def main(argv=None):
     def reset(n, i):
         sensor = sensor_default(None if a.seed is None else a.seed + 10 * i)
         sensor["ph"].faktor_fouling = a.fouling
-        lok[n] = {"tp": topik(n), "sensor": sensor, "l1": InterlockL1(), "t": None, "seq": 0, "alasan": "",
+        lok[n] = {"tp": topik(n), "sensor": sensor, "l1": InterlockL1(ambang_l1(a.kelas)), "t": None, "seq": 0, "alasan": "",
                   "i": i, "diam_sampai": 0.0, "gangguan": False}
 
     for i, n in enumerate(a.lokasi.split(",")):
@@ -49,8 +52,10 @@ def main(argv=None):
             c.subscribe(L["tp"]["kebenaran"])
 
     def gangguan(L, spec):
-        for k, v in spec.get("ph", {}).items():
-            setattr(L["sensor"]["ph"], k, v)
+        for nama, atribut in spec.items():
+            if nama in L["sensor"]:
+                for k, v in atribut.items():
+                    setattr(L["sensor"][nama], k, v)
         if spec.get("putus_s"):
             L["diam_sampai"] = time.time() + spec["putus_s"]
 
@@ -61,6 +66,8 @@ def main(argv=None):
         try:
             k = json.loads(msg.payload)
         except ValueError:
+            return
+        if not isinstance(k, dict) or "t" not in k:
             return
         L = lok[n]
         if L["t"] is not None and k["t"] < L["t"]:      # skenario dimulai ulang
@@ -77,17 +84,16 @@ def main(argv=None):
         L["t"] = k["t"]
         L["seq"] += 1
         tu, s = k["titik_ukur"], L["sensor"]
+        turbiditas = s["turbiditas"].baca(tu["turbiditas_ntu"], dt)
         nilai = {
             "ph": round(s["ph"].baca(tu["ph"], dt), 3),
-            "suhu_c": round(s["suhu"].baca(tu["suhu"], dt), 2),
-            "debit_m3_hari": round(s["debit"].baca(tu["debit_m3_hari"], dt), 1),
-            "turbiditas_ntu": round(s["turbiditas"].baca(tu["turbiditas_ntu"], dt), 1),
+            # flume tanpa aliran (gerbang tertutup) membaca 0, tanpa derau (§5.6)
+            "debit_m3_hari": round(s["debit"].baca(tu["debit_m3_hari"], dt), 1) if tu["debit_m3_hari"] > 0 else 0.0,
+            "turbiditas_ntu": round(turbiditas, 1),
+            "tss_mg_l": round(K_NTU * turbiditas, 1),                                # estimasi dari turbiditas (§5.2)
             "konduktivitas_us_cm": round(s["konduktivitas"].baca(tu["konduktivitas_us_cm"], dt), 1),
-            "cod_mg_l": round(s["cod"].baca(tu["cod_mg_l"], tu["warna_ptco"]), 1),   # estimasi sensor online
+            "muka_air_m": round(s["muka_air"].baca(tu["muka_air_m"], dt), 3),        # muka air KP4 (rambu duga)
         }
-        kanal = s["warna"].baca(tu["zat_warna"], dt)
-        nilai["warna_ptco"] = round(ptco_dari_kanal(kanal), 1)                     # estimasi dari F2/F3
-        nilai["spektral"] = {k: round(v, 4) for k, v in kanal.items()}              # transmitansi F1–F8
         kirim(c, L["tp"]["telemetri"](a.node),
               {"skema": "telemetri/1", "node": a.node, "ts": k["ts"], "seq": L["seq"], "nilai": nilai})
         keputusan, alasan = L["l1"].proses(k["t"], nilai)

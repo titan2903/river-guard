@@ -1,85 +1,121 @@
-"""Satu siklus olah batch di tangki karantina (proposal §4.5) + verifikasi (§4.4).
+"""Satu siklus olah batch di kolam penaatan KP4 (spek pivot §5.3, §5.8) + verifikasi.
 
-1. Netralisasi: jar-test titrasi sub-sampel + feedforward + umpan balik (dosing.py), atau baseline PID.
-2. Jar-test PAC pada sub-sampel (galat sampel + derau turbidimeter): dosis terendah yang memenuhi target [R6].
-3. Koagulasi di tangki dengan dosis tersebut; waktu aduk 20 s + 3 × 5 menit flokulasi [R4], endap 10 menit [R5].
-4. Sensor tangki + verifikasi (lab virtual bila zona abu-abu).
+Tanpa pemicu logam (ph/konduktivitas/kamera): kapur ke pH 8,5 → jar-test flokulan → endap 2 jam → verifikasi.
+Dengan pemicu logam (risiko Mn): kapur ke pH 10,5 (target konservatif: pH 10,5 "kadang" perlu untuk Mn lengkap menurut literatur yang dikutip [T17]; ASUMSI pilihan operasi) → jar-test flokulan → endap 2 jam →
+asam H₂SO₄ umpan balik ke pH 8,5 → verifikasi dengan lab Fe/Mn (verifikasi.py mewajibkan Fe/Mn bila ada pemicu).
+Bila keputusan akhir "kembali", seluruh siklus diulang sekali pada isi tangki; gagal lagi → "kembali" (ke KP1).
+
+Jar-test flokulan menambah syarat Fe dan Mn total ≤ 0,85 × BM bila ada pemicu atau Fe(OH)₃ di tangki; bejana jar 0,1 m
+(ASUMSI, beaker 1 L). Efek flokulan di model biner (dosis > 0 sama efeknya; ASUMSI pengendapan.py), jadi dosis
+terpilih 0 atau 1 mg/L; bila Fe/Mn tak bisa diturunkan flokulan (mis. Mn terlarut pada pH 8,5 tanpa tahap logam),
+tak ada dosis yang memenuhi dan dipakai dosis uji tertinggi 4 mg/L. Penyisihan Mn satu arah (kimia.py): pada tahap asam sebagian Mn²⁺ sisa mengendap lagi menurut
+fraksi [T17] terhadap Mn total yang tersisa; diterima sebagai perilaku model.
+Netralisasi memakai jar-test + umpan balik atau baseline PID (dosing.py). Pemicu: argumen `pemicu` eksplisit menang;
+bila None, dihitung dari batch masuk (pH, κ / κ AIR_NORMAL).
 """
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from functools import partial
 
 from .dosing import ambil_sampel, jartest_umpan_balik, pid
-from .kimia import Air, ph
-from .koagulasi import koagulasi
-from .sensor import SensorCOD
-from .spektral import SensorSpektral, ptco_acuan, ptco_dari_kanal
-from .verifikasi import KriteriaLepas, LabVirtual, verifikasi
+from .kimia import Air, konduktivitas_us_cm, oksidasi, ph
+from .pengendapan import endapkan_batch
+from .skenario import AIR_NORMAL, M_FE, M_MN
+from .verifikasi import MENAHAN, KriteriaLepas, LabVirtual, baku_mutu, pemicu_logam, verifikasi
 
-DOSIS_UJI = [0.25, 0.5, 0.8, 1.1, 1.35, 1.6, 2.15, 2.7, 4.0, 5.4]   # mg Al/L (rentang data R5)
-T_ADUK_S = 20 + 3 * 5 * 60     # [R4]: G 1000 s⁻¹ 20 s; flokulasi G 80/60/40 s⁻¹ masing-masing 5 menit
-T_ENDAP_S = 10 * 60            # [R5]
-DERAU_TURBIDITAS = 0.05        # relatif, turbidimeter jar-test (ASUMSI)
+FLOKULAN_UJI = [0, 1, 2, 4]    # mg/L polimer (ASUMSI; [T1] memakai 3,5 + 0,5 ppm)
+T_JAR_S = 30 * 60              # s, endap jar-test flokulan (ASUMSI; ditinjau di Task 7)
+KEDALAMAN_JAR_M = 0.1          # ASUMSI, beaker 1 L
+PH_LOGAM = 10.5                # ASUMSI pilihan operasi (konservatif); [T17] mengutip pH 10,5 "kadang" perlu untuk Mn lengkap
+T_ENDAP_S = 2 * 3600.0         # ASUMSI
 
 
 @dataclass
 class HasilOlah:
     metode: str
-    ph_target: float
-    basa_mmol_l: float
+    ph_target: float           # target tahap kapur: 8,5 (tanpa pemicu) atau 10,5 (dua tahap)
+    kapur_g_l: float           # total seluruh tahap dan ulangan; g/L = kg/m³
     asam_mmol_l: float
-    dosis_al_mg_l: float | None
-    air_akhir: Air
-    sensor: dict
-    verifikasi: dict
-    fase_s: dict                  # durasi tiap fase (detik simulasi)
-    catatan: list = field(default_factory=list)
+    flokulan_mg_l: float
+    lumpur_kg_m3: float
+    tahap: list[str]
+    t_netralisasi_s: float
+    t_endap_s: float
+    t_lab_s: float             # jeda lab yang menahan batch, seluruh siklus (tanpa uji tindak lanjut lab_tanpa_tahan)
+    verifikasi: dict           # verifikasi siklus terakhir
+    fe_mg_l: float             # total (terlarut + partikulat), nilai benar air akhir
+    mn_mg_l: float
+    tss_mg_l: float
+    air_akhir: Air | None = None   # isi tangki setelah olah (untuk simulator dan pH akhir)
 
     @property
     def t_siklus_s(self):
-        return sum(self.fase_s.values())
+        return self.t_netralisasi_s + self.t_endap_s + self.t_lab_s
 
 
 def nilai_benar(air: Air) -> dict:
-    return {"ph": ph(air), "suhu_c": air.suhu, "warna_ptco": ptco_acuan(air.zat_warna),
-            "cod_mg_l": air.cod_mg_l, "tss_mg_l": air.tss_mg_l}
+    return {"ph": ph(air), "tss": air.tss_mg_l, "fe": (air.fe2 + air.fe3 + air.fe_oh3) * M_FE * 1000,
+            "mn": (air.mn2 + air.mn_endap) * M_MN * 1000}
 
 
-def jartest_pac(air: Air, target_turbiditas: float, galat_sampel: float, rng) -> float | None:
+def pemicu_batch(air: Air, kr: KriteriaLepas) -> set[str]:
+    # shortcut: indeks oranye kamera tidak tersedia dari komposisi batch (0); siklus KP4 simulator memberi pemicu online (kamera dari l2/status)
+    return pemicu_logam(ph(air), konduktivitas_us_cm(air) / konduktivitas_us_cm(AIR_NORMAL), 0.0, 0.0, kr)
+
+
+def jartest_flokulan(air: Air, kelas: str, rng, logam: bool, galat_sampel: float = 0.05) -> float:
+    """Dosis terendah yang membuat TSS (dan Fe, Mn total bila `logam`) ≤ 0,85 × BM setelah endap 30 menit; bila tak
+    ada, dosis uji tertinggi."""
     sampel = ambil_sampel(air, galat_sampel, rng)
-    for d in DOSIS_UJI:
-        h = koagulasi(sampel, d)
-        if h.turbiditas_ntu * (1 + rng.gauss(0, DERAU_TURBIDITAS)) <= target_turbiditas and 6.5 <= ph(h) <= 8.5:
-            return d
-    return None
+    bm = baku_mutu(kelas)
+    syarat = ("tss", "fe", "mn") if logam else ("tss",)
+
+    def lolos(d):
+        nilai = nilai_benar(endapkan_batch(sampel, T_JAR_S, KEDALAMAN_JAR_M, flokulan_mg_l=d)[0])
+        return all(nilai[n] <= 0.85 * bm[n] for n in syarat)
+    return next((d for d in FLOKULAN_UJI if lolos(d)), FLOKULAN_UJI[-1])
 
 
-def olah_batch(air: Air, debit_m3_hari: float, ph_target=7.5, target_turbiditas=5.0, seed=None,
-               metode="jartest", galat_sampel=0.05, kriteria: KriteriaLepas = KriteriaLepas(),
-               lab: LabVirtual | None = None) -> HasilOlah:
+def olah_batch(air: Air, kelas: str, metode="jartest", pemicu: set[str] | None = None, seed=None,
+               kr: KriteriaLepas = KriteriaLepas(), galat_sampel=0.05) -> HasilOlah:
+    """galat_sampel: galat relatif sub-sampel jar-test kapur dan flokulan (ASUMSI)."""
     rng = random.Random(seed)
-    lab = lab or LabVirtual(seed=rng.randrange(1 << 30))
-    catatan = []
-    if metode == "jartest":
-        d = jartest_umpan_balik(air, ph_target, galat_sampel=galat_sampel, seed=rng.randrange(1 << 30))
-    else:
-        d = pid(air, ph_target, seed=rng.randrange(1 << 30))
-    if not d.tercapai:
-        catatan.append(f"pH target tidak tercapai dalam batas waktu (pH {d.ph_akhir:.2f})")
-    dosis = jartest_pac(d.air, target_turbiditas, galat_sampel, rng)
-    hasil = koagulasi(d.air, dosis) if dosis is not None else d.air
-    if dosis is None:
-        catatan.append("tidak ada dosis PAC uji yang memenuhi target turbiditas")
-    benar = nilai_benar(hasil)
-    spek = SensorSpektral(seed=rng.randrange(1 << 30)).baca(hasil.zat_warna)
-    sensor = {
-        "ph": benar["ph"] + rng.gauss(0, 0.05),
-        "suhu_c": benar["suhu_c"] + rng.gauss(0, 0.2),
-        "warna_ptco": ptco_dari_kanal(spek),
-        "cod_mg_l": SensorCOD(seed=rng.randrange(1 << 30)).baca(benar["cod_mg_l"], benar["warna_ptco"]),
-        # shortcut: TSS = perkiraan dari turbiditas, galat relatif 15% (ASUMSI, belum ada korelasi TSS–NTU terkalibrasi)
-        "tss_mg_l": benar["tss_mg_l"] * (1 + rng.gauss(0, 0.15)),
-    }
-    v = verifikasi(sensor, benar, debit_m3_hari, lab, kriteria)
-    fase = {"netralisasi": d.waktu_s, "koagulasi": T_ADUK_S if dosis else 0.0, "endap": T_ENDAP_S if dosis else 0.0,
-            "verifikasi": v["jeda_s"]}
-    return HasilOlah(d.metode, ph_target, d.basa_mmol_l, d.asam_mmol_l, dosis, hasil, sensor, v, fase, catatan)
+    lab = LabVirtual(seed=rng.randrange(1 << 30))
+    pemicu = pemicu_batch(air, kr) if pemicu is None else set(pemicu)
+    dua_tahap = bool(pemicu & MENAHAN)
+    ph1 = PH_LOGAM if dua_tahap else 8.5
+    netral = partial(jartest_umpan_balik, galat_sampel=galat_sampel) if metode == "jartest" else pid
+    tot = {"kapur": 0.0, "asam": 0.0, "flok": 0.0, "lumpur": 0.0, "t_net": 0.0, "t_endap": 0.0, "t_lab": 0.0}
+    tahap = []
+
+    def netralkan(a, target):
+        d = netral(a, target, seed=rng.randrange(1 << 30))
+        tot["kapur"] += d.kapur_g_l
+        tot["asam"] += d.asam_mmol_l
+        tot["t_net"] += d.waktu_s
+        return d.air
+
+    for _ in range(2):
+        air = netralkan(air, ph1)
+        tahap.append(f"kapur_{ph1:g}")
+        flok = jartest_flokulan(air, kelas, rng, bool(pemicu) or air.fe_oh3 > 0, galat_sampel)   # wajib Fe/Mn (ruling ronde 1)
+        # oksidasi 2 jam lalu endap 2 jam dianggap berurutan di jendela endap yang sama; efek praktis nol pada pH ≥ 8,5
+        air, lumpur = endapkan_batch(oksidasi(air, T_ENDAP_S), T_ENDAP_S, flokulan_mg_l=flok)
+        tot["flok"] += flok
+        tot["lumpur"] += lumpur
+        tot["t_endap"] += T_ENDAP_S
+        tahap.append("endap")
+        if dua_tahap:
+            air = netralkan(air, 8.5)
+            tahap.append("asam_8.5")
+        benar = nilai_benar(air)
+        # shortcut: TSS sensor = perkiraan dari turbiditas, galat relatif 15% (ASUMSI, belum ada korelasi TSS–NTU)
+        sensor = {"ph": benar["ph"] + rng.gauss(0, 0.05), "tss": benar["tss"] * (1 + rng.gauss(0, 0.15))}
+        v = verifikasi(sensor, benar, kelas, lab, kr, pemicu)
+        tahap.append("verifikasi")
+        if v["uji_lab"] and not v["lab_tanpa_tahan"]:
+            tot["t_lab"] += v["uji_lab"]["jeda_s"]
+        if v["keputusan_akhir"] != "kembali":
+            break
+    return HasilOlah(metode, ph1, tot["kapur"], tot["asam"], tot["flok"], tot["lumpur"], tahap, tot["t_net"],
+                     tot["t_endap"], tot["t_lab"], v, benar["fe"], benar["mn"], benar["tss"], air)

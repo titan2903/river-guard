@@ -44,25 +44,31 @@ const f = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d) : '–')
 const jam = (ts) => new Date(ts * 1000).toLocaleTimeString('id-ID')
 
 function kartu(nama, s) {
-  const n = s.telemetri?.nilai ?? {}, g = s.gerbang ?? {}, t = s.tangki, node = s.node ?? {}
+  const n = s.telemetri?.nilai ?? {}, g = s.gerbang ?? {}, k = s.kolam, node = s.node ?? {}, demo = s.demo ?? {}
   const online = node.online ? '<span class="badge ok">online</span>' : '<span class="badge bad">offline</span>'
   const gerbang = g.l0 ? '<span class="badge bad">L0 · alih</span>'
     : g.target === 'alih' ? `<span class="badge warn">alih · ${esc(g.sumber)}</span>`
     : g.target === 'lepas' ? `<span class="badge ok">lepas · ${esc(g.sumber)}</span>` : '–'
-  const isi = t ? (100 * t.isi_m3 / t.kapasitas_m3) : 0
+  const isi = k?.kapasitas_m3 ? (100 * k.isi_m3 / k.kapasitas_m3) : 0
+  const lab = k?.uji_lab?.hasil?.fe != null ? k.uji_lab.hasil : k?.lab_terakhir?.hasil, pemicu = (Array.isArray(k?.pemicu_logam) ? k.pemicu_logam.join(', ') : k?.pemicu_logam) || '–'
   return `<div class="card"><h2>${esc(nama)} ${online}</h2><table>
     <tr><td>pH</td><td class="v">${f(n.ph, 2)}</td></tr>
-    <tr><td>Suhu (°C)</td><td class="v">${f(n.suhu_c)}</td></tr>
-    <tr><td>Debit (m³/hari)</td><td class="v">${f(n.debit_m3_hari, 0)}</td></tr>
     <tr><td>Turbiditas (NTU)</td><td class="v">${f(n.turbiditas_ntu)}</td></tr>
+    <tr><td>TSS, estimasi dari turbiditas (mg/L)</td><td class="v">${f(n.tss_mg_l, 0)}</td></tr>
     <tr><td>Konduktivitas (µS/cm)</td><td class="v">${f(n.konduktivitas_us_cm, 0)}</td></tr>
-    <tr><td>Warna (Pt-Co)</td><td class="v">${f(n.warna_ptco, 0)}</td></tr>
-    <tr><td>COD online, estimasi (mg/L)</td><td class="v">${f(n.cod_mg_l, 0)}</td></tr>
+    <tr><td>Debit (m³/hari)</td><td class="v">${f(n.debit_m3_hari, 0)}</td></tr>
+    <tr><td>Muka air KP4 (m)</td><td class="v">${f(n.muka_air_m, 2)}</td></tr>
+    <tr><td>Fe / Mn, lab terakhir (mg/L)</td><td class="v">${lab ? f(lab.fe, 2) + ' / ' + f(lab.mn, 2) : '–'}</td></tr>
+    <tr><td>Pemicu logam</td><td class="v">${esc(pemicu)}</td></tr>
     <tr><td>Gerbang</td><td class="v">${gerbang} ${g.posisi != null ? f(g.posisi * 100, 0) + '%' : ''}</td></tr>
-    <tr><td>Fase tangki</td><td class="v">${t?.fase ? esc(t.fase) + (t.sisa_fase_s ? ' · ' + f(t.sisa_fase_s / 60, 0) + ' mnt' : '') : '–'}
-      ${t?.alarm ? '<span class="badge bad">&gt; 80%</span>' : ''}${t?.keputusan ? ` <span class="badge ${t.keputusan === 'lepas' ? 'ok' : 'warn'}">${esc(t.keputusan)}${t.uji_lab ? ' · lab' : ''}</span>` : ''}</td></tr>
-    <tr><td colspan="2">Tangki ${t ? f(t.isi_m3) + ' / ' + f(t.kapasitas_m3, 0) + ' m³' : '–'}
-      <div class="bar" role="img" aria-label="Isi tangki ${f(isi, 0)} persen"><div style="width:${Math.min(100, isi)}%"></div></div></td></tr>
+    <tr><td>Fase KP4</td><td class="v">${k?.fase ? esc(k.fase) + (k.sisa_fase_s ? ' · ' + f(k.sisa_fase_s / 60, 0) + ' mnt' : '') : '–'}
+      ${k?.alarm ? '<span class="badge bad">≥ 80%</span>' : ''}${k?.alarm_operator ? ' <span class="badge bad">alarm operator: gagal 2 siklus</span>' : ''}${k?.keputusan ? ` <span class="badge ${k.keputusan === 'lepas' ? 'ok' : 'warn'}">${esc(k.keputusan)}${k.uji_lab ? ' · lab' : ''}</span>` : ''}</td></tr>
+    <tr><td>Kapur Ca(OH)₂ (g/L)</td><td class="v">${f(k?.kapur_g_l, 2)}</td></tr>
+    <tr><td>Flokulan (mg/L)</td><td class="v">${f(k?.flokulan_mg_l, 1)}</td></tr>
+    <tr><td colspan="2">KP4 ${k ? f(k.isi_m3) + ' / ' + f(k.kapasitas_m3, 0) + ' m³' : '–'}
+      <div class="bar" role="img" aria-label="Isi KP4 ${f(isi, 0)} persen"><div style="width:${Math.min(100, isi)}%"></div></div></td></tr>
+    <tr><td>Lumpur, simulator (kg)</td><td class="v">${f(demo.lumpur_kg, 0)}</td></tr>
+    <tr><td>Luapan KP4, simulator (m³)</td><td class="v">${f(demo.luapan_m3, 1)}</td></tr>
     ${Object.values(s.perintah ?? {}).filter((p) => p.alasan).map((p) => `<tr><td colspan="2" class="muted">${esc(p.sumber)} → ${esc(p.target)}: ${esc(p.alasan)}</td></tr>`).join('')}
     ${s.l2?.alarm?.length ? `<tr><td colspan="2"><span class="badge warn">L2</span> ${esc(s.l2.alarm.join('; '))}</td></tr>` : ''}
   </table></div>`
