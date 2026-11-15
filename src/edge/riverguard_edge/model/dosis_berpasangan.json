@@ -4,16 +4,16 @@
   "metode": "PID",
   "besaran": "waktu (menit)",
   "n": 20,
-  "selisih_median": -37.833,
+  "selisih_median": -34.167,
   "metode_lebih_kecil": 20,
-  "p": 6.737034747616266e-05
+  "p": 8.342190190118424e-05
  },
  {
   "kasus": "S1 AAT pH 2,57 (skenario.py)",
   "metode": "PID",
   "besaran": "kapur (g/L)",
   "n": 20,
-  "selisih_median": 0.003,
+  "selisih_median": 0.004,
   "metode_lebih_kecil": 0,
   "p": 1.9073486328125e-06
  },
@@ -24,14 +24,14 @@
   "n": 20,
   "selisih_median": -42.333,
   "metode_lebih_kecil": 20,
-  "p": 8.29433575767542e-05
+  "p": 7.94206406944059e-05
  },
  {
   "kasus": "S1 AAT pH 2,57 (skenario.py)",
   "metode": "FF linear (sensor) + PID",
   "besaran": "kapur (g/L)",
   "n": 20,
-  "selisih_median": 0.005,
+  "selisih_median": 0.006,
   "metode_lebih_kecil": 0,
   "p": 1.9073486328125e-06
  },
@@ -42,14 +42,14 @@
   "n": 20,
   "selisih_median": -41.0,
   "metode_lebih_kecil": 20,
-  "p": 7.271880451212909e-05
+  "p": 7.67981418062539e-05
  },
  {
   "kasus": "S1 AAT pH 2,57 (skenario.py)",
   "metode": "FF ML sensor + PID (ML-only)",
   "besaran": "kapur (g/L)",
   "n": 20,
-  "selisih_median": 0.017,
+  "selisih_median": 0.018,
   "metode_lebih_kecil": 0,
   "p": 1.9073486328125e-06
  },
@@ -58,9 +58,9 @@
   "metode": "FF ML + 3 titik kapur teraerasi + umpan balik",
   "besaran": "waktu (menit)",
   "n": 20,
-  "selisih_median": -0.083,
-  "metode_lebih_kecil": 10,
-  "p": 0.4432298731942469
+  "selisih_median": 0.0,
+  "metode_lebih_kecil": 9,
+  "p": 0.6203077627878112
  },
  {
   "kasus": "S1 AAT pH 2,57 (skenario.py)",
@@ -68,24 +68,24 @@
   "besaran": "kapur (g/L)",
   "n": 20,
   "selisih_median": -0.0,
-  "metode_lebih_kecil": 11,
-  "p": 0.1893482208251953
+  "metode_lebih_kecil": 10,
+  "p": 0.6215133666992188
  },
  {
   "kasus": "S2 AAT separuh ternetral pH 6,5",
   "metode": "PID",
   "besaran": "waktu (menit)",
   "n": 20,
-  "selisih_median": -35.167,
+  "selisih_median": -35.0,
   "metode_lebih_kecil": 20,
-  "p": 7.047852831409412e-05
+  "p": 8.402303711316719e-05
  },
  {
   "kasus": "S2 AAT separuh ternetral pH 6,5",
   "metode": "PID",
   "besaran": "kapur (g/L)",
   "n": 20,
-  "selisih_median": 0.006,
+  "selisih_median": 0.007,
   "metode_lebih_kecil": 0,
   "p": 1.9073486328125e-06
  },
@@ -114,7 +114,7 @@
   "n": 20,
   "selisih_median": -34.167,
   "metode_lebih_kecil": 20,
-  "p": 8.633748926134029e-05
+  "p": 8.596886147715013e-05
  },
  {
   "kasus": "S2 AAT separuh ternetral pH 6,5",
@@ -131,17 +131,17 @@
   "besaran": "waktu (menit)",
   "n": 20,
   "selisih_median": 0.0,
-  "metode_lebih_kecil": 8,
-  "p": 0.022762546531346548
+  "metode_lebih_kecil": 7,
+  "p": 0.0395437490162232
  },
  {
   "kasus": "S2 AAT separuh ternetral pH 6,5",
   "metode": "FF ML + 3 titik kapur teraerasi + umpan balik",
   "besaran": "kapur (g/L)",
   "n": 20,
-  "selisih_median": 0.001,
-  "metode_lebih_kecil": 3,
-  "p": 0.0014324188232421875
+  "selisih_median": 0.0,
+  "metode_lebih_kecil": 6,
+  "p": 0.009435653686523438
  },
  {
   "kasus": "batch acak, dalam rentang latih",
@@ -150,14 +150,14 @@
   "n": 30,
   "selisih_median": -35.583,
   "metode_lebih_kecil": 30,
-  "p": 1.7311263949197288e-06
+  "p": 1.732216233144114e-06
  },
  {
   "kasus": "batch acak, dalam rentang latih",
   "metode": "PID",
   "besaran": "kapur (g/L)",
   "n": 30,
-  "selisih_median": 0.004,
+  "selisih_median": 0.005,
   "metode_lebih_kecil": 0,
   "p": 1.862645149230957e-09
  },
@@ -166,9 +166,9 @@
   "metode": "FF linear (sensor) + PID",
   "besaran": "waktu (menit)",
   "n": 30,
-  "selisih_median": -36.583,
+  "selisih_median": -36.25,
   "metode_lebih_kecil": 30,
-  "p": 1.7333066441991056e-06
+  "p": 1.7300371292901245e-06
  },
  {
   "kasus": "batch acak, dalam rentang latih",
@@ -184,9 +184,9 @@
   "metode": "FF ML sensor + PID (ML-only)",
   "besaran": "waktu (menit)",
   "n": 30,
-  "selisih_median": -36.333,
+  "selisih_median": -36.25,
   "metode_lebih_kecil": 30,
-  "p": 1.7333066441991056e-06
+  "p": 1.732216233144114e-06
  },
  {
   "kasus": "batch acak, dalam rentang latih",
@@ -204,7 +204,7 @@
   "n": 30,
   "selisih_median": 0.0,
   "metode_lebih_kecil": 7,
-  "p": 0.7196107398947735
+  "p": 0.49656771600723437
  },
  {
   "kasus": "batch acak, dalam rentang latih",
@@ -213,23 +213,23 @@
   "n": 30,
   "selisih_median": 0.0,
   "metode_lebih_kecil": 13,
-  "p": 0.2710056286305189
+  "p": 0.15188691951334476
  },
  {
   "kasus": "batch acak, di luar rentang latih (sulfat, Fe)",
   "metode": "PID",
   "besaran": "waktu (menit)",
   "n": 30,
-  "selisih_median": -31.583,
+  "selisih_median": -32.083,
   "metode_lebih_kecil": 30,
-  "p": 1.7333066441991056e-06
+  "p": 1.7235135468062213e-06
  },
  {
   "kasus": "batch acak, di luar rentang latih (sulfat, Fe)",
   "metode": "PID",
   "besaran": "kapur (g/L)",
   "n": 30,
-  "selisih_median": 0.003,
+  "selisih_median": 0.004,
   "metode_lebih_kecil": 0,
   "p": 1.862645149230957e-09
  },
@@ -238,16 +238,16 @@
   "metode": "FF linear (sensor) + PID",
   "besaran": "waktu (menit)",
   "n": 30,
-  "selisih_median": -36.583,
+  "selisih_median": -35.917,
   "metode_lebih_kecil": 30,
-  "p": 1.7289484360195754e-06
+  "p": 1.726772765612998e-06
  },
  {
   "kasus": "batch acak, di luar rentang latih (sulfat, Fe)",
   "metode": "FF linear (sensor) + PID",
   "besaran": "kapur (g/L)",
   "n": 30,
-  "selisih_median": 0.006,
+  "selisih_median": 0.007,
   "metode_lebih_kecil": 0,
   "p": 1.862645149230957e-09
  },
@@ -256,9 +256,9 @@
   "metode": "FF ML sensor + PID (ML-only)",
   "besaran": "waktu (menit)",
   "n": 30,
-  "selisih_median": -36.917,
+  "selisih_median": -37.417,
   "metode_lebih_kecil": 30,
-  "p": 1.7333066441991056e-06
+  "p": 1.726772765612998e-06
  },
  {
   "kasus": "batch acak, di luar rentang latih (sulfat, Fe)",
@@ -275,26 +275,26 @@
   "besaran": "waktu (menit)",
   "n": 30,
   "selisih_median": 0.0,
-  "metode_lebih_kecil": 6,
-  "p": 0.5283751389681013
+  "metode_lebih_kecil": 5,
+  "p": 0.968579267570163
  },
  {
   "kasus": "batch acak, di luar rentang latih (sulfat, Fe)",
   "metode": "FF ML + 3 titik kapur teraerasi + umpan balik",
   "besaran": "kapur (g/L)",
   "n": 30,
-  "selisih_median": 0.0,
-  "metode_lebih_kecil": 15,
-  "p": 0.5027610473334789
+  "selisih_median": -0.0,
+  "metode_lebih_kecil": 16,
+  "p": 0.5698575973510742
  },
  {
   "kasus": "batch acak, penyangga lain (bikarbonat 5–20 mM)",
   "metode": "PID",
   "besaran": "waktu (menit)",
   "n": 30,
-  "selisih_median": -19.917,
+  "selisih_median": -20.417,
   "metode_lebih_kecil": 25,
-  "p": 3.453157842159271e-05
+  "p": 6.047947045618835e-05
  },
  {
   "kasus": "batch acak, penyangga lain (bikarbonat 5–20 mM)",
@@ -303,34 +303,34 @@
   "n": 30,
   "selisih_median": 0.001,
   "metode_lebih_kecil": 2,
-  "p": 3.2391399145126343e-06
+  "p": 1.4193356037139893e-06
  },
  {
   "kasus": "batch acak, penyangga lain (bikarbonat 5–20 mM)",
   "metode": "FF linear (sensor) + PID",
+  "besaran": "waktu (menit)",
+  "n": 30,
+  "selisih_median": -25.667,
+  "metode_lebih_kecil": 27,
+  "p": 6.9798846122882135e-06
+ },
+ {
+  "kasus": "batch acak, penyangga lain (bikarbonat 5–20 mM)",
+  "metode": "FF linear (sensor) + PID",
+  "besaran": "kapur (g/L)",
+  "n": 30,
+  "selisih_median": 0.001,
+  "metode_lebih_kecil": 2,
+  "p": 1.1920928955078125e-06
+ },
+ {
+  "kasus": "batch acak, penyangga lain (bikarbonat 5–20 mM)",
+  "metode": "FF ML sensor + PID (ML-only)",
   "besaran": "waktu (menit)",
   "n": 30,
   "selisih_median": -25.25,
-  "metode_lebih_kecil": 26,
-  "p": 9.775802207738707e-06
- },
- {
-  "kasus": "batch acak, penyangga lain (bikarbonat 5–20 mM)",
-  "metode": "FF linear (sensor) + PID",
-  "besaran": "kapur (g/L)",
-  "n": 30,
-  "selisih_median": 0.001,
-  "metode_lebih_kecil": 2,
-  "p": 2.348795533180237e-06
- },
- {
-  "kasus": "batch acak, penyangga lain (bikarbonat 5–20 mM)",
-  "metode": "FF ML sensor + PID (ML-only)",
-  "besaran": "waktu (menit)",
-  "n": 30,
-  "selisih_median": -25.083,
   "metode_lebih_kecil": 27,
-  "p": 9.305532453099667e-06
+  "p": 1.6391277313232422e-07
  },
  {
   "kasus": "batch acak, penyangga lain (bikarbonat 5–20 mM)",
@@ -339,24 +339,24 @@
   "n": 30,
   "selisih_median": 0.001,
   "metode_lebih_kecil": 2,
-  "p": 3.2391399145126343e-06
+  "p": 1.1920928955078125e-06
  },
  {
   "kasus": "batch acak, penyangga lain (bikarbonat 5–20 mM)",
   "metode": "FF ML + 3 titik kapur teraerasi + umpan balik",
   "besaran": "waktu (menit)",
   "n": 30,
-  "selisih_median": 4.083,
-  "metode_lebih_kecil": 8,
-  "p": 0.00457713897846311
+  "selisih_median": 0.083,
+  "metode_lebih_kecil": 7,
+  "p": 0.014671174699561735
  },
  {
   "kasus": "batch acak, penyangga lain (bikarbonat 5–20 mM)",
   "metode": "FF ML + 3 titik kapur teraerasi + umpan balik",
   "besaran": "kapur (g/L)",
   "n": 30,
-  "selisih_median": 0.0,
-  "metode_lebih_kecil": 14,
-  "p": 0.10483990423381329
+  "selisih_median": -0.0,
+  "metode_lebih_kecil": 15,
+  "p": 0.5158484429121017
  }
 ]

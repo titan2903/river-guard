@@ -184,7 +184,7 @@ palsu tidak tercapai: pada k = 0,85, 16,46 \% batch yang tidak memenuhi
 tetap dilepas, dan kebijakan lab terketat masih melepas 4,96 \% dengan
 tahan palsu 30 \%. Lepas palsu yang tersisa berasal dari air ber-Mn
 tinggi yang tidak memicu penahanan; ini risiko yang dinyatakan (§8).
-Jar-test kapur menetralkan S1 dalam 64 menit, sedangkan PID 26 menit
+Jar-test kapur menetralkan S1 dalam 64 menit, sedangkan PID 30 menit
 dengan pH sedikit melampaui target. Hasil olah bergantung pada satu
 asumsi kecepatan endap hidroksida: bila nilainya separuh, batch yang
 lolos pada siklus pertama turun dari 100 \% ke 0 \%. Kamera membedakan
@@ -367,15 +367,16 @@ ini adalah kutipan literatur di dalam {[}T17{]} (Sheremata \& Kuyucak,
 1996), bukan hasil uji {[}T17{]}. Data {[}T17{]} sendiri: pada pH 8,2
 hanya 15,9 \% Mn yang tersisih, sedangkan setelah Fe²⁺ dioksidasi H₂O₂
 lalu dinetralkan NaOH, Mn tersisih 89,49 \% pada rentang pH 5,5--9,98
-{[}T17{]}. Model RIVER-GUARD memakai kurva dua titik (15,9 \% pada pH
-8,2, lengkap pada pH 10,5) dengan interpolasi linear (±27 \% tersisih
-pada pH 8,5; ASUMSI); kurva ini konservatif dibanding data {[}T17{]}
-setelah oksidasi. Pengapuran sampai pH 8,5 cukup untuk Fe tetapi tidak
-untuk Mn. Air yang dinaikkan ke pH 10,5 harus diturunkan lagi sebelum
-dibuang, karena batas pH lepas 9. Karena itu RIVER-GUARD memakai dua
-mode olah (§4.5): satu tahap ke pH 8,5 bila tidak ada pemicu logam, dua
-tahap (pH 10,5 lalu asam ke 8,5) bila ada. Target 10,5 adalah pilihan
-konservatif (ASUMSI); jalur lain dibahas di §4.5.
+{[}T17{]}. Model RIVER-GUARD memakai kurva Fig. 1 {[}T17{]} tanpa
+oksidan (didigitasi, pH 3,5--8,2: 0--15,9 \%), lalu interpolasi linear
+sampai lengkap pada pH 10,5 (±27 \% tersisih pada pH 8,5; ASUMSI);
+bagian di atas pH 8,2 konservatif dibanding data {[}T17{]} setelah
+oksidasi. Pengapuran sampai pH 8,5 cukup untuk Fe tetapi tidak untuk Mn.
+Air yang dinaikkan ke pH 10,5 harus diturunkan lagi sebelum dibuang,
+karena batas pH lepas 9. Karena itu RIVER-GUARD memakai dua mode olah
+(§4.5): satu tahap ke pH 8,5 bila tidak ada pemicu logam, dua tahap (pH
+10,5 lalu asam ke 8,5) bila ada. Target 10,5 adalah pilihan konservatif
+(ASUMSI); jalur lain dibahas di §4.5.
 
 \subsubsection{2.2 Rumusan Masalah}\label{rumusan-masalah}
 
@@ -664,7 +665,7 @@ Prosedur saat KP4 penuh (usulan; yang sudah disimulasikan hanya alarm 80
 
 Waktu siklus terdiri dari netralisasi (bergantung batch), endap 2 jam
 (ASUMSI), dan jeda lab bila ada pemicu logam. Waktu siklus hasil
-simulator untuk S1 adalah 7,68 jam dengan jar-test dan 6,57 jam dengan
+simulator untuk S1 adalah 7,68 jam dengan jar-test dan 6,56 jam dengan
 PID, termasuk jeda lab di lokasi 2--4 jam (ASUMSI), bukan 10 hari kerja
 (§6.4). Selama siklus, air baru yang tiba harus tetap ditampung; bila
 air baru masuk sebelum siklus selesai, batch dibatalkan dan diulang.
@@ -1058,14 +1059,17 @@ state simulator ini.
   contoh dibaca dari kutipan, halaman asli tidak dibuka).
 \item
   Fe³⁺ di atas pH 3,5 mengendap sebagai Fe(OH)₃ dan melepas 3 H⁺
-  {[}T17{]}. Mn tersisih menurut kurva dua titik: 15,9 \% pada pH 8,2
-  (data {[}T17{]}) dan lengkap pada pH 10,5 (kutipan literatur di dalam
-  {[}T17{]}), interpolasi linear di antaranya dan 0 di bawah pH 8,0
-  (ASUMSI). Kurva ini lebih pesimistis daripada data {[}T17{]} setelah
-  oksidasi H₂O₂ (89,49 \% pada pH 5,5--9,98), sehingga model memaksa
-  tahap pH 10,5 untuk batch berpemicu. Endapan Fe(OH)₃ dan Mn tidak
-  larut kembali bila pH turun (ASUMSI; kurva {[}T17{]} adalah kurva
-  pengendapan titrasi, bukan kesetimbangan pelarutan).
+  {[}T17{]}. Mn tersisih menurut Fig. 1 {[}T17{]} (titrasi NaOH tanpa
+  oksidan, didigitasi pada pH 3,5--8,2 dengan ketelitian ±1 \%: 12,2 \%
+  pada pH 7,0 dan 15,9 \% pada pH 8,2), lalu interpolasi linear sampai
+  lengkap pada pH 10,5 (kutipan literatur di dalam {[}T17{]}; ASUMSI).
+  Penyisihan di bawah pH 8,2 diukur pada AAT ber-Fe tinggi (280 mg/L)
+  dan kemungkinan berupa ko-presipitasi pada Fe(OH)₃; model memakainya
+  untuk semua air (ASUMSI). Kurva ini lebih pesimistis daripada data
+  {[}T17{]} setelah oksidasi H₂O₂ (89,49 \% pada pH 5,5--9,98), sehingga
+  model memaksa tahap pH 10,5 untuk batch berpemicu. Endapan Fe(OH)₃ dan
+  Mn tidak larut kembali bila pH turun (ASUMSI; kurva {[}T17{]} adalah
+  kurva pengendapan titrasi, bukan kesetimbangan pelarutan).
 \item
   Konduktivitas dihitung dengan hukum Kohlrausch dari konduktivitas
   ionik molar batas {[}G6{]}, tanpa koreksi kekuatan ion (ASUMSI;
@@ -1729,7 +1733,7 @@ RQ2: kelayakan dan dosing.
   >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.130}}
   >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.119}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.145}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.112}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.113}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.091}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.103}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.103}}
@@ -1761,16 +1765,16 @@ Mn keluar (mg/L)
 \endlastfoot
 S1 (AAT pH 2,57) & Jar-test + umpan balik & 64 & 8,55 & 7,68 & 100 \% &
 0,314 & 0,463 & 0,22 \\
-S1 & PID & 26 & 8,68 & 6,57 & 100 \% & 0,317 & 0,462 & 0,55 \\
+S1 & PID & 30 & 8,74 & 6,56 & 100 \% & 0,317 & 0,462 & 0,55 \\
 S2 (pH 6,5, Mn 14 mg/L) & Jar-test + umpan balik & 54 & 8,55 & 7,66 &
 100 \% & 0,107 & 0,106 & 0,07 \\
-S2 & PID & 19 & 8,89 & 6,44 & 100 \% & 0,109 & 0,106 & 0,39 \\
+S2 & PID & 20 & 8,96 & 6,44 & 100 \% & 0,109 & 0,106 & 0,39 \\
 S11-a (keasaman laten disetel) & Jar-test + umpan balik & 66 & 8,51 &
 7,77 & 100 \% & 0,575 & 0,676 & 0,05 \\
-S11-a & PID & 72 & 8,81 & 6,77 & 100 \% & 0,584 & 0,676 & 0,05 \\
+S11-a & PID & 74 & 8,88 & 6,76 & 100 \% & 0,584 & 0,676 & 0,03 \\
 S11-c (AAT Mn tinggi) & Jar-test + umpan balik & 63 & 8,53 & 7,67 & 100
 \% & 0,189 & 0,106 & 0,17 \\
-S11-c & PID & 25 & 9,1 & 6,43 & 100 \% & 0,194 & 0,106 & 0,26 \\
+S11-c & PID & 25 & 9,15 & 6,42 & 100 \% & 0,194 & 0,106 & 0,25 \\
 \end{longtable}
 }
 
@@ -1783,11 +1787,11 @@ pH 10,5; netralisasi ke 8,5 saja untuk S1 0,244 kg/m³.}
 \tightlist
 \item
   PID lebih cepat daripada jar-test pada S1, S2, dan S11-c karena tidak
-  menunggu titrasi teraerasi 30 menit (S1: selisih −37,8 menit, Wilcoxon
+  menunggu titrasi teraerasi 30 menit (S1: selisih −34,2 menit, Wilcoxon
   p \textless{} 0,001); pada S11-a PID sedikit lebih lambat. PID memakai
   sedikit lebih banyak kapur dan melampaui target lebih jauh (pH maks
-  8,68--9,1 vs 8,51--8,55). Siklus PID ±1,1 jam lebih singkat; Mn keluar
-  lebih tinggi tetapi di bawah baku mutu (HE, RQ2).
+  8,74--9,15 vs 8,51--8,55). Siklus PID ±1,1 jam lebih singkat; Mn
+  keluar lebih tinggi tetapi di bawah baku mutu (HE, RQ2).
 \item
   Galat sampel 15 \% membuat jar-test sendiri melampaui target, sampai
   pH 10,78 pada S11-a, lalu dikoreksi asam.
@@ -1799,19 +1803,27 @@ pH 10,5; netralisasi ke 8,5 saja untuk S1 0,244 kg/m³.}
   bawahnya. S11-b tidak termasuk tabel siklus HE.
 \item
   Model dosis ML: Gradient Boosting dengan tiga titik titrasi parsial
-  menurunkan galat dosis menjadi ±0,23× regresi linear dalam rentang
-  latih (median 0,0045 vs 0,0199 g/L) dan tetap lebih baik di luar
+  menurunkan galat dosis menjadi ±0,21× regresi linear dalam rentang
+  latih (median 0,0042 vs 0,0199 g/L) dan tetap lebih baik di luar
   rentang dan pada penyangga bikarbonat. Waktunya tidak berbeda bermakna
-  dari jar-test penuh (S1 64,0 menit, p = 0,443), karena aerasi 30 menit
+  dari jar-test penuh (S1 64,0 menit, p = 0,620), karena aerasi 30 menit
   tetap dominan; keuntungannya langkah titrasi lebih sedikit (S1: 6 vs
   15). Dosis dari sensor saja (FF ML sensor + PID) cepat tetapi
-  melampaui target: pH maks 9,34 pada S1 dan 9,72 pada S2 (HE, "ML
+  melampaui target: pH maks 9,36 pada S1 dan 9,72 pada S2 (HE, "ML
   usulan dosis kapur").
 \item
   Sensitivitas v\_s hidroksida × 0,5: lepas siklus pertama S1 dan S2
   turun 100 \% → 0 \%, jam siklus ±14,9 jam, dan 10 dari 20 batch S1
   tetap gagal setelah dua siklus lalu dikembalikan ke KP1; air akhir S1
   berisi Fe 6,90 dan Mn 3,94 mg/L (HE, "Sensitivitas v\_s hidroksida").
+\item
+  Sensitivitas pH Mn tersisih lengkap (10,5 dipakai, kutipan sekunder
+  {[}T17{]}; diuji juga 9,5, ujung rentang "biasanya 9,0--9,5"): lepas
+  palsu Fe/Mn dengan pemicu 425/720 → 420/680 dan tanpa pemicu
+  14.063/19.000 → 13.693/18.460; Mn keluar olah dua tahap S1 0,22 → 0,00
+  mg/L (HE, "Sensitivitas pH Mn tersisih lengkap"). Angka utama hampir
+  tidak bergantung pada asumsi ini, karena sisa lepas palsu berasal dari
+  batch tanpa pemicu yang diolah satu tahap ke pH 8,5.
 \item
   KP4 terhadap debit: simulasi sedikit di atas rumus Q × t (jeda
   deteksi, konfirmasi, aktuasi, masa tahan); pada 5.000 m³/hari,

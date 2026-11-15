@@ -1,7 +1,16 @@
-# Balintova & Petrilakova 2011 (T17), Chem. Eng. Trans. (PRES'11): fraksi Mn tersisih (0-1) vs pH, AMD Smolnik (pH 3,06; Mn 23,9 mg/L), NaOH
-# Hanya dua titik yang tersedia sebagai angka di teks: "At pH 8.2 was precipitated only 15.9 % of total Mn" (data T17) dan "Sometimes the pH 10.5 is necessary for complete removal of manganese" (kutipan T17 dari Sheremata & Kuyucak 1996, bukan data T17)
-# Titik pH 8,0 -> 0 adalah ASUMSI (Mn praktis tidak tersisih di bawah pH 8-9; T18); di antara titik dipakai interpolasi linear, bukan digitasi kurva Fig. 1
+# Balintova & Petrilakova 2011 (T17), Chem. Eng. Trans. (PRES'11): fraksi Mn tersisih (0-1) vs pH, AMD Smolnik (pH 3,06; Fe 280 mg/L; Mn 23,9 mg/L), titrasi NaOH tanpa oksidan
+# pH 3,5-8,2: didigitasi dari Fig. 1 (render 600 dpi; pH >= 6,5 dari piksel pusat penanda, pH < 6,5 dibaca visual karena penanda bertumpuk; ketelitian +-1 %); titik 8,2 = angka teks "only 15.9 % of total Mn"
+# pH 10,5 -> 1,0: kutipan T17 dari Sheremata & Kuyucak 1996 ("sometimes the pH 10.5 is necessary for complete removal"; biasanya pH 9,0-9,5), bukan data T17. Ubah lewat kimia.MN_LENGKAP_PH (sensitivitas)
+# Penyisihan di bawah pH 8,2 pada AMD ber-Fe tinggi kemungkinan ko-presipitasi/adsorpsi pada Fe(OH)3; dipakai untuk semua air (ASUMSI). Antartitik interpolasi linear
 ph,fraksi_mn_tersisih
-8.0,0.0
+3.5,0.000
+4.0,0.017
+4.5,0.024
+5.0,0.032
+5.5,0.043
+6.0,0.057
+6.5,0.078
+7.0,0.122
+7.7,0.146
 8.2,0.159
-10.5,1.0
+10.5,1.000

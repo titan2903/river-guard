@@ -26,6 +26,7 @@ pH ≈ 11,9: air lapangan membawa ±10 meq/L keasaman laten yang tidak tercatat 
 """
 import csv
 import math
+import os
 from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 
@@ -159,10 +160,15 @@ def tambah_asam(air: Air, mol_h2so4_per_l: float) -> Air:
 
 with open(Path(__file__).parent / "data" / "T17_Fig1_Mn_vs_pH.csv") as _f:
     _MN = [(float(r["ph"]), float(r["fraksi_mn_tersisih"])) for r in csv.DictReader(x for x in _f if not x.startswith("#"))]
+# pH Mn tersisih lengkap: 10,5 = kutipan sekunder di [T17]; literatur yang sama menyebut pengendapan Mn biasanya pH 9,0–9,5.
+# Sensitivitas: RIVERGUARD_MN_LENGKAP_PH=9.5 (variabel lingkungan, ikut ke proses ProcessPool)
+MN_LENGKAP_PH = float(os.environ.get("RIVERGUARD_MN_LENGKAP_PH", _MN[-1][0]))
+_MN[-1] = (MN_LENGKAP_PH, 1.0)
 
 
 def fraksi_mn(p: float) -> float:
-    """Fraksi Mn total yang tersisih pada pH p, interpolasi linear titik Balintova 2011 [T17]; 0 di bawah titik pertama."""
+    """Fraksi Mn total yang tersisih pada pH p, interpolasi linear titik [T17] Fig. 1 (pH 3,5–8,2) sampai lengkap pada
+    MN_LENGKAP_PH; 0 di bawah titik pertama."""
     if p <= _MN[0][0]:
         return 0.0
     for (x0, y0), (x1, y1) in zip(_MN, _MN[1:]):

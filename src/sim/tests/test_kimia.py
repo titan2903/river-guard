@@ -68,10 +68,12 @@ def test_hidrolisis_fe_menurunkan_ph():
     assert ph(b) < ph(A7) and b.fe_oh3 > 0.5e-4 and b.fe3 == 0
 
 
-def test_mn_hanya_di_atas_ph_9():
+def test_mn_kurva_t17():
+    # Fig. 1 [T17] (NaOH tanpa oksidan): sebagian kecil Mn tersisih di bawah pH 8,2; lengkap pada pH 10,5 (kutipan sekunder)
     assert fraksi_mn(8.2) == pytest.approx(0.159, abs=0.01)
-    assert fraksi_mn(7.0) == 0
-    assert fraksi_mn(10.5) == 1
+    assert fraksi_mn(7.0) == pytest.approx(0.122, abs=0.01)
+    assert fraksi_mn(3.0) == 0 and fraksi_mn(10.5) == 1
+    assert all(fraksi_mn(a) <= fraksi_mn(a + 0.1) for a in [x / 10 for x in range(30, 110)])
 
 
 def test_mn_tersisih_setimbang_tidak_berlipat():
@@ -79,7 +81,9 @@ def test_mn_tersisih_setimbang_tidak_berlipat():
     b = oksidasi(a, 60)
     assert 0 < b.mn2 < 1e-4 and b.mn2 + b.mn_endap == pytest.approx(1e-4)
     assert oksidasi(b, 60).mn2 == pytest.approx(b.mn2, rel=1e-3)   # setimbang terhadap Mn total, bukan per panggilan
-    assert oksidasi(replace(air_dengan_ph(7.0), mn2=1e-4), 600).mn2 == 1e-4
+    # pH 7 tanpa penyangga: sebagian kecil tersisih (Fig. 1 [T17]: 12,2 %), kurang karena H⁺ yang dilepas menurunkan pH
+    c = oksidasi(replace(air_dengan_ph(7.0), mn2=1e-4), 600)
+    assert 0 < c.mn_endap < 0.122e-4 and ph(c) < 7.0
 
 
 def test_kurva_kapur_lapangan_t2():   # [T2] Tabel 1: pH 3 -> 6,32 pada CaO 0,30 g/L (CaO 56,08 -> Ca(OH)2 ekuivalen ×1,32)

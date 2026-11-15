@@ -144,18 +144,18 @@ Perintah: `cd src/sim && .venv/bin/python -m riverguard_sim.evaluasi dosing` · 
 | :-- | :-- | --: | --: | --: | --: | --: | --: |
 | S1 AAT pH 2,57 [T3] | jar-test + umpan balik (galat sampel 5 %) | 20/20 | 64 (64–64) | 0.244 (0.243–0.244) | 0.00 (0.00–0.00) | 8.55 | 8.48 |
 | S1 AAT pH 2,57 [T3] | jar-test + umpan balik (galat sampel 15 %) | 20/20 | 64 (64–66) | 0.245 (0.243–0.249) | 0.00 (0.00–0.03) | 9.78 | 8.51 |
-| S1 AAT pH 2,57 [T3] | PID (disetel pada S1) | 20/20 | 26 (26–26) | 0.246 (0.246–0.246) | 0.01 (0.01–0.01) | 8.68 | 8.49 |
+| S1 AAT pH 2,57 [T3] | PID (disetel pada S1) | 20/20 | 30 (30–30) | 0.248 (0.248–0.248) | 0.02 (0.02–0.02) | 8.74 | 8.5 |
 | S2 AAT separuh ternetral pH 6,5 | jar-test + umpan balik (galat sampel 5 %) | 20/20 | 54 (54–54) | 0.039 (0.039–0.039) | 0.00 (0.00–0.00) | 8.55 | 8.47 |
 | S2 AAT separuh ternetral pH 6,5 | jar-test + umpan balik (galat sampel 15 %) | 20/20 | 54 (54–63) | 0.040 (0.039–0.040) | 0.00 (0.00–0.00) | 8.88 | 8.52 |
-| S2 AAT separuh ternetral pH 6,5 | PID (disetel pada S1) | 20/20 | 19 (19–20) | 0.045 (0.045–0.045) | 0.04 (0.04–0.04) | 8.89 | 8.48 |
-| S11-a AAT keasaman laten disetel (kurva [T2]) | jar-test + umpan balik (galat sampel 5 %) | 20/20 | 66 (66–68) | 0.528 (0.528–0.528) | 0.00 (0.00–0.00) | 8.51 | 8.47 |
+| S2 AAT separuh ternetral pH 6,5 | PID (disetel pada S1) | 20/20 | 20 (19–22) | 0.046 (0.046–0.046) | 0.05 (0.05–0.05) | 8.96 | 8.48 |
+| S11-a AAT keasaman laten disetel (kurva [T2]) | jar-test + umpan balik (galat sampel 5 %) | 20/20 | 66 (66–74) | 0.528 (0.528–0.528) | 0.00 (0.00–0.00) | 8.51 | 8.47 |
 | S11-a AAT keasaman laten disetel (kurva [T2]) | jar-test + umpan balik (galat sampel 15 %) | 20/20 | 74 (66–74) | 0.530 (0.528–0.540) | 0.01 (0.00–0.07) | 10.78 | 8.51 |
-| S11-a AAT keasaman laten disetel (kurva [T2]) | PID (disetel pada S1) | 20/20 | 72 (72–73) | 0.532 (0.532–0.532) | 0.02 (0.02–0.02) | 8.81 | 8.53 |
+| S11-a AAT keasaman laten disetel (kurva [T2]) | PID (disetel pada S1) | 20/20 | 74 (74–74) | 0.533 (0.533–0.533) | 0.03 (0.03–0.03) | 8.88 | 8.51 |
 | S11-c AAT Mn tinggi [T2] | jar-test + umpan balik (galat sampel 5 %) | 20/20 | 63 (55–63) | 0.122 (0.122–0.122) | 0.00 (0.00–0.00) | 8.53 | 8.47 |
 | S11-c AAT Mn tinggi [T2] | jar-test + umpan balik (galat sampel 15 %) | 20/20 | 63 (55–63) | 0.123 (0.122–0.125) | 0.00 (0.00–0.01) | 9.42 | 8.51 |
-| S11-c AAT Mn tinggi [T2] | PID (disetel pada S1) | 20/20 | 25 (25–25) | 0.132 (0.132–0.132) | 0.07 (0.07–0.07) | 9.1 | 8.5 |
+| S11-c AAT Mn tinggi [T2] | PID (disetel pada S1) | 20/20 | 25 (25–25) | 0.133 (0.133–0.133) | 0.08 (0.08–0.08) | 9.15 | 8.51 |
 
-- Bila waktu titrasi 30 menit dihitung, **PID lebih cepat** dari jar-test pada S1 (26 vs 64 mnt), S2 (19 vs 54) dan S11-c (25 vs 63); pada S11-a (keasaman laten) PID sedikit lebih lambat (72 vs 66). PID memakai sedikit lebih banyak kapur (S1 0,246 vs 0,244 kg/m³) dan melampaui target lebih jauh (pH maks 8,68–9,1 vs 8,51–8,55).
+- Bila waktu titrasi 30 menit dihitung, **PID lebih cepat** dari jar-test pada S1 (30 vs 64 mnt), S2 (20 vs 54) dan S11-c (25 vs 63); pada S11-a (keasaman laten) PID sedikit lebih lambat (74 vs 66). PID memakai sedikit lebih banyak kapur (S1 0,248 vs 0,244 kg/m³) dan melampaui target lebih jauh (pH maks 8,74–9,15 vs 8,51–8,55). Angka PID diperbarui setelah kurva Mn [T17] Fig. 1 dipakai di bawah pH 8,2 (15 Nov 2026): PID melintasi pH 3,5–8,2 secara bertahap, dan pengendapan Mn di rentang itu melepas H⁺ (S1 26 → 30 mnt).
 - Galat sampel 15 % membuat jar-test sendiri melampaui target (pH transien sampai 10,78 pada S11-a), lalu dikoreksi asam.
 - Label S11-a = AAT keasaman laten dengan komposisi yang disetel agar cocok dengan satu titik kurva [T2]; bukan data SP-39.
 
@@ -165,17 +165,17 @@ Perintah: `cd src/sim && .venv/bin/python -m riverguard_sim.evaluasi siklus` · 
 | Air | Metode | Lepas siklus pertama | Kembali ke KP1 | Kapur (kg/m³) | Asam (mmol/L) | Flokulan (mg/L) | Lumpur (kg/m³) | Jam siklus | Fe keluar (mg/L) | Mn keluar (mg/L) | TSS keluar (mg/L) |
 | :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
 | S1 AAT pH 2,57 [T3] | jar-test + umpan balik | 100 % | 0 | 0.314 (0.313–0.315) | 0.71 (0.70–0.72) | 1.0 (1.0–1.0) | 0.463 (0.463–0.463) | 7.68 (7.40–8.01) | 0.00 (0.00–0.00) | 0.22 (0.17–0.33) | 148 (148–148) |
-| S1 AAT pH 2,57 [T3] | PID | 100 % | 0 | 0.317 (0.317–0.317) | 0.75 (0.74–0.75) | 1.0 (1.0–1.0) | 0.462 (0.462–0.462) | 6.57 (6.27–6.83) | 0.00 (0.00–0.00) | 0.55 (0.54–0.56) | 148 (148–148) |
+| S1 AAT pH 2,57 [T3] | PID | 100 % | 0 | 0.317 (0.317–0.317) | 0.75 (0.74–0.75) | 1.0 (1.0–1.0) | 0.462 (0.462–0.462) | 6.56 (6.27–6.82) | 0.00 (0.00–0.00) | 0.55 (0.54–0.55) | 148 (148–148) |
 | S2 AAT separuh ternetral pH 6,5 | jar-test + umpan balik | 100 % | 0 | 0.107 (0.107–0.108) | 0.73 (0.73–0.74) | 1.0 (1.0–1.0) | 0.106 (0.106–0.106) | 7.66 (7.37–7.98) | 0.00 (0.00–0.00) | 0.07 (0.01–0.10) | 32 (32–32) |
-| S2 AAT separuh ternetral pH 6,5 | PID | 100 % | 0 | 0.109 (0.109–0.109) | 0.75 (0.75–0.76) | 1.0 (1.0–1.0) | 0.106 (0.106–0.106) | 6.44 (6.15–6.71) | 0.00 (0.00–0.00) | 0.39 (0.38–0.40) | 32 (32–32) |
+| S2 AAT separuh ternetral pH 6,5 | PID | 100 % | 0 | 0.109 (0.109–0.109) | 0.75 (0.75–0.76) | 1.0 (1.0–1.0) | 0.106 (0.106–0.106) | 6.44 (6.15–6.70) | 0.00 (0.00–0.00) | 0.39 (0.38–0.39) | 32 (32–32) |
 | S11-a AAT keasaman laten disetel (kurva [T2]) | jar-test + umpan balik | 100 % | 0 | 0.575 (0.574–0.576) | 0.44 (0.43–0.45) | 1.0 (1.0–1.0) | 0.676 (0.676–0.676) | 7.77 (7.49–8.16) | 0.00 (0.00–0.00) | 0.05 (0.00–0.12) | 32 (32–32) |
-| S11-a AAT keasaman laten disetel (kurva [T2]) | PID | 100 % | 0 | 0.584 (0.583–0.584) | 0.56 (0.56–0.56) | 1.0 (1.0–1.0) | 0.676 (0.676–0.676) | 6.77 (6.48–7.02) | 0.00 (0.00–0.00) | 0.05 (0.04–0.05) | 32 (32–32) |
+| S11-a AAT keasaman laten disetel (kurva [T2]) | PID | 100 % | 0 | 0.584 (0.583–0.584) | 0.56 (0.56–0.56) | 1.0 (1.0–1.0) | 0.676 (0.676–0.676) | 6.76 (6.48–7.02) | 0.00 (0.00–0.00) | 0.03 (0.03–0.04) | 32 (32–32) |
 | S11-c AAT Mn tinggi [T2] | jar-test + umpan balik | 100 % | 0 | 0.189 (0.188–0.190) | 0.71 (0.70–0.73) | 1.0 (1.0–1.0) | 0.106 (0.106–0.106) | 7.67 (7.38–7.99) | 0.00 (0.00–0.00) | 0.17 (0.07–0.23) | 32 (32–32) |
-| S11-c AAT Mn tinggi [T2] | PID | 100 % | 0 | 0.194 (0.194–0.194) | 0.78 (0.78–0.78) | 1.0 (1.0–1.0) | 0.106 (0.106–0.106) | 6.43 (6.13–6.69) | 0.00 (0.00–0.00) | 0.26 (0.26–0.27) | 32 (32–32) |
+| S11-c AAT Mn tinggi [T2] | PID | 100 % | 0 | 0.194 (0.194–0.194) | 0.78 (0.78–0.78) | 1.0 (1.0–1.0) | 0.106 (0.106–0.106) | 6.42 (6.13–6.68) | 0.00 (0.00–0.00) | 0.25 (0.24–0.25) | 32 (32–32) |
 
 - Kapur siklus (dua tahap sampai pH 10,5) lebih besar dari kapur netralisasi saja (S1 0,314 vs 0,244 kg/m³).
 - **Kapur** siklus semua air (0,107–0,584 kg/m³) berada di dalam rentang konsumsi kapur lapangan MEND [T14] (0,05–2,7 kg/m³). **Lumpur** S1 0,463 kg/m³ dan S11-a 0,676 kg/m³ berada di antara dua nilai produksi lumpur MEND [T14] (0,4 dan 0,72 kg/m³); S2 dan S11-c 0,106 kg/m³ di bawahnya.
-- Siklus PID ±1,1 jam lebih singkat (S1 6,57 vs 7,68 jam) karena tidak menunggu titrasi; Mn keluar lebih tinggi (0,55 vs 0,22 mg/L) tetapi tetap di bawah baku mutu 4 mg/L.
+- Siklus PID ±1,1 jam lebih singkat (S1 6,56 vs 7,68 jam) karena tidak menunggu titrasi; Mn keluar lebih tinggi (0,55 vs 0,22 mg/L) tetapi tetap di bawah baku mutu 4 mg/L.
 
 **Sensitivitas v_s hidroksida (tebing).** v_s Fe(OH)₃/endapan Mn tanpa flokulan (2,0e-5 m/s) dan dengan flokulan (3,0e-4 m/s) keduanya ASUMSI, dan keduanya dikali faktor.
 Perintah: `cd src/sim && .venv/bin/python -m riverguard_sim.evaluasi hidroksida` · Seed: 0–19 (N = 20) · jar-test + umpan balik.
@@ -188,6 +188,20 @@ Perintah: `cd src/sim && .venv/bin/python -m riverguard_sim.evaluasi hidroksida`
 | S2 AAT separuh ternetral pH 6,5 | × 0,5 | **0 %** | 0 | 0.45 (0.45–0.45) | 2.99 (2.96–3.01) | 24 (24–24) | 0.110 (0.110–0.110) | 14.86 (14.42–15.16) |
 
 **Seluruh hasil siklus di atas (lepas siklus pertama 100 %, Fe/Mn keluar, jam siklus) bergantung pada asumsi v_s hidroksida.** Pada v_s × 0,5 hasilnya jatuh seperti tebing: lepas siklus pertama S1 dan S2 turun 100 % → 0 % dan jam siklus hampir dua kali lipat (±14,9 jam). Semua batch S2 baru dilepas setelah siklus kedua; pada S1, 10 dari 20 batch tetap gagal setelah dua siklus dan dikembalikan ke KP1. Air akhir S1 berisi Fe 6,90 mg/L dan Mn 3,94 mg/L (median), dekat baku mutu 7 dan 4 mg/L. ('Lepas siklus pertama' = dilepas setelah satu siklus; 'kembali ke KP1' = dikembalikan setelah dua siklus.) Nilai v_s harus diukur dengan jar-test pengendapan air tambang sebelum angka siklus dipakai.
+
+**Sensitivitas pH Mn tersisih lengkap.** Kurva Mn model: Fig. 1 [T17] (titrasi NaOH tanpa oksidan, didigitasi pH 3,5–8,2; 15,9 % pada pH 8,2), lalu interpolasi linear sampai lengkap pada pH 10,5. Angka 10,5 adalah kutipan sekunder di [T17] ("kadang" perlu; biasanya pH 9,0–9,5), jadi diuji juga lengkap pada pH 9,5.
+Perintah: `cd src/sim && RIVERGUARD_MN_LENGKAP_PH=9.5 .venv/bin/python -m riverguard_sim.evaluasi siklus` dan `… rq1-fe-mn` · Seed: siklus 0–19; rq1-fe-mn 7, 101–105.
+
+| Besaran | Lengkap pada pH 10,5 (dipakai) | Lengkap pada pH 9,5 |
+| :-- | --: | --: |
+| Mn tersisih pada pH 8,5 (kurva) | 27 % | 35 % |
+| Mn keluar siklus S1 / S2 / S11-c, jar-test (mg/L) | 0,22 / 0,07 / 0,17 | 0,00 / 0,00 / 0,00 |
+| Jam siklus S1 jar-test / PID | 7,68 / 6,56 | 7,68 / 6,55 |
+| Lepas palsu Fe/Mn mode 1 dengan pemicu (24.000 batch) | 425/720 | 420/680 |
+| Lepas palsu Fe/Mn mode 3 tanpa pemicu | 14.063/19.000 | 13.693/18.460 |
+| Komposisi gagal Fe/Mn (mode 1,2; mode 3) | 36/1.200; 950/1.200 | 34/1.200; 923/1.200 |
+
+Angka utama RQ1 hampir tidak bergantung pada pH "Mn lengkap": lepas palsu Fe/Mn yang tersisa berasal dari batch tanpa pemicu yang diolah satu tahap ke pH 8,5, tempat kurva hanya menyisihkan 27–35 % Mn. Pilihan pH 10,5 vs 9,5 hanya mengubah Mn keluar dari olah dua tahap (sudah di bawah baku mutu 4 mg/L pada keduanya).
 
 **KP4 terhadap debit** (satu kejadian S1 berdurasi D; KP4 tak terbatas untuk mengukur volume; rumus §4.3 V = Q × t).
 Perintah: `cd src/sim && .venv/bin/python -m riverguard_sim.evaluasi kolam` · Seed: 1.
@@ -214,36 +228,36 @@ Perintah: `cd src/sim && .venv/bin/python -m riverguard_sim.evaluasi keputusan` 
 
 Fe/Mn tidak punya sensor online: setiap batch berpemicu menunggu lab Fe/Mn (4 jam di lokasi, ASUMSI). Pada 5.000 m³/hari, menahan aliran sampai lab luar 2 hari butuh 10.000 m³, lima kali KP4 rancangan. Waktu lab 3 jam (TSS) dan 4 jam (Fe/Mn, batas atas 2–4 jam ASUMSI) mengasumsikan lab internal tambang; tarif lab komersial yang ditemukan menyebut waktu analisa hari kerja (lihat estimasi biaya).
 
-**ML usulan dosis kapur.** Model dilatih di Task 10 dan tidak dilatih ulang; angka dari berkas JSON yang ditulis perintah itu. Target = dosis yang membawa air teraerasi ke pH 8,5. Fitur "sensor" = pH, κ, turbiditas; "parsial" = sensor + pH setelah 3 langkah kapur teraerasi.
-Perintah: `cd src/edge && .venv/bin/python -m riverguard_edge.dosis_ml` (→ `model/dosis_hasil.json`) dan `… dosis_ml berpasangan` (→ `model/dosis_berpasangan.json`), commit `6b40b00` · Seed: latih n = 2.000 (seed 1); galat dosis n = 400 per uji (seed 777–779); S1/S2 seed 0–19; batch acak 30 per uji (seed 900–902).
+**ML usulan dosis kapur.** Model dilatih ulang 15 Nov 2026 setelah kurva Mn [T17] Fig. 1 dipakai di simulator (fitur titrasi parsial ikut berubah); angka dari berkas JSON yang ditulis perintah itu. Target = dosis yang membawa air teraerasi ke pH 8,5. Fitur "sensor" = pH, κ, turbiditas; "parsial" = sensor + pH setelah 3 langkah kapur teraerasi.
+Perintah: `cd src/edge && .venv/bin/python -m riverguard_edge.dosis_ml` (→ `model/dosis_hasil.json`) dan `… dosis_ml berpasangan` (→ `model/dosis_berpasangan.json`) · Seed: latih n = 2.000 (seed 1); galat dosis n = 400 per uji (seed 777–779); S1/S2 seed 0–19; batch acak 30 per uji (seed 900–902).
 
 | Uji | Linear (sensor) | GBR (sensor) | GBR + 3 titik parsial |
 | :-- | --: | --: | --: |
-| Dalam rentang latih: galat absolut median (p90), g/L | 0,0199 (0,0526) | 0,013 (0,0288) | **0,0045** (0,0115) |
-| Di luar rentang (sulfat 30–60 mM, Fe 1–2 mM) | 0,0345 (0,1617) | 0,0459 (0,1301) | 0,0067 (0,0343) |
-| Penyangga lain (bikarbonat 5–20 mM) | 0,2403 (0,5619) | 0,2464 (0,5574) | 0,0754 (0,3384) |
+| Dalam rentang latih: galat absolut median (p90), g/L | 0,0199 (0,0526) | 0,013 (0,0288) | **0,0042** (0,0115) |
+| Di luar rentang (sulfat 30–60 mM, Fe 1–2 mM) | 0,0345 (0,1617) | 0,0459 (0,1301) | 0,0073 (0,0389) |
+| Penyangga lain (bikarbonat 5–20 mM) | 0,2403 (0,5619) | 0,2464 (0,5574) | 0,0783 (0,3521) |
 
 Perintah: sama dengan tabel di atas (`dosis_hasil.json` kolom kiri, `dosis_berpasangan.json` kolom Wilcoxon) · Seed: S1/S2 0–19, batch acak 900–902.
 
 | Kasus | Metode | Menit | Kapur (g/L) | pH maks | Langkah titrasi | Wilcoxon waktu vs jar-test: selisih median, p |
 | :-- | :-- | --: | --: | --: | --: | :-- |
 | S1 | jar-test penuh + umpan balik | 64.0 (63.8–64.0) | 0.244 | 8.48 | 15 | - |
-| S1 | PID | 26.2 (26.2–26.2) | 0.246 | 8.66 | 0 | −37,8 mnt, p < 0,001 |
-| S1 | FF ML sensor + PID | 23.0 (22.8–23.0) | 0.261 | 9.34 | 0 | −41,0 mnt, p < 0,001 |
-| S1 | FF ML + 3 titik parsial + umpan balik | 64.0 (63.8–64.0) | 0.243 | 8.47 | 6 | −0,08 mnt, p = 0,443 |
+| S1 | PID | 29.8 (29.7–29.8) | 0.248 | 8.73 | 0 | −34,2 mnt, p < 0,001 |
+| S1 | FF ML sensor + PID | 23.0 (22.8–23.0) | 0.261 | 9.36 | 0 | −41,0 mnt, p < 0,001 |
+| S1 | FF ML + 3 titik parsial + umpan balik | 64.0 (63.8–64.0) | 0.243 | 8.48 | 6 | 0,0 mnt, p = 0,620 |
 | S2 | jar-test penuh + umpan balik | 54.5 (54.5–54.5) | 0.039 | 8.47 | 3 | - |
 | S2 | FF ML sensor + PID | 22.2 (20.2–24.7) | 0.068 | **9.72** | 0 | −34,2 mnt, p < 0,001 |
-| S2 | FF ML + 3 titik parsial + umpan balik | 54.5 (46.3–54.5) | 0.040 | 8.54 | 4 | 0,0 mnt, p = 0,023 |
-| Dalam rentang | FF ML + 3 titik parsial + umpan balik | 54.8 (54.5–62.7) | 0.082 | 8.48 | 4 | 0,0 mnt, p = 0,720 |
-| Di luar rentang | FF ML + 3 titik parsial + umpan balik | 62.8 (54.8–63.2) | 0.116 | 8.47 | 5 | 0,0 mnt, p = 0,528 |
+| S2 | FF ML + 3 titik parsial + umpan balik | 54.5 (54.5–54.5) | 0.039 | 8.51 | 4 | 0,0 mnt, p = 0,040 |
+| Dalam rentang | FF ML + 3 titik parsial + umpan balik | 55.1 (54.5–62.9) | 0.082 | 8.49 | 4 | 0,0 mnt, p = 0,497 |
+| Di luar rentang | FF ML + 3 titik parsial + umpan balik | 63.0 (54.8–63.3) | 0.116 | 8.48 | 5 | 0,0 mnt, p = 0,969 |
 | Bikarbonat | jar-test penuh + umpan balik | 63.9 (54.8–65.5) | 0.334 | 8.48 | 20 | - |
-| Bikarbonat | PID | 44.4 (25.3–59.7) | 0.335 | 8.53 | 0 | −19,9 mnt, p < 0,001 |
-| Bikarbonat | FF ML + 3 titik parsial + umpan balik | 64.6 (63.0–65.5) | 0.334 | 8.48 | 10 | +4,1 mnt, p = 0,005 |
+| Bikarbonat | PID | 44.2 (25.0–58.1) | 0.335 | 8.53 | 0 | −20,4 mnt, p < 0,001 |
+| Bikarbonat | FF ML + 3 titik parsial + umpan balik | 64.6 (62.8–65.5) | 0.334 | 8.48 | 9 | +0,1 mnt, p = 0,015 |
 
 Kapur dan pH maks = median; tabel lengkap (5 metode × 5 kasus, 40 uji Wilcoxon) di `src/edge/README.md` dan kedua berkas JSON. Batas Bonferroni p < 0,00125.
-- GBR + 3 titik parsial menurunkan galat dosis menjadi ±0,23× linear dalam rentang latih (0,0045 vs 0,0199 g/L) dan tetap jauh lebih baik di luar rentang dan pada bikarbonat. Model sensor saja tidak lebih baik dari linear di luar rentang (0,0459 vs 0,0345) dan meleset ±0,24 g/L pada bikarbonat.
-- **ML + parsial tidak berbeda bermakna dalam waktu dari jar-test penuh** pada kelima kasus (p 0,005–0,720, semua di atas batas Bonferroni): keduanya menunggu aerasi 30 menit. Keuntungannya = langkah titrasi lebih sedikit (S1 6 vs 15; bikarbonat 10 vs 20), bukan waktu.
-- PID dan FF sensor + PID ±35 menit lebih cepat, tetapi **melampaui target sampai pH 9,7** (FF ML sensor pada S2) lalu perlu asam. Pengecualian: pada penyangga bikarbonat selisihnya 20–25 menit dan pH maks median hanya 8,53.
+- GBR + 3 titik parsial menurunkan galat dosis menjadi ±0,21× linear dalam rentang latih (0,0042 vs 0,0199 g/L) dan tetap jauh lebih baik di luar rentang dan pada bikarbonat. Model sensor saja tidak lebih baik dari linear di luar rentang (0,0459 vs 0,0345) dan meleset ±0,24 g/L pada bikarbonat.
+- **ML + parsial tidak berbeda bermakna dalam waktu dari jar-test penuh** pada kelima kasus (p 0,015–0,969, semua di atas batas Bonferroni): keduanya menunggu aerasi 30 menit. Keuntungannya = langkah titrasi lebih sedikit (S1 6 vs 15; bikarbonat 9 vs 20), bukan waktu.
+- PID dan FF sensor + PID ±35 menit lebih cepat, tetapi **melampaui target sampai pH 9,7** (FF ML sensor pada S2) lalu perlu asam. Pengecualian: pada penyangga bikarbonat selisihnya 20–26 menit dan pH maks median hanya 8,53.
 
 ## RQ3: nilai tambah Edge AI (L2)
 
@@ -438,6 +452,7 @@ Target ≥ 30 FPS terpenuhi pada laptop ini; laptop presentasi belum diukur.
 19. **Kamera membidik KP4, bukan air yang masuk**: setelah gerbang tertutup kamera hanya melihat air yang ditahan. Tanpa penanganan, S4 membuka-tutup 5× (18,39 m³ lolos @30×, ronde 1). Dengan tahan kamera 300 s jam dinding (`TAHAN_KAMERA_S`, ASUMSI): @30× 0,01 m³ lolos, tetapi gerbang tertutup 2,5 jam simulasi dan KP4 menampung 488 m³ air yang sebenarnya sudah normal; @1× tahan 5 menit lebih pendek dari kejadian 10 menit, gerbang dibuka sekali di tengah kejadian (0,55 m³ lolos). Oranye salah dari sedimen pekat yang mengalir lewat gerbang terbuka akan menahan gerbang ≥ 300 s juga (tidak muncul pada rekaman S3).
 20. **Tata letak 3D**: Batch KP4 diolah terisolasi dari outlet (pintu inlet/bypass KP3→S tidak digambar di 3D); pengenceran pulsa oleh volume mati KP4 (±960 m³) tidak dimodelkan — pulsa tiba di S tanpa pengenceran (konservatif untuk deteksi).
 21. **Kamera muka air**: valid pada rentang latih 0,5–2,0 m; di atas 2,0 m (zona alarm 80 % ≈ 2,13 m dan penuh 2,47 m) pembacaan tidak andal — muka air untuk kendali tetap dari sensor level node, kamera hanya pembanding. Edge L2 kini mengabaikan kamera (keputusan dan pemicu logam) bila muka air node > 2,0 m dan menandainya `kamera.di_luar_rentang`; rekaman S7 (Ronde 4): 11.310 pesan di atas 2,0 m (semuanya `warna_tidak_wajar`, selisih muka median 3,02 m) diabaikan, gerbang tetap terbuka setelah kejadian dan luapan 3.002,3 m³. Akibatnya, air Fe(OH)₃ yang tiba saat KP4 > 2,0 m tidak dapat dideteksi kamera. Keputusan 'di luar rentang' memakai satu sensor muka air node; bila sensor itu macet di atas 2,0 m, deteksi Fe(OH)₃ oleh kamera mati tanpa alarm.
+22. **Kurva Mn** = Fig. 1 [T17] (pH 3,5–8,2, didigitasi ±1 %; AAT ber-Fe 280 mg/L, penyisihan di bawah pH 8,2 kemungkinan ko-presipitasi pada Fe(OH)₃, dipakai untuk semua air) + lengkap pada pH 10,5 (kutipan sekunder). Sensitivitas lengkap pada pH 9,5: lepas palsu Fe/Mn 425/720 → 420/680. Endapan Mn satu arah (tidak larut kembali saat pH diturunkan) tetap ASUMSI.
 
 ## Waktu jalan evaluasi
 

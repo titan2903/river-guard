@@ -11,9 +11,9 @@
    "rel_%": 14.9
   },
   "latih/gbr_parsial": {
-   "mae_g_l": 0.0045,
+   "mae_g_l": 0.0042,
    "p90_g_l": 0.0115,
-   "rel_%": 4.9
+   "rel_%": 4.8
   },
   "luar/linear_sensor": {
    "mae_g_l": 0.0345,
@@ -26,9 +26,9 @@
    "rel_%": 34.0
   },
   "luar/gbr_parsial": {
-   "mae_g_l": 0.0067,
-   "p90_g_l": 0.0343,
-   "rel_%": 5.8
+   "mae_g_l": 0.0073,
+   "p90_g_l": 0.0389,
+   "rel_%": 6.1
   },
   "bikarbonat/linear_sensor": {
    "mae_g_l": 0.2403,
@@ -41,9 +41,9 @@
    "rel_%": 71.0
   },
   "bikarbonat/gbr_parsial": {
-   "mae_g_l": 0.0754,
-   "p90_g_l": 0.3384,
-   "rel_%": 30.7
+   "mae_g_l": 0.0783,
+   "p90_g_l": 0.3521,
+   "rel_%": 31.6
   }
  },
  "tangki": {
@@ -58,26 +58,26 @@
    },
    "PID": {
     "tercapai": "20/20",
-    "menit": "26.2 (26.2–26.2)",
-    "kapur_g_l": "0.246 (0.246–0.246)",
-    "asam_mmol_l": "0.01 (0.01–0.01)",
-    "ph_maks": "8.66 (8.66–8.67)",
+    "menit": "29.8 (29.7–29.8)",
+    "kapur_g_l": "0.248 (0.247–0.248)",
+    "asam_mmol_l": "0.02 (0.02–0.02)",
+    "ph_maks": "8.73 (8.73–8.73)",
     "langkah_titrasi_median": 0
    },
    "FF linear (sensor) + PID": {
     "tercapai": "20/20",
     "menit": "21.7 (21.5–21.7)",
-    "kapur_g_l": "0.249 (0.248–0.249)",
-    "asam_mmol_l": "0.03 (0.03–0.03)",
-    "ph_maks": "8.79 (8.78–8.79)",
+    "kapur_g_l": "0.249 (0.249–0.250)",
+    "asam_mmol_l": "0.04 (0.04–0.04)",
+    "ph_maks": "8.84 (8.84–8.85)",
     "langkah_titrasi_median": 0
    },
    "FF ML sensor + PID (ML-only)": {
     "tercapai": "20/20",
     "menit": "23.0 (22.8–23.0)",
-    "kapur_g_l": "0.261 (0.260–0.263)",
-    "asam_mmol_l": "0.13 (0.12–0.15)",
-    "ph_maks": "9.34 (9.29–9.42)",
+    "kapur_g_l": "0.261 (0.260–0.264)",
+    "asam_mmol_l": "0.13 (0.12–0.16)",
+    "ph_maks": "9.36 (9.32–9.44)",
     "langkah_titrasi_median": 0
    },
    "FF ML + 3 titik kapur teraerasi + umpan balik": {
@@ -85,7 +85,7 @@
     "menit": "64.0 (63.8–64.0)",
     "kapur_g_l": "0.243 (0.243–0.244)",
     "asam_mmol_l": "0.00 (0.00–0.00)",
-    "ph_maks": "8.47 (8.45–8.48)",
+    "ph_maks": "8.48 (8.45–8.49)",
     "langkah_titrasi_median": 6
    }
   },
@@ -100,10 +100,10 @@
    },
    "PID": {
     "tercapai": "20/20",
-    "menit": "19.3 (19.3–19.5)",
-    "kapur_g_l": "0.045 (0.045–0.045)",
-    "asam_mmol_l": "0.04 (0.04–0.04)",
-    "ph_maks": "8.87 (8.87–8.88)",
+    "menit": "19.5 (19.3–22.2)",
+    "kapur_g_l": "0.046 (0.046–0.046)",
+    "asam_mmol_l": "0.05 (0.05–0.05)",
+    "ph_maks": "8.94 (8.94–8.94)",
     "langkah_titrasi_median": 0
    },
    "FF linear (sensor) + PID": {
@@ -111,7 +111,7 @@
     "menit": "19.8 (19.8–19.8)",
     "kapur_g_l": "0.056 (0.055–0.056)",
     "asam_mmol_l": "0.14 (0.14–0.14)",
-    "ph_maks": "9.38 (9.37–9.40)",
+    "ph_maks": "9.38 (9.38–9.40)",
     "langkah_titrasi_median": 0
    },
    "FF ML sensor + PID (ML-only)": {
@@ -124,10 +124,10 @@
    },
    "FF ML + 3 titik kapur teraerasi + umpan balik": {
     "tercapai": "20/20",
-    "menit": "54.5 (46.3–54.5)",
-    "kapur_g_l": "0.040 (0.039–0.042)",
+    "menit": "54.5 (54.5–54.5)",
+    "kapur_g_l": "0.039 (0.039–0.042)",
     "asam_mmol_l": "0.00 (0.00–0.01)",
-    "ph_maks": "8.54 (8.48–8.73)",
+    "ph_maks": "8.51 (8.47–8.73)",
     "langkah_titrasi_median": 4
    }
   },
@@ -142,34 +142,34 @@
    },
    "PID": {
     "tercapai": "30/30",
-    "menit": "21.5 (19.2–23.2)",
-    "kapur_g_l": "0.089 (0.037–0.107)",
-    "asam_mmol_l": "0.03 (0.01–0.06)",
-    "ph_maks": "8.82 (8.65–8.98)",
+    "menit": "22.6 (20.0–24.6)",
+    "kapur_g_l": "0.091 (0.038–0.108)",
+    "asam_mmol_l": "0.04 (0.02–0.06)",
+    "ph_maks": "8.88 (8.73–9.02)",
     "langkah_titrasi_median": 0
    },
    "FF linear (sensor) + PID": {
     "tercapai": "30/30",
-    "menit": "21.8 (17.6–25.6)",
-    "kapur_g_l": "0.106 (0.041–0.144)",
-    "asam_mmol_l": "0.20 (0.04–0.34)",
-    "ph_maks": "9.57 (8.91–9.85)",
+    "menit": "21.8 (18.2–25.6)",
+    "kapur_g_l": "0.107 (0.042–0.144)",
+    "asam_mmol_l": "0.20 (0.05–0.34)",
+    "ph_maks": "9.57 (8.94–9.85)",
     "langkah_titrasi_median": 0
    },
    "FF ML sensor + PID (ML-only)": {
     "tercapai": "30/30",
-    "menit": "21.1 (17.8–22.5)",
+    "menit": "21.2 (18.5–22.5)",
     "kapur_g_l": "0.105 (0.037–0.120)",
-    "asam_mmol_l": "0.14 (0.06–0.24)",
-    "ph_maks": "9.40 (8.99–9.66)",
+    "asam_mmol_l": "0.15 (0.06–0.24)",
+    "ph_maks": "9.40 (9.02–9.66)",
     "langkah_titrasi_median": 0
    },
    "FF ML + 3 titik kapur teraerasi + umpan balik": {
     "tercapai": "30/30",
-    "menit": "54.8 (54.5–62.7)",
-    "kapur_g_l": "0.082 (0.031–0.102)",
+    "menit": "55.1 (54.5–62.9)",
+    "kapur_g_l": "0.082 (0.031–0.103)",
     "asam_mmol_l": "0.00 (0.00–0.00)",
-    "ph_maks": "8.48 (8.45–8.50)",
+    "ph_maks": "8.49 (8.46–8.51)",
     "langkah_titrasi_median": 4
    }
   },
@@ -184,34 +184,34 @@
    },
    "PID": {
     "tercapai": "30/30",
-    "menit": "25.6 (23.1–32.6)",
-    "kapur_g_l": "0.120 (0.092–0.160)",
-    "asam_mmol_l": "0.02 (0.01–0.03)",
-    "ph_maks": "8.71 (8.62–8.82)",
+    "menit": "25.8 (23.1–34.0)",
+    "kapur_g_l": "0.121 (0.093–0.161)",
+    "asam_mmol_l": "0.03 (0.02–0.04)",
+    "ph_maks": "8.78 (8.69–8.86)",
     "langkah_titrasi_median": 0
    },
    "FF linear (sensor) + PID": {
     "tercapai": "30/30",
-    "menit": "21.3 (19.8–27.1)",
-    "kapur_g_l": "0.141 (0.100–0.171)",
-    "asam_mmol_l": "0.06 (0.02–0.20)",
-    "ph_maks": "8.99 (8.69–9.57)",
+    "menit": "21.3 (20.0–27.1)",
+    "kapur_g_l": "0.141 (0.101–0.172)",
+    "asam_mmol_l": "0.06 (0.03–0.20)",
+    "ph_maks": "9.00 (8.75–9.57)",
     "langkah_titrasi_median": 0
    },
    "FF ML sensor + PID (ML-only)": {
     "tercapai": "30/30",
-    "menit": "20.8 (18.8–25.0)",
-    "kapur_g_l": "0.125 (0.095–0.162)",
-    "asam_mmol_l": "0.04 (0.01–0.08)",
-    "ph_maks": "8.89 (8.65–9.13)",
+    "menit": "21.2 (19.4–25.0)",
+    "kapur_g_l": "0.125 (0.096–0.163)",
+    "asam_mmol_l": "0.05 (0.02–0.08)",
+    "ph_maks": "8.93 (8.71–9.15)",
     "langkah_titrasi_median": 0
    },
    "FF ML + 3 titik kapur teraerasi + umpan balik": {
     "tercapai": "30/30",
-    "menit": "62.8 (54.8–63.2)",
-    "kapur_g_l": "0.116 (0.089–0.155)",
+    "menit": "63.0 (54.8–63.3)",
+    "kapur_g_l": "0.116 (0.089–0.156)",
     "asam_mmol_l": "0.00 (0.00–0.00)",
-    "ph_maks": "8.47 (8.46–8.50)",
+    "ph_maks": "8.48 (8.46–8.50)",
     "langkah_titrasi_median": 5
    }
   },
@@ -226,35 +226,35 @@
    },
    "PID": {
     "tercapai": "30/30",
-    "menit": "44.4 (25.3–59.7)",
+    "menit": "44.2 (25.0–58.1)",
     "kapur_g_l": "0.335 (0.080–0.491)",
     "asam_mmol_l": "0.00 (0.00–0.01)",
-    "ph_maks": "8.53 (8.50–8.55)",
+    "ph_maks": "8.53 (8.50–8.56)",
     "langkah_titrasi_median": 0
    },
    "FF linear (sensor) + PID": {
     "tercapai": "30/30",
-    "menit": "38.8 (23.0–51.4)",
-    "kapur_g_l": "0.335 (0.080–0.491)",
-    "asam_mmol_l": "0.00 (0.00–0.01)",
-    "ph_maks": "8.53 (8.49–8.55)",
+    "menit": "38.0 (22.6–49.8)",
+    "kapur_g_l": "0.336 (0.080–0.491)",
+    "asam_mmol_l": "0.01 (0.00–0.01)",
+    "ph_maks": "8.53 (8.50–8.57)",
     "langkah_titrasi_median": 0
    },
    "FF ML sensor + PID (ML-only)": {
     "tercapai": "30/30",
-    "menit": "37.8 (20.4–53.8)",
-    "kapur_g_l": "0.335 (0.080–0.491)",
-    "asam_mmol_l": "0.00 (0.00–0.01)",
-    "ph_maks": "8.53 (8.49–8.56)",
+    "menit": "37.2 (20.1–52.5)",
+    "kapur_g_l": "0.336 (0.080–0.491)",
+    "asam_mmol_l": "0.01 (0.00–0.01)",
+    "ph_maks": "8.53 (8.50–8.58)",
     "langkah_titrasi_median": 0
    },
    "FF ML + 3 titik kapur teraerasi + umpan balik": {
     "tercapai": "30/30",
-    "menit": "64.6 (63.0–65.5)",
-    "kapur_g_l": "0.334 (0.084–0.490)",
-    "asam_mmol_l": "0.00 (0.00–0.03)",
-    "ph_maks": "8.48 (8.46–8.69)",
-    "langkah_titrasi_median": 10
+    "menit": "64.6 (62.8–65.5)",
+    "kapur_g_l": "0.334 (0.080–0.490)",
+    "asam_mmol_l": "0.00 (0.00–0.01)",
+    "ph_maks": "8.48 (8.44–8.55)",
+    "langkah_titrasi_median": 9
    }
   }
  }
