@@ -32,6 +32,7 @@ from .verifikasi import KriteriaLepas, nilai_kelas, pemicu_logam
 
 AMBANG_ALARM = 0.8   # isi KP4 ≥ 80 % -> alarm operator (§4.3; Kepmen 1827 Lamp. II: pengendalian isi ≥ 80 %)
 MUKA_DASAR_M = 0.8   # m, ASUMSI: volume mati KP4 di bawah ambang outlet/penstock (kolam pengendap selalu berair)
+TUTUP_LAB_HARIAN_S = 3600.0   # ASUMSI: gerbang ditutup 1 jam setelah hasil lab harian melanggar (§5.3); air tertampung = batch berikutnya
 TOTAL_KONTRAK = ("kapur_kg", "flokulan_g", "lolos_m3", "luapan_m3", "lumpur_kg")   # kebenaran.total (§5.10)
 
 
@@ -85,7 +86,8 @@ class Simulator:
         # lolos_m3 = air tidak memenuhi baku mutu (nilai benar, termasuk Fe/Mn) yang masuk sungai
         self.total = dict.fromkeys(TOTAL_KONTRAK, 0.0) | dict(
             sungai_m3=0.0, kolam_m3=0.0, dilepas_setelah_olah_m3=0.0, salah_lepas_m3=0.0, kembali_m3=0.0,
-            asam_mol=0.0, batch_selesai=0, batch_batal=0, batch_kembali=0, uji_lab=0, alarm_kolam=0)
+            asam_mol=0.0, batch_selesai=0, batch_batal=0, batch_kembali=0, uji_lab=0, alarm_kolam=0,
+            lab_harian_gagal=0)
         self.fase, self.antrian, self.sisa_fase, self.batch = "menampung", [], 0.0, None
         self._terverifikasi = False
         self._lepas_sejak = None
@@ -98,6 +100,8 @@ class Simulator:
         self._kappa_jejak, self._kappa_urut = deque(), []
         self._ph_min, self._kond_rasio = math.inf, 0.0
         self._lab_fe_mn_t = 0.0   # ASUMSI: hasil lab Fe/Mn harian terakhir pada t = 0
+        # tindak lanjut sampel harian yang tidak menahan batch (§5.3): (t hasil keluar, keputusan lab)
+        self._tindak_lab, self._wajib_lab, self._tutup_lab_sampai = None, False, -math.inf
 
     def _ok(self, air: Air) -> bool:
         return "gagal" not in nilai_kelas(nilai_benar(air), self.cfg.kelas, _BM).values()
@@ -112,8 +116,14 @@ class Simulator:
     def perintah_gerbang(self, target: str):
         self.target = POSISI[target]
 
+    @property
+    def tutup_lab(self) -> bool:
+        """Gerbang ditahan "alih" karena hasil lab harian melanggar (mengesampingkan perintah L1/L2/operator)."""
+        return self.t < self._tutup_lab_sampai
+
     def _pemicu(self) -> set[str]:
-        return pemicu_logam(self._ph_min, self._kond_rasio, self._oranye_maks, self.t - self._lab_fe_mn_t, self.cfg.kriteria)
+        p = pemicu_logam(self._ph_min, self._kond_rasio, self._oranye_maks, self.t - self._lab_fe_mn_t, self.cfg.kriteria)
+        return p | {"lab_harian"} if self._wajib_lab else p
 
     # --- siklus olah KP4 -----------------------------------------------------------------------------------
     def _mulai_olah(self):
@@ -146,6 +156,8 @@ class Simulator:
         lab = self.batch.verifikasi["uji_lab"]
         if self.fase == "verifikasi" and lab and "fe" in lab["parameter"]:
             self._lab_fe_mn_t = self.t   # sampel Fe/Mn diambil saat verifikasi (batch batal sebelumnya tidak dihitung)
+            if self.batch.verifikasi["lab_tanpa_tahan"]:   # batch tetap dilepas; hasil harian keluar setelah jeda lab
+                self._tindak_lab = (self.t + lab["jeda_s"], lab["keputusan"])
         if self._terverifikasi:
             # isi KP4 = hasil olah sejak verifikasi terakhir (shortcut: olah_batch tidak memberi isi antar-tahap, jadi
             # pH/warna KP4 sebelum itu = air masuk)
@@ -185,6 +197,7 @@ class Simulator:
                 t["asam_mol"] += h.asam_mmol_l * v        # mmol/L × m³ = mol
                 self.kolam_m3, self.kolam_air = 0.0, None
                 self._ph_min, self._kond_rasio, self._oranye_maks = math.inf, 0.0, 0.0
+                self._wajib_lab &= "lab_harian" not in h.verifikasi["pemicu_logam"]   # batch wajib lab sudah diuji
                 self.antrian = []
                 self._fase_berikut()
             return
@@ -199,9 +212,16 @@ class Simulator:
         keluar, _, ok_keluar, _ = self.sel.pop()
         self.sel.insert(0, self._sel(self.sumber(self.t)))
 
+        if self._tindak_lab and self.t >= self._tindak_lab[0]:
+            if self._tindak_lab[1] == "kembali":   # hasil harian melanggar: gerbang ditutup, batch berikutnya wajib lab
+                self._wajib_lab, self._tutup_lab_sampai = True, self.t + TUTUP_LAB_HARIAN_S
+                t["lab_harian_gagal"] += 1
+            self._tindak_lab = None
+
         # gerbang bergerak menuju target dengan laju 1/t_aktuasi
         langkah_maks = dt / c.t_aktuasi if c.t_aktuasi > 0 else 1.0
-        self.posisi += max(-langkah_maks, min(langkah_maks, self.target - self.posisi))
+        target = POSISI["alih"] if self.tutup_lab else self.target
+        self.posisi += max(-langkah_maks, min(langkah_maks, target - self.posisi))
 
         _, ph_s, _, kappa = self.sel[self.i_sensor]
         self._kappa_jejak.append(kappa)
@@ -266,11 +286,12 @@ class Simulator:
             # tss_* = TSS benar air yang tampak (opasitas scene), sama aturannya dengan warna
             "tampilan": {"saluran": warna, "kolam": srgb(kolam) if kolam else warna, "tss_saluran": air.tss_mg_l,
                          "tss_kolam": kolam.tss_mg_l if kolam else air.tss_mg_l},
-            "gerbang": {"posisi": self.posisi, "target": self.target},
+            "gerbang": {"posisi": self.posisi, "target": POSISI["alih"] if self.tutup_lab else self.target},
             "kolam": {"isi_m3": self.kolam_m3, "kapasitas_m3": c.kapasitas_kolam_m3,
                       "ph": self._ph_kolam_kini() if self.kolam_air else ph_,
                       "muka_air_m": muka},
-            "olah": {"fase": self.fase, "alarm": self._alarm,
+            # alarm_operator: verifikasi gagal dua siklus, batch dipompa kembali ke KP1 (§5.8)
+            "olah": {"fase": self.fase, "alarm": self._alarm, "alarm_operator": self.fase == "kembali",
                      "sisa_s": (self.kolam_m3 / (c.q_kuras_m3_jam / 3600) if self.fase in ("lepas", "kembali")
                                 else max(0.0, self.sisa_fase) if b else 0.0),
                      "keputusan": v and (v["keputusan_akhir"] if self.fase in ("lepas", "kembali") else v["keputusan"]),

@@ -194,12 +194,14 @@ def main(argv=None):
                 k = sim.kebenaran()
                 kirim(c, L.tp["kebenaran"], {"ts": ts, "skenario": L.skenario, "kecepatan": kecepatan[0], **k})
                 kirim(c, L.tp["gerbang_status"], {"skema": "gerbang-status/1", "ts": ts, "posisi": round(sim.posisi, 3),
-                                                   "target": "alih" if sim.target >= 0.5 else "lepas",
-                                                   "sumber": L.sumber_perintah, "l0": l0}, retain=True)
+                                                   "target": "alih" if sim.target >= 0.5 or sim.tutup_lab else "lepas",
+                                                   "sumber": "lab" if sim.tutup_lab else L.sumber_perintah, "l0": l0},
+                     retain=True)
                 o, kl = k["olah"], k["kolam"]
                 kirim(c, L.tp["kolam_status"], {"skema": "kolam-status/1", "ts": ts, "isi_m3": round(kl["isi_m3"], 3),
                                                  "kapasitas_m3": kl["kapasitas_m3"], "muka_air_m": round(kl["muka_air_m"], 3),
                                                  "fase": o["fase"], "sisa_fase_s": round(o["sisa_s"]), "alarm": o["alarm"],
+                                                 "alarm_operator": o["alarm_operator"],
                                                  "keputusan": o["keputusan"],
                                                  "kapur_g_l": o["kapur_g_l"] and round(o["kapur_g_l"], 3),
                                                  "flokulan_mg_l": o["flokulan_mg_l"], "uji_lab": o["uji_lab"],

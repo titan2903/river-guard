@@ -44,6 +44,41 @@ def test_s2_dikembalikan_bila_gagal_dua_kali():
     assert t["lolos_m3"] == 0
 
 
+def test_alarm_operator_selama_batch_dipompa_kembali():
+    # §5.8: gagal dua siklus -> "tahan + alarm operator", batch dipompa kembali ke KP1
+    cfg = Konfigurasi(olah_otomatis=True, seed=1, gerbang_awal="alih", kriteria=KriteriaLepas(margin_lab=0.001))
+    sim = Simulator(cfg, SKENARIO["s2"])
+    alarm = set()
+    while sim.t < 16 * 3600 and sim.total["batch_selesai"] == 0:
+        sim.perintah_gerbang("alih" if sim.t < MULAI + LAMA + 120 else "lepas")
+        sim.langkah()
+        alarm.add((sim.fase, sim.kebenaran()["olah"]["alarm_operator"]))
+    assert ("kembali", True) in alarm and not any(a for f, a in alarm if f != "kembali")
+
+
+def test_lab_harian_melanggar_tutup_gerbang_dan_batch_berikutnya_wajib_lab():
+    # §5.3: pemicu (d) harian tidak menahan batch; bila hasilnya melanggar, gerbang ditutup dan batch berikutnya wajib lab
+    cfg = Konfigurasi(olah_otomatis=True, seed=1, gerbang_awal="alih", kriteria=KriteriaLepas(margin_lab=0.001))
+    sim = Simulator(cfg, SKENARIO["s4"], FAKTOR_DEBIT["s4"])
+    sim._lab_fe_mn_t = -25 * 3600          # hasil lab Fe/Mn terakhir > 24 jam -> pemicu harian saja
+    while sim.batch is None:
+        sim.perintah_gerbang("alih" if sim.t < MULAI + LAMA + 120 else "lepas")
+        sim.langkah()
+    v = sim.batch.verifikasi
+    assert v["pemicu_logam"] == ["harian"] and v["lab_tanpa_tahan"] and v["uji_lab"]["keputusan"] == "kembali"
+    assert sim.batch.tahap[0] == "kapur_8.5"
+    while sim.total["lab_harian_gagal"] == 0:
+        sim.langkah()                       # gerbang "lepas" dari operator; hasil lab keluar setelah batch dilepas
+    assert sim.tutup_lab and sim.kebenaran()["gerbang"]["target"] == 1.0
+    while sim.tutup_lab:
+        sim.langkah()
+    assert sim.posisi > 0.9 and sim.kolam_m3 > 0    # langkah terakhir gerbang mulai dibuka; air tertampung = batch berikutnya
+    while sim.batch is None:
+        sim.langkah()
+    assert "lab_harian" in sim.batch.verifikasi["pemicu_logam"] and sim.batch.tahap[0] == "kapur_10.5"
+    assert sim.batch.verifikasi["keputusan"] == "tahan"   # batch ditahan sampai hasil lab
+
+
 def test_s7_kolam_penuh_alarm_dan_luapan_tercatat():
     cfg = Konfigurasi(olah_otomatis=True, seed=1)
     sim = jalankan(cfg, SKENARIO["s7"], MULAI + LAMA_S7 + 600, kendali_l1(), FAKTOR_DEBIT["s7"])

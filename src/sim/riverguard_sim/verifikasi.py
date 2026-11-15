@@ -10,7 +10,9 @@ from dataclasses import dataclass, field
 ORANYE_AMBANG = 0.188   # persentil 99 oranye_indeks 153 citra latih tanpa Fe(OH)₃ (data/citra seed 1; cv.json oranye_ambang, Task 9)
 LOGAM = ("fe", "mn")
 DARI_SENSOR = ("ph", "tss")
-MENAHAN = frozenset({"ph", "konduktivitas", "kamera"})   # pemicu logam yang menahan batch sampai hasil lab (§5.3)
+# pemicu logam yang menahan batch sampai hasil lab (§5.3); "lab_harian" = hasil lab harian terakhir melanggar, diberi
+# simulator ke batch berikutnya ("batch berikutnya wajib lab")
+MENAHAN = frozenset({"ph", "konduktivitas", "kamera", "lab_harian"})
 
 
 TSS_KELAS = {"penambangan": 400, "pengolahan": 200}

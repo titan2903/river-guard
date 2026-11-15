@@ -128,7 +128,8 @@ export function Status({ c, s }) {
         </div>
       </Kotak>
       <Kotak c={c} judul="Kolam penaatan KP4 (batch)">
-        <div>Isi <b>{f(k.isi_m3, 0)}</b> / {f(k.kapasitas_m3, 0)} m³ ({f((k.level ?? 0) * 100, 0)}%) · muka air {f(k.muka_air_m, 2)} m {k.alarm && <Chip teks="ALARM > 80%" warna={WARNA.L0} />}</div>
+        <div>Isi <b>{f(k.isi_m3, 0)}</b> / {f(k.kapasitas_m3, 0)} m³ ({f((k.level ?? 0) * 100, 0)}%) · muka air {f(k.muka_air_m, 2)} m {k.alarm && <Chip teks="ALARM > 80%" warna={WARNA.L0} />}
+          {k.alarm_operator && <> <Chip teks="ALARM OPERATOR: gagal 2 siklus" warna={WARNA.L0} /></>}</div>
         <div>Fase <b>{fase(k.fase)}</b>{k.fase !== 'menampung' && k.sisa_fase_s ? ` · sisa ${f(k.sisa_fase_s / 60, 0)} menit` : ''}</div>
         <div>Dosis jar-test: kapur <b>{f(k.kapur_g_l, 2)}</b> g/L Ca(OH)₂ · flokulan <b>{f(k.flokulan_mg_l, 1)}</b> mg/L
           {k.keputusan && <> · verifikasi <b>{k.keputusan}</b></>}</div>

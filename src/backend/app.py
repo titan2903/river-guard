@@ -94,6 +94,9 @@ def on_message(_c, _u, msg):
             catat(ts, lokasi, "kolam", {k: p.get(k) for k in ("fase", "isi_m3", "keputusan", "kapur_g_l", "uji_lab")})
         if p.get("alarm") and not k0.get("alarm"):
             catat(ts, lokasi, "alarm", {"pesan": "KP4 ≥ 80%: kurangi aliran masuk", "isi_m3": p.get("isi_m3")})
+        if p.get("alarm_operator") and not k0.get("alarm_operator"):
+            catat(ts, lokasi, "alarm", {"pesan": "verifikasi gagal dua siklus: batch dipompa kembali ke KP1, periksa "
+                                                 "operator", "isi_m3": p.get("isi_m3")})
     if jenis == "gerbang/perintah" and lama.get("perintah", {}).get(str(p.get("sumber")), {}).get("target") != p.get("target"):
         catat(ts, lokasi, "perintah", {k: p.get(k) for k in ("target", "sumber", "alasan")})
 
@@ -140,7 +143,7 @@ def _umur(x, now):
 
 
 AIR = "#3a7d6e"   # warna air jernih (tampilan.JERNIH di src/sim) sebelum simulator mengirim tampilan
-KOLAM = ("isi_m3", "kapasitas_m3", "muka_air_m", "fase", "sisa_fase_s", "alarm", "keputusan", "kapur_g_l", "flokulan_mg_l",
+KOLAM = ("isi_m3", "kapasitas_m3", "muka_air_m", "fase", "sisa_fase_s", "alarm", "alarm_operator", "keputusan", "kapur_g_l", "flokulan_mg_l",
          "uji_lab", "pemicu_logam")
 
 
