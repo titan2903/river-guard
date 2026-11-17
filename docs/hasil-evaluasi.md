@@ -25,7 +25,7 @@ Perintah: kolom Sumber (rincian, perintah lengkap, dan seed di bagian RQ1–RQ3)
 | S1 | AAT SP-34 [T3]: pH 2,57, TSS 520, Fe 32,6, Mn 18,2 mg/L | L1 20/20 dalam 0,1 mnt; L2 (anomali) 20/20 dalam 0,2 mnt. Air tidak memenuhi yang lolos ke sungai: 0,00 m³ pada L = 31 m untuk t90 × 1–10 (median 0,35 m³ pada t90 × 20). Siklus olah: lepas siklus pertama 20/20 (100 %) | `evaluasi_l2`, `evaluasi sensitivitas`, `evaluasi siklus` |
 | S2 | AAT separuh ternetral pH 6,5, Fe 2,1, Mn 14 mg/L | L1 0/20 (pH dalam 6,3–8,7); L2 anomali 20/20 dalam 0,2 mnt. Siklus dua tahap: lepas siklus pertama 100 %, Mn keluar 0,07 mg/L | `evaluasi_l2`, `evaluasi siklus` |
 | S3 | Hujan: debit ×6, TSS 1.067 mg/L [T1] | L1 (turbiditas) 20/20 dalam 0,1 mnt; **L2 0/20** (L1 yang menangkap) | `evaluasi_l2` |
-| S4 | "Yellow boy": pH 7, 80 NTU, Fe partikulat 7,39 mg/L | Tanpa kamera: L1 0/20; L2 dua elektroda 0/20 (satu elektroda: 1/20, lewat aturan *drift*, bukan karena Fe). Kamera (20 dataset citra): deteksi Fe ≥ 7 mg/L 0,974 (0,961–1,000). Live (dengan tahan kamera 300 s): indeks oranye > 0,188 pada 202/241 pesan selama air oranye, pemicu `kamera` sampai ke siklus KP4 (`kapur_10.5`); 30×: satu penutupan, 0,01 m³ lolos; 1×: dibuka sekali di tengah kejadian, 0,55 m³ lolos | `evaluasi_l2`, `cv --seeds 20`, rekaman live (`ringkas_live.py`) |
+| S4 | "Yellow boy": pH 7, 80 NTU, Fe partikulat 7,39 mg/L | Tanpa kamera: L1 0/20; L2 dua elektroda 0/20 (satu elektroda: 1/20, lewat aturan *drift*, bukan karena Fe). Kamera (20 dataset citra): deteksi Fe ≥ 7 mg/L 0,974 (0,961–1,000). Live (dengan tahan kamera 300 s): indeks oranye > 0,188 pada 202/241 pesan selama air oranye, pemicu `kamera` sampai ke siklus KP4 (`kapur_10.5`); 30×: satu penutupan, 0,01–0,03 m³ lolos (rekaman 14 dan 17 Nov); 1×: dibuka sekali di tengah kejadian, 0,55 m³ lolos | `evaluasi_l2`, `cv --seeds 20`, rekaman live (`ringkas_live.py`) |
 | S5 / S5b | Drift pH +1 / −0,5 pH/jam | Satu elektroda: L2 8/20 dan 6/20; L1 akhirnya salah baca pada 92,4 / 110,6 mnt. Dua elektroda: 20/20 dalam 24,1 / 41,9 mnt | `evaluasi_l2`, `evaluasi_l2 ganda` |
 | S6 / S10 | Fouling sensor pH & turbiditas (t90 × 1–20) + S1 | 0,0 m³ lolos sampai t90 × 10; 0,3 m³ pada t90 × 20 (L = 31 m, galat sampel 5 % dan 15 %) | `evaluasi s10` |
 | S7 | S1 + hujan 4 jam (±5.000 m³) | KP4 2.000 m³: alarm isi tercatat, luapan 2.998,5 m³ (batas fisik). KP4 6.000 m³: 0 m³ | `evaluasi s7` |
@@ -134,6 +134,27 @@ Perintah: `cd src/sim && .venv/bin/python -m riverguard_sim.evaluasi sampel` · 
 | TSS 0,5–1,2 × 200 mg/L (pengolahan) | 20 | 3,47 mg/L | 44,63 mg/L | 9,2 % | 18/20 | 0 |
 
 Tidak ada sampel "gagal" yang terbaca "lolos". Galat TSS absolut besar pada kelas penambangan berasal dari galat relatif 15 % pada nilai sampai 480 mg/L. **Uji bench fisik (larutan standar TSS, buffer pH, n ≥ 20) belum dilakukan.**
+
+## Uji ulang 7 kali (masukan mentor Checkpoint 3)
+
+Mentor Checkpoint 3 meminta pengujian 7 kali dengan simpangan tidak lebih dari 10 %. Di purwarupa virtual, tiap metrik kunci diulang 7 kali (seed 0–6) dengan derau dan galat model yang sama, lalu dihitung simpangan terbesar terhadap rata-rata. Mn keluar mendekati nol, jadi simpangannya dibandingkan dengan baku mutu 4 mg/L. Semua galat sensor dan sampel adalah ASUMSI model, jadi lolos di sini bukan bukti presisi alat nyata; uji fisik 7 kali belum dilakukan.
+Perintah: `cd src/sim && .venv/bin/python -m riverguard_sim.evaluasi ulang` · Seed: 0–6 (`random.Random(7)` untuk bacaan sensor).
+
+| Metrik | Rata-rata | Min–maks | Simpangan maks | ≤ 10 % |
+| :-- | --: | :-- | --: | :-- |
+| Bacaan pH, sampel pH 6,3 (ambang L1) | 6,30 | 6,25–6,36 | 0,9 % | ya |
+| Bacaan TSS dari turbiditas, sampel 340 mg/L | 350,8 mg/L | 255,0–392,9 | **27,3 %** | **tidak** |
+| Dosis kapur jar-test S1 | 0,2435 g/L | 0,2433–0,2438 | 0,1 % | ya |
+| Dosis kapur jar-test S2 | 0,0390 g/L | 0,0384–0,0398 | 2,2 % | ya |
+| Dosis kapur jar-test S11-a | 0,5280 g/L | 0,5274–0,5284 | 0,1 % | ya |
+| Dosis kapur jar-test S11-c | 0,1222 g/L | 0,1218–0,1224 | 0,3 % | ya |
+| Siklus olah S1: jam siklus | 7,70 jam | 7,13–8,26 | 7,3 % | ya |
+| Siklus olah S1: kapur siklus | 0,3135 kg/m³ | 0,3099–0,3168 | 1,2 % | ya |
+| Siklus olah S1: lumpur | 0,4627 kg/m³ | 0,4621–0,4631 | 0,1 % | ya |
+| Siklus olah S1: Mn keluar (simpangan ÷ baku mutu) | 0,30 mg/L | 0,02–0,63 | 8,2 % | ya |
+
+- Bacaan TSS dari turbiditas tidak memenuhi syarat 10 %: galat estimasi diasumsikan σ 15 % (K_NTU belum dikalibrasi). Angka 10 % sama dengan akurasi TSS dan debit alat SPARING ±10 % [R4]. Kalibrasi lokal TSS–turbiditas (proposal §4.11) adalah syarat sebelum ambang L1 turbiditas dipakai.
+- Rekaman live tidak termasuk tabel ini: dua rekaman S4 30× memberi 0,01 dan 0,03 m³ lolos (lihat RQ3 "Rekaman 17 Nov"); nilainya terlalu kecil untuk simpangan relatif yang bermakna, dan hanya ada dua ulangan.
 
 ## RQ2: kelayakan
 
@@ -408,6 +429,25 @@ Setelah kejadian, KP4 masih penuh (2,47 m) dan di luar rentang kamera, sehingga 
 
 Cek regresi S4 @30× (muka < 2,0 m, aturan baru tidak aktif): oranye > 0,188 pada 203/241 pesan selama air oranye (median 0,32, maks 0,43); satu penutupan L2 2,4′, tahan 300 s / 140,3′, buka 142,7′; 0,01 m³ lolos; isi KP4 maks 491 m³; pemicu `kamera`, batch `kapur_10.5`. Sama dengan Ronde 2.
 
+**Rekaman 17 Nov 2026 (berlaku untuk mock scene `?mock=demo-sX`).** Semua skenario direkam ulang dari satu stack bersih (satu backend, node, simulator, edge container; diperiksa sebelum mulai) agar mock memuat `kolam/status.lab_terakhir` dan `alarm_operator` (tindak lanjut lab harian dan alarm operator, commit 524a4ac–40d6033) serta kurva Mn Fig. 1 [T17] (cb4e4e4). Aturan kamera sama dengan Ronde 4. Rekaman live tidak deterministik (jeda MQTT, jam dinding, render kamera), jadi angkanya bergeser sedikit dari rekaman 14 Nov.
+Perintah: `REKAM_LOG=docs/hasil/live-2026-11-17 src/sim/.venv/bin/python scripts/rekam-demo.py`; `python3 scripts/ringkas_live.py docs/hasil/live-2026-11-17/mqtt.jsonl.gz` · Seed: - (rekaman live).
+
+| Skenario | Kecepatan | Gerbang (menit simulasi) | Siklus KP4 | Lolos m³ | Luapan m³ | Pembanding 14 Nov |
+| :-- | :-- | :-- | :-- | --: | --: | :-- |
+| S1 | 60× | L1 tutup 2,2′, buka 13,2′ | `kapur_10.5` 15′ → `endap` 36′ → `asam_8.5` 156′ → `verifikasi` 177′ → `lepas` 355′; lab Fe 0,0, Mn 0,04 mg/L | 0,00 | 0,0 | `lepas` 416′ |
+| S2 | 60× | L2 tutup 2,2′, buka 13,1′ | `kapur_10.5` 14′ → `endap` 43′ → `asam_8.5` 163′ → `verifikasi` 192′ → `lepas` 429′; lab Fe 0,0, Mn 0,0 mg/L | 0,00 | 0,0 | `lepas` 402′ |
+| S3 | 30× | L1 tutup 2,1′, buka 13,1′; isi KP4 maks 210 m³ | pemicu `kamera` → `kapur_10.5` | 0,00 | 0,0 | oranye salah 125/4.147 pesan (124 saat tutup) vs 149/4.105 |
+| S4 | 30× | L2 tutup 2,4′, tahan 300 s / 142,7′, buka 145,1′; isi KP4 maks 499 m³ | pemicu `kamera` → `kapur_10.5` 146′ | **0,03** | 0,0 | 0,01 m³, 488 m³ (Ronde 2) |
+| S5 | 60× | L2 (drift) tutup 25,4′ | – | 0,00 | 0,0 | sama |
+| S6 | 30× | L1 tutup 2,2′, buka 13,4′ | pemicu `konduktivitas`, `ph` → `kapur_10.5` | 0,00 | 0,0 | sama |
+| S7 | 60× | L1 tutup 2,2′, buka 243,2′, tetap terbuka | `kapur_10.5` 245′ → … → `verifikasi` 424′ → `lepas` 552′ | 2.999,60 | 3.002,2 | 3.002,3 m³ (Ronde 4) |
+| S8 | 20× | L0 tutup 4,0′, buka 9,5′ | – | 0,00 | 0,0 | sama |
+
+- S4 @30×: indeks oranye > 0,188 pada 224 dari 240 pesan selama air oranye (median 0,33, maks 0,43), deteksi pertama 5,2 s jam dinding setelah air tiba (Ronde 2: 2,4 s). Lolos 0,03 m³ (14 Nov: 0,01 m³); dugaan (belum diperiksa per pesan): deteksi pertama yang lebih lambat membuat lebih banyak air oranye lewat sebelum gerbang menutup. Kedua rekaman berada di orde 0,01 m³.
+- S4 sempat memulai batch `kapur_8.5` pada menit 2 dari ±5 m³ air yang tertampung saat gerbang di posisi awal `alih` (reset skenario); batch itu dibatalkan saat kamera menutup gerbang (air baru masuk) dan tidak tampak di panel karena fase segera kembali ke `menampung`. Artefak pergantian skenario, bukan perilaku saat kejadian.
+- Air normal (normal, S5, S8; 1.647 pesan dengan kamera): indeks oranye > 0,188 pada 0 pesan (maks 0,022). Muka kamera vs benar pada muka ≤ 2,0 m: selisih median 0,006 m, maks 0,07 m.
+- Rekaman S4 1× (0,55 m³) tidak diulang; angkanya tetap dari Ronde 2.
+
 **Latensi L2 per pesan** (masukan sintetis, jalur kode sama dengan node L2; container dibangun ulang dari kode saat ini).
 Perintah: `cd src/edge && .venv/bin/python -m riverguard_edge.bench`; `docker compose run --rm --entrypoint python edge -m riverguard_edge.bench`; `docker run --rm --cpus 0.5 --memory 256m --entrypoint python edge-edge -m riverguard_edge.bench` · Seed: 0 (`random.Random(0)` di `bench.py`).
 
@@ -449,10 +489,12 @@ Target ≥ 30 FPS terpenuhi pada laptop ini; laptop presentasi belum diukur.
 16. ML dosis tidak mempercepat siklus (aerasi 30 mnt dominan); hanya satu jenis penyangga lain (bikarbonat) yang diuji.
 17. **Sedimen pekat yang ditahan di KP4 memicu alarm oranye salah pada scene live**: S3 149/4.105 pesan L2 di atas ambang oranye (134 saat gerbang tertutup; Ronde 2, 30×); S7 3.677/13.024 (Ronde 4), semuanya pada muka > 2,0 m dan diabaikan. Alarm itu tidak menahan gerbang, tetapi pemicu `kamera` memaksa batch ke tahap pH 10,5 dan lab Fe/Mn (biaya kapur, asam, dan uji lab bertambah). Pada S7 alarm itu kini diabaikan karena muka air > 2,0 m (Ronde 4); pada S3 (muka maks 0,97 m) tetap berlaku.
 18. **Muka dasar KP4 0,8 m dan luas KP4 1.200 m² adalah ASUMSI** (volume mati di bawah ambang outlet; muka maks ≈ 2,47 m pada rambu 0–2,5 m). Model anomali L2 dilatih ulang setelah perubahan muka dasar; angka RQ3 L2/S9 di atas berasal dari model baru.
-19. **Kamera membidik KP4, bukan air yang masuk**: setelah gerbang tertutup kamera hanya melihat air yang ditahan. Tanpa penanganan, S4 membuka-tutup 5× (18,39 m³ lolos @30×, ronde 1). Dengan tahan kamera 300 s jam dinding (`TAHAN_KAMERA_S`, ASUMSI): @30× 0,01 m³ lolos, tetapi gerbang tertutup 2,5 jam simulasi dan KP4 menampung 488 m³ air yang sebenarnya sudah normal; @1× tahan 5 menit lebih pendek dari kejadian 10 menit, gerbang dibuka sekali di tengah kejadian (0,55 m³ lolos). Oranye salah dari sedimen pekat yang mengalir lewat gerbang terbuka akan menahan gerbang ≥ 300 s juga (tidak muncul pada rekaman S3).
+19. **Kamera membidik KP4, bukan air yang masuk**: setelah gerbang tertutup kamera hanya melihat air yang ditahan. Tanpa penanganan, S4 membuka-tutup 5× (18,39 m³ lolos @30×, ronde 1). Dengan tahan kamera 300 s jam dinding (`TAHAN_KAMERA_S`, ASUMSI): @30× 0,01–0,03 m³ lolos (rekaman 14 dan 17 Nov), tetapi gerbang tertutup 2,5 jam simulasi dan KP4 menampung 488 m³ air yang sebenarnya sudah normal; @1× tahan 5 menit lebih pendek dari kejadian 10 menit, gerbang dibuka sekali di tengah kejadian (0,55 m³ lolos). Oranye salah dari sedimen pekat yang mengalir lewat gerbang terbuka akan menahan gerbang ≥ 300 s juga (tidak muncul pada rekaman S3).
 20. **Tata letak 3D**: Batch KP4 diolah terisolasi dari outlet (pintu inlet/bypass KP3→S tidak digambar di 3D); pengenceran pulsa oleh volume mati KP4 (±960 m³) tidak dimodelkan — pulsa tiba di S tanpa pengenceran (konservatif untuk deteksi).
 21. **Kamera muka air**: valid pada rentang latih 0,5–2,0 m; di atas 2,0 m (zona alarm 80 % ≈ 2,13 m dan penuh 2,47 m) pembacaan tidak andal — muka air untuk kendali tetap dari sensor level node, kamera hanya pembanding. Edge L2 kini mengabaikan kamera (keputusan dan pemicu logam) bila muka air node > 2,0 m dan menandainya `kamera.di_luar_rentang`; rekaman S7 (Ronde 4): 11.310 pesan di atas 2,0 m (semuanya `warna_tidak_wajar`, selisih muka median 3,02 m) diabaikan, gerbang tetap terbuka setelah kejadian dan luapan 3.002,3 m³. Akibatnya, air Fe(OH)₃ yang tiba saat KP4 > 2,0 m tidak dapat dideteksi kamera. Keputusan 'di luar rentang' memakai satu sensor muka air node; bila sensor itu macet di atas 2,0 m, deteksi Fe(OH)₃ oleh kamera mati tanpa alarm.
 22. **Kurva Mn** = Fig. 1 [T17] (pH 3,5–8,2, didigitasi ±1 %; AAT ber-Fe 280 mg/L, penyisihan di bawah pH 8,2 kemungkinan ko-presipitasi pada Fe(OH)₃, dipakai untuk semua air) + lengkap pada pH 10,5 (kutipan sekunder). Sensitivitas lengkap pada pH 9,5: lepas palsu Fe/Mn 425/720 → 420/680. Endapan Mn satu arah (tidak larut kembali saat pH diturunkan) tetap ASUMSI.
+23. **Tanpa pengenceran, laju pengosongan KP4 belum dibatasi.** Bak air bersih di scene hanya pelarut bahan kimia; mengencerkan air limbah untuk memenuhi baku mutu dilarang (PP 22/2021 Pasal 138 ayat (2) huruf h angka 2). KP4 dikosongkan 500 m³/jam (ASUMSI) di samping aliran normal ±208 m³/jam, jadi debit di gerbang bisa ±3,4 × debit rancangan; larangan pelepasan dadakan (huruf h angka 1) belum dimodelkan.
+24. **Uji ulang 7 kali**: bacaan TSS dari turbiditas menyimpang 27,3 % (> 10 %); metrik lain ≤ 8,2 % (bagian "Uji ulang 7 kali").
 
 ## Waktu jalan evaluasi
 

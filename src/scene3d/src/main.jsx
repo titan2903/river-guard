@@ -12,7 +12,10 @@ import { Kendali, Log, Rekaman, Status } from './Panel.jsx'
 
 const P = new URLSearchParams(location.search)
 const S11 = P.get('demo') === 's11'
-const VIEW = S11 ? { cam: [0, 6, 10], target: [0, 1, 0] } : { cam: [-31, 85, 62], target: [-31, -3, 3] }
+// layar sempit: kamera dijauhkan agar sump–sungai tetap di antara panel. shortcut: dihitung sekali saat muat, bukan saat resize
+const JAUH = Math.max(1, 1800 / window.innerWidth)
+const VIEW = S11 ? { cam: [0, 6, 10], target: [0, 1, 0] }
+  : { cam: [-33, -6 + 64 * JAUH, 4 + 66 * JAUH], target: [-33, -6, 4] }
 
 // FPS rata-rata per detik (metrik visualisasi §6.2: ≥ 30 FPS pada laptop uji)
 function HitungFps({ lapor }) {

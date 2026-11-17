@@ -85,3 +85,10 @@ def test_rq1_fe_mn_ringkasan_mini():
         x, penyebut = map(int, r[f"fe_mn {nama}"].split("/"))
         # penyebut = batch tidak memenuhi Fe/Mn = komposisi gagal × n_ulang ≤ n − batch memenuhi (pH/TSS ikut di 'tidak')
         assert x <= penyebut == g * 2 <= n - round(n * m / 100)
+
+
+def test_simpangan_maks():
+    from riverguard_sim.evaluasi import simpangan_maks
+    assert simpangan_maks([9.0, 10.0, 11.0]) == 0.1            # |11 − 10| / 10
+    assert simpangan_maks([0.1, 0.3], acuan=4.0) == 0.025       # relatif terhadap baku mutu, bukan rata-rata
+    assert simpangan_maks([0.0, 0.0]) == 0.0

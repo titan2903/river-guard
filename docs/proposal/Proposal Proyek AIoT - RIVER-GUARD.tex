@@ -190,9 +190,9 @@ asumsi kecepatan endap hidroksida: bila nilainya separuh, batch yang
 lolos pada siklus pertama turun dari 100 \% ke 0 \%. Kamera membedakan
 air berendapan besi dengan AUC 0,925 pada citra render; pada rekaman
 demo S4 kamera menutup gerbang dan memaksa batch KP4 ke tahap logam,
-dengan 0,01 m³ lolos pada rekaman 30× dan 0,55 m³ pada 1×, karena
-gerbang sempat dibuka di tengah kejadian. Semua hasil belum divalidasi
-dengan perangkat atau air tambang nyata.
+dengan 0,01--0,03 m³ lolos pada dua rekaman 30× dan 0,55 m³ pada 1×,
+karena gerbang sempat dibuka di tengah kejadian. Semua hasil belum
+divalidasi dengan perangkat atau air tambang nyata.
 
 Ide inovasi dan keunikannya dijelaskan di §9. Pengguna, pembayar, biaya,
 dan risiko sanksi dibahas di §10.
@@ -924,6 +924,53 @@ perlu ditetapkan dari karakteristik lumpur.
 Bahan kimia yang dimodelkan: Ca(OH)₂, H₂SO₄ encer, dan flokulan polimer.
 Karena purwarupa virtual, tim tidak menangani bahan kimia.
 
+\textbf{Bak larutan dan bak pencampur} (masukan mentor Checkpoint 3).
+Setiap penetral disiapkan di baknya sendiri, dan dosisnya mengikuti
+kebutuhan batch hasil jar-test:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.168}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.194}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.413}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.220}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Bak
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Isi
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fungsi
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Parameter yang ditangani
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Air bersih & Air bersih & Pelarut untuk membuat slurry kapur, larutan
+flokulan, dan asam encer; pembilas sensor dan bejana jar-test & --
+(bukan pengencer air limbah) \\
+Slurry kapur & Ca(OH)₂ dalam air bersih & Menaikkan pH; pH 10,5 untuk
+tahap logam & pH asam, Fe, Mn \\
+Asam encer & H₂SO₄ encer & Menurunkan pH dari 10,5 ke 8,5 sebelum lepas
+& pH basa setelah tahap logam \\
+Larutan flokulan & Polimer anionik terlarut & Menggumpalkan partikel
+sebelum endap & TSS, Fe(OH)₃ dan endapan Mn \\
+Pencampur & Air KP4 + larutan dari bak di atas & Bak pengaduk cepat pada
+loop resirkulasi; air tercampur dikembalikan ke KP4 & -- \\
+\end{longtable}
+}
+
+Air bersih tidak dicampurkan ke air limbah untuk menurunkan kadar. PP
+22/2021 Pasal 138 ayat (2) huruf h angka 2 melarang mengencerkan air
+limbah untuk memenuhi baku mutu, yaitu menambahkan air setelah
+pengolahan sebelum atau di titik penaatan {[}R6{]}. Air bersih hanya
+masuk sebagai pelarut bahan kimia, yang volumenya kecil dibanding batch
+KP4. Di simulator, pencampuran tetap dimodelkan di KP4 (τ 120 s,
+ASUMSI); bak-bak ini digambar di scene 3D untuk menunjukkan tata letak
+unit dosing, bukan dimodelkan terpisah. Ukuran bak belum dihitung.
+
 \textbf{Jalur penyisihan Mn: pilihan dan konsekuensinya.} Mode dua tahap
 (pH 10,5 lalu asam ke 8,5) dipilih karena sederhana dimodelkan dengan
 kapur saja, bukan karena terbukti paling baik. Konsekuensinya di model
@@ -1260,9 +1307,11 @@ MCP}\label{visualisasi-3d-dan-peran-mcp}
   Scene 3D di web memakai Three.js {[}G8{]} / React Three Fiber: sump,
   saluran masuk, empat kolam berjajar dengan muka air KP4 yang
   naik-turun, saluran keluar dengan titik ukur, rambu duga, kamera,
-  gerbang, dan sungai; silo dan pompa kapur di KP1 (penyederhanaan
-  visual; di model kapur didosis ke KP4), pompa resirkulasi dari KP4 ke
-  KP1. Animasi digerakkan state simulator lewat WebSocket.
+  gerbang, dan sungai; unit dosing di belakang KP4: bak air bersih, bak
+  slurry kapur dengan silo, bak asam encer, bak larutan flokulan, dan
+  bak pencampur pada loop KP4 (§4.5), yang menyala sesuai fase olah;
+  pompa resirkulasi dari KP4 ke KP1. Animasi digerakkan state simulator
+  lewat WebSocket.
 \item
   Warna air adalah campuran air jernih, coklat sedimen, dan oranye
   Fe(OH)₃ menurut komposisi simulator (bobot warna ASUMSI). Warna
@@ -1543,9 +1592,9 @@ model.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.217}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.458}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.320}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.207}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.453}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.335}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Lapis
@@ -1567,9 +1616,11 @@ pengendapan 1.200 → 120 mg/L {[}T8{]}, penyisihan satu kolam 66,67 \%
 macet, hujan, variasi air normal, galat sampel--kolam (S1--S10) & Metrik
 §6.2, 20 \emph{seed} per skenario \\
 3. Sampel buatan bernilai diketahui & Minimal 20 sampel per parameter
-(pH, TSS) dengan nilai sebenarnya diketahui, dibaca model sensor & Galat
-dan kesesuaian kelas lolos/abu-abu/gagal; tidak ada sampel gagal yang
-terbaca lolos \\
+(pH, TSS) dengan nilai sebenarnya diketahui, dibaca model sensor. Uji
+ulang 7 kali per metrik kunci (masukan mentor Checkpoint 3) & Galat dan
+kesesuaian kelas lolos/abu-abu/gagal; tidak ada sampel gagal yang
+terbaca lolos. Uji ulang: simpangan maksimum terhadap rata-rata ≤ 10
+\% \\
 4. Keputusan tahan/lepas & Confusion matrix terhadap nilai sebenarnya
 simulator (RQ1) & Nol lepas palsu \\
 \end{longtable}
@@ -1724,6 +1775,17 @@ Proteksi dan sampel bernilai diketahui:
   Lapis 3: dari 20 sampel virtual per parameter (pH, TSS kedua kelas),
   tidak ada sampel gagal yang terbaca lolos (HE, "Sampel bernilai
   diketahui", seed 11). Uji bench fisik belum dilakukan.
+\item
+  Uji ulang 7 kali (simpangan maksimum ≤ 10 \%, masukan mentor
+  Checkpoint 3): 9 dari 10 metrik lolos. Bacaan pH pada sampel pH 6,3
+  menyimpang 0,9 \%, dosis kapur jar-test 0,1--2,2 \%, jam siklus S1 7,3
+  \%, kapur dan lumpur siklus 0,1--1,2 \%, Mn keluar 8,2 \% terhadap
+  baku mutu. Bacaan TSS dari turbiditas pada sampel 340 mg/L
+  \textbf{tidak lolos}: menyimpang 27,3 \% (255--393 mg/L), karena galat
+  estimasi TSS diasumsikan σ 15 \%. Akurasi TSS alat SPARING ±10 \%
+  {[}R4{]}; estimasi TSS dari turbiditas baru layak setelah kalibrasi
+  lokal (§4.11). Semua galat adalah asumsi model, jadi lolos di sini
+  bukan bukti presisi alat nyata (HE, "Uji ulang 7 kali").
 \end{itemize}
 
 RQ2: kelayakan dan dosing.
@@ -1939,11 +2001,12 @@ Ambang oranye per \emph{seed} & 0,252 (0,244--0,264); min 0,188, maks
   S4 30× indeks oranye melewati 0,188 pada 202 dari 241 pesan L2 selama
   air oranye (median 0,33, maks 0,43); L2 menutup gerbang satu kali,
   pemicu \texttt{kamera} sampai ke KP4 dan batch mulai dengan tahap pH
-  10,5; 0,01 m³ lolos. Tahan 300 s jam dinding sama dengan 2,5 jam
-  simulasi pada 30×, sehingga KP4 menampung 488 m³ air yang sudah
-  normal. Pada 1× tahan 300 s lebih pendek dari kejadian 10 menit:
-  gerbang dibuka pada menit 7,1 selagi air oranye masih datang, ±12 s
-  kemudian kamera melihatnya lagi dan L2 menutup; 0,55 m³ lolos.
+  10,5; 0,01 m³ lolos (rekaman ulang 17 November 2026: 0,03 m³, KP4 499
+  m³). Tahan 300 s jam dinding sama dengan 2,5 jam simulasi pada 30×,
+  sehingga KP4 menampung 488 m³ air yang sudah normal. Pada 1× tahan 300
+  s lebih pendek dari kejadian 10 menit: gerbang dibuka pada menit 7,1
+  selagi air oranye masih datang, ±12 s kemudian kamera melihatnya lagi
+  dan L2 menutup; 0,55 m³ lolos.
 \item
   Pada S1 dan S2 (60×) siklus batch berjalan sampai lepas (S1 pada menit
   416, S2 pada menit 402 simulasi; lab Mn 0,0 dan 0,04 mg/L). Pada air
@@ -1953,13 +2016,14 @@ Ambang oranye per \emph{seed} & 0,252 (0,244--0,264); min 0,188, maks
 \item
   Indeks oranye salah pada sedimen pekat tanpa Fe(OH)₃ muncul hampir
   hanya saat gerbang sudah tertutup, ketika kamera melihat endapan yang
-  ditahan di KP4: S3 174 dari 629 pesan (164 saat tertutup), S7 3.726
-  dari 5.964 (3.712 saat tertutup); pada S1 dan S6 tidak ada. Pada S3
-  gerbang sudah ditutup L1, jadi tidak ada penutupan oleh kamera dan 0
-  m³ lolos, tetapi pemicu \texttt{kamera} tetap memaksa batch ke tahap
-  pH 10,5 dan lab Fe/Mn. Pada S7 kamera diabaikan selama muka air
-  \textgreater{} 2,0 m: gerbang dibuka pada menit 243,2 dan tetap
-  terbuka setelah kejadian, luapan 3.002,3 m³.
+  ditahan di KP4: S3 149 dari 4.105 pesan L2 (134 saat tertutup; Ronde
+  2, 30×), S7 3.677 dari 13.024 (3.659 saat tertutup; Ronde 4, 60×);
+  pada S1 dan S6 tidak ada. Pada S3 gerbang sudah ditutup L1, jadi tidak
+  ada penutupan oleh kamera dan 0 m³ lolos, tetapi pemicu
+  \texttt{kamera} tetap memaksa batch ke tahap pH 10,5 dan lab Fe/Mn.
+  Pada S7 kamera diabaikan selama muka air \textgreater{} 2,0 m: gerbang
+  dibuka pada menit 243,2 dan tetap terbuka setelah kejadian, luapan
+  3.002,3 m³.
 \item
   Angka kamera di tabel hanya berlaku untuk citra dataset.
 \end{itemize}
@@ -2039,9 +2103,9 @@ gerbang dan KP4.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.296}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.341}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.358}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.292}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.348}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.355}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Risiko
@@ -2093,10 +2157,10 @@ turbiditas; fouling turbiditas diuji di S6 dan S10; wiper sensor
 Endapan besi koloid (S4) hanya terdeteksi kamera (L1 dan anomali 0/20) &
 Kamera gagal (malam, lensa kotor, hujan) berarti Fe partikulat tidak
 terdeteksi online; 57,5 \% citra deret satu hari terlalu gelap untuk
-dinilai. Pada rekaman demo S4 terdeteksi (202/241 pesan) dengan 0,01 m³
-lolos pada 30×, tetapi pada 1× gerbang sempat dibuka di tengah kejadian
-dan 0,55 m³ lolos & Sampel Fe/Mn harian; kamera dengan penerangan; alarm
-bila kamera tidak dapat menilai warna \\
+dinilai. Pada rekaman demo S4 terdeteksi (202/241 pesan) dengan
+0,01--0,03 m³ lolos pada dua rekaman 30×, tetapi pada 1× gerbang sempat
+dibuka di tengah kejadian dan 0,55 m³ lolos & Sampel Fe/Mn harian;
+kamera dengan penerangan; alarm bila kamera tidak dapat menilai warna \\
 Indeks oranye salah pada sedimen pekat yang ditahan di KP4 (S3 di scene
 live, saat gerbang sudah ditutup L1) & Batch hujan akan diolah sampai pH
 10,5, dan menunggu lab Fe/Mn; arah aman, tetapi kapur, asam, dan uji lab
@@ -2136,6 +2200,17 @@ berkomposisi lain & Dosis tetap dari jar-test penuh + umpan balik; ML
 hanya usulan \\
 Alat MCP tidak stabil & Aset 3D terlambat & Skrip \texttt{bpy}/primitif
 Three.js; aset 3D berstatus P1 \\
+Air bersih dari bak pelarut dipakai mengencerkan air limbah & Melanggar
+larangan pengenceran (PP 22/2021 Pasal 138 ayat (2) huruf h angka 2
+{[}R6{]}) & Air bersih hanya sebagai pelarut kapur, flokulan, dan asam
+(§4.5); volume air bersih dicatat terpisah dari volume batch \\
+Pengosongan KP4 setelah lolos verifikasi menambah debit keluar &
+Simulator mengosongkan KP4 500 m³/jam (ASUMSI) bersamaan dengan aliran
+normal ±208 m³/jam, sehingga debit di gerbang bisa ±3,4 × debit
+rancangan; PP 22/2021 Pasal 138 ayat (2) huruf h angka 1 melarang
+pelepasan dadakan di luar debit yang ditentukan {[}R6{]} & Laju
+pengosongan KP4 dibatasi sesuai debit di persetujuan teknis; belum
+diterapkan di simulator \\
 Scope melebar & Jadwal molor & Disiplin P0/P1/P2; demo ujung-ke-ujung
 sejak minggu 2 \\
 \end{longtable}
@@ -2257,9 +2332,9 @@ dokumen Tinjauan Pustaka RIVER-GUARD.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.236}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.431}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.328}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.234}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.437}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.324}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Karya
@@ -2273,9 +2348,9 @@ Perbedaan RIVER-GUARD
 \bottomrule\noalign{}
 \endlastfoot
 Pemantauan online air tambang dengan IoT {[}G15{]} & Jaringan sensor
-nirkabel kualitas dan kuantitas air tambang; Isolation Forest untuk data
-sensor yang tidak wajar & Tindakan di titik penaatan: gerbang, olah
-batch, verifikasi baku mutu \\
+nirkabel kualitas dan kuantitas air tambang batubara bawah tanah
+(Tiongkok); Isolation Forest untuk data sensor yang tidak wajar &
+Tindakan di titik penaatan: gerbang, olah batch, verifikasi baku mutu \\
 Tinjauan sistem ukur otomatis pengelolaan air tambang {[}G16{]} &
 Memetakan IoT, jaringan sensor, dan otomasi untuk air tambang;
 menyatakan penerapannya masih terbatas & Satu rancangan konkret yang
@@ -2526,12 +2601,14 @@ listing reseller dalam negeri & ±Rp785,0 juta -- Rp875,7 juta \\
 flume (±14--16 \%).
 
 Belum termasuk: pekerjaan sipil KP4 dan dudukan gerbang, Parshall flume
-rupiah (opsi A), pompa slurry kapur (kedua opsi), pintu sorong merek
-industri (opsi B, harga tidak terbit), logger SPARING, PPN, dan ongkos
-kirim. Harga yang tidak dipublikasikan vendor ditulis "Hubungi kami" apa
-adanya (mis. sensor turbiditas industri {[}T23{]}). Tambang yang sudah
-memasang SPARING mungkin dapat memakai bersama sensor pH, TSS, dan
-debitnya lewat Open API atau Modbus {[}R4{]}; hal ini belum diperiksa.
+rupiah (opsi A), pompa slurry kapur (kedua opsi), bak air bersih, bak
+larutan (kapur, asam, flokulan) dan bak pencampur (§4.5; ukuran dan
+harga belum dihitung), pintu sorong merek industri (opsi B, harga tidak
+terbit), logger SPARING, PPN, dan ongkos kirim. Harga yang tidak
+dipublikasikan vendor ditulis "Hubungi kami" apa adanya (mis. sensor
+turbiditas industri {[}T23{]}). Tambang yang sudah memasang SPARING
+mungkin dapat memakai bersama sensor pH, TSS, dan debitnya lewat Open
+API atau Modbus {[}R4{]}; hal ini belum diperiksa.
 
 \subsubsection{10.4 Biaya per Kejadian}\label{biaya-per-kejadian}
 
@@ -2727,7 +2804,7 @@ Regulasi dan data resmi
 \item
   \textbf{{[}R6{]}} Peraturan Pemerintah No. 22 Tahun 2021 tentang
   Penyelenggaraan Perlindungan dan Pengelolaan Lingkungan Hidup (Pasal
-  514, 528).
+  138 ayat (2) huruf h, 514, 528).
   \url{https://peraturan.bpk.go.id/Details/161852/pp-no-22-tahun-2021}
   (regulasi)
 \item
@@ -2800,6 +2877,7 @@ Teknis air tambang
   \textbf{{[}T2{]}} Naufal, R., \& Asrifah, R. D. (2026). Efektivitas
   Pengolahan Aktif-Pasif Kapur dan Wetland terhadap Parameter pH dan
   Mangan Air Asam Tambang. \emph{KURVATEK}, 11(1), 101--110.
+  \url{https://doi.org/10.33579/krvtk.v11i1.6439} ; PDF:
   \url{https://journal.itny.ac.id/index.php/krvtk/article/download/6439/2266/18634}
 \item
   \textbf{{[}T3{]}} Maulida, S. A., \& Purwanti, I. F. (2023). Kajian
@@ -2975,10 +3053,10 @@ Umum dan karya sejenis
   industrial wastewater. \emph{Digital Chemical Engineering}.
   \url{https://doi.org/10.1016/j.dche.2025.100217}
 \item
-  \textbf{{[}G15{]}} Lei, B. W., Liu, Y., Zhang, Z., \& Zhu, D. (2022).
-  Research on an Online Monitoring System for Efficient and Accurate
-  Monitoring of Mine Water. \emph{IEEE Access}, 10, 18743--18756.
-  \url{https://doi.org/10.1109/ACCESS.2022.3151244}
+  \textbf{{[}G15{]}} Bo, L., Liu, Y., Zhang, Z., Zhu, D., \& Wang, Y.
+  (2022). Research on an Online Monitoring System for Efficient and
+  Accurate Monitoring of Mine Water. \emph{IEEE Access}, 10,
+  18743--18756. \url{https://doi.org/10.1109/ACCESS.2022.3151244}
 \item
   \textbf{{[}G16{]}} More, K. S., Wolkersdorfer, C., Kang, N., \&
   Elmaghraby, A. S. (2020). Automated measurement systems in mine water

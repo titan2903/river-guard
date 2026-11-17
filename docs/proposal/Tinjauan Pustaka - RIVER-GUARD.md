@@ -12,7 +12,7 @@ Dokumen pendukung untuk §9.4 "Batas Klaim Kebaruan" pada `Proposal Proyek AIoT 
 
 1. Kombinasi RIVER-GUARD tidak ditemukan dalam satu karya: penutupan gerbang outlet kolam pengendap, olah batch dengan jar-test kapur, pemicu uji Fe/Mn dari pH minimum, konduktivitas, dan kamera, serta pemantauan kesehatan sensor. Ini hasil pencarian terbatas (§5), bukan bukti bahwa kombinasi tersebut belum ada.
 2. Komponennya sudah ada terpisah:
-   - Lei dkk. (2022) membangun sistem pemantauan IoT nirkabel untuk kualitas dan kuantitas air tambang dan memakai Isolation Forest untuk menandai data sensor yang tidak wajar [P1].
+   - Bo dkk. (2022) membangun sistem pemantauan IoT nirkabel untuk kualitas dan kuantitas air tambang dan memakai Isolation Forest untuk menandai data sensor yang tidak wajar [P1].
    - More dkk. (2020) meninjau sistem ukur otomatis, jaringan sensor, dan IoT untuk pengelolaan air tambang, dan menyatakan penerapan teknologi digital pada pengolahan air tambang masih terbatas [P2].
    - Supriyanto dkk. (2025) menentukan dosis kapur tohor dengan jar-test manual di kolam pengendap lumpur PT Bukit Asam; pemakaian lapangan sekitar dua kali kebutuhan hasil jar-test [P3].
    - Toh-arlim dkk. (2026) dan Calderón & González (2017) mengotomatiskan jar-test, masing-masing dengan ESP32 + MQTT + Three.js dan dengan PLC, untuk air minum [P4, P5].
@@ -47,7 +47,7 @@ Dokumen pendukung untuk §9.4 "Batas Klaim Kebaruan" pada `Proposal Proyek AIoT 
 
 ### 3.1 Pemantauan IoT air tambang
 
-Lei dkk. [P1] paling dekat dari sisi arsitektur: sensor nirkabel kualitas dan kuantitas air tambang, platform eksperimen, dan Isolation Forest untuk anomali data akibat masalah perangkat sensor. Tujuannya pemantauan dan pemanfaatan ulang air tambang, bukan penahanan di titik penaatan. More dkk. [P2] memetakan teknologi (IoT, jaringan sensor, otomasi) dan tidak membangun sistem.
+Bo dkk. [P1] paling dekat dari sisi arsitektur: sensor nirkabel kualitas dan kuantitas air tambang, platform eksperimen, dan Isolation Forest untuk anomali data akibat masalah perangkat sensor. Tujuannya pemantauan dan pemanfaatan ulang air tambang, bukan penahanan di titik penaatan. More dkk. [P2] memetakan teknologi (IoT, jaringan sensor, otomasi) dan tidak membangun sistem.
 
 Implikasi: Isolation Forest untuk telemetri air tambang harus dikutip dari [P1]. Pembeda RIVER-GUARD adalah tindakan: gerbang, olah batch, dan verifikasi baku mutu.
 
@@ -98,7 +98,7 @@ APAH [P6] memiliki katup otomatis dan peringatan real-time, diuji di empat IPAL 
 
 ## 6. Daftar Karya yang Ditinjau
 
-- **[P1]** Lei, B. W., Liu, Y., Zhang, Z., & Zhu, D. (2022). Research on an Online Monitoring System for Efficient and Accurate Monitoring of Mine Water. *IEEE Access*, 10, 18743–18756. https://doi.org/10.1109/ACCESS.2022.3151244
+- **[P1]** Bo, L., Liu, Y., Zhang, Z., Zhu, D., & Wang, Y. (2022). Research on an Online Monitoring System for Efficient and Accurate Monitoring of Mine Water. *IEEE Access*, 10, 18743–18756. https://doi.org/10.1109/ACCESS.2022.3151244
 - **[P2]** More, K. S., Wolkersdorfer, C., Kang, N., & Elmaghraby, A. S. (2020). Automated measurement systems in mine water management and mine workings – A review of potential methods. *Water Resources and Industry*, 24, 100136. https://doi.org/10.1016/j.wri.2020.100136 (klasik)
 - **[P3]** Supriyanto, A. S., Husni, A., & Nursani, R. (2025). Analisis Pengendalian Air Asam Tambang Menggunakan Kapur Tohor pada KPL AL-14 (Taman) Site Tambang Air Laya PT Bukit Asam Tbk. *Blantika: Multidisciplinary Journal*, 3(12), 1856–1874. https://doi.org/10.57096/blantika.v3i12.471
 - **[P4]** Toh-arlim, M., Sukaridhoto, S., Al Rasyid, M. U. H., dkk. (2026). Development of an Automated Jar Testing System Based on the Internet of Things (IoT) with 3D Web Visualization. *JITEKI*. https://journal.uad.ac.id/index.php/JITEKI/article/view/32077 (DOI 10.26555/jiteki.v12i1.32077 belum terdaftar saat diperiksa)

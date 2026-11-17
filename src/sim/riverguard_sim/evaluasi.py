@@ -14,6 +14,7 @@
     python -m riverguard_sim.evaluasi siklus            # RQ2: kapur, flokulan, lumpur, waktu siklus, lolos siklus pertama
     python -m riverguard_sim.evaluasi sensitivitas      # volume lolos vs L dan fouling
     python -m riverguard_sim.evaluasi hidroksida        # sensitivitas v_s hidroksida × 0,5 (siklus S1/S2)
+    python -m riverguard_sim.evaluasi ulang             # uji ulang 7 kali: simpangan maks ≤ 10 % (masukan mentor CP3)
 
 Waktu jalan terukur (8 inti; olah_batch ±1–2 s per panggilan, dijalankan paralel per proses; beban mesin rendah):
 dosing ±3 mnt, s7 ±10 s, s10 ±20 s, rq1-tanpa-pemicu ±1,7 mnt, lab ±10 mnt (6 populasi), sampel < 1 s, kolam ±20 s,
@@ -501,10 +502,45 @@ def sensitivitas(L_list=(10.0, 20.0, 31.0, 45.0), fouling=(1.0, 2.0, 5.0, 10.0, 
     return baris
 
 
+# --- Uji ulang 7 kali (masukan mentor Checkpoint 3): simpangan maks terhadap rata-rata ≤ 10 % -------------------
+N_ULANG_CP3, BATAS_SIMPANG = 7, 0.10
+
+
+def simpangan_maks(xs, acuan=None):
+    """Simpangan terbesar terhadap rata-rata, relatif terhadap acuan (default: rata-rata)."""
+    m = st.mean(xs)
+    return max(abs(x - m) for x in xs) / (acuan if acuan is not None else m) if (acuan or m) else 0.0
+
+
+def ulang(n=N_ULANG_CP3, batas=BATAS_SIMPANG):
+    """Tiap metrik kunci diulang n kali (seed 0..n-1) dengan derau/galat model yang sama; dilaporkan rata-rata, rentang,
+    dan simpangan maks terhadap rata-rata. Fe/Mn keluar mendekati nol, jadi simpangannya dibandingkan dengan baku mutu
+    (bukan rata-rata). Semua galat sensor/sampel adalah ASUMSI model; lolos di sini bukan bukti presisi alat nyata."""
+    rng, bm = random.Random(n), baku_mutu()
+    uji = [("Bacaan pH, sampel pH 6,3 (ambang L1)", [6.3 + rng.gauss(0, DERAU_PH) for _ in range(n)], None),
+           ("Bacaan TSS, sampel 340 mg/L (0,85 × BM)", [340 * (1 + rng.gauss(0, GALAT_TSS)) for _ in range(n)], None)]
+    for nama, air in AIR_RQ2:
+        hs = _peta(jartest_umpan_balik, [dict(air=air, galat_sampel=0.05, seed=s) for s in range(n)])
+        uji.append((f"Dosis kapur jar-test, {nama}", [h.kapur_g_l for h in hs], None))
+    hs = _peta(olah_batch, [dict(air=AIR_S1, kelas="penambangan", metode="jartest", seed=s) for s in range(n)])
+    uji += [("Siklus olah S1: jam siklus", [_t_siklus_s(h) / 3600 for h in hs], None),
+            ("Siklus olah S1: kapur siklus", [h.kapur_g_l for h in hs], None),
+            ("Siklus olah S1: lumpur", [h.lumpur_kg_m3 for h in hs], None),
+            ("Siklus olah S1: Mn keluar (simpangan ÷ BM 4 mg/L)", [h.mn_mg_l for h in hs], bm["mn"])]
+    baris = []
+    for nama, xs, acuan in uji:
+        d = simpangan_maks(xs, acuan)
+        baris.append((nama, f"n = {n}", {"rata_rata": round(st.mean(xs), 4), "min": round(min(xs), 4),
+                                          "maks": round(max(xs), 4), "simpangan_maks_%": round(100 * d, 1),
+                                          f"≤ {batas:.0%}": "ya" if d <= batas else "TIDAK"}))
+    return baris
+
+
 PERINTAH = {"dosing": dosing, "s7": s7, "s10": s10, "rq1": rq1, "rq1-tanpa-pemicu": lambda: rq1(pemicu=False),
             "rq1-fe-mn": rq1_fe_mn,
             "matriks": matriks, "lab": kebijakan_lab, "sampel": sampel_diketahui, "kolam": kolam,
-            "keputusan": kolam_keputusan, "siklus": siklus, "sensitivitas": sensitivitas, "hidroksida": hidroksida}
+            "keputusan": kolam_keputusan, "siklus": siklus, "sensitivitas": sensitivitas, "hidroksida": hidroksida,
+            "ulang": ulang}
 _POP = (f"Populasi RQ1: {N_OLAH} komposisi keluar olah_batch × {N_ULANG} ulangan galat sensor/lab = "
         f"{N_OLAH * N_ULANG:,}".replace(",", ".") + " batch per seed (AAT acak, ASUMSI). Pemicu konduktivitas terhadap median κ 1 jam dengan latar "
         f"acak (ASUMSI, dua rezim): peluang {str(P_LATAR_NORMAL).replace('.', ',')} lonjakan mendadak dari air normal, selain itu AAT menerus "

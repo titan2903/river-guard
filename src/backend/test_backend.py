@@ -150,7 +150,9 @@ def test_status_tanpa_simulator(be):
 
 
 def test_s11_live(stack):
-    d = tunggu_ws("/ws/s11", lambda d: all(a["keputusan"] == "tahan" and a["alasan"] != "menunggu L1" for a in d["s11"]))
+    # status L0 retained dari run sebelumnya (Last Will node s11-*) bisa tiba lebih dulu: tunggu keputusan L1 baru
+    d = tunggu_ws("/ws/s11", lambda d: all(a["keputusan"] == "tahan" and a["alasan"] != "menunggu L1"
+                                           and not a["alasan"].startswith("L0") for a in d["s11"]))
     a, b, c = d["s11"]
     assert "pH" in a["alasan"] and "turbiditas" in b["alasan"] and "pH" in c["alasan"]   # L1 node virtual
     sys.path.insert(0, str(SIM))

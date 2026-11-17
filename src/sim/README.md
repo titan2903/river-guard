@@ -74,6 +74,7 @@ Semua hasil = kinerja **di bawah asumsi model**. Tabel hasil dan cara membacanya
 | `siklus` | RQ2: kapur, flokulan, lumpur, waktu siklus, lolos siklus pertama | 199 s |
 | `sensitivitas` | Volume lolos vs L dan fouling | 217 s |
 | `hidroksida` | Sensitivitas v_s hidroksida × 0,5 (siklus S1/S2): lepas siklus pertama S1/S2 100 % → 0 % | 112 s |
+| `ulang` | Uji ulang 7 kali (masukan mentor CP3): simpangan maks terhadap rata-rata ≤ 10 %; bacaan TSS dari turbiditas tidak lolos (27,3 %) | ±26 s |
 
 Waktu terukur saat dua perintah evaluasi berjalan bersamaan (beban mesin tinggi), jadi di mesin kosong bisa lebih cepat.
 

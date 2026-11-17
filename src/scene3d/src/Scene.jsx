@@ -155,6 +155,48 @@ function Pipa({ on, c }) {
   ))
 }
 
+// Unit bak larutan di belakang KP4 (masukan mentor CP3): satu bak per larutan + bak air bersih + bak pencampur pada loop
+// KP4. Air bersih hanya pelarut kapur/flokulan/asam, bukan pengencer air limbah (PP 22/2021 Pasal 138 ayat (2) huruf h
+// angka 2). Visual saja: di model, pencampuran terjadi di KP4 (τ 120 s). Di luar bingkai kamera virtual titik ukur S.
+const Z_BAK = Z_PIPA - 6
+const BAK = [['Air bersih (pelarut)', -42, '#9fd3ea', 'air'], ['Slurry kapur', -35.5, '#e8e4d8', 'kapur'],
+  ['Asam H₂SO₄ encer', -29, '#e9d98b', 'asam'], ['Larutan flokulan', -22.5, '#cfd6dc', 'flokulan']]
+const X_MIXER = -16.5
+
+function Bak({ x, z = Z_BAK, r = 1.4, h = 2.2, ly = 1.2, isi, on, nama, c }) {
+  return (
+    <group position={[x, BASE, z]}>
+      <mesh position={[0, h / 2, 0]} castShadow><cylinderGeometry args={[r, r, h, 24, 1, true]} /><meshStandardMaterial color={c.wall} side={2} /></mesh>
+      <mesh position={[0, h * 0.4, 0]}><cylinderGeometry args={[r * 0.95, r * 0.95, h * 0.8, 24]} /><meshStandardMaterial color={isi} emissive={on ? isi : '#000000'} emissiveIntensity={on ? 0.35 : 0} /></mesh>
+      <Label position={[0, h + ly, 0]}>{nama}: {on ? 'aktif' : 'siaga'}</Label>
+    </group>
+  )
+}
+
+function Ruas({ a: [xa, za], b: [xb, zb], on, c }) {
+  return (
+    <mesh position={[(xa + xb) / 2, BASE + 0.25, (za + zb) / 2]} rotation={[0, xa === xb ? 0 : Math.PI / 2, 0]}>
+      <boxGeometry args={[0.18, 0.18, Math.hypot(xb - xa, zb - za) + 0.18]} /><meshStandardMaterial color={on ? '#3fb950' : c.wall} />
+    </mesh>
+  )
+}
+
+function UnitBak({ s, warnaKP4, c }) {
+  const p = s.pompa, larutan = p.kapur || p.asam || p.flokulan
+  const aktif = { air: larutan, kapur: p.kapur, asam: p.asam, flokulan: p.flokulan }
+  return (
+    <>
+      {BAK.map(([nama, x, isi, kunci], i) => <Bak key={kunci} x={x} ly={i % 2 ? 3.2 : 1.2} isi={isi} on={aktif[kunci]} nama={nama} c={c} />)}
+      <Ruas a={[BAK[0][1], Z_BAK + 1.8]} b={[X_MIXER, Z_BAK + 1.8]} on={larutan} c={c} />
+      {BAK.map(([, x, , kunci]) => <Ruas key={kunci} a={[x, Z_BAK + 1.4]} b={[x, Z_BAK + 1.8]} on={aktif[kunci]} c={c} />)}
+      <Bak x={X_MIXER} z={Z_BAK + 1.8} r={2} h={2.6} isi={warnaKP4} on={larutan} nama="Bak pencampur (loop KP4)" c={c} />
+      <Ruas a={[X_MIXER, Z_BAK + 3.8]} b={[X_MIXER, -KP4[2] / 2]} on={larutan} c={c} />
+      <Model name="silo-kapur" position={[BAK[1][1], BASE, Z_BAK - 4]} />
+      {BAK.slice(1).map(([, x, , kunci]) => <group key={kunci} position={[x + 1.9, 0, Z_BAK]}><PumpModel on={aktif[kunci]} /></group>)}
+    </>
+  )
+}
+
 const pusat = ([x0, x1]) => (x0 + x1) / 2
 // tanpa muka_air_m (mock lama): muka dasar 0,8 m + level × (muka penuh 2,47 − 0,8) seperti simulator
 export const mukaKolam = (k) => (typeof k.muka_air_m === 'number' ? k.muka_air_m : 0.8 + (k.level ?? 0) * (2.47 - 0.8))
@@ -185,13 +227,9 @@ export default function Scene({ state: s, theme: c }) {
       <Model name="rambu-duga" position={RAMBU} />
       <Label position={[RAMBU[0], 0, RAMBU[2] + 6]}>Rambu duga 0–2,5 m</Label>
 
-      {/* unit kapur + flokulan di KP1, pompa resirkulasi KP4 -> KP1 */}
-      <Model name="silo-kapur" position={[pusat(KP[0]) - 1.5, BASE, -KP[0][2] / 2 - 4]} />
-      <Label position={[pusat(KP[0]) - 1.5, 7.5, -KP[0][2] / 2 - 4]}>Silo kapur Ca(OH)₂</Label>
-      <Pump position={[pusat(KP[0]) + 2.5, 0, -KP[0][2] / 2 - 3.5]} on={s.pompa.kapur} nama="Kapur" />
-      <Pump position={[pusat(KP[0]) + 5.5, 0, -KP[0][2] / 2 - 3.5]} on={s.pompa.flokulan} nama="Flokulan" ly={4} />
+      {/* unit bak larutan + bak pencampur di belakang KP4; pompa resirkulasi KP4 -> KP1 */}
+      <UnitBak s={s} warnaKP4={k.warna} c={c} />
       <Pump position={[KP4[0] + 4, 0, Z_PIPA - 1.5]} on={s.pompa.resirkulasi} nama="Resirkulasi KP4→KP1" />
-      <Pump position={[KP4[0] + 8, 0, Z_PIPA - 1.5]} on={s.pompa.asam} nama="Asam (KP4)" ly={4} />
       <Pipa on={s.pompa.resirkulasi} c={c} />
 
       {/* saluran keluar: titik ukur S -> gerbang -> sungai */}
