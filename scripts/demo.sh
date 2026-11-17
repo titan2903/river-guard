@@ -38,8 +38,8 @@ for _ in $(seq 20); do (exec 3<>/dev/tcp/127.0.0.1/1883) 2>/dev/null && break; s
 echo "2/5 backend + dashboard (http://localhost:8000)"
 jalan backend "$ROOT/src/backend" "$PY_SIM" -m uvicorn app:app --host 127.0.0.1 --port 8000
 
-echo "3/5 node sensor virtual + L1 (lokasi demo, s11-a/b/c)"
-jalan node "$SIM" "$PY_SIM" -m riverguard_sim.node_mqtt --lokasi demo,s11-a,s11-b,s11-c
+echo "3/5 node sensor virtual + L1 (lokasi demo, s11-a/b/c/d)"
+jalan node "$SIM" "$PY_SIM" -m riverguard_sim.node_mqtt --lokasi demo,s11-a,s11-b,s11-c,s11-d
 sleep 1
 
 echo "4/5 edge AI L2 ($EDGE)"
@@ -51,7 +51,7 @@ else
   jalan edge "$EDGE_DIR" "$PY_EDGE" -m riverguard_edge.node_l2 --lokasi demo
 fi
 
-echo "5/5 simulator (demo: skenario dari scene, kecepatan ${KECEPATAN}×; S11: tiga air)"
+echo "5/5 simulator (demo: skenario dari scene, kecepatan ${KECEPATAN}×; S11: empat air)"
 jalan sim-demo "$SIM" "$PY_SIM" -m riverguard_sim.sim_mqtt --kontrol --watchdog-edge --lokasi demo --skenario normal --kecepatan "$KECEPATAN"
 jalan sim-s11 "$SIM" "$PY_SIM" -m riverguard_sim.sim_mqtt --skenario s11 --kecepatan 10 --durasi 100000000
 
@@ -60,7 +60,7 @@ cat <<EOF
 
 Demo berjalan. Buka:
   Scene 3D + panel kendali : http://localhost:8000/scene/
-  Tiga air pembanding (S11): http://localhost:8000/scene/?demo=s11
+  Empat air pembanding (S11): http://localhost:8000/scene/?demo=s11
   Dashboard 2D             : http://localhost:8000/
 Log proses: $LOG   ·   Ctrl+C untuk berhenti.
 EOF

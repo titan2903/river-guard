@@ -8,7 +8,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 docker compose up -d                                   # Mosquitto 2.0.22 di localhost:1883
 .venv/bin/python -m pytest -q tests                    # uji MQTT dilewati bila broker mati
 
-.venv/bin/python -m riverguard_sim.node_mqtt --lokasi demo,s11-a,s11-b,s11-c &  # node sensor virtual + L1
+.venv/bin/python -m riverguard_sim.node_mqtt --lokasi demo,s11-a,s11-b,s11-c,s11-d &  # node sensor virtual + L1
 .venv/bin/python -m riverguard_sim.sim_mqtt --skenario s1 --lokasi demo --kecepatan 10 &
 .venv/bin/python -m riverguard_sim.sim_mqtt --skenario s11 --kecepatan 10 &
 # lalu backend (src/backend) dan scene 3D (src/scene3d); seluruh demo sekaligus: scripts/demo.sh
@@ -33,7 +33,7 @@ print(sim.total)   # volume ke sungai, tidak memenuhi baku mutu, ditampung KP4, 
 | :-- | :-- |
 | `kimia.py` | pH dari kesetimbangan muatan (asam/basa kuat, penyangga karbonat, Fe²⁺/Fe³⁺, Mn²⁺, sulfat); kapur Ca(OH)₂ dan H₂SO₄; pencampuran kekal; konduktivitas EC25 = Σ Λ⁰·c (Kohlrausch, tanpa koreksi kekuatan ion). Konstanta Singer-Stumm semi-terverifikasi (via PHREEQC); komposisi air = ASUMSI berbasis data lapangan |
 | `pengendapan.py` | Efisiensi pengendapan kolam per kelas partikel (kasar, halus, hidroksida) dari kecepatan endap; flokulan biner. v_s hidroksida = ASUMSI (arah didukung jar-test [T4]); sensitivitas ×0,5 = tebing |
-| `skenario.py` | `normal`, `s1`-`s4`, `s7`, `s11-a/b/c`, `normal_bervariasi(seed)` (S9), `DEMO` (kunci live: `normal, s1..s8, s5b`, gangguan sensor/jaringan pada node virtual); S11 = tiga lokasi sendiri |
+| `skenario.py` | `normal`, `s1`-`s4`, `s7`, `s11-a/b/c/d`, `normal_bervariasi(seed)` (S9), `DEMO` (kunci live: `normal, s1..s8, s5b`, gangguan sensor/jaringan pada node virtual); S11 = tiga lokasi sendiri |
 | `sensor.py` | Respons orde-1 (t90), derau, drift, fouling (pengali t90), nilai macet; sensor pH, konduktivitas, turbiditas |
 | `tampilan.py` | Warna tampak air (sRGB) untuk scene/citra CV; bukan nilai ukur |
 | `verifikasi.py` | Baku mutu (pH 6-9, TSS 400/200, Fe 7, Mn 4 mg/L), kelas lolos/abu/gagal dengan k = 0,85, pemicu logam, lab virtual Fe/Mn |

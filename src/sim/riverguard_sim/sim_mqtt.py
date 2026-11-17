@@ -2,7 +2,7 @@
 (dengan fail-safe L0) dan pelapor status kolam penaatan KP4.
 
     python -m riverguard_sim.sim_mqtt --skenario s1 --kecepatan 10
-    python -m riverguard_sim.sim_mqtt --skenario s11        # tiga lokasi: s11-a, s11-b, s11-c
+    python -m riverguard_sim.sim_mqtt --skenario s11        # empat lokasi: s11-a, s11-b, s11-c, s11-d
     python -m riverguard_sim.sim_mqtt --kontrol --watchdog-edge   # demo: jalan terus, skenario diganti lewat MQTT
 
 Gerbang menggabungkan perintah per sumber (L1, L2, operator): "alih" bila salah satu sumber terakhir meminta
@@ -21,7 +21,7 @@ from .dosing import T_AERASI_JAR
 from .kimia import oksidasi, ph, tambah_kapur
 from .mqtt_io import kirim, klien, topik
 from .simulator import Konfigurasi, Simulator
-from .skenario import DEMO, FAKTOR_DEBIT, S11, SKENARIO
+from .skenario import CATATAN_S11, DEMO, FAKTOR_DEBIT, S11, SKENARIO
 
 KAMERA_KEDALUWARSA_S = 10.0   # = riverguard_edge.node_l2.KAMERA_KEDALUWARSA_S: bacaan kamera L2 lebih tua diabaikan
 
@@ -174,7 +174,7 @@ def main(argv=None):
     if a.skenario == "s11":
         for n, (sampel, air) in S11.items():
             kirim(c, lok[n].tp["jartest_hasil"], {"skema": "jartest-hasil/1", "ts": t0, "sampel": sampel,
-                                                   "kurva": kurva_kapur(air),
+                                                   "kurva": kurva_kapur(air), "keterangan": CATATAN_S11[n],
                                                    "catatan": "jar-test virtual: titrasi kapur, tiap titik diaerasi "
                                                               "30 menit, tanpa galat sampel"},
                   qos=1, retain=True)

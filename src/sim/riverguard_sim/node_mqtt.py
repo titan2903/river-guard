@@ -2,7 +2,7 @@
 terbitkan telemetri dengan topic/payload yang sama dengan perangkat fisik. Interlock L1 berjalan di node ini.
 
     python -m riverguard_sim.node_mqtt --node ukur-01 --lokasi demo
-    python -m riverguard_sim.node_mqtt --lokasi s11-a,s11-b,s11-c
+    python -m riverguard_sim.node_mqtt --lokasi s11-a,s11-b,s11-c,s11-d
 
 Gangguan demo: nama skenario di topic kebenaran -> skenario.DEMO (kunci = nama sensor di sensor_default, nilainya
 atribut SensorOrde1 yang diubah sejak t_gangguan, mis. S6 turbiditas fouling ×10; putus_s = node berhenti mengirim

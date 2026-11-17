@@ -1,7 +1,7 @@
 import { AIR, Model, BASE, LateHtml, opasitas } from './Scene.jsx'
 import { f } from './Panel.jsx'
 
-// Demo S11 (spesifikasi pivot §5.6, §5.11): tiga bejana jar-test kapur A/B/C berdampingan. Scene hanya menampilkan state.
+// Demo S11 (spesifikasi pivot §5.6, §5.11): empat bejana jar-test kapur A/B/C/D berdampingan. Scene hanya menampilkan state.
 const SCALE = 0.35                  // tangki.glb (r 3 m, t 5,3 m) -> wadah demo r ±1 m
 const WATER_H = 5.3 * SCALE * 0.8   // air terisi 80%
 const R = 3 * SCALE * 0.98
@@ -17,11 +17,12 @@ function Wadah({ x, a }) {
         <meshStandardMaterial color={a.warna ?? AIR} transparent opacity={opasitas(a.sensor?.tss_mg_l)} />
       </mesh>
       <LateHtml position={[0, 3.3, 0]} center distanceFactor={9} zIndexRange={[5, 0]}>
-        <div style={{ background: '#000c', color: '#fff', padding: '6px 8px', borderRadius: 6, fontSize: 12, width: 190, lineHeight: 1.4 }}>
+        <div style={{ background: '#000c', color: '#fff', padding: '6px 8px', borderRadius: 6, fontSize: 12, width: 210, lineHeight: 1.4 }}>
           <b>{a.id} · {a.nama}</b><br />
           pH {f(a.sensor?.ph)} · {f(a.sensor?.turbiditas_ntu, 0)} NTU · TSS {f(a.sensor?.tss_mg_l, 0)} mg/L<br />
           <span style={{ background: KEPUTUSAN[a.keputusan], padding: '0 6px', borderRadius: 4, fontWeight: 600 }}>{a.keputusan?.toUpperCase() ?? '–'}</span>{' '}
           <span style={{ opacity: 0.85 }}>{a.alasan}</span>
+          {a.keterangan && <div style={{ marginTop: 4, borderTop: '1px solid #fff4', paddingTop: 4 }}>{a.keterangan}</div>}
         </div>
       </LateHtml>
     </group>
@@ -34,13 +35,13 @@ export default function S11Scene({ state, theme: c }) {
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, BASE - 0.01, 0]} receiveShadow>
         <planeGeometry args={[30, 20]} /><meshStandardMaterial color={c.ground} />
       </mesh>
-      {state.s11.map((a, i) => <Wadah key={a.id} x={(i - 1) * 4} a={a} />)}
+      {state.s11.map((a, i, all) => <Wadah key={a.id} x={(i - (all.length - 1) / 2) * 4.5} a={a} />)}
     </>
   )
 }
 
-// Panel 2D: kurva titrasi kapur tiga air (pH vs Ca(OH)₂ yang ditambahkan, dari jartest/hasil). Sumbu x mengikuti data.
-const LINE = { A: '#2f7ed8', B: '#8a8f96', C: '#a347c2' }
+// Panel 2D: kurva titrasi kapur tiap air (pH vs Ca(OH)₂ yang ditambahkan, dari jartest/hasil). Sumbu x mengikuti data.
+const LINE = { A: '#2f7ed8', B: '#8a8f96', C: '#a347c2', D: '#d9822b' }
 const PH = [2, 12]
 export function TitrasiPanel({ state, theme: c }) {
   const W = 300, H = 170, P = 32
@@ -60,7 +61,7 @@ export function TitrasiPanel({ state, theme: c }) {
         <text x={4} y={12} fill={c.text}>pH</text>
         {state.s11.map((a) => {
           const pts = (a.titrasi ?? []).map(([v, ph]) => `${sx(v)},${sy(Math.min(PH[1], Math.max(PH[0], ph)))}`).join(' ')
-          return <polyline key={a.id} points={pts} fill="none" stroke={LINE[a.id]} strokeWidth={2} strokeDasharray={a.id === 'B' ? '4 3' : undefined} />
+          return <polyline key={a.id} points={pts} fill="none" stroke={LINE[a.id]} strokeWidth={2} strokeDasharray={{ B: '6 3', D: '2 3' }[a.id]} />
         })}
       </svg>
       <div style={{ display: 'flex', gap: 10, margin: '2px 0 4px' }}>
@@ -68,7 +69,7 @@ export function TitrasiPanel({ state, theme: c }) {
           <span key={a.id}><span style={{ display: 'inline-block', width: 14, height: 3, background: LINE[a.id], verticalAlign: 'middle', marginRight: 4 }} />{a.id}</span>
         ))}
       </div>
-      <div style={{ opacity: 0.8, maxWidth: W }}>{state.catatan ?? 'A = AAT keasaman laten disetel (kurva [T2]), B = air larian TSS tinggi pH 6,8, C = AAT Mn tinggi. Komposisi = asumsi; angka sensor = ilustrasi.'}</div>
+      <div style={{ opacity: 0.8, maxWidth: W }}>A = AAT keasaman laten disetel (kurva [T2]); B = air larian TSS tinggi pH 6,8; C = AAT Mn tinggi; D = air netral berendapan besi. Garis putus-putus B dan titik-titik D (berimpit: keduanya air netral) = kapur tidak diperlukan, kurva hanya pembanding. {state.catatan ?? 'Komposisi = asumsi; angka sensor = ilustrasi.'}</div>
     </figure>
   )
 }

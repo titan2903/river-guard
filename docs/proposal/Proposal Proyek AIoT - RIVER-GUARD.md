@@ -345,7 +345,7 @@ Topic dan payload MQTT sama dengan yang akan dipakai perangkat fisik (`docs/skem
 - Scene 3D di web memakai Three.js [G8] / React Three Fiber: sump, saluran masuk, empat kolam berjajar dengan muka air KP4 yang naik-turun, saluran keluar dengan titik ukur, rambu duga, kamera, gerbang, dan sungai; unit dosing di belakang KP4: bak air bersih, bak slurry kapur dengan silo, bak asam encer, bak larutan flokulan, dan bak pencampur pada loop KP4 (§4.5), yang menyala sesuai fase olah; pompa resirkulasi dari KP4 ke KP1. Animasi digerakkan state simulator lewat WebSocket.
 - Warna air adalah campuran air jernih, coklat sedimen, dan oranye Fe(OH)₃ menurut komposisi simulator (bobot warna ASUMSI). Warna KP1–KP3 memakai nilai outlet, dan pompa flokulan hanya tampil pada fase endap; keduanya penyederhanaan visual.
 - Scene yang sama dipakai untuk merender citra latih dan uji modul kamera, sehingga keadaan berbahaya dapat diuji tanpa air tambang nyata.
-- Demo tiga bejana (S11): tiga air pembanding dititrasi kapur berdampingan; sumbu dosis dalam g/L Ca(OH)₂. Demo ini versi virtual dari usulan mentor Checkpoint 2 (tiga wadah fisik).
+- Demo empat bejana (S11): empat air pembanding dititrasi kapur berdampingan; sumbu dosis dalam g/L Ca(OH)₂. Demo ini versi virtual dari usulan mentor Checkpoint 2 (tiga wadah fisik), ditambah bejana D. Tiap bejana diberi keterangan: A dan C sama-sama pH 3 tetapi dosis kapurnya jauh berbeda; B (air larian) tidak memerlukan kapur karena masalahnya TSS, yang diatasi flokulan; D (air netral berendapan besi) lolos sensor pH dan turbiditas tetapi Fe di atas baku mutu, sehingga hanya kamera atau lab Fe yang menangkapnya.
 - MCP (Model Context Protocol) hanya alat bantu saat membuat aset, bukan komponen runtime ataupun sumber akurasi fisika. `mcp-for-blender` (lisensi MIT) memungkinkan LLM menjalankan skrip Python di Blender [G9]; telemetri anonimnya dimatikan dengan `DISABLE_TELEMETRY=true`. Jika alat MCP tidak stabil, aset dibuat dengan skrip `bpy` atau primitif Three.js.
 
 ### 4.10 Arsitektur Perangkat Lunak
@@ -431,7 +431,7 @@ Kejadian dimulai pada t = 120 s dan berlangsung 10 menit kecuali disebut lain.
 | S8 | Node sensor diam 20 s | ASUMSI | Fail-safe L0 |
 | S9 | Air normal bervariasi 7 hari | ASUMSI | Alarm salah L2 |
 | S10 | Fouling sensor pH dan turbiditas 1–20 × waktu respons desain | ASUMSI | Ketahanan proteksi di luar asumsi desain |
-| S11 | Tiga air jar-test kapur: (a) AAT keasaman laten disetel (kurva [T2]); (b) air larian TSS 1.067 mg/L pH 6,8; (c) AAT Mn tinggi pH 3 (Fe 2,12; Mn 13,95 mg/L) | [T2], [T1] | RQ2 dosis; demo tiga bejana |
+| S11 | Empat air jar-test kapur: (a) AAT keasaman laten disetel (kurva [T2]); (b) air larian TSS 1.067 mg/L pH 6,8 (kapur tidak diperlukan); (c) AAT Mn tinggi pH 3 (Fe 2,12; Mn 13,95 mg/L); (d) air netral berendapan besi = komposisi S4 (pH 7, 80 NTU, Fe 7,39 mg/L) | [T2], [T1], [T20] | RQ2 dosis; demo empat bejana |
 
 ### 6.2 Metrik
 
@@ -575,7 +575,7 @@ Prinsip: sistem berjalan ujung-ke-ujung sejak minggu ke-2, lalu ditingkatkan ber
 | Minggu | Kegiatan | Prioritas |
 | :-- | :-- | :-- |
 | 1 | Simulator inti (saluran, gerbang, kimia AAT dan kapur); broker MQTT; skema *topic/payload*; node sensor virtual | P0 |
-| 2 | Interlock L1 + fail-safe L0; dashboard 2D minimal; demo ujung-ke-ujung pertama (S11: tiga bejana) | P0 |
+| 2 | Interlock L1 + fail-safe L0; dashboard 2D minimal; demo ujung-ke-ujung pertama (S11: empat bejana) | P0 |
 | 3 | Oksidasi Fe²⁺, pengendapan per kelas partikel, verifikasi dengan pemicu logam dan lab virtual; scene 3D kolam bertingkat | P0/P1 |
 | 4 | Jar-test kapur dan flokulan + umpan balik; baseline PID; galat sampel–kolam; generator citra rambu duga | P0/P1 |
 | 5 | Modul kamera (muka air, kekeruhan, oranye), deteksi anomali dan drift; ekspor ONNX; uji container terbatas | P1 |
@@ -819,7 +819,7 @@ Pembagian tugas mengikuti rencana kerja tim (slide *Next steps* pada dek brainst
 
 | Anggota | Tanggung jawab |
 | :-- | :-- |
-| Titanio Yudista | Daftar aset 3D (kolam bertingkat, saluran keluar, gerbang outlet, rambu duga, silo kapur, pompa); simulator inti (kimia AAT, pengapuran, pengendapan), interlock, aturan pemicu Fe/Mn, dan dashboard ujung-ke-ujung, termasuk demo tiga bejana (S11); pemodelan aset di Blender (via mcp-for-blender) dan ekspor glTF ke Three.js |
+| Titanio Yudista | Daftar aset 3D (kolam bertingkat, saluran keluar, gerbang outlet, rambu duga, silo kapur, pompa); simulator inti (kimia AAT, pengapuran, pengendapan), interlock, aturan pemicu Fe/Mn, dan dashboard ujung-ke-ujung, termasuk demo empat bejana (S11); pemodelan aset di Blender (via mcp-for-blender) dan ekspor glTF ke Three.js |
 | Muhammad Wildan Irsyadulloh | Penghubung *state* simulator ke animasi 3D (gerbang, warna air, muka air KP4, pompa) lewat WebSocket; render citra rambu duga dengan variasi kondisi air dan cahaya untuk data latih kamera |
 
 ---

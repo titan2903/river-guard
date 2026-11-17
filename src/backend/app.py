@@ -184,7 +184,7 @@ def ke_scene(s, lokasi=None):
 
 def ke_s11(st):
     out = []
-    for lok in ("s11-a", "s11-b", "s11-c"):
+    for lok in ("s11-a", "s11-b", "s11-c", "s11-d"):
         s = st.get(lok, {})
         sc = ke_scene(s)
         if sc is None:
@@ -195,7 +195,7 @@ def ke_s11(st):
             p.get("L1", {}).get("alasan") or "menunggu L1")
         out.append({"id": lok[-1].upper(), "nama": j.get("sampel", lok), "warna": sc["saluran"]["warna"], "sensor": sc["sensor"],
                     "keputusan": "tahan" if g.get("target") == "alih" else "lepas", "sumber": g.get("sumber"),
-                    "alasan": alasan, "titrasi": j.get("kurva", [])})   # [[Ca(OH)₂ g/L, pH], …] dari simulator
+                    "alasan": alasan, "keterangan": j.get("keterangan"), "titrasi": j.get("kurva", [])})   # [[Ca(OH)₂ g/L, pH], …] dari simulator
     return {"t": out and ke_scene(st["s11-a"])["t"], "s11": out,
             "catatan": "Data live simulator. Komposisi air = asumsi; jar-test virtual tanpa galat sampel."}
 

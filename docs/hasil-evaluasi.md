@@ -31,7 +31,7 @@ Perintah: kolom Sumber (rincian, perintah lengkap, dan seed di bagian RQ1–RQ3)
 | S7 | S1 + hujan 4 jam (±5.000 m³) | KP4 2.000 m³: alarm isi tercatat, luapan 2.998,5 m³ (batas fisik). KP4 6.000 m³: 0 m³ | `evaluasi s7` |
 | S8 | Node diam 20 s | Tidak ada perintah evaluasi; perilaku L0 diuji di `src/sim/tests` dan demo live (tidak diukur ulang di sini) | - |
 | S9 | Normal bervariasi 7 hari | L1: 0/20 run dengan alarm salah. L2: **6/20 run** (maks 1,43 per hari; dua elektroda 6/20, maks 1,29). Kamera, deret 1 hari seed 2: 0 alarm oranye salah, 6 acara `warna_tidak_wajar` salah | `evaluasi_l2 s9`, `cv --deret` |
-| S11 | Tiga air jar-test | Kapur sampai pH 8,5: S11-a 0,528 kg/m³, S11-c 0,122 kg/m³ (jar-test, galat sampel 5 %); siklus olah 100 % lepas siklus pertama | `evaluasi dosing`, `evaluasi siklus` |
+| S11 | Empat air jar-test (D = komposisi S4, demo saja) | Kapur sampai pH 8,5: S11-a 0,528 kg/m³, S11-c 0,122 kg/m³ (jar-test, galat sampel 5 %); siklus olah 100 % lepas siklus pertama | `evaluasi dosing`, `evaluasi siklus` |
 
 ## RQ1: ketepatan keputusan lepas
 

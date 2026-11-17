@@ -54,7 +54,7 @@ def bersihkan(lokasi, *topik_lain):
 def stack(tmp_path_factory):
     env = {"DB_PATH": str(tmp_path_factory.mktemp("db") / "kejadian.sqlite"), "PATH": "/usr/bin"}
     procs = [jalan(["-m", "uvicorn", "app:app", "--port", str(PORT)], Path(__file__).parent, env),
-             jalan(["-m", "riverguard_sim.node_mqtt", "--lokasi", "uji-be,s11-a,s11-b,s11-c", "--seed", "3"], env=env)]
+             jalan(["-m", "riverguard_sim.node_mqtt", "--lokasi", "uji-be,s11-a,s11-b,s11-c,s11-d", "--seed", "3"], env=env)]
     time.sleep(1.5)
     procs += [jalan(["-m", "riverguard_sim.sim_mqtt", "--skenario", "s11", "--kecepatan", "20", "--durasi", "600"], env=env),
               jalan(["-m", "riverguard_sim.sim_mqtt", "--skenario", "s1", "--lokasi", "uji-be", "--kecepatan", "20",
@@ -151,17 +151,21 @@ def test_status_tanpa_simulator(be):
 
 def test_s11_live(stack):
     # status L0 retained dari run sebelumnya (Last Will node s11-*) bisa tiba lebih dulu: tunggu keputusan L1 baru
-    d = tunggu_ws("/ws/s11", lambda d: all(a["keputusan"] == "tahan" and a["alasan"] != "menunggu L1"
-                                           and not a["alasan"].startswith("L0") for a in d["s11"]))
-    a, b, c = d["s11"]
+    # A–C melanggar L1 (tahan); D (endapan besi pH 7, 80 NTU) lolos L1 setelah masa tahan 60 s (lepas)
+    harap = {"A": "tahan", "B": "tahan", "C": "tahan", "D": "lepas"}
+    d = tunggu_ws("/ws/s11", lambda d: len(d["s11"]) == 4 and all(
+        a["keputusan"] == harap[a["id"]] and a["alasan"] != "menunggu L1" and not a["alasan"].startswith("L0")
+        for a in d["s11"]))
+    a, b, c, dd = d["s11"]
     assert "pH" in a["alasan"] and "turbiditas" in b["alasan"] and "pH" in c["alasan"]   # L1 node virtual
+    assert "normal" in dd["alasan"] and "Fe 7,39" in dd["keterangan"] and "TIDAK" in b["keterangan"]
     sys.path.insert(0, str(SIM))
     from riverguard_sim.skenario import S11
     from riverguard_sim.tampilan import srgb
-    assert [x["nama"] for x in d["s11"]] == [S11[k][0] for k in ("s11-a", "s11-b", "s11-c")]   # dari jartest/hasil
+    assert [x["nama"] for x in d["s11"]] == [S11[k][0] for k in ("s11-a", "s11-b", "s11-c", "s11-d")]   # dari jartest/hasil
     assert b["warna"] == srgb(S11["s11-b"][1])                    # warna tampilan dari simulator (coklat TSS)
     kurva = {x["id"]: dict(map(tuple, x["titrasi"])) for x in d["s11"]}   # {Ca(OH)₂ g/L: pH}
-    assert kurva["A"][0.0] < 4 and kurva["C"][0.0] < 4 and kurva["B"][0.0] > 6
+    assert kurva["A"][0.0] < 4 and kurva["C"][0.0] < 4 and kurva["B"][0.0] > 6 and kurva["D"][0.0] > 6
     assert all(max(k) == 1.0 and k[1.0] > k[0.0] for k in kurva.values())
 
 

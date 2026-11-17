@@ -69,7 +69,7 @@ AIR_S3 = replace(AIR_NORMAL, **_tss(1067))     # [T1]; ditambah ±1 mg/L Fe(OH)�
 FE_S4 = 0.092 * 80 + 0.031
 AIR_S4 = _normal(7.0, 120 - _mg(FE_S4, M_FE) * M_FE_OH3 * 1000, fe_oh3_mg_l=FE_S4)
 
-# S11: tiga air jar-test kapur (§5.6), RQ2 dosis.
+# S11: empat air jar-test kapur (§5.6), RQ2 dosis.
 S11 = {
     # [T2] SP-39 dengan keasaman laten disetel (Fe²⁺ 300 mg/L, sulfat 10 mM + FeSO₄, karbonat 1 mM; ASUMSI): komposisi
     # yang mereproduksi kurva CaO lapangan [T2] Tabel 1 (tests/test_kimia.py::test_kurva_kapur_lapangan_t2).
@@ -77,6 +77,17 @@ S11 = {
                                          mn2=_mg(13.95, M_MN), **_tss(112))),
     "s11-b": ("Air larian TSS tinggi pH 6,8", replace(_normal(6.8), **_tss(1067))),        # [T1]; pH 6,8 ASUMSI
     "s11-c": ("AAT Mn tinggi", _aat(3.0, 2.12, 13.95, 112)),                                # [T2] SP-39 terukur
+    # = AIR_S4: endapan besi koloid pH 7, Fe partikulat 7,39 mg/L dari kekeruhan 80 NTU [T20]
+    "s11-d": ("Air netral berendapan besi (yellow boy)", AIR_S4),
+}
+# Keterangan per bejana untuk demo (jartest/hasil.catatan): apa yang ditunjukkan kurva, bukan data tambahan.
+CATATAN_S11 = {
+    "s11-a": "pH 3, keasaman laten tinggi: butuh kapur paling banyak (±0,53 g/L ke pH 8,5).",
+    "s11-b": "Kapur TIDAK diperlukan: pH 6,8 sudah di baku mutu; kurva naik tajam karena air tanpa penyangga. "
+             "Masalahnya TSS 1.067 mg/L -> diatasi jar-test flokulan + endap.",
+    "s11-c": "pH 3 sama dengan A, tetapi kapur jauh lebih sedikit (±0,12 g/L): pH awal tidak menentukan dosis.",
+    "s11-d": "Lolos sensor (pH 7, 80 NTU di bawah ambang L1) tetapi Fe 7,39 > 7 mg/L: kapur tidak diperlukan; "
+             "hanya kamera (indeks oranye) atau lab Fe yang menangkap.",
 }
 
 

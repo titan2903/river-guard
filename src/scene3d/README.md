@@ -8,7 +8,7 @@ npm run build        # -> dist/, disajikan backend di http://localhost:8000/scen
 npm run dev          # pengembangan: putar rekaman S1 (public/mock/demo-s1.json)
 # http://localhost:5173/?mock=demo-s4                                   # rekaman lain di public/mock/
 # http://localhost:5173/?ws=ws://localhost:8000/ws/lokasi/demo          # live dari backend saat dev
-# http://localhost:5173/?demo=s11&ws=ws://localhost:8000/ws/s11         # tiga air pembanding
+# http://localhost:5173/?demo=s11&ws=ws://localhost:8000/ws/s11         # empat air pembanding
 npm run citra -- ../../data/citra                                       # generator citra CV (lihat di bawah)
 ```
 
@@ -103,6 +103,6 @@ blender -b --factory-startup -P src/blender/buat-aset.py -- src/scene3d/public/m
 | Silo kapur Ca(OH)₂ + pelarut | `Model name="silo-kapur"` | `silo-kapur.glb` | di sisi KP1 |
 | Pompa kapur, flokulan, resirkulasi, asam | `Pump` | `pompa.glb` | node `lampu` hijau saat ON |
 | Sump, KP1–KP4, saluran, pipa resirkulasi, sungai | `Kolam`, `Tanah`, `Channel`, `Pipa`, bidang | primitif | warna air dari state; opasitas dari TSS benar air yang tampak (`saluran.tss`, `kolam.tss`) |
-| Tiga bejana jar-test kapur (S11) | `S11Scene.jsx` | model bejana di `public/models/` (skala 0,35) + `titik-ukur.glb` | kurva titrasi kapur di panel 2D |
+| Empat bejana jar-test kapur (S11) | `S11Scene.jsx` | model bejana di `public/models/` (skala 0,35) + `titik-ukur.glb` | kurva titrasi kapur di panel 2D |
 
 Aturan model: satuan meter, sumbu Y ke atas, titik asal di dasar objek, ukuran file sekecil mungkin (tanpa tekstur besar), lisensi aset dicatat di `public/models/SUMBER.md`.
