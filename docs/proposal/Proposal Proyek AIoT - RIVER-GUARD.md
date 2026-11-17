@@ -21,7 +21,7 @@ Purwarupa dibangun sepenuhnya virtual karena keterbatasan anggaran dan keselamat
 
 Hasil di simulator (§6.4) dibaca sebagai kinerja di bawah asumsi model. Lonjakan AAT pH 2,57 (S1) ditahan tanpa air tidak memenuhi baku mutu yang lolos (0,00 m³ pada jarak sensor–gerbang 31 m). Target nol lepas palsu tidak tercapai: pada k = 0,85, 16,46 % batch yang tidak memenuhi tetap dilepas, dan kebijakan lab terketat masih melepas 4,96 % dengan tahan palsu 30 %. Lepas palsu yang tersisa berasal dari air ber-Mn tinggi yang tidak memicu penahanan; ini risiko yang dinyatakan (§8). Jar-test kapur menetralkan S1 dalam 64 menit, sedangkan PID 30 menit dengan pH sedikit melampaui target. Hasil olah bergantung pada satu asumsi kecepatan endap hidroksida: bila nilainya separuh, batch yang lolos pada siklus pertama turun dari 100 % ke 0 %. Kamera membedakan air berendapan besi dengan AUC 0,925 pada citra render; pada rekaman demo S4 kamera menutup gerbang dan memaksa batch KP4 ke tahap logam, dengan 0,01–0,03 m³ lolos pada dua rekaman 30× dan 0,55 m³ pada 1×, karena gerbang sempat dibuka di tengah kejadian. Semua hasil belum divalidasi dengan perangkat atau air tambang nyata.
 
-Ide inovasi dan keunikannya dijelaskan di §9. Pengguna, pembayar, biaya, dan risiko sanksi dibahas di §10.
+Ide inovasi dan keunikannya dijelaskan di §9. Pengguna, pembayar, biaya, dan risiko sanksi dibahas di §10; ringkasan biaya–manfaat di §10.7 dan rencana manfaat serta keterlibatan masyarakat di §10.8.
 
 Luaran proyek:
 1. Purwarupa: simulator RIVER-GUARD (model kimia dan pengendapan, node sensor virtual, visualisasi 3D).
@@ -669,16 +669,14 @@ Karya sejenis terdekat. Ringkasan berasal dari abstrak; rincian ada di dokumen T
 | Karya | Yang sudah dilakukan | Perbedaan RIVER-GUARD |
 | :-- | :-- | :-- |
 | Pemantauan online air tambang dengan IoT [G15] | Jaringan sensor nirkabel kualitas dan kuantitas air tambang batubara bawah tanah (Tiongkok); Isolation Forest untuk data sensor yang tidak wajar | Tindakan di titik penaatan: gerbang, olah batch, verifikasi baku mutu |
-| Tinjauan sistem ukur otomatis pengelolaan air tambang [G16] | Memetakan IoT, jaringan sensor, dan otomasi untuk air tambang; menyatakan penerapannya masih terbatas | Satu rancangan konkret yang diuji di simulator terhadap baseline |
 | Jar-test otomatis IoT + 3D web [G12] | ESP32, sensor turbiditas/TDS/pH, MQTT, visualisasi Three.js; air baku PDAM (alum). Perangkat fisik tervalidasi | AAT di kolam penaatan; titrasi kapur dengan keasaman laten; hasil menjadi *feedforward*. RIVER-GUARD sepenuhnya virtual |
-| Jar-test otomatis berbasis PLC [G13] | Pengisian, koreksi pH, dosis koagulan dan flokulan, pengendapan, pengambilan sampel tanpa campur tangan manusia; air minum | Konteks air tambang dan keputusan lepas/tahan |
 | APAH, IoT limbah industri [G14] | Sensor multi-parameter, katup otomatis, peringatan real-time; diuji di empat IPAL industri | Siklus tahan → olah → verifikasi → lepas/kembali; aturan Fe/Mn |
 | Pengapuran AAT dengan jar-test di PT Bukit Asam [G2] | Dosis ideal kapur tohor 0,11–0,28 g/L dari jar-test manual; pemakaian lapangan dua kali kebutuhan | Jar-test diotomatisasi dan dihubungkan ke gerbang |
 
 ### 9.4 Batas Klaim Kebaruan
 
 - Proposal ini tidak mengklaim sebagai sistem pertama di Indonesia atau di dunia; klaim seperti itu memerlukan penelusuran paten dan basis data yang lebih luas.
-- Penelusuran OpenAlex (13 November 2026) menemukan bahwa komponen-komponennya sudah ada terpisah: pemantauan IoT air tambang dengan deteksi anomali Isolation Forest [G15], tinjauan otomasi pengelolaan air tambang [G16], jar-test otomatis [G12, G13], katup otomatis pada pemantauan limbah industri [G14], dan jar-test kapur manual di tambang batubara Indonesia [G2]. Jar-test otomatis, pemantauan IoT air tambang, dan deteksi anomali masing-masing bukan kebaruan proyek ini.
+- Penelusuran OpenAlex (13 November 2026) menemukan bahwa komponen-komponennya sudah ada terpisah: pemantauan IoT air tambang dengan deteksi anomali Isolation Forest [G15], jar-test otomatis [G12], katup otomatis pada pemantauan limbah industri [G14], dan jar-test kapur manual di tambang batubara Indonesia [G2]. Jar-test otomatis, pemantauan IoT air tambang, dan deteksi anomali masing-masing bukan kebaruan proyek ini.
 - Dalam pencarian itu tidak ditemukan karya yang menggabungkan penutupan gerbang outlet kolam pengendap, olah batch dengan jar-test kapur, pemicu uji Fe/Mn dari sensor murah dan kamera, serta pemantauan kesehatan sensor sebagai satu gerbang titik penaatan tambang batubara. Kebaruan RIVER-GUARD dibatasi pada integrasi tersebut.
 - Query OpenAlex `coal mine settling pond IoT monitoring` dan `acid mine drainage online monitoring sensor` tidak memberi hasil (Tinjauan Pustaka, M2 dan M4). Literatur abu-abu (laporan PROPER, sistem vendor) belum dicari.
 
@@ -782,6 +780,37 @@ Data yang masih dibutuhkan:
 - Kerugian produksi bila dikenai paksaan pemerintah.
 - Kemungkinan memakai bersama sensor SPARING yang sudah terpasang.
 
+### 10.7 Biaya Rendah, Manfaat Besar
+
+Ringkasan biaya terhadap manfaat. Semua angka berasal dari subbab sebelumnya; denda adalah contoh hipotetis, bukan kasus nyata.
+
+| Butir | Biaya | Manfaat atau risiko yang dihindari | Sumber |
+| :-- | --: | :-- | :-- |
+| Purwarupa proyek ini (sepenuhnya virtual) | Rp420.000 | Logika gerbang, olah, dan verifikasi diuji pada 11 skenario tanpa membeli perangkat atau bahan kimia | §5, §6.4 |
+| Perangkat satu titik penaatan (opsi A, marketplace) | ±Rp180,8–238,6 juta, sekali | Setara satu temuan Fe 10 mg/L (Rp157,5 juta) dan di bawah satu temuan Mn 14 mg/L (Rp525 juta); denda melampaui baku mutu paling banyak Rp3 miliar per pelanggaran | §10.2, §10.3 |
+| Proksi Fe/Mn dari sensor murah dan kamera | Termasuk opsi A | Pemicu uji lab Fe/Mn tanpa analyzer kolorimetri daring, yang harganya tidak dipublikasikan vendor | §2.1, [T26] |
+| Dosis kapur per batch dari jar-test | Kapur ±Rp5,5–9,4 juta per batch 2.000 m³; lab Fe + Mn Rp100.000 per sampel | Dosis mengikuti kebutuhan batch, bukan takaran tetap; di satu tambang, pemakaian kapur lapangan dua kali kebutuhan jar-test, dengan biaya berlebih sampai Rp381,6 juta per bulan (dari abstrak) | §10.4, [G2] |
+| Manfaat lingkungan (di simulator) | – | AAT pH 2,57 (S1) ditahan dengan 0,00 m³ air tidak memenuhi baku mutu yang lolos ke sungai | §6.4 |
+
+Batasan: masa balik modal belum dapat dihitung karena frekuensi kejadian per titik penaatan belum diketahui (§10.6); CAPEX belum memuat pekerjaan sipil, bak larutan, dan PPN; manfaat lingkungan berasal dari simulator, bukan pengukuran lapangan.
+
+### 10.8 Manfaat dan Keterlibatan Masyarakat (Rencana)
+
+Pihak yang paling terdampak oleh air tambang yang lolos adalah masyarakat hilir yang memakai air sungai. Manfaat langsungnya: air yang tidak memenuhi baku mutu ditahan sebelum masuk sungai, termasuk Fe dan Mn yang tidak dipantau SPARING (§2.1).
+
+Semua butir di bawah ini adalah **rencana**. Belum ada mitra, desa, sekolah, atau perusahaan yang dihubungi, dan belum ada kesepakatan.
+
+| Rencana | Peran masyarakat atau komunitas | Kaitan dengan sistem |
+| :-- | :-- | :-- |
+| Papan informasi dan dashboard publik ringkas | Warga dan pemerintah desa dapat melihat status gerbang dan riwayat kejadian penahanan | Ringkasan dari log kejadian (§4.10); bukan data kepatuhan resmi |
+| Kanal laporan warga hilir | Warga mengirim laporan dan foto bila air sungai tampak oranye atau keruh | Laporan memicu sampel Fe/Mn tambahan, menutup sebagian celah pemicu logam (§4.4, §8) |
+| Teknisi lokal | SMK atau politeknik setempat dilatih merawat sensor, membersihkan kamera dan rambu duga, serta membantu kalibrasi TSS–turbiditas (≥ 20 pasang sampel, §4.11) | Perawatan sensor adalah syarat keandalan L1/L2 |
+| Laboratorium daerah | Laboratorium lingkungan setempat menguji Fe/Mn per batch dan sampel harian | Jeda lab menentukan kebutuhan KP4 (§4.3) |
+| Pendanaan lewat PPM | Pemegang IUP/IUPK wajib menyusun rencana induk pengembangan dan pemberdayaan masyarakat (PPM) di sekitar WIUP [R18]; pelatihan teknisi dan kanal laporan warga dapat diusulkan sebagai bagian program itu | Kesesuaian dengan cetak biru PPM provinsi belum diperiksa |
+| Kode terbuka | Kampus dan komunitas dapat memakai, menguji, dan mengembangkan simulator | Repositori direncanakan dibuka publik setelah proposal final |
+
+Indikator yang diusulkan bila dijalankan: jumlah laporan warga yang ditindaklanjuti dengan uji lab, waktu tanggap laporan, dan jumlah teknisi lokal yang terlatih. Indikator ini belum diukur.
+
 ---
 
 ## 11. Tim dan Pembagian Peran
@@ -797,7 +826,7 @@ Pembagian tugas mengikuti rencana kerja tim (slide *Next steps* pada dek brainst
 
 ## Daftar Rujukan
 
-Rujukan bertanda (regulasi), (standar), atau (klasik) berumur lebih dari 5 tahun dan tetap dipakai karena masih berlaku atau menjadi sumber primer. Nomor [T] mengikuti nomor di komentar kode sumber; nomor yang tidak muncul tidak dikutip di proposal ([T9], [T21], dan [T28] sama dengan [R5], [R11], dan [R8]).
+Rujukan bertanda (regulasi), (standar), atau (klasik) berumur lebih dari 5 tahun dan tetap dipakai karena masih berlaku atau menjadi sumber primer. Nomor [T] mengikuti nomor di komentar kode sumber; nomor yang tidak muncul tidak dikutip di proposal ([T9] dan [T21] sama dengan [R5] dan [R11]; [G13] dan [G16] tidak dipakai lagi).
 
 Regulasi dan data resmi
 
@@ -818,6 +847,7 @@ Regulasi dan data resmi
 - **[R15]** Undang-Undang No. 32 Tahun 2009 tentang Perlindungan dan Pengelolaan Lingkungan Hidup (Pasal 80, 100). https://peraturan.bpk.go.id/Details/38771/uu-no-32-tahun-2009 (regulasi)
 - **[R16]** Undang-Undang No. 1 Tahun 2026 tentang Penyesuaian Pidana (Lampiran I nomor 70). https://peraturan.bpk.go.id/Details/337869/uu-no-1-tahun-2026
 - **[R17]** Undang-Undang No. 1 Tahun 2023 tentang Kitab Undang-Undang Hukum Pidana (Pasal 79). https://peraturan.bpk.go.id/Details/234935/uu-no-1-tahun-2023
+- **[R18]** Peraturan Pemerintah No. 96 Tahun 2021 tentang Pelaksanaan Kegiatan Usaha Pertambangan Mineral dan Batubara (Pasal 179, 181). https://pasal.id/peraturan/pp/pp-no-96-tahun-2021/pasal-179
 
 Teknis air tambang
 
@@ -833,11 +863,11 @@ Teknis air tambang
 - **[T15]** Stumm, W., & Lee, G. F. (1961). Oxygenation of Ferrous Iron. *Industrial and Engineering Chemistry*, 53(2), 143–146. https://www.gfredlee.com/SurfaceWQ/StummOxygenFerrous.pdf (klasik)
 - **[T16]** Parkhurst, D. L., & Appelo, C. A. J. PHREEQC Version 3 manual, Example 9 (laju Singer & Stumm 1970). https://water.usgs.gov/water-resources/software/PHREEQC/documentation/phreeqc3-html/phreeqc3-71.htm ; sumber primer: Singer, P. C., & Stumm, W. (1970). *Science*, 167, 1121–1123. https://doi.org/10.1126/science.167.3921.1121 (klasik; semi-terverifikasi)
 - **[T17]** Balintova, M., & Petrilakova, A. (2011). Study of pH Influence on Selective Precipitation of Heavy Metals from Acid Mine Drainage. *Chemical Engineering Transactions* (PRES'11). https://skoge.folk.ntnu.no/prost/proceedings/pres2011-and-icheap10/PRES11/217Balintova.pdf (klasik)
-- **[T20]** Opitz, J., Alte, M., Bauer, M., & Peiffer, S. (2020). Quantifying iron removal efficiency of a passive mine water treatment system using turbidity as a proxy for (particulate) iron. *Applied Geochemistry*, 122, 104731. https://doi.org/10.1016/j.apgeochem.2020.104731 (klasik; hanya abstrak dibaca)
+- **[T20]** Opitz, J., Alte, M., Bauer, M., & Peiffer, S. (2020). Quantifying iron removal efficiency of a passive mine water treatment system using turbidity as a proxy for (particulate) iron. *Applied Geochemistry*, 122, 104731. https://doi.org/10.1016/j.apgeochem.2020.104731 (klasik: sumber primer koefisien Fe partikulat–kekeruhan yang dipakai model S4; hanya abstrak dibaca)
 - **[T22]** Hach. *Solitax sc Turbidity & Suspended Solids Sensors*, lembar data DOC053.53.35118 (rev. 2025). https://cdn.hach.com/7FYZVWYB/at/sr4bggrc2nbjgh595tmbfhg7/DOC0535335118-Solitax_sc.pdf
-- **[T23]** Hach, halaman produk Solitax ts-line sc LXV423.99.10100 (harga "Contact Us"). https://www.hach.com/p-solitax-ts-line-sc-turbidity-0001-4000-ntu-and-suspended-solids-0001-50-gl-immersion-probe-with-wiper-pvc/LXV423.99.10100
+- **[T23]** Hach, halaman produk Solitax ts-line sc LXV423.99.10100 (harga "Contact Us"), diakses November 2026. https://www.hach.com/p-solitax-ts-line-sc-turbidity-0001-4000-ntu-and-suspended-solids-0001-50-gl-immersion-probe-with-wiper-pvc/LXV423.99.10100
 - **[T24]** Hach. *pHD sc Digital Differential pH/ORP Sensors User Manual*, DOC023.52.03251 (Table 1). https://cdn.hach.com/7FYZVWYB/at/bmwq3hc7qv8t8xx8ms5m95/DOC0235203251Jun05.pdf (manual 2005, klasik)
-- **[T26]** Hach, halaman produk EZ1024sc Iron Colorimetric Analyzer. https://www.hach.com/p-ez1024sc-iron-colorimetric-analyzer-1-stream-4x-ma-output/EZ1024.9700140T
+- **[T26]** Hach, halaman produk EZ1024sc Iron Colorimetric Analyzer, diakses November 2026. https://www.hach.com/p-ez1024sc-iron-colorimetric-analyzer-1-stream-4x-ma-output/EZ1024.9700140T
 - **[T27]** Droujko, J., & Molnar, P. (2022). Open-source, low-cost, in-situ turbidity sensor for river network monitoring. *Scientific Reports*, 12, 10341. https://doi.org/10.1038/s41598-022-14228-4
 - **[T28]** Christenson, H., Pope, J., Trumm, D., Uster, B., Newman, N., & Young, M. (2016). Manganese removal from New Zealand coal mine drainage using limestone leaching beds. *Proceedings IMWA 2016, Mining Meets Water – Conflicts and Solutions*, Freiberg. https://www.imwa.info/docs/imwa_2016/IMWA2016_Christenson_74.pdf (klasik)
 
@@ -847,16 +877,14 @@ Umum dan karya sejenis
 - **[G2]** Supriyanto, A. S., Husni, A., & Nursani, R. (2025). Analisis Pengendalian Air Asam Tambang Menggunakan Kapur Tohor pada KPL AL-14 (Taman) Site Tambang Air Laya PT Bukit Asam Tbk. *Blantika: Multidisciplinary Journal*, 3(12), 1856–1874. https://doi.org/10.57096/blantika.v3i12.471 (hanya abstrak dibaca)
 - **[G3]** Liu, F. T., Ting, K. M., & Zhou, Z.-H. (2008). Isolation Forest. *Proceedings of the 8th IEEE International Conference on Data Mining*, 413–422. https://doi.org/10.1109/ICDM.2008.17 (klasik)
 - **[G4]** Hansen, B. D., Hansen, T. B., Moeslund, T. B., dkk. (2022). Data-Driven Drift Detection in Real Process Tanks: Bridging the Gap between Academia and Practice. *Water*, 14(6), 926. https://doi.org/10.3390/w14060926
-- **[G5]** ONNX Runtime (Microsoft), dokumentasi dan repositori. https://onnxruntime.ai/ ; https://github.com/microsoft/onnxruntime
+- **[G5]** ONNX Runtime (Microsoft), dokumentasi dan repositori, diakses November 2026. https://onnxruntime.ai/ ; https://github.com/microsoft/onnxruntime
 - **[G6]** aqion, "Table of Diffusion Coefficients" (konduktivitas molar batas Λ⁰ pada 25 °C; nilai dari phreeqc.dat dan Vanýsek, P. (1992), "Equivalent Conductivity of Electrolytes in Aqueous Solution", *CRC Handbook of Chemistry and Physics*). https://www.aqion.de/site/diffusion-coefficients (sumber primer klasik)
 - **[G7]** OASIS (2014). *MQTT Version 3.1.1*, OASIS Standard. https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html (standar)
-- **[G8]** three.js, repositori dan dokumentasi. https://github.com/mrdoob/three.js
+- **[G8]** three.js, repositori dan dokumentasi, diakses November 2026. https://github.com/mrdoob/three.js
 - **[G9]** ahujasid/mcp-for-blender (GitHub), lisensi MIT; diperiksa 6 November 2026 (versi 2.2.7). https://github.com/ahujasid/mcp-for-blender
 - **[G10]** PT SUCOFINDO, halaman layanan Pengujian dan Analisis serta Konsultasi (SPARING), diakses 11 November 2026. https://sucofindo.co.id/id/layanan/pengujian-dan-analisis ; https://sucofindo.co.id/id/layanan/konsultasi
 - **[G11]** Antara News, "KLHK dipisah jadi dua kementerian baru", Oktober 2024. https://kalbar.antaranews.com/berita/602469/klhk-dipisah-jadi-dua-kementerian-baru
 - **[G12]** Toh-arlim, M., Sukaridhoto, S., Al Rasyid, M. U. H., dkk. (2026). Development of an Automated Jar Testing System Based on the Internet of Things (IoT) with 3D Web Visualization. *JITEKI*. https://journal.uad.ac.id/index.php/JITEKI/article/view/32077
-- **[G13]** Calderón, A., & González, I. (2017). Some Hardware and Instrumentation Aspects of the Development of an Automation System for Jar Tests in Drinking Water Treatment. *Sensors*, 17(10), 2305. https://doi.org/10.3390/s17102305 (klasik)
 - **[G14]** Chavhan, N., Bhattad, R., Khot, S., dkk. (2025). APAH: An autonomous IoT driven real-time monitoring system for industrial wastewater. *Digital Chemical Engineering*. https://doi.org/10.1016/j.dche.2025.100217
 - **[G15]** Bo, L., Liu, Y., Zhang, Z., Zhu, D., & Wang, Y. (2022). Research on an Online Monitoring System for Efficient and Accurate Monitoring of Mine Water. *IEEE Access*, 10, 18743–18756. https://doi.org/10.1109/ACCESS.2022.3151244
-- **[G16]** More, K. S., Wolkersdorfer, C., Kang, N., & Elmaghraby, A. S. (2020). Automated measurement systems in mine water management and mine workings – A review of potential methods. *Water Resources and Industry*, 24, 100136. https://doi.org/10.1016/j.wri.2020.100136 (klasik)
 - **[G17]** Balai Laboratorium Kesehatan Masyarakat Palembang, halaman tarif layanan (tarif PNBP; parameter Fe dan Mn, waktu analisis paket air limbah 10 hari kerja), diakses November 2026. https://labkesmas-palembang.go.id/tarif_layanan
