@@ -25,7 +25,7 @@ Ide inovasi dan keunikannya dijelaskan di §9. Pengguna, pembayar, biaya, dan ri
 
 Luaran proyek:
 1. Purwarupa: simulator RIVER-GUARD (model kimia dan pengendapan, node sensor virtual, visualisasi 3D).
-2. Sistem aplikasi: *Command Center Dashboard* (telemetri, status gerbang, status kolam, log kejadian).
+2. Sistem aplikasi: *Command Center Dashboard* (telemetri, status gerbang, status kolam, log kejadian), dengan rancangan antarmuka operator berupa prototipe klik di Figma (§4.12).
 3. Metode: arsitektur proteksi berlapis (interlock + Edge AI), aturan pemicu uji Fe/Mn, dan prosedur dosis kapur berbasis jar-test otomatis, dibandingkan dengan baseline konvensional.
 
 ---
@@ -97,7 +97,7 @@ Susunan ini mengikuti masukan mentor Checkpoint 2: ketepatan keputusan dan kelay
 | Luaran | Wujud | Indikator capaian (terukur) |
 | :-- | :-- | :-- |
 | 1. Purwarupa | Simulator RIVER-GUARD: saluran keluar dan gerbang, kimia AAT dan pengapuran, oksidasi Fe²⁺, pengendapan per kelas partikel, node sensor virtual, visualisasi 3D | Persamaan dan asumsi model terdokumentasi; visualisasi ≥ 30 FPS pada laptop uji; node sensor virtual mengirim data lewat broker MQTT |
-| 2. Sistem aplikasi | *Command Center Dashboard* berbasis web | Menampilkan telemetri, status gerbang, isi KP4, fase olah, status pemicu logam, dan log kejadian; sumber data dapat diganti (simulator ↔ perangkat fisik) tanpa perubahan kode |
+| 2. Sistem aplikasi | *Command Center Dashboard* berbasis web; rancangan antarmuka operator sebagai prototipe klik di Figma (§4.12) | Menampilkan telemetri, status gerbang, isi KP4, fase olah, status pemicu logam, dan log kejadian; sumber data dapat diganti (simulator ↔ perangkat fisik) tanpa perubahan kode; prototipe mencakup login, enam halaman, tiga keadaan gangguan (S6, S7, S8) dan penutupan manual, serta tiga ukuran layar |
 | 3. Metode | Proteksi berlapis, aturan pemicu uji Fe/Mn, dan dosis kapur jar-test otomatis | Hasil perbandingan terhadap baseline pada set skenario uji (§6), dilaporkan beserta batasannya |
 
 ---
@@ -395,6 +395,28 @@ Rencana kalibrasi (tahap lanjut, belum dilakukan; memerlukan sampel dan alat fis
 
 Batasan: kalibrasi berlaku per lokasi dan per musim; citra render tidak memuat pantulan, hujan di lensa, atau derau kamera; hasil virtual tidak menggantikan validasi dengan sampel nyata.
 
+### 4.12 Rancangan Antarmuka Operator (Prototipe Figma)
+
+Dashboard yang berjalan saat ini adalah dashboard web backend dan panel scene 3D (§4.9, §4.10). Untuk menggambarkan dashboard yang akan dipakai operator IPAL sehari-hari, antarmukanya dirancang sebagai prototipe klik di Figma:
+
+Tautan demo prototipe: <https://www.figma.com/proto/oOGM8NdyB9ztOTR3lOzLLs/Dashboard-RIVER-GUARD?node-id=36-349&t=LAVyfF7zGsjip6U3-1&scaling=min-zoom&content-scaling=fixed&page-id=33%3A47&starting-point-node-id=35%3A391&show-proto-sidebar=1>
+
+| Halaman | Isi | Sumber angka |
+| :-- | :-- | :-- |
+| Login | ID operator dan kata sandi | – |
+| Monitoring | Posisi gerbang dan keputusan L0/L1/L2 beserta alasannya, isi dan fase KP4, enam nilai titik ukur S, log kejadian, ringkasan Edge AI | Rekaman simulator S1 |
+| Kolam KP4 | Enam tahap siklus batch (menampung → kapur pH 10,5 → endap → asam pH 8,5 → verifikasi → lepas), detail batch, status pompa bak larutan, riwayat batch | Rekaman S1, S2, S3, S7 |
+| Edge AI & kamera | Indeks kamera, skor anomali, kesehatan sensor pH, latensi, contoh keputusan L2 | Rekaman S1, S4, S5 |
+| Log kejadian | Kejadian dengan filter Gerbang, L0, L1, L2, Kolam, Alarm | Rekaman S1–S8 |
+| Pengaturan | Ambang L1, L0/L2, dan KP4 (hanya-baca), notifikasi | `interlock.py`, `simulator.py`, `verifikasi.py`, `node_l2.py`, `olah.py` |
+| Otomasi gerbang | Aturan tutup dan buka gerbang, rekomendasi sumber keputusan, penerapan aturan pada rekaman | §4.4, rekaman S3–S8 |
+
+Selain kondisi normal, prototipe memuat empat keadaan yang dapat dibuka dari log kejadian atau tombol gerbang: L1 menutup gerbang karena pH 4,33 (S6), L0 menutup gerbang karena telemetri node terlambat 3,1 s (S8), alarm KP4 terisi 80 % dengan langkah operator dari §4.3 (S7), dan gerbang ditutup manual setelah dialog konfirmasi. Setiap layar tersedia untuk desktop (1440 px), tablet (834 px), dan smartphone (390 px). Pada tablet dan smartphone, navigasi samping menjadi menu, kartu ditumpuk, dan tabel dapat digeser. Warna disusun sebagai token Light/Dark dengan nama yang sama dengan variabel CSS dashboard yang ada (`--bg`, `--card`, `--text`, `--muted`, `--line`, `--ok`, `--warn`, `--bad`).
+
+Rekomendasi otomasi gerbang mengikuti logika yang sudah ada (§4.4): sensor IoT (L1) menjadi penentu utama karena ambangnya diturunkan langsung dari baku mutu dan dapat diaudit, sedangkan Edge AI (L2) hanya dapat menambah alasan menutup. Gerbang ditutup bila salah satu sumber meminta tahan dan dibuka hanya bila semua sumber normal ≥ 60 s. Pada rekaman, S4 (air oranye) dan S5 (drift sensor pH) hanya ditangkap L2; tanpa L2 kedua kejadian itu tidak menutup gerbang. Sebaliknya, alarm palsu L2 hanya membuat air ditahan lebih lama, bukan melepas air yang tidak memenuhi baku mutu.
+
+Batasan: prototipe ini rancangan antarmuka, bukan perangkat lunak yang berjalan. Login dan akun, tutup/buka gerbang manual, ekspor CSV dan laporan batch, serta pengubahan dan penyimpanan aturan belum ada di kode; ambang di kode masih tetap (`AmbangL1`, `FailSafeL0`). Opsi "wajib konfirmasi operator sebelum buka" adalah usulan. Prototipe belum diuji dengan operator IPAL.
+
 ---
 
 ## 5. Rencana Anggaran dan Perangkat
@@ -581,7 +603,7 @@ Prinsip: sistem berjalan ujung-ke-ujung sejak minggu ke-2, lalu ditingkatkan ber
 | 5 | Modul kamera (muka air, kekeruhan, oranye), deteksi anomali dan drift; ekspor ONNX; uji container terbatas | P1 |
 | 6 | ML usulan dosis kapur; perbandingan terhadap baseline | P1/P2 |
 | 7 | Eksekusi S1–S11; RQ1 populasi batch; sensitivitas L, t_sensor, k, v_s hidroksida, dan kapasitas KP4 | P0 |
-| 8 | Poles dashboard dan scene 3D; dokumentasi persamaan, asumsi, hasil, dan batasan | P0 |
+| 8 | Poles dashboard dan scene 3D; rancangan antarmuka operator di Figma (§4.12); dokumentasi persamaan, asumsi, hasil, dan batasan | P0 |
 
 Prioritas: P0 = wajib ada agar proyek dianggap selesai; P1 = penting; P2 = dikerjakan jika waktu cukup (ML dosis, aset 3D detail via MCP, peta multi-titik penaatan).
 
