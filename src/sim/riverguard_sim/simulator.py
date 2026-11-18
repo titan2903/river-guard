@@ -53,7 +53,10 @@ class Konfigurasi:
     metode_dosing: str = "jartest"   # atau "pid" (baseline)
     galat_sampel: float = 0.05
     kriteria: KriteriaLepas = field(default_factory=KriteriaLepas)
-    q_kuras_m3_jam: float = 500.0    # pengosongan KP4 (lepas lewat gerbang / pompa kembali ke KP1); ASUMSI
+    q_kuras_m3_jam: float = 500.0    # pompa kembali KP4 -> KP1; ASUMSI
+    # Lepas lewat gerbang dibatasi: PP 22/2021 Pasal 138(2)(h) angka 1 melarang pelepasan dadakan. Batas sebenarnya
+    # dari persetujuan teknis; ASUMSI: pengosongan setara debit rancangan, jadi debit gerbang <= 2x rancangan.
+    q_lepas_m3_jam: float = 5000.0 / 24
     tunda_olah_s: float = 60.0       # gerbang harus "lepas" penuh selama ini sebelum batch dimulai
     seed: int | None = None
 
@@ -147,7 +150,7 @@ class Simulator:
         self.antrian = [(s, h.t_endap_s / h.tahap.count("endap") if s == "endap" else next(lab) if s == "verifikasi"
                          else h.t_netralisasi_s / n_net) for s in h.tahap]
         tujuan = "lepas" if v["keputusan_akhir"] == "lepas" else "kembali"
-        self.antrian.append((tujuan, self.kolam_m3 / (c.q_kuras_m3_jam / 3600)))
+        self.antrian.append((tujuan, self.kolam_m3 / (self._q_kuras(tujuan) / 3600)))
         self._fase_berikut()
 
     def _fase_berikut(self):
@@ -171,6 +174,10 @@ class Simulator:
             # pH/warna KP4 sebelum itu = air masuk)
             self.kolam_air = self.batch.air_akhir
 
+    def _q_kuras(self, fase):
+        c = self.cfg
+        return c.q_kuras_m3_jam if fase == "kembali" else min(c.q_kuras_m3_jam, c.q_lepas_m3_jam)
+
     def _batalkan(self):
         self.total["batch_batal"] += 1
         self.fase, self.antrian, self.batch, self._terverifikasi = "menampung", [], None, False
@@ -185,7 +192,7 @@ class Simulator:
                 self._mulai_olah()
             return
         if self.fase in ("lepas", "kembali"):
-            keluar = min(self.kolam_m3, c.q_kuras_m3_jam / 3600 * dt)
+            keluar = min(self.kolam_m3, self._q_kuras(self.fase) / 3600 * dt)
             self.kolam_m3 -= keluar
             if self.fase == "lepas":
                 t["dilepas_setelah_olah_m3"] += keluar
@@ -303,7 +310,7 @@ class Simulator:
                       "muka_air_m": muka},
             # alarm_operator: verifikasi gagal dua siklus, batch dipompa kembali ke KP1 (§5.8)
             "olah": {"fase": self.fase, "alarm": self._alarm, "alarm_operator": self.fase == "kembali",
-                     "sisa_s": (self.kolam_m3 / (c.q_kuras_m3_jam / 3600) if self.fase in ("lepas", "kembali")
+                     "sisa_s": (self.kolam_m3 / (self._q_kuras(self.fase) / 3600) if self.fase in ("lepas", "kembali")
                                 else max(0.0, self.sisa_fase) if b else 0.0),
                      "keputusan": v and (v["keputusan_akhir"] if self.fase in ("lepas", "kembali") else v["keputusan"]),
                      "kapur_g_l": b.kapur_g_l if b else None, "flokulan_mg_l": b.flokulan_mg_l if b else None,

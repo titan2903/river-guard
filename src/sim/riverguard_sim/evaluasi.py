@@ -132,8 +132,9 @@ def _kol(t):
 
 
 def s7(kapasitas=(2000, 6000)):
-    """S7: AAT S1 + debit hujan 6× selama 4 jam (±5.000 m³), lalu 18 jam agar siklus KP4 dan pengurasan selesai."""
-    return [("S7 AAT + hujan 4 jam", f"KP4 {k} m³", _kol(_run("s7", MULAI + LAMA_S7 + 18 * 3600, kapasitas_kolam_m3=k)))
+    """S7: AAT S1 + debit hujan 6× selama 4 jam (±5.000 m³), lalu 36 jam agar siklus KP4 dan pengurasan selesai
+    (lepas lewat gerbang dibatasi q_lepas_m3_jam ±208 m³/jam, jadi 5.000 m³ butuh ±24 jam)."""
+    return [("S7 AAT + hujan 4 jam", f"KP4 {k} m³", _kol(_run("s7", MULAI + LAMA_S7 + 36 * 3600, kapasitas_kolam_m3=k)))
             for k in kapasitas]
 
 

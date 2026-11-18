@@ -43,7 +43,8 @@ Luaran proyek:
 | Permen LHK P.93/2018 jo. P.80/2019 | SPARING wajib bagi pertambangan batubara tanpa ambang debit; parameter pH, TSS, debit; dipasang di titik penaatan dengan beban terbesar bila titik penaatan lebih dari satu; pemantauan tiap 1 jam; data harian sah bila ≥ 85 % atau 20 data sah | [R2, R3] |
 | Permen LH/BPLH 7/2025 (PROPER) | Mengulang kewajiban SPARING pertambangan batubara dan aturan titik penaatan beban terbesar | [R8] |
 | Kepmen LH/BPLH 3441/2025 | Standar teknis SPARING lintas sektor (tidak menyebut batubara secara khusus): interval pemantauan 2 menit, pengiriman tiap jam, akurasi pH ±0,05, TSS dan debit ±10 %, waktu respons ≤ 60 detik, alarm otomatis, Open API, Modbus | [R4] |
-| Kepmen ESDM 1827 K/30/MEM/2018 Lampiran V huruf g | Kolam pengendap dilengkapi "alat yang berfungsi menghentikan aliran air di titik keluar menuju badan perairan umum jika terjadi pelampauan baku mutu" dan sarana pengukur debit di titik keluar | [R11] |
+| Kepmen ESDM 1827 K/30/MEM/2018 Lampiran V huruf D angka 2 huruf g angka 3) huruf b), c), d) | Kolam pengendap dilengkapi "alat yang berfungsi menghentikan aliran air di titik keluar menuju badan perairan umum jika terjadi pelampauan baku mutu" (b), sarana pengukur debit di titik keluar (c), dan papan informasi hasil pemantauan (d; dasar dashboard publik §10.8) | [R11] |
+| PP 22/2021 Pasal 138 ayat (2) huruf g dan h | Huruf g: alat ukur debit dan sistem tanggap darurat pencemaran air; huruf h: larangan pelepasan dadakan di luar debit yang ditentukan dan larangan pengenceran | [R6] |
 | Kepmen ESDM 1827/2018 Lampiran II butir xvii | Kapasitas penampungan dan pengendapan air tambang ≥ 1,25 kali volume air tambang pada curah hujan tertinggi selama 84 jam; pengendalian isi saat terisi 80 % | [R11] |
 | PP 36/2024 dan Permen LH/BPLH 6/2026 | Denda melampaui baku mutu: TSS Rp20.000/kg, Fe dan Mn Rp350.000/kg, pH Rp10.000–40.000/m³; lama pelanggaran W = 30 hari bila diketahui dari swapantau atau uji pengawas; paling banyak Rp3 miliar per pelanggaran | [R9, R10] |
 | Permen LHK 5/2022 | Lahan basah buatan sebagai pilihan pengolahan hilir bagi tambang batubara; baku mutu keluaran pH, TSS, Fe, Mn sama dengan Kepmen 113/2003, ditambah BOD dan kebutuhan oksigen kimiawi | [R5] |
@@ -66,7 +67,7 @@ Di lapangan, Mn sering lebih tinggi daripada Fe. Inlet settling pond SP-39 di Ku
 
 **c. Kebutuhan kapur tidak dapat ditentukan dari pH saja**
 
-Dua kurva titrasi kapur tohor lapangan menunjukkan hal ini. AAT SP-39 ber-pH 3 membutuhkan 0,30 g/L CaO untuk mencapai pH 6,32 [T2]. AAT WMP-23 ber-pH 2,34, yang lebih asam, hanya membutuhkan ±0,15 g/L untuk pH 6,35 [T7]. Selisih ini kemungkinan berasal dari keasaman laten yang tidak tercatat di data sumber. Salah satu sumbernya adalah besi terlarut: oksidasi Fe²⁺ menjadi Fe³⁺ lalu pengendapan Fe(OH)₃ melepas neto dua H⁺ per atom Fe (tiga H⁺ bila besi sudah berupa Fe³⁺) [T14, T17], dan pH tidak membaca cadangan asam itu. Praktik pengolahan menentukan dosis dengan jar-test [G1]. Di PT Bukit Asam, uji jar-test menunjukkan kebutuhan ±5 karung kapur per hari, sedangkan pemakaian lapangan rata-rata 10 karung, sehingga biaya berlebih sampai Rp381,6 juta per bulan (dari abstrak) [G2].
+Dua kurva titrasi kapur tohor lapangan menunjukkan hal ini. AAT SP-39 ber-pH 3 membutuhkan 0,30 g/L CaO untuk mencapai pH 6,32 [T2]. AAT WMP-23 ber-pH 2,34, yang lebih asam, hanya membutuhkan ±0,15 g/L untuk pH 6,35 [T7]. Selisih ini kemungkinan berasal dari keasaman laten yang tidak tercatat di data sumber. Salah satu sumbernya adalah besi terlarut: oksidasi Fe²⁺ menjadi Fe³⁺ lalu pengendapan Fe(OH)₃ melepas neto dua H⁺ per atom Fe (tiga H⁺ bila besi sudah berupa Fe³⁺) [T14, T17], dan pH tidak membaca cadangan asam itu. Praktik pengolahan menentukan dosis dengan jar-test [G1]. Di PT Bukit Asam, uji jar-test menunjukkan kebutuhan ±5 karung kapur per hari, sedangkan pemakaian lapangan rata-rata 10 karung, sehingga biaya kapur aktual mencapai Rp381,6 juta per bulan, Rp156,96 juta per bulan di atas kebutuhan ideal hasil jar-test [G2].
 
 **d. pH lepas 6–9 bertentangan dengan pengendapan Mn**
 
@@ -123,7 +124,7 @@ flowchart LR
 - Batasan tata letak: Batch KP4 diolah terisolasi dari outlet (pintu inlet/bypass KP3→S tidak digambar di 3D); pengenceran pulsa oleh volume mati KP4 (±960 m³) tidak dimodelkan — pulsa tiba di S tanpa pengenceran (konservatif untuk deteksi).
 - Titik ukur S berada di saluran keluar sebelum gerbang: pH, turbiditas, konduktivitas, debit (flume), muka air KP4, dan kamera yang membidik rambu duga 0–2,5 m.
 - Gerbang G adalah pintu sorong (penstock) bermotor di outlet, yaitu alat penghenti aliran yang diwajibkan Kepmen 1827/2018 [R11]. Posisi defaultnya tertutup.
-- Debit rancangan satu titik penaatan 5.000 m³/hari (±0,06 m³/s), dalam rentang debit settling pond lapangan [T7, T8]; saat hujan deras debit naik sampai ±6 kali [T1].
+- Debit rancangan satu titik penaatan 5.000 m³/hari (±0,06 m³/s), dalam rentang debit settling pond lapangan [T7]; saat lonjakan debit (mis. hujan) debit naik sampai ±6 kali, dengan TSS outlet 1.067 mg/L [T1].
 
 ### 4.2 Menentukan Jarak Sensor ke Gerbang
 
@@ -188,7 +189,7 @@ KP4 hampir penuh (≥ 80 %): alarm ke operator dan pencatatan kejadian. Batas 80
 
 | Lapis | Implementasi | Fungsi |
 | :-- | :-- | :-- |
-| L0 (fail-safe) | Posisi default gerbang tertutup bila daya hilang, *heartbeat* MQTT putus > 3 s (ASUMSI), atau proses edge mati | Kegagalan sistem tidak berujung pada pelepasan ke sungai |
+| L0 (fail-safe) | Posisi default gerbang tertutup bila daya hilang, *heartbeat* MQTT putus > 3 s (ASUMSI), atau proses edge mati | Kegagalan sistem tidak berujung pada pelepasan ke sungai. Pada implementasi fisik, L0/L1 berjalan di pengendali terpisah dari host AI dan aktuator bertipe *fail-close* (pegas balik); proposal ini tidak mengklaim tingkat SIL (IEC 61511) |
 | L1 (interlock deterministik) | Ambang tetap pH dan turbiditas, terpisah dari model AI | Lapis keselamatan utama; sederhana dan dapat diaudit |
 | L2 (Edge AI) | Deteksi anomali multivariat, kamera (kekeruhan, warna oranye, muka air), deteksi drift dan macet sensor pH | Menangkap kasus yang lolos ambang tetap: AAT separuh ternetralkan, besi koloid, sensor menyimpang |
 
@@ -235,7 +236,7 @@ Tujuannya menentukan dosis untuk batch yang sedang ditahan dari batch itu sendir
 3. Eksekusi dengan umpan balik. Dosis jar-test menjadi *feedforward*, lalu pengendali umpan balik mengoreksi lewat loop resirkulasi: dosis kecil, campur, tunggu, ukur. Laju pompa kapur maksimum 0,15 g/L per menit dan konstanta waktu pencampuran 120 s (ASUMSI).
 4. Dua mode target:
    - tanpa pemicu logam: kapur ke pH 8,5, endap 2 jam, verifikasi;
-   - dengan pemicu logam: kapur ke pH 10,5 (target konservatif; pH 10,5 "kadang" diperlukan untuk Mn lengkap menurut literatur yang dikutip [T17]; ASUMSI), endap 2 jam, asam H₂SO₄ menurunkan pH ke 8,5, verifikasi termasuk lab Fe/Mn.
+   - dengan pemicu logam: kapur ke pH 10,5 (target konservatif; literatur menyebut Mn umumnya butuh pH > 9 dan pH 10,5 "kadang" diperlukan, terutama bila Fe < 4 × Mn [T17]; di lapangan target 9,5–10,5 ditetapkan jar-test; ASUMSI), endap 2 jam, **lumpur dipisahkan (dekantasi) sebelum asam**, lalu asam H₂SO₄ menurunkan pH ke 8,5, verifikasi termasuk lab Fe/Mn. Pemisahan lumpur wajib karena endapan Mn mulai larut kembali pada pH 8,5 [T29]. Model mengasumsikan lumpur yang mengendap sudah terpisah; pelarutan kembali Mn partikulat yang masih melayang tidak dimodelkan, sehingga hasil Mn tahap ini cenderung optimistis.
 5. Bila verifikasi gagal, siklus diulang sekali. Gagal lagi: alarm operator dan batch dipompa kembali ke KP1. Metrik waktu sampai lepas mencatatnya sebagai gagal.
 
 Peran ML terbatas: model regresi (Gradient Boosting) mengusulkan dosis kapur dari pH, konduktivitas, turbiditas, dan tiga titik titrasi parsial (0,1; 0,2; 0,3 g/L). Model ini dibandingkan dengan regresi linear, jar-test penuh, dan PID (§6).
@@ -301,7 +302,7 @@ Tabel parameter simulator. Nilai bertanda ASUMSI belum berasal dari data tambang
 | Kelompok | Parameter | Nilai / rentang | Sumber |
 | :-- | :-- | :-- | :-- |
 | Saluran & gerbang | L, v, waktu aktuasi | 31 m, 0,8 m/s, 20 s | Contoh §4.2 (ASUMSI) |
-| Debit | Q normal; hujan | 5.000 m³/hari; ×6 | [T7, T8]; [T1] |
+| Debit | Q normal; lonjakan (hujan) | 5.000 m³/hari; ×6 | [T7]; [T1] |
 | KP4 | Volume kerja, luas, muka dasar, muka air maks | 2.000 m³, 1.200 m², 0,8 m, 2,47 m | ASUMSI |
 | Air normal (keluaran KP3) | pH; TSS; Fe; Mn; sulfat; κ | 7,2; 60 mg/L (40 kasar + 20 halus); 0,5 mg/L sebagai Fe(OH)₃; 0,3 mg/L; 1,5 mM; 800 µS/cm | pH dan TSS dalam rentang outlet [T1]; sisanya ASUMSI |
 | Air normal bervariasi (S9) | pH; TSS; κ | 7,2 ± 0,3; 10–90 mg/L; 800 ± 15 %; tiga sinusoid berperiode 1–8 jam, fase acak per *seed* | ASUMSI, berpusat pada [T1] |
@@ -405,11 +406,11 @@ Demo prototipe: [Prototipe Dashboard RIVER-GUARD (Figma)](https://www.figma.com/
 | :-- | :-- | :-- |
 | Login | ID operator dan kata sandi | – |
 | Monitoring | Posisi gerbang dan keputusan L0/L1/L2 beserta alasannya, isi dan fase KP4, enam nilai titik ukur S, log kejadian, ringkasan Edge AI | Rekaman simulator S1 |
-| Kolam KP4 | Enam tahap siklus batch (menampung → kapur pH 10,5 → endap → asam pH 8,5 → verifikasi → lepas), detail batch, status pompa bak larutan, riwayat batch | Rekaman S1, S2, S3, S7 |
+| Kolam KP4 | Enam tahap siklus batch (menampung → kapur pH 10,5 → endap + pisah lumpur → asam pH 8,5 → verifikasi → lepas), detail batch, status pompa bak larutan, riwayat batch | Rekaman S1, S2, S3, S7 |
 | Edge AI & kamera | Indeks kamera, skor anomali, kesehatan sensor pH, latensi, contoh keputusan L2 | Rekaman S1, S4, S5 |
 | Log kejadian | Kejadian dengan filter Gerbang, L0, L1, L2, Kolam, Alarm | Rekaman S1–S8 |
 | Pengaturan | Ambang L1, L0/L2, dan KP4 (hanya-baca), notifikasi | `interlock.py`, `simulator.py`, `verifikasi.py`, `node_l2.py`, `olah.py` |
-| Otomasi gerbang | Aturan tutup dan buka gerbang, rekomendasi sumber keputusan, penerapan aturan pada rekaman | §4.4, rekaman S3–S8 |
+| Otomasi gerbang | Aturan tutup dan buka gerbang (termasuk debit lepas maks ±208 m³/jam, ASUMSI), rekomendasi sumber keputusan, penerapan aturan pada rekaman | §4.4, §8, rekaman S3–S8 |
 
 Selain kondisi normal, prototipe memuat empat keadaan yang dapat dibuka dari log kejadian atau tombol gerbang: L1 menutup gerbang karena pH 4,33 (S6), L0 menutup gerbang karena telemetri node terlambat 3,1 s (S8), alarm KP4 terisi 80 % dengan langkah operator dari §4.3 (S7), dan gerbang ditutup manual setelah dialog konfirmasi. Setiap layar tersedia untuk desktop (1440 px), tablet (834 px), dan smartphone (390 px). Pada tablet dan smartphone, navigasi samping menjadi menu, kartu ditumpuk, dan tabel dapat digeser. Warna disusun sebagai token Light/Dark dengan nama yang sama dengan variabel CSS dashboard yang ada (`--bg`, `--card`, `--text`, `--muted`, `--line`, `--ok`, `--warn`, `--bad`).
 
@@ -635,7 +636,7 @@ Kriteria minimum selesai: S1, S2, S7, S8, S10, dan S11 berjalan ujung-ke-ujung; 
 | Model dosis ML dipakai di luar data latihnya | Dosis salah pada AAT berkomposisi lain | Dosis tetap dari jar-test penuh + umpan balik; ML hanya usulan |
 | Alat MCP tidak stabil | Aset 3D terlambat | Skrip `bpy`/primitif Three.js; aset 3D berstatus P1 |
 | Air bersih dari bak pelarut dipakai mengencerkan air limbah | Melanggar larangan pengenceran (PP 22/2021 Pasal 138 ayat (2) huruf h angka 2 [R6]) | Air bersih hanya sebagai pelarut kapur, flokulan, dan asam (§4.5); volume air bersih dicatat terpisah dari volume batch |
-| Pengosongan KP4 setelah lolos verifikasi menambah debit keluar | Simulator mengosongkan KP4 500 m³/jam (ASUMSI) bersamaan dengan aliran normal ±208 m³/jam, sehingga debit di gerbang bisa ±3,4 × debit rancangan; PP 22/2021 Pasal 138 ayat (2) huruf h angka 1 melarang pelepasan dadakan di luar debit yang ditentukan [R6] | Laju pengosongan KP4 dibatasi sesuai debit di persetujuan teknis; belum diterapkan di simulator |
+| Pengosongan KP4 setelah lolos verifikasi menambah debit keluar | Bila KP4 dikosongkan 500 m³/jam bersamaan dengan aliran normal ±208 m³/jam, debit di gerbang bisa ±3,4 × debit rancangan; PP 22/2021 Pasal 138 ayat (2) huruf h angka 1 melarang pelepasan dadakan di luar debit yang ditentukan [R6] | Simulator kini membatasi pelepasan lewat gerbang pada ±208 m³/jam (setara debit rancangan, ASUMSI), sehingga debit gerbang ≤ 2 × debit rancangan; pompa kembali ke KP1 tetap 500 m³/jam. Batas sebenarnya mengikuti persetujuan teknis |
 | Scope melebar | Jadwal molor | Disiplin P0/P1/P2; demo ujung-ke-ujung sejak minggu 2 |
 
 ---
@@ -693,12 +694,13 @@ Karya sejenis terdekat. Ringkasan berasal dari abstrak; rincian ada di dokumen T
 | Pemantauan online air tambang dengan IoT [G15] | Jaringan sensor nirkabel kualitas dan kuantitas air tambang batubara bawah tanah (Tiongkok); Isolation Forest untuk data sensor yang tidak wajar | Tindakan di titik penaatan: gerbang, olah batch, verifikasi baku mutu |
 | Jar-test otomatis IoT + 3D web [G12] | ESP32, sensor turbiditas/TDS/pH, MQTT, visualisasi Three.js; air baku PDAM (alum). Perangkat fisik tervalidasi | AAT di kolam penaatan; titrasi kapur dengan keasaman laten; hasil menjadi *feedforward*. RIVER-GUARD sepenuhnya virtual |
 | APAH, IoT limbah industri [G14] | Sensor multi-parameter, katup otomatis, peringatan real-time; diuji di empat IPAL industri | Siklus tahan → olah → verifikasi → lepas/kembali; aturan Fe/Mn |
+| Penutupan otomatis di kuari, EnviroHub/Senteos (Cemex) [G18] | Sensor turbiditas di titik buang menggerakkan katup bertenaga surya; peringatan batas lunak sebelum batas keras | Air asam tambang batubara; tahan di KP4, olah batch, verifikasi Fe/Mn; tiga lapis keputusan |
 | Pengapuran AAT dengan jar-test di PT Bukit Asam [G2] | Dosis ideal kapur tohor 0,11–0,28 g/L dari jar-test manual; pemakaian lapangan dua kali kebutuhan | Jar-test diotomatisasi dan dihubungkan ke gerbang |
 
 ### 9.4 Batas Klaim Kebaruan
 
 - Proposal ini tidak mengklaim sebagai sistem pertama di Indonesia atau di dunia; klaim seperti itu memerlukan penelusuran paten dan basis data yang lebih luas.
-- Penelusuran OpenAlex (13 November 2026) menemukan bahwa komponen-komponennya sudah ada terpisah: pemantauan IoT air tambang dengan deteksi anomali Isolation Forest [G15], jar-test otomatis [G12], katup otomatis pada pemantauan limbah industri [G14], dan jar-test kapur manual di tambang batubara Indonesia [G2]. Jar-test otomatis, pemantauan IoT air tambang, dan deteksi anomali masing-masing bukan kebaruan proyek ini.
+- Penelusuran OpenAlex (13 November 2026) menemukan bahwa komponen-komponennya sudah ada terpisah: pemantauan IoT air tambang dengan deteksi anomali Isolation Forest [G15], jar-test otomatis [G12], katup otomatis pada pemantauan limbah industri [G14], penutupan otomatis berbasis turbiditas di kuari [G18], dan jar-test kapur manual di tambang batubara Indonesia [G2]. Jar-test otomatis, pemantauan IoT air tambang, dan deteksi anomali masing-masing bukan kebaruan proyek ini.
 - Dalam pencarian itu tidak ditemukan karya yang menggabungkan penutupan gerbang outlet kolam pengendap, olah batch dengan jar-test kapur, pemicu uji Fe/Mn dari sensor murah dan kamera, serta pemantauan kesehatan sensor sebagai satu gerbang titik penaatan tambang batubara. Kebaruan RIVER-GUARD dibatasi pada integrasi tersebut.
 - Query OpenAlex `coal mine settling pond IoT monitoring` dan `acid mine drainage online monitoring sensor` tidak memberi hasil (Tinjauan Pustaka, M2 dan M4). Literatur abu-abu (laporan PROPER, sistem vendor) belum dicari.
 
@@ -719,7 +721,7 @@ Bab ini menjawab masukan mentor bahwa kelemahan utama proposal ada pada nilai bi
 | Penyedia SPARING dan pengujian lingkungan | Mitra / kanal | Contoh: SUCOFINDO mencantumkan layanan pengujian air limbah dan konsultasi SPARING [G10] |
 | Regulator (KLH/BPLH, ESDM, DLH) | Bukan pembayar | Data RIVER-GUARD bukan data kepatuhan resmi |
 
-Pasar. Per November 2025 terdapat 854 IUP operasi produksi batubara, 59 PKP2B, dan 25 IUPK (tidak dirinci per komoditas), sehingga pasar inti sekitar 900 badan usaha [R14]. Angka ini kutipan media dari data Kementerian ESDM; angka lain yang beredar berkisar 826–962. Produksi batubara nasional 836 juta ton pada 2024 dan 790 juta ton pada 2025 [R12, R13]. Setiap badan usaha wajib SPARING dan memiliki minimal satu kolam pengendap. Jumlah titik penaatan per tambang tidak tersedia sebagai statistik resmi; contoh satu perusahaan memiliki 15 settling pond [T3].
+Pasar. Per November 2025 terdapat 854 IUP operasi produksi batubara, 59 PKP2B, dan 25 IUPK (total mineral dan batubara, tidak dirinci per komoditas) [R14]. Jadi ada sekitar 913 izin batubara tahap produksi (854 + 59) ditambah sebagian IUPK; pasar efektif lebih dekat ke 580 RKAB batubara yang disetujui per Maret 2026 [R19]. Angka ini kutipan media dari data Kementerian ESDM; angka lain yang beredar berkisar 826–962. Produksi batubara nasional 836 juta ton pada 2024 dan 790 juta ton pada 2025 [R12, R13]. Setiap badan usaha wajib SPARING dan memiliki minimal satu kolam pengendap. Jumlah titik penaatan per tambang tidak tersedia sebagai statistik resmi; contoh satu perusahaan memiliki 15 settling pond [T3].
 
 ### 10.2 Risiko yang Dihindari
 
@@ -811,14 +813,14 @@ Ringkasan biaya terhadap manfaat. Semua angka berasal dari subbab sebelumnya; de
 | Purwarupa proyek ini (sepenuhnya virtual) | Rp420.000 | Logika gerbang, olah, dan verifikasi diuji pada 11 skenario tanpa membeli perangkat atau bahan kimia | §5, §6.4 |
 | Perangkat satu titik penaatan (opsi A, marketplace) | ±Rp180,8–238,6 juta, sekali | Setara satu temuan Fe 10 mg/L (Rp157,5 juta) dan di bawah satu temuan Mn 14 mg/L (Rp525 juta); denda melampaui baku mutu paling banyak Rp3 miliar per pelanggaran | §10.2, §10.3 |
 | Proksi Fe/Mn dari sensor murah dan kamera | Termasuk opsi A | Pemicu uji lab Fe/Mn tanpa analyzer kolorimetri daring, yang harganya tidak dipublikasikan vendor | §2.1, [T26] |
-| Dosis kapur per batch dari jar-test | Kapur ±Rp5,5–9,4 juta per batch 2.000 m³; lab Fe + Mn Rp100.000 per sampel | Dosis mengikuti kebutuhan batch, bukan takaran tetap; di satu tambang, pemakaian kapur lapangan dua kali kebutuhan jar-test, dengan biaya berlebih sampai Rp381,6 juta per bulan (dari abstrak) | §10.4, [G2] |
+| Dosis kapur per batch dari jar-test | Kapur ±Rp5,5–9,4 juta per batch 2.000 m³; lab Fe + Mn Rp100.000 per sampel | Dosis mengikuti kebutuhan batch, bukan takaran tetap; di satu tambang, pemakaian kapur lapangan dua kali kebutuhan jar-test, dengan biaya kapur aktual Rp381,6 juta per bulan, Rp156,96 juta di atas kebutuhan ideal | §10.4, [G2] |
 | Manfaat lingkungan (di simulator) | – | AAT pH 2,57 (S1) ditahan dengan 0,00 m³ air tidak memenuhi baku mutu yang lolos ke sungai | §6.4 |
 
 Batasan: masa balik modal belum dapat dihitung karena frekuensi kejadian per titik penaatan belum diketahui (§10.6); CAPEX belum memuat pekerjaan sipil, bak larutan, dan PPN; manfaat lingkungan berasal dari simulator, bukan pengukuran lapangan.
 
 ### 10.8 Manfaat dan Keterlibatan Masyarakat (Rencana)
 
-Pihak yang paling terdampak oleh air tambang yang lolos adalah masyarakat hilir yang memakai air sungai. Manfaat langsungnya: air yang tidak memenuhi baku mutu ditahan sebelum masuk sungai, termasuk Fe dan Mn yang tidak dipantau SPARING (§2.1).
+Pihak yang paling terdampak oleh air tambang yang lolos adalah masyarakat hilir yang memakai air sungai. Manfaat langsungnya: air yang tidak memenuhi baku mutu ditahan sebelum masuk sungai, termasuk Fe dan Mn yang tidak dipantau SPARING (§2.1). Perlu dicatat bahwa baku mutu outlet (Fe 7, Mn 4 mg/L) jauh di atas batas air sungai atau air bersih (Fe 0,3, Mn 0,1 mg/L), sehingga air yang lolos baku mutu outlet pun belum tentu aman dipakai langsung warga.
 
 Semua butir di bawah ini adalah **rencana**. Belum ada mitra, desa, sekolah, atau perusahaan yang dihubungi, dan belum ada kesepakatan.
 
@@ -828,7 +830,7 @@ Semua butir di bawah ini adalah **rencana**. Belum ada mitra, desa, sekolah, ata
 | Kanal laporan warga hilir | Warga mengirim laporan dan foto bila air sungai tampak oranye atau keruh | Laporan memicu sampel Fe/Mn tambahan, menutup sebagian celah pemicu logam (§4.4, §8) |
 | Teknisi lokal | SMK atau politeknik setempat dilatih merawat sensor, membersihkan kamera dan rambu duga, serta membantu kalibrasi TSS–turbiditas (≥ 20 pasang sampel, §4.11) | Perawatan sensor adalah syarat keandalan L1/L2 |
 | Laboratorium daerah | Laboratorium lingkungan setempat menguji Fe/Mn per batch dan sampel harian | Jeda lab menentukan kebutuhan KP4 (§4.3) |
-| Pendanaan lewat PPM | Pemegang IUP/IUPK wajib menyusun rencana induk pengembangan dan pemberdayaan masyarakat (PPM) di sekitar WIUP [R18]; pelatihan teknisi dan kanal laporan warga dapat diusulkan sebagai bagian program itu | Kesesuaian dengan cetak biru PPM provinsi belum diperiksa |
+| Pendanaan lewat PPM | Pemegang IUP/IUPK wajib menyusun rencana induk pengembangan dan pemberdayaan masyarakat (PPM) di sekitar WIUP; sejak PP 39/2025, rencana induk itu mengacu pada cetak biru PPM gubernur, dijabarkan dalam program tahunan di RKAB, dan dikonsultasikan dengan pihak terkait termasuk masyarakat adat [R18]; pelatihan teknisi dan kanal laporan warga dapat diusulkan sebagai bagian program itu | Kesesuaian dengan cetak biru PPM provinsi belum diperiksa |
 | Kode terbuka | Kampus dan komunitas dapat memakai, menguji, dan mengembangkan simulator | Repositori direncanakan dibuka publik setelah proposal final |
 
 Indikator yang diusulkan bila dijalankan: jumlah laporan warga yang ditindaklanjuti dengan uji lab, waktu tanggap laporan, dan jumlah teknisi lokal yang terlatih. Indikator ini belum diukur.
@@ -855,32 +857,33 @@ Regulasi dan data resmi
 - **[R1]** Keputusan Menteri Negara Lingkungan Hidup No. 113 Tahun 2003 tentang Baku Mutu Air Limbah bagi Usaha dan atau Kegiatan Pertambangan Batu Bara (Pasal 1, 2, 8, 10; Lampiran I–II). Salinan non-resmi: http://komara.weebly.com/uploads/6/5/3/7/6537907/f_kepmen_lh_113_2003_baku_mutu_air_limbah_pertambangan_batu_bara.pdf ; metadata: https://jdih.bandung.go.id/home/produk-hukum/peraturan-perundang-undangan-pusat/14376 . Angka baku mutu yang sama tercantum di Lampiran II.A Permen LHK 5/2022 [R5] (sumber resmi). (regulasi)
 - **[R2]** Peraturan Menteri LHK No. P.93/MENLHK/SETJEN/KUM.1/8/2018 tentang Pemantauan Kualitas Air Limbah secara Terus Menerus dan Dalam Jaringan bagi Usaha dan/atau Kegiatan (Pasal 2, 5, 7, 12, 14; Lampiran I). https://peraturan.go.id/files/bn1236-2018.pdf (regulasi)
 - **[R3]** Peraturan Menteri LHK No. P.80/MENLHK/SETJEN/KUM.1/10/2019 tentang Perubahan atas P.93/2018 (Pasal 1 angka 13, Pasal 2, Pasal 5; Lampiran II–III). https://peraturan.bpk.go.id/Download/156879/Permen%20LHK%20Nomor%20%2080%20Tahun%202019.pdf (regulasi)
-- **[R4]** Keputusan Menteri LH/Kepala BPLH No. 3441 Tahun 2025 tentang Standar Sistem Pemantauan Air Limbah secara Terus Menerus dan Dalam Jaringan untuk Pemantauan Titik Penaatan Air Limbah, ditetapkan 23 Desember 2025 (Lampiran I butir 6.2.3, 6.2.6; Lampiran II). Salinan diberikan mentor pada Checkpoint 2.
+- **[R4]** Keputusan Menteri LH/Kepala BPLH No. 3441 Tahun 2025 tentang Standar Sistem Pemantauan Air Limbah secara Terus Menerus dan Dalam Jaringan untuk Pemantauan Titik Penaatan Air Limbah, ditetapkan 23 Desember 2025 (Lampiran I butir 6.2.3, 6.2.6; Lampiran II). Salinan diberikan mentor pada Checkpoint 2; per November 2026 teks resminya belum ditemukan di JDIH KLH/BPLH, jadi isinya belum terverifikasi dari sumber publik.
 - **[R5]** Peraturan Menteri LHK No. 5 Tahun 2022 tentang Pengolahan Air Limbah bagi Usaha dan/atau Kegiatan Pertambangan dengan Menggunakan Metode Lahan Basah Buatan (Pasal 2, 6, 12, 13; Lampiran I; Lampiran II.A). https://peraturan.bpk.go.id/Download/204994/permen%20LHK%20No.%205%20Tahun%202022.pdf
-- **[R6]** Peraturan Pemerintah No. 22 Tahun 2021 tentang Penyelenggaraan Perlindungan dan Pengelolaan Lingkungan Hidup (Pasal 138 ayat (2) huruf h, 514, 528). https://peraturan.bpk.go.id/Details/161852/pp-no-22-tahun-2021 (regulasi)
+- **[R6]** Peraturan Pemerintah No. 22 Tahun 2021 tentang Penyelenggaraan Perlindungan dan Pengelolaan Lingkungan Hidup (Pasal 138 ayat (2) huruf g dan h, 514, 528). https://peraturan.bpk.go.id/Details/161852/pp-no-22-tahun-2021 (regulasi)
 - **[R7]** JDIH BPK, Permen LH/BPLH No. 12 Tahun 2025 (baku mutu air limbah sektor lain; bukan aturan SPARING). https://peraturan.bpk.go.id/Details/345623/permen-lhbplh-no-12-tahun-2025
 - **[R8]** Peraturan Menteri LH/Kepala BPLH No. 7 Tahun 2025 tentang Program Penilaian Peringkat Kinerja Perusahaan dalam Pengelolaan Lingkungan Hidup (PROPER), Lampiran I hlm. 40–42. https://jdih.kemenlh.go.id/admin/storage/dokumen_hukum/68d3f69e60868.pdf
 - **[R9]** Peraturan Pemerintah No. 36 Tahun 2024 tentang Jenis dan Tarif atas Jenis PNBP yang Berlaku pada Kementerian LHK (Pasal 9; Penjelasan Pasal 9; Lampiran XII.A). https://sipnbp.phl.kehutanan.go.id/v2/peraturan/PP_Nomor_36_Tahun_2024.pdf
 - **[R10]** Peraturan Menteri LH/Kepala BPLH No. 6 Tahun 2026 tentang Pengawasan dan Sanksi Administratif Bidang Lingkungan Hidup (Pasal 43, 44, 46; Lampiran VII), berlaku 15 Juni 2026. https://peraturan.bpk.go.id/Details/351291/permen-lhbplh-no-6-tahun-2026
-- **[R11]** Keputusan Menteri ESDM No. 1827 K/30/MEM/2018 tentang Pedoman Pelaksanaan Kaidah Teknik Pertambangan yang Baik (Lampiran II; Lampiran V huruf g dan m), dicabut sebagian oleh Kepmen ESDM No. 111.K/MB.01/MEM.B/2024 (hanya Lampiran VI huruf D angka 4, pembukaan kembali area reklamasi; lampiran yang dikutip di sini tetap berlaku). https://jdih.esdm.go.id/dokumen/view?id=1805 ; https://jdih.esdm.go.id/dokumen/view?id=2443 (regulasi)
+- **[R11]** Keputusan Menteri ESDM No. 1827 K/30/MEM/2018 tentang Pedoman Pelaksanaan Kaidah Teknik Pertambangan yang Baik (Lampiran II; Lampiran V huruf D angka 2 huruf g angka 3) dan huruf m), dicabut sebagian oleh Kepmen ESDM No. 111.K/MB.01/MEM.B/2024 (hanya Lampiran VI huruf D angka 4, pembukaan kembali area reklamasi; lampiran yang dikutip di sini tetap berlaku). https://jdih.esdm.go.id/dokumen/view?id=1805 ; https://jdih.esdm.go.id/dokumen/view?id=2443 (regulasi)
 - **[R12]** Kementerian ESDM, Siaran Pers No. 008.Pers/04/SJI/2025, "Kinerja Sektor ESDM 2024", 3 Februari 2025. https://www.esdm.go.id/id/media-center/arsip-berita/kinerja-sektor-esdm-2024-lampui-target-penuhi-kebutuhan-domestik-dan-tingkatkan-ketahanan-energi-
 - **[R13]** Kementerian ESDM, Siaran Pers No. 002.Pers/04/SJI/2026, "Capaian Positif Tahun 2025", 9 Januari 2026. https://www.esdm.go.id/id/media-center/arsip-berita/capaian-positif-tahun-2025-negara-hadir-penuhi-kebutuhan-energi-masyarakat
 - **[R14]** Indonesian Mining Association (mengutip Bloomberg Technoz, data Kementerian ESDM), "ESDM: IUP Mineral dan Batu Bara Capai 4.252 per November 2025", 5 Desember 2025. https://ima-api.org/esdm-iup-mineral-dan-batu-bara-capai-4-252-per-november-2025/
 - **[R15]** Undang-Undang No. 32 Tahun 2009 tentang Perlindungan dan Pengelolaan Lingkungan Hidup (Pasal 80, 100). https://peraturan.bpk.go.id/Details/38771/uu-no-32-tahun-2009 (regulasi)
 - **[R16]** Undang-Undang No. 1 Tahun 2026 tentang Penyesuaian Pidana (Lampiran I nomor 70). https://peraturan.bpk.go.id/Details/337869/uu-no-1-tahun-2026
 - **[R17]** Undang-Undang No. 1 Tahun 2023 tentang Kitab Undang-Undang Hukum Pidana (Pasal 79). https://peraturan.bpk.go.id/Details/234935/uu-no-1-tahun-2023
-- **[R18]** Peraturan Pemerintah No. 96 Tahun 2021 tentang Pelaksanaan Kegiatan Usaha Pertambangan Mineral dan Batubara (Pasal 179, 181). https://pasal.id/peraturan/pp/pp-no-96-tahun-2021/pasal-179
+- **[R18]** Peraturan Pemerintah No. 96 Tahun 2021 tentang Pelaksanaan Kegiatan Usaha Pertambangan Mineral dan Batubara (Pasal 179, 181), Pasal 179 sebagaimana diubah dengan Peraturan Pemerintah No. 39 Tahun 2025. https://pasal.id/peraturan/pp/pp-no-96-tahun-2021/pasal-179 ; https://peraturan.bpk.go.id/Download/393131/PP%20Nomor%2039%20Tahun%202025.pdf
+- **[R19]** APBI-ICMA. (2026, Maret). Relaksasi berakhir 31 Maret, ESDM restui 580 RKAB batu bara. https://apbi-icma.org/media-article/relaksasi-berakhir-31-maret-esdm-restui-580-rkab-batu-bara (berita)
 
 Teknis air tambang
 
-- **[T1]** Azhari, P. S., Rande, S. A., & Adnyano, A. A. I. A. (2023). Study of Total Suspended Solid (TSS) Reduction in Coal Mine Water Management in Block III of PT. Antang Gunung Meratus. *Journal of Applied Sciences, Management and Engineering Technology*, 4(2), 86–93. https://pdfs.semanticscholar.org/a51b/8092b66f03fa51ddc71fa27713cad35109d7.pdf
+- **[T1]** Azhari, P. S., Rande, S. A., & Adnyano, A. A. I. A. (2023). Study of Total Suspended Solid (TSS) Reduction in Coal Mine Water Management in Block III of PT. Antang Gunung Meratus. *Journal of Applied Sciences, Management and Engineering Technology*, 4(2), 86–93. https://pdfs.semanticscholar.org/a51b/8092b66f03fa51ddc71fa27713cad35109d7.pdf (Tabel 2: debit 3,0 m³/s dan TSS 1.067 mg/L pada 20–22 Juli 2022, tercatat identik tiga hari; penyebab lonjakan tidak dinyatakan)
 - **[T2]** Naufal, R., & Asrifah, R. D. (2026). Efektivitas Pengolahan Aktif-Pasif Kapur dan Wetland terhadap Parameter pH dan Mangan Air Asam Tambang. *KURVATEK*, 11(1), 101–110. https://doi.org/10.33579/krvtk.v11i1.6439 ; PDF: https://journal.itny.ac.id/index.php/krvtk/article/download/6439/2266/18634
 - **[T3]** Maulida, S. A., & Purwanti, I. F. (2023). Kajian Pengolahan Air Asam Tambang Industri Pertambangan Batu Bara dengan Constructed Wetland. *Jurnal Teknik ITS*, 12(1). https://pdfs.semanticscholar.org/3452/37d20e0b3cce6523db6bae4963737f941737.pdf
 - **[T4]** Magdalena, H., Sitepu, A. A., & Winarno, A. (2024). Studi Penurunan Konsentrasi Air Limbah Penambangan Batubara pada Sump Pit A2 di PT. Indomining, Sanga-Sanga. *Jurnal Chemurgy*, 8(1), 17–26. https://e-journals.unmul.ac.id/index.php/TK/article/download/10675/pdf
 - **[T5]** Perly, R., Cahyono, Y. D. G., & Sari, A. S. (2024). Evaluasi Pengelolaan Buangan Air Asam Tambang Berdasarkan pH dan TSS pada Settling Pond 04 Pit AJE Blok Central PT. Angsana Jaya Energi Kabupaten Tanah Bumbu Kalimantan Selatan. *Jurnal Pertambangan dan Lingkungan*, 5(2), 72–80. https://doi.org/10.31764/jpl.v5i2.25908
 - **[T6]** Rahmi, H., Nelvi, A., & Situmorang, B. (2023). Pengaruh Fly Ash dan Kapur Tohor terhadap Kualitas Air Asam Tambang (pH dan TSS) di PT. Bara Prima Pratama. *E-Journal Teknologi Infrastruktur*, 2(1). https://jurnal.upb.ac.id/index.php/ft/article/download/356/314/770
 - **[T7]** Sukamto, P., Widodo, S., Nawir, A., & Thamsi, A. B. (2023). Pemantauan dan Pengelolaan Air pada Tambang Batubara PT Bukit Makmur Mandiri Utama Kabupaten Berau Provinsi Kalimantan Timur. *Journal of Mining Insight*, 1(1), 1–7. https://doi.org/10.58227/jmi.v1i1.32
-- **[T8]** Sairuddin, R. M., Rachmanto, T. A., & Maulana, A. D. (2026). Analisis Efektivitas Settling Pond dalam Menurunkan Mutu Air Limbah Tambang Bijih Bauksit. *Jati Emas*, 10(2). https://pdis-jatim.or.id/index.php/jatiemas/article/download/509/303
+- **[T8]** Sairuddin, R. M., Rachmanto, T. A., & Maulana, A. D. (2026). Analisis Efektivitas Settling Pond dalam Menurunkan Mutu Air Limbah Tambang Bijih Bauksit. *Jati Emas*, 10(2). https://pdis-jatim.or.id/index.php/jatiemas/article/download/509/303 (tambang bauksit; dipakai hanya sebagai pembanding pengendapan TSS)
 - **[T14]** SENES Consultants (1994). *Acid Mine Drainage – Status of Chemical Treatment and Sludge Management Practices*. MEND Report 3.32.1. https://mend-nedem.org/wp-content/uploads/3321.pdf (klasik)
 - **[T15]** Stumm, W., & Lee, G. F. (1961). Oxygenation of Ferrous Iron. *Industrial and Engineering Chemistry*, 53(2), 143–146. https://www.gfredlee.com/SurfaceWQ/StummOxygenFerrous.pdf (klasik)
 - **[T16]** Parkhurst, D. L., & Appelo, C. A. J. PHREEQC Version 3 manual, Example 9 (laju Singer & Stumm 1970). https://water.usgs.gov/water-resources/software/PHREEQC/documentation/phreeqc3-html/phreeqc3-71.htm ; sumber primer: Singer, P. C., & Stumm, W. (1970). *Science*, 167, 1121–1123. https://doi.org/10.1126/science.167.3921.1121 (klasik; semi-terverifikasi)
@@ -892,11 +895,12 @@ Teknis air tambang
 - **[T26]** Hach, halaman produk EZ1024sc Iron Colorimetric Analyzer, diakses November 2026. https://www.hach.com/p-ez1024sc-iron-colorimetric-analyzer-1-stream-4x-ma-output/EZ1024.9700140T
 - **[T27]** Droujko, J., & Molnar, P. (2022). Open-source, low-cost, in-situ turbidity sensor for river network monitoring. *Scientific Reports*, 12, 10341. https://doi.org/10.1038/s41598-022-14228-4
 - **[T28]** Christenson, H., Pope, J., Trumm, D., Uster, B., Newman, N., & Young, M. (2016). Manganese removal from New Zealand coal mine drainage using limestone leaching beds. *Proceedings IMWA 2016, Mining Meets Water – Conflicts and Solutions*, Freiberg. https://www.imwa.info/docs/imwa_2016/IMWA2016_Christenson_74.pdf (klasik)
+- **[T29]** Watzlaf, G. R. (1990). Chemical inactivation of manganese in mine drainage (pelarutan kembali endapan Mn pada pH 8,5). West Virginia Surface Mine Drainage Task Force Symposium. https://www.wvmdtaskforce.com/wp-content/uploads/2015/12/90-watzlaf.pdf
 
 Umum dan karya sejenis
 
 - **[G1]** Bureau of Indian Standards, IS 3025 (Part 50):2001 (Reaffirmed 2006), Methods of Sampling and Test for Water and Waste Water — Part 50: Jar Test. https://archive.org/download/gov.law.is.3025.50.2001/is.3025.50.2001.pdf (standar)
-- **[G2]** Supriyanto, A. S., Husni, A., & Nursani, R. (2025). Analisis Pengendalian Air Asam Tambang Menggunakan Kapur Tohor pada KPL AL-14 (Taman) Site Tambang Air Laya PT Bukit Asam Tbk. *Blantika: Multidisciplinary Journal*, 3(12), 1856–1874. https://doi.org/10.57096/blantika.v3i12.471 (hanya abstrak dibaca)
+- **[G2]** Supriyanto, A. S., Husni, A., & Nursani, R. (2025). Analisis Pengendalian Air Asam Tambang Menggunakan Kapur Tohor pada KPL AL-14 (Taman) Site Tambang Air Laya PT Bukit Asam Tbk. *Blantika: Multidisciplinary Journal*, 3(12), 1856–1874. https://doi.org/10.57096/blantika.v3i12.471 (teks lengkap dibaca: biaya aktual Rp381,6 juta/bulan, ideal Rp224,64 juta/bulan)
 - **[G3]** Liu, F. T., Ting, K. M., & Zhou, Z.-H. (2008). Isolation Forest. *Proceedings of the 8th IEEE International Conference on Data Mining*, 413–422. https://doi.org/10.1109/ICDM.2008.17 (klasik)
 - **[G4]** Hansen, B. D., Hansen, T. B., Moeslund, T. B., dkk. (2022). Data-Driven Drift Detection in Real Process Tanks: Bridging the Gap between Academia and Practice. *Water*, 14(6), 926. https://doi.org/10.3390/w14060926
 - **[G5]** ONNX Runtime (Microsoft), dokumentasi dan repositori, diakses November 2026. https://onnxruntime.ai/ ; https://github.com/microsoft/onnxruntime
@@ -906,7 +910,8 @@ Umum dan karya sejenis
 - **[G9]** ahujasid/mcp-for-blender (GitHub), lisensi MIT; diperiksa 6 November 2026 (versi 2.2.7). https://github.com/ahujasid/mcp-for-blender
 - **[G10]** PT SUCOFINDO, halaman layanan Pengujian dan Analisis serta Konsultasi (SPARING), diakses 11 November 2026. https://sucofindo.co.id/id/layanan/pengujian-dan-analisis ; https://sucofindo.co.id/id/layanan/konsultasi
 - **[G11]** Antara News, "KLHK dipisah jadi dua kementerian baru", Oktober 2024. https://kalbar.antaranews.com/berita/602469/klhk-dipisah-jadi-dua-kementerian-baru
-- **[G12]** Toh-arlim, M., Sukaridhoto, S., Al Rasyid, M. U. H., dkk. (2026). Development of an Automated Jar Testing System Based on the Internet of Things (IoT) with 3D Web Visualization. *JITEKI*. https://journal.uad.ac.id/index.php/JITEKI/article/view/32077
+- **[G12]** Toh Arlim, M., Sukaridhoto, S., Al Rasyid, M. U. H., Fajrianti, E. D., Saifullah, F., & Hidayat, W. N. (2026). Development of an Automated Jar Testing System Based on the Internet of Things (IoT) with 3D Web Visualization. *JITEKI*, 12(1), 46–61. https://doi.org/10.26555/jiteki.v12i1.32077
 - **[G14]** Chavhan, N., Bhattad, R., Khot, S., dkk. (2025). APAH: An autonomous IoT driven real-time monitoring system for industrial wastewater. *Digital Chemical Engineering*. https://doi.org/10.1016/j.dche.2025.100217
 - **[G15]** Bo, L., Liu, Y., Zhang, Z., Zhu, D., & Wang, Y. (2022). Research on an Online Monitoring System for Efficient and Accurate Monitoring of Mine Water. *IEEE Access*, 10, 18743–18756. https://doi.org/10.1109/ACCESS.2022.3151244
 - **[G17]** Balai Laboratorium Kesehatan Masyarakat Palembang, halaman tarif layanan (tarif PNBP; parameter Fe dan Mn, waktu analisis paket air limbah 10 hari kerja), diakses November 2026. https://labkesmas-palembang.go.id/tarif_layanan
+- **[G18]** Atlantic Pumps. (t.t.). Automated dewatering with turbidity monitoring (EnviroHub/Senteos di kuari Cemex). https://atlanticpumps.co.uk/case-study/automated-dewatering-turbidity/ (studi kasus vendor)

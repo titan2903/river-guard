@@ -2,7 +2,8 @@
 
 Tanpa pemicu logam (ph/konduktivitas/kamera): kapur ke pH 8,5 → jar-test flokulan → endap 2 jam → verifikasi.
 Dengan pemicu logam (risiko Mn): kapur ke pH 10,5 (target konservatif: pH 10,5 "kadang" perlu untuk Mn lengkap menurut literatur yang dikutip [T17]; ASUMSI pilihan operasi) → jar-test flokulan → endap 2 jam →
-asam H₂SO₄ umpan balik ke pH 8,5 → verifikasi dengan lab Fe/Mn (verifikasi.py mewajibkan Fe/Mn bila ada pemicu).
+lumpur terendap dipisahkan (endapkan_batch membuang lumpur; endapan Mn larut kembali pada pH 8,5 [T29], jadi dekantasi
+wajib sebelum asam) → asam H₂SO₄ umpan balik ke pH 8,5 → verifikasi dengan lab Fe/Mn (verifikasi.py mewajibkan Fe/Mn bila ada pemicu).
 Bila keputusan akhir "kembali", seluruh siklus diulang sekali pada isi tangki; gagal lagi → "kembali" (ke KP1).
 
 Jar-test flokulan menambah syarat Fe dan Mn total ≤ 0,85 × BM bila ada pemicu atau Fe(OH)₃ di tangki; bejana jar 0,1 m
