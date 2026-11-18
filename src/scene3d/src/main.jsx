@@ -2,7 +2,9 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
-import Scene from './Scene.jsx'
+import Scene, { PRESET } from './Scene.jsx'
+import { FokusCtx, KameraRig } from './Interaksi.jsx'
+import { UjiAliranCtx } from './Aliran.jsx'
 import S11Scene, { TitrasiPanel } from './S11Scene.jsx'
 import { API, LOKASI, useSimState } from './useSimState.js'
 import { useTheme } from './theme.js'
@@ -36,6 +38,13 @@ function App() {
   const [panel, setPanel] = useState(true)
   const [fps, setFps] = useState(null)
   const [sibuk, setSibuk] = useState(false)
+  // preset kamera: objek baru tiap klik agar preset yang sama bisa dipanggil ulang setelah kamera digeser
+  const [tujuan, setTujuan] = useState(null)
+  const [pos, setPos] = useState('ikhtisar')
+  const [uji, setUji] = useState(false)   // Uji aliran: animasi semua jalur tangki, visual saja
+  const fokus = (kunci) => { setPos(kunci); setTujuan({ ...(kunci === 'ikhtisar' ? VIEW : PRESET[kunci]) }) }
+  const URUT = Object.keys(PRESET)   // urutan aliran: sump -> ... -> gerbang
+  const langkah = (d) => { const i = URUT.indexOf(pos); fokus(URUT[i < 0 ? (d > 0 ? 0 : URUT.length - 1) : (i + d + URUT.length) % URUT.length]) }
   useEffect(() => { window.__fps = fps }, [fps])   // dibaca skrip pengukur FPS (scripts/ukur-fps.py)
   const c = { ...theme, panel: `${theme.bg}e8` }
   const pilih = (skenario) => { setSibuk(true); kirim(`/api/demo/${LOKASI}`, { skenario }).finally(() => setTimeout(() => setSibuk(false), 800)) }
@@ -48,8 +57,9 @@ function App() {
         <color attach="background" args={[theme.bg]} />
         <ambientLight intensity={theme.light} />
         <directionalLight position={[20, 30, 10]} intensity={1.2} castShadow shadow-bias={-0.0005} shadow-mapSize={[2048, 2048]} />
-        <Suspense fallback={null}>{state && (S11 ? state.s11 && <S11Scene state={state} theme={theme} /> : <Scene state={state} theme={theme} />)}</Suspense>
-        <OrbitControls target={VIEW.target} />
+        <Suspense fallback={null}>{state && (S11 ? state.s11 && <S11Scene state={state} theme={theme} /> : <FokusCtx.Provider value={fokus}><UjiAliranCtx.Provider value={uji}><Scene state={state} theme={theme} /></UjiAliranCtx.Provider></FokusCtx.Provider>)}</Suspense>
+        <OrbitControls makeDefault target={VIEW.target} />
+        <KameraRig tujuan={tujuan} />
         <HitungFps lapor={setFps} />
       </Canvas>
 
@@ -64,6 +74,19 @@ function App() {
           <button onClick={next} aria-label={`Tema: ${mode}. Klik untuk ganti`} style={tombol}>Tema: {mode}</button>
         </span>
       </header>
+
+      {!S11 && state && (
+        <nav aria-label="Preset kamera" style={{ position: 'fixed', zIndex: 10, bottom: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 6, alignItems: 'center', padding: '6px 8px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 13 }}>
+          <span>Kamera:</span>
+          <button onClick={() => langkah(-1)} aria-label="Komponen sebelumnya (hulu)" style={tombol}>◀</button>
+          {[['ikhtisar', 'Ikhtisar'], ...Object.entries(PRESET).map(([k, v]) => [k, v.nama])].map(([k, nama]) => (
+            <button key={k} onClick={() => fokus(k)} aria-pressed={pos === k} style={{ ...tombol, ...(pos === k ? aktifTab : {}) }}>{nama}</button>
+          ))}
+          <button onClick={() => langkah(1)} aria-label="Komponen berikutnya (hilir)" style={tombol}>▶</button>
+          <span style={{ width: 8 }} />
+          <button onClick={() => setUji(!uji)} aria-pressed={uji} title="Animasikan semua jalur 5 tangki dan resirkulasi untuk demo visual; status pompa dan simulator tidak berubah" style={{ ...tombol, ...(uji ? aktifTab : {}) }}>Uji aliran{uji ? ' (visual)' : ''}</button>
+        </nav>
+      )}
 
       {panel && !S11 && state && (
         <>

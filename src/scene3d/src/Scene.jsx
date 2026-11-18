@@ -1,8 +1,10 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { Shape } from 'three'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { Shape, Vector3 } from 'three'
 import { useFrame } from '@react-three/fiber'
 import { Html, useGLTF } from '@react-three/drei'
 import { f } from './Panel.jsx'
+import Aliran from './Aliran.jsx'
+import { Sorot } from './Interaksi.jsx'
 
 // Satuan scene: 1 unit = 1 m. Tata letak = spesifikasi pivot §5.1/§5.11: sump -> KP1-KP3 -> KP4 (kolam penaatan)
 // -> saluran keluar (titik ukur S, rambu duga, kamera) -> gerbang -> sungai.
@@ -19,7 +21,7 @@ const SUMP = [-94, -89.5, 5]
 export const RAMBU = [KP4[1] - 5, BASE - DALAM, 0]   // rambu duga berdiri di dasar KP4 (angka 0), muka menghadap kamera S
 const TERPAKAI = [KP4, ...KP, SUMP]
 export const AIR = '#3a7d6e'   // air jernih kehijauan (tampilan.JERNIH di src/sim); warna sebenarnya dari simulator
-const LABEL_JARAK = 80         // distanceFactor label: scene ±125 m dilihat dari ±130 m
+const LABEL_JARAK = 80         // jarak acuan ukuran label (huruf 12 px pada 80 m), lihat ukuranLabel
 
 // Model dari src/blender/buat-aset.py. Di-clone agar satu model bisa dipakai di beberapa tempat.
 const url = (name) => `${import.meta.env.BASE_URL}models/${name}.glb`
@@ -39,12 +41,34 @@ export function Model({ name, ...props }) {
 
 // Kamera virtual dan generator citra merender Scene tanpa label HTML (label bukan bagian dunia 3D).
 export const LabelCtx = createContext(true)
-export function Label({ position, children }) {
+// rinci = label sekunder (bak, pompa, rambu): disembunyikan saat kamera jauh agar label tidak menumpuk di tampilan kecil.
+const RINCI_JARAK = 85   // m dari kamera; histeresis ±5 m agar tidak berkedip
+export function Label({ position, children, rinci = false }) {
   if (!useContext(LabelCtx)) return null
+  return <LabelIsi position={position} rinci={rinci}>{children}</LabelIsi>
+}
+const _v = new Vector3()
+// Ukuran huruf mengecil menurut jarak (setara distanceFactor) tetapi dibatasi 9–14 px agar tidak raksasa saat kamera dekat.
+const ukuranLabel = (d) => Math.min(14, Math.max(9, (12 * LABEL_JARAK) / Math.max(d, 1)))
+function LabelIsi({ position, children, rinci }) {
+  const grup = useRef(), kotak = useRef(), lihat = useRef(true)
+  const [, setLihat] = useState(true)
+  useFrame(({ camera }) => {
+    if (!grup.current) return
+    const d = camera.position.distanceTo(grup.current.getWorldPosition(_v))
+    if (kotak.current) kotak.current.style.fontSize = `${ukuranLabel(d).toFixed(1)}px`   // langsung ke DOM, tanpa render ulang
+    if (!rinci) return
+    const baru = lihat.current ? d < RINCI_JARAK + 5 : d < RINCI_JARAK - 5
+    if (baru !== lihat.current) { lihat.current = baru; setLihat(baru) }
+  })
   return (
-    <LateHtml position={position} center distanceFactor={LABEL_JARAK} zIndexRange={[5, 0]}>
-      <div style={{ background: '#000a', color: '#fff', padding: '2px 6px', borderRadius: 4, fontSize: 12, whiteSpace: 'nowrap' }}>{children}</div>
-    </LateHtml>
+    <group ref={grup} position={position}>
+      {lihat.current && (
+        <LateHtml center zIndexRange={[5, 0]}>
+          <div ref={kotak} style={{ background: '#000a', color: '#fff', padding: '2px 6px', borderRadius: 4, fontSize: 12, whiteSpace: 'nowrap' }}>{children}</div>
+        </LateHtml>
+      )}
+    </group>
   )
 }
 
@@ -138,7 +162,7 @@ function Pump({ position, on, nama, ly = 1.5 }) {
   return (
     <group position={position}>
       <PumpModel on={on} />
-      <Label position={[0, ly, 0]}>{nama}: {on ? 'ON' : 'off'}</Label>
+      <Label position={[0, ly, 0]} rinci>{nama}: {on ? 'ON' : 'off'}</Label>
     </group>
   )
 }
@@ -168,7 +192,7 @@ function Bak({ x, z = Z_BAK, r = 1.4, h = 2.2, ly = 1.2, isi, on, nama, c }) {
     <group position={[x, BASE, z]}>
       <mesh position={[0, h / 2, 0]} castShadow><cylinderGeometry args={[r, r, h, 24, 1, true]} /><meshStandardMaterial color={c.wall} side={2} /></mesh>
       <mesh position={[0, h * 0.4, 0]}><cylinderGeometry args={[r * 0.95, r * 0.95, h * 0.8, 24]} /><meshStandardMaterial color={isi} emissive={on ? isi : '#000000'} emissiveIntensity={on ? 0.35 : 0} /></mesh>
-      <Label position={[0, h + ly, 0]}>{nama}: {on ? 'aktif' : 'siaga'}</Label>
+      <Label position={[0, h + ly, 0]} rinci>{nama}: {on ? 'aktif' : 'siaga'}</Label>
     </group>
   )
 }
@@ -198,6 +222,21 @@ function UnitBak({ s, warnaKP4, c }) {
 }
 
 const pusat = ([x0, x1]) => (x0 + x1) / 2
+// Tata letak untuk lapisan aliran (Aliran.jsx): muka air saluran dan sumbu pipa larutan/resirkulasi
+// Preset kamera (main.jsx): posisi kamera dan titik tuju per bagian scene, dari tata letak di atas
+// Urutan = urutan aliran (tombol ◀ ▶ di main.jsx). Kamera agak ke hilir (+x) agar saluran masuk dan keluar ikut terlihat.
+const dekat = (k, tinggi, mundur, geser = 3) => ({ cam: [pusat(k) + geser, tinggi, mundur], target: [pusat(k), BASE - 1, 0] })
+export const PRESET = {
+  sump: { nama: 'Sump pit', ...dekat(SUMP, 7, 10, 2) },
+  kp1: { nama: 'KP1', ...dekat(KP[0], 11, 15) },
+  kp2: { nama: 'KP2', ...dekat(KP[1], 11, 15) },
+  kp3: { nama: 'KP3', ...dekat(KP[2], 11, 15) },
+  kp4: { nama: 'KP4', ...dekat(KP4, 20, 26, 5) },
+  bak: { nama: 'Unit bak', cam: [pusat([BAK[0][1], X_MIXER]), 13, Z_BAK + 17], target: [pusat([BAK[0][1], X_MIXER]), 1, Z_BAK] },
+  s: { nama: 'Titik ukur S', cam: [X_SENSOR + 4, 5, 9], target: [X_SENSOR, 0.3, -0.5] },
+  gerbang: { nama: 'Gerbang', cam: [X_GATE + 8, 6, 10], target: [X_GATE + 1, 0.5, 0] },
+}
+const TATA = { SUMP, KP, KP4, X_GATE, Z_PIPA, Z_BAK, BAK, X_MIXER, Y_AIR: 0.34, Y_PIPA: BASE + 0.25 }
 // tanpa muka_air_m (mock lama): muka dasar 0,8 m + level × (muka penuh 2,47 − 0,8) seperti simulator
 export const mukaKolam = (k) => (typeof k.muka_air_m === 'number' ? k.muka_air_m : 0.8 + (k.level ?? 0) * (2.47 - 0.8))
 
@@ -212,38 +251,51 @@ export default function Scene({ state: s, theme: c }) {
       <Tanah c={c} />
 
       {/* sump -> KP1-KP3 (statis 70 %) -> KP4. ASUMSI visual: warna/opasitas sump & KP1-KP3 memakai air yang tiba di S (tidak disimulasikan, §5.1) */}
-      <Kolam k={SUMP} muka={0.6 * DALAM} warna={air} keruh={keruh} c={c} />
+      <Sorot nama="Sump pit · penampung air tambang dari pit" fokus="sump">
+        <Kolam k={SUMP} muka={0.6 * DALAM} warna={air} keruh={keruh} c={c} />
+      </Sorot>
       <Label position={[pusat(SUMP), 1.5, 0]}>Sump pit</Label>
       <Channel from={SUMP[1] + 0.3} to={KP[0][0] - 0.3} color={air} wall={c.wall} />
       {KP.map((kp, i) => (
         <group key={i}>
-          <Kolam k={kp} muka={0.7 * DALAM} warna={air} keruh={keruh} c={c} />
+          <Sorot nama={`KP${i + 1} · kolam pengendap bertingkat`} fokus={`kp${i + 1}`}>
+            <Kolam k={kp} muka={0.7 * DALAM} warna={air} keruh={keruh} c={c} />
+          </Sorot>
           <Label position={[pusat(kp), 1.5, 0]}>KP{i + 1}</Label>
           <Channel from={kp[1] + 0.3} to={(KP[i + 1] ?? KP4)[0] - 0.3} color={air} wall={c.wall} />
         </group>
       ))}
-      <Kolam k={KP4} muka={muka} warna={k.warna} keruh={keruhKP4} c={c} />
+      <Sorot nama="KP4 · kolam penaatan (batch ditahan & diolah di sini)" fokus="kp4">
+        <Kolam k={KP4} muka={muka} warna={k.warna} keruh={keruhKP4} c={c} />
+        <Model name="rambu-duga" position={RAMBU} />
+      </Sorot>
       <Label position={[pusat(KP4), 1, -KP4[2] / 2 - 1]}>KP4 kolam penaatan · isi {f((k.level ?? 0) * 100, 0)}% · muka air {f(muka, 2)} m</Label>
-      <Model name="rambu-duga" position={RAMBU} />
-      <Label position={[RAMBU[0], 0, RAMBU[2] + 6]}>Rambu duga 0–2,5 m</Label>
+      <Label position={[RAMBU[0], 0, RAMBU[2] + 6]} rinci>Rambu duga 0–2,5 m</Label>
 
       {/* unit bak larutan + bak pencampur di belakang KP4; pompa resirkulasi KP4 -> KP1 */}
-      <UnitBak s={s} warnaKP4={k.warna} c={c} />
-      <Pump position={[KP4[0] + 4, 0, Z_PIPA - 1.5]} on={s.pompa.resirkulasi} nama="Resirkulasi KP4→KP1" />
+      <Sorot nama="Unit bak larutan · kapur, asam, flokulan, bak pencampur" fokus="bak">
+        <UnitBak s={s} warnaKP4={k.warna} c={c} />
+        <Pump position={[KP4[0] + 4, 0, Z_PIPA - 1.5]} on={s.pompa.resirkulasi} nama="Resirkulasi KP4→KP1" />
+      </Sorot>
       <Pipa on={s.pompa.resirkulasi} c={c} />
 
       {/* saluran keluar: titik ukur S -> gerbang -> sungai */}
       <Channel from={KP4[1] + 0.3} to={X_GATE - 0.9} color={air} wall={c.wall} />
-      <Model name="titik-ukur" position={[X_SENSOR, BASE, -1.1]} />
+      <Sorot nama="Titik ukur S · sensor pH, turbiditas, konduktivitas, debit, kamera" fokus="s">
+        <Model name="titik-ukur" position={[X_SENSOR, BASE, -1.1]} />
+      </Sorot>
       <Label position={[X_SENSOR, 3, -1.1]}>
         S · pH {f(s.sensor.ph)} · {f(s.sensor.turbiditas_ntu, 0)} NTU · TSS {f(s.sensor.tss_mg_l, 0)} mg/L · debit {f(s.sensor.debit_m3_hari, 0)} m³/hari
       </Label>
-      <Gate posisi={s.gerbang.posisi} />
+      <Sorot nama="Gerbang outlet · pintu sorong bermotor" fokus="gerbang">
+        <Gate posisi={s.gerbang.posisi} />
+      </Sorot>
       <Label position={[X_GATE, 2.9, 0]}>G · alat penghenti aliran outlet (Kepmen ESDM 1827 Lamp. V huruf g) · {tutup ? 'TUTUP' : 'buka'} · {s.status.lapisan}: {s.status.keputusan}</Label>
       <Channel from={X_GATE + 0.9} to={X_GATE + 9} color={luap ? k.warna : tutup ? c.empty : air} wall={c.wall} />
       {luap && <Label position={[X_GATE + 5, 1.5, 0]}>PELIMPAH (luapan)</Label>}
       <mesh position={[X_GATE + 13, BASE + 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[6, 30]} /><meshStandardMaterial color={luap ? k.warna : '#2f6f8f'} /></mesh>
       <Label position={[X_GATE + 13, 1, -6]}>Sungai</Label>
+      <Aliran s={s} tata={TATA} />
     </>
   )
 }
