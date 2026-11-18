@@ -20,6 +20,7 @@ Panel presentasi (mode live):
 - **Kamera virtual titik ukur S** (`Kamera.jsx`): scene yang sama dirender dari pose kamera citra latih CV dan dikirim tiap 1 s ke `POST /api/kamera/demo`, lalu ke Edge AI. Hasil CV L2 (indeks kekeruhan, indeks oranye, muka air) tampil di bawahnya. Kamera berhenti saat tab tersembunyi.
 - **Aliran animasi** (`Aliran.jsx`): pulsa bergerak di saluran sump → KP1–KP4 (debit masuk), KP4 → S → gerbang → sungai (debit flume × bukaan gerbang), pipa resirkulasi KP4 → KP1, dan lima tangki: air bersih (pelarut) dan slurry kapur, asam, flokulan → pipa kolektor → bak pencampur, lalu loop bak pencampur ⇄ KP4 (saat pompa jalan). Tombol **Uji aliran** di bawah layar menganimasikan semua jalur itu untuk demo visual saja; status pompa, label, dan simulator tidak berubah. Laju pulsa relatif terhadap debit rancangan 5.000 m³/hari, bukan kecepatan m/s sebenarnya. Hanya di kanvas utama: tidak dirender oleh kamera virtual dan generator citra (`LabelCtx` = false), jadi citra Edge AI tidak berubah.
 - **Preset kamera dan sorotan** (`Interaksi.jsx`): tombol di bawah layar (Ikhtisar, lalu per komponen searah aliran: Sump pit, KP1, KP2, KP3, KP4, Unit bak, Titik ukur S, Gerbang; ◀ ▶ = komponen sebelumnya/berikutnya) memindahkan kamera dengan transisi halus; transisi berhenti bila kamera digeser manual. Pointer di atas sump, KP1–KP4, unit bak, titik ukur S, atau gerbang menampilkan kotak sorot dan nama objek; klik = terbang ke preset objek itu. Label sekunder (bak, pompa, rambu duga) disembunyikan bila kamera > 85 m, dan ukuran huruf label dibatasi 9–14 px. Semua ini hanya di kanvas utama (`LabelCtx`), tidak di kamera virtual dan generator citra.
+- **Gaya ilustrasi teknis** (`Ilustrasi.jsx`, tombol **Gaya teknis**, aktif bawaan; `?gaya=standar` mematikannya): garis tepi 2 pass (render warna MSAA + `DepthTexture`, lalu render `MeshNormalMaterial`; garis = tepi kedalaman atau tepi normal), grid lantai shader (`fwidth`/`smoothstep`, 5 m dan 25 m) di atas tanah, dan cahaya lingkungan `RoomEnvironment` + `PMREMGenerator` (intensitas 0,18). Tombol **Isometrik** mengganti ke kamera ortografis isometrik; preset kamera tetap berlaku (jarak preset diterjemahkan jadi zoom). Pulsa aliran dan kotak sorot ada di lapis 1 sehingga tidak ikut pass normal. Hanya di kanvas utama tab Kolam & outlet; kamera virtual dan generator citra punya renderer sendiri dan tidak berubah. Terukur `scripts/ukur-fps.py` 1920×1080, Intel Iris Xe: median 60, minimum 59 FPS (18 Nov 2026).
 - Header: sumber data, waktu simulasi, FPS (juga `window.__fps`, dibaca `scripts/ukur-fps.py`), tombol Panel (sembunyikan) dan Tema.
 
 Tanpa backend (mode rekaman), panel kiri menampilkan pilihan **rekaman keluaran simulator live** (`public/mock/demo-<id>.json`, dibuat `scripts/rekam-demo.py`). Rekaman ini bukan angka ilustrasi. Skenario baru: definisi air, gangguan, dan rencana rekam di `skenario.DEMO` (src/sim), narasi di `src/skenario.js` (`rekam: true` bila ada rekamannya).
@@ -88,6 +89,45 @@ Field lain (`split`, `seed`, `fe_oh3_mg_l`, `rona`, …) hanya label untuk `labe
 **Batasan tata letak (I-1):** Batch KP4 diolah terisolasi dari outlet (pintu inlet/bypass KP3→S tidak digambar di 3D); pengenceran pulsa oleh volume mati KP4 (±960 m³) tidak dimodelkan — pulsa tiba di S tanpa pengenceran (konservatif untuk deteksi).
 
 **Batasan kamera muka air (I-4):** Kamera muka air valid pada rentang latih 0,5–2,0 m; di atas 2,0 m (zona alarm 80 % ≈ 2,13 m dan penuh 2,47 m) pembacaan tidak andal — muka air untuk kendali tetap dari sensor level node, kamera hanya pembanding. Edge L2 mengabaikan kamera untuk keputusan dan pemicu logam bila muka air node > 2,0 m (`kamera.di_luar_rentang`).
+
+## Pedoman Three.js dan template scene
+
+Kode scene mengikuti [threejs-skills](https://github.com/CloudAI-X/threejs-skills) (`threejs-fundamentals`, `threejs-react-three-fiber`; versi yang dituju sama dengan proyek ini: fiber 9.8, drei 10.7). Yang wajib dijaga:
+
+- `<Canvas shadows="percentage">`, bukan `shadows` boolean (memilih PCFSoftShadowMap yang sudah deprecated; three memberi peringatan).
+- `dpr` dibatasi (`[1, 2]`, bawaan fiber); tone mapping ACES dan output sRGB sudah bawaan fiber, jangan diatur ulang.
+- Animasi di `useFrame((_, delta) => …)` lewat `ref`: kalikan dengan `delta`, jangan `setState` tiap frame (kecuali sekali saat nilai berubah, seperti label di `Scene.jsx`).
+- Gerak menuju nilai tujuan memakai `MathUtils.damp(nilai, tuju, λ, delta)` (pedoman `threejs-animation`), bukan `nilai += (tuju − nilai) × min(1, delta·k)` yang hasilnya bergeser dengan refresh rate; contoh: daun gerbang (`Gate`), pudar pulsa aliran (`Tabung`), serta muka air, warna, dan opasitas air kolam (`Air`) yang kini bergerak halus ke nilai simulator alih-alih melompat tiap pesan. Penghalusan hanya di kanvas utama; kamera virtual dan generator citra (`LabelCtx` false) memakai nilai persis karena CV membaca muka air dan warna.
+- Model GLB yang gagal dimuat (`Model`, `Gate`, `PumpModel`) ditangkap error boundary `AmanModel` di `Scene.jsx`: hanya model itu yang hilang, scene dan header ("gagal memuat …") tetap tampil.
+  Kamera virtual tidak mengirim citra ke Edge AI dan generator citra (`npm run citra`) berhenti tanpa menulis PNG bila ada model gagal dimuat: citra tanpa model (mis. rambu duga) akan salah dibaca CV.
+- Uji asap: `src/sim/.venv/bin/python scripts/uji-asap-3d.py [BASE]` memuat S1–S8 (teknis dan standar) dan S11, lalu gagal (kode 1) bila ada galat konsol, scene tidak tergambar, model gagal dimuat, atau label tidak muncul.
+- Aset GLB lewat `useGLTF` (`Model`/`useModel` di `Scene.jsx`) di bawah `<Suspense>`; jangan `new GLTFLoader()` di `useEffect`.
+- Impor addon dari `three/addons/…`, bukan `three/examples/jsm/…`.
+- `ShaderMaterial` kustom yang menggambar ke layar diakhiri `#include <tonemapping_fragment>` dan `#include <colorspace_fragment>` (pedoman `threejs-shaders`), agar warnanya diproses sama seperti material bawaan; contoh: pulsa aliran (`Aliran.jsx`) dan komposit garis tepi (`Ilustrasi.jsx`).
+- Geometri yang ukurannya ikut data simulator memakai kotak satuan + `scale`, bukan `args` yang berubah (`args` baru = geometri dibangun ulang dan diunggah lagi ke GPU); contoh: air kolam di `Kolam`.
+- Kontrol kamera `<OrbitControls makeDefault />` dengan batas: `maxPolarAngle` sedikit di bawah horizon (kamera tidak menembus tanah), jarak 3–600 m (mencakup semua preset).
+- Klik objek (`Sorot` di `Interaksi.jsx`) memeriksa `e.delta ≤ 4` px: seret kamera yang mulai dan berakhir di objek yang sama bukan klik. Objek sorotan memakai `raycast={() => null}` agar tidak ikut di-raycast.
+
+Peringatan konsol `THREE.Clock … deprecated` berasal dari fiber 9.8 sendiri, bukan dari kode proyek.
+
+Kinerja (pedoman `threejs-performance`: ukur dulu). `window.__info` memuat `renderer.info` satu frame utuh (draw call, segitiga, geometri, tekstur, program shader); `scripts/ukur-fps.py` ikut mencetaknya. Pengukuran 18 Nov 2026 (Intel Iris Xe, `?mock=demo-s1`, tanpa batas frame):
+
+| Kondisi | Draw call/frame | Segitiga | FPS |
+| :-- | --: | --: | --: |
+| Gaya teknis, 1920×1080, dpr 1 | 256 | 21.302 | 97 |
+| Gaya standar, 1920×1080, dpr 1 | 134 | 13.690 | 458 |
+| Gaya teknis, 1440×900, dpr 2, sebelum `PerformanceMonitor` | 256 | 21.302 | 40 |
+| Gaya teknis, 1440×900, dpr 2, dengan `PerformanceMonitor` (turun ke dpr 1) | 256 | 21.302 | 60–80 |
+| Gaya teknis, 1920×1080, dpr 1, bayangan menutup seluruh pabrik | 319 | 27.790 | 73,5 |
+| Gaya standar, 1920×1080, dpr 1, bayangan menutup seluruh pabrik | 197 | 20.178 | 345 |
+| Gaya teknis, 1920×1080, dpr 1, bayangan seluruh pabrik + peta bayangan beku | 256 | 21.302 | 97 |
+| Gaya standar, 1920×1080, dpr 1, bayangan seluruh pabrik + peta bayangan beku | 134 | 13.690 | 463 |
+
+Hambatannya fill rate, bukan draw call: gaya teknis me-render layar penuh dua kali (warna dengan MSAA 4× dan normal) lalu komposit; menurunkan pixel ratio menggandakan FPS, sedangkan mematikan atau membekukan peta bayangan tidak mengubah FPS. Karena itu Canvas utama memakai `<PerformanceMonitor>` yang menurunkan `dpr` dari `[1, 2]` ke 1 saat frame rate menurun. Tidak ada alokasi objek di dalam `useFrame`.
+
+Pencahayaan (pedoman `threejs-lighting`): kamera bayangan cahaya utama dipaskan ke area pabrik (`Matahari` di `main.jsx`: target di pusat pabrik, ortografis ±75 m, peta 2048 px ≈ 7 cm per texel, `normalBias` 0,05). Sebelumnya kamera bayangan bawaan hanya menutup ±5 m di sekitar titik asal, sehingga hampir semua objek tanpa bayangan; dua baris terakhir tabel adalah biaya bayangan yang kini benar-benar dirender. Arah cahaya tidak berubah. Karena cahaya diam, peta bayangan dibekukan (`BayanganBeku` di `main.jsx`, `shadowMap.autoUpdate = false`) dan hanya digambar ulang saat React merender ulang (state simulator baru), saat model GLB masuk (`useModel`), dan selama daun gerbang bergerak (`Gate`); dua baris terakhir tabel menunjukkan biaya bayangan kembali nol tanpa kehilangan bayangan. Kamera virtual dan generator citra CV memakai `Pencahayaan` sendiri (`Citra.jsx`, dikalibrasi untuk CV) dan tidak diubah. Angka FPS berfluktuasi ±20 % antar-run di laptop yang sama; FPS mode 60 Hz di Chrome headless tidak dapat dipakai (gaya standar pun hanya 33 FPS di sana).
+
+Template scene dasar: `src/Template.jsx` (halaman `template.html`; dev `http://localhost:5173/template.html`, build `/scene/template.html`). Isinya Canvas, lampu dengan bayangan, lantai, satu model GLB, satu objek beranimasi, dan OrbitControls. Salin berkas ini sebagai titik awal scene baru.
 
 ## Aset
 

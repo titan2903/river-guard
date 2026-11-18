@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useProgress } from '@react-three/drei'
 import Scene, { BASE, DALAM, LabelCtx, RAMBU, X_SENSOR } from './Scene.jsx'
 import { lengkapi } from './useSimState.js'
 import { THEMES } from './theme.js'
@@ -50,6 +51,7 @@ function Rekam({ s, next }) {
   }, [s])
   useFrame(() => {
     if (++frame.current !== 3) return   // 2 frame setelah state berganti: peta bayangan sudah ter-update
+    if (useProgress.getState().errors.length) return   // dicek saat ambil: render ulang Citra bisa datang sesudah frame ini
     gl.domElement.toBlob((b) => kirim(`img/${s.id}.png`, b).then(next), 'image/png')
   })
   return null
@@ -64,10 +66,13 @@ export default function Citra() {
     addEventListener('error', (e) => kirim('galat', e.message))
   }, [])
   useEffect(() => { if (daftar && i === daftar.length) kirim('selesai', String(i)) }, [daftar, i])
+  // model gagal dimuat (AmanModel) -> citra latih tanpa model itu: hentikan render-citra, jangan tulis PNG
+  const gagal = useProgress((m) => m.errors)
+  useEffect(() => { if (gagal.length) kirim('galat', `model 3D gagal dimuat: ${gagal.join(', ')}`) }, [gagal])
   const s = daftar?.[i]
-  if (!s) return null
+  if (!s || gagal.length) return null
   return (
-    <Canvas dpr={1} style={{ width: UKURAN[0], height: UKURAN[1] }} shadows
+    <Canvas dpr={1} style={{ width: UKURAN[0], height: UKURAN[1] }} shadows="percentage"
       gl={{ preserveDrawingBuffer: true }} camera={{ fov: FOV, near: 0.05, far: 300 }}>
       <Pencahayaan {...s} />
       <Suspense fallback={null}>

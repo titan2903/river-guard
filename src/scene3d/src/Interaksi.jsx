@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { Box3, BoxGeometry, EdgesGeometry, Vector3 } from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Label, LabelCtx } from './Scene.jsx'
+import { LAPIS_PRESENTASI, ISO, zoomUntuk } from './Ilustrasi.jsx'
 
 // Interaksi kanvas utama (rekomendasi-3d §3): preset kamera dengan transisi halus dan sorotan objek saat pointer di atasnya.
 // Hanya di kanvas utama (LabelCtx true): kamera virtual dan generator citra Edge AI tidak memasang event maupun sorotan.
@@ -10,10 +11,16 @@ import { Label, LabelCtx } from './Scene.jsx'
 export const FokusCtx = createContext(null)
 
 // Transisi eksponensial menuju preset; berhenti bila sudah dekat atau pengguna mulai menggeser kamera.
+// Kamera ortografis (isometrik): posisi tetap searah ISO dari titik tuju, jarak preset diterjemahkan jadi zoom.
+const _p = new Vector3()
 export function KameraRig({ tujuan }) {
-  const { camera, controls } = useThree()
+  const { camera, controls, size } = useThree()
   const aktif = useRef(null)
-  useEffect(() => { if (tujuan) aktif.current = { cam: new Vector3(...tujuan.cam), target: new Vector3(...tujuan.target) } }, [tujuan])
+  useEffect(() => {
+    if (!tujuan) return
+    const cam = new Vector3(...tujuan.cam), target = new Vector3(...tujuan.target)
+    aktif.current = { cam, target, zoom: zoomUntuk(cam.distanceTo(target), size.height) }
+  }, [tujuan, camera])   // ganti proyeksi -> tujuan sama dihitung ulang untuk kamera baru
   useEffect(() => {
     if (!controls) return undefined
     const batal = () => { aktif.current = null }
@@ -24,10 +31,14 @@ export function KameraRig({ tujuan }) {
     const a = aktif.current
     if (!a || !controls) return
     const k = 1 - Math.exp(-dt * 3.5)
-    camera.position.lerp(a.cam, k)
+    const orto = camera.isOrthographicCamera
+    const posTuju = orto ? _p.copy(a.target).addScaledVector(ISO, 600) : a.cam
+    camera.position.lerp(posTuju, k)
     controls.target.lerp(a.target, k)
+    if (orto) { camera.zoom += (a.zoom - camera.zoom) * k; camera.updateProjectionMatrix() }
     controls.update()
-    if (camera.position.distanceTo(a.cam) < 0.05 && controls.target.distanceTo(a.target) < 0.05) aktif.current = null
+    const zoomOk = !orto || Math.abs(camera.zoom - a.zoom) < a.zoom * 0.005
+    if (camera.position.distanceTo(posTuju) < 0.05 && controls.target.distanceTo(a.target) < 0.05 && zoomOk) aktif.current = null
   })
   return null
 }
@@ -52,7 +63,8 @@ function SorotIsi({ nama, fokus, children }) {
     document.body.style.cursor = bisaFokus ? 'pointer' : ''
   }
   const keluar = () => { setKotak(null); document.body.style.cursor = '' }
-  const klik = (e) => { if (bisaFokus) { e.stopPropagation(); pilih(fokus) } }
+  // e.delta = piksel sejak pointerdown: seret kamera yang mulai dan berakhir di objek yang sama tidak dihitung klik
+  const klik = (e) => { if (bisaFokus && e.delta <= 4) { e.stopPropagation(); pilih(fokus) } }
   return (
     <>
       <group ref={grup} onPointerOver={masuk} onPointerOut={keluar} onClick={klik}>{children}</group>
@@ -68,11 +80,11 @@ function Sorotan({ pusat, ukuran, atas, nama, bisaFokus }) {
   useEffect(() => () => garis.dispose(), [garis])
   return (
     <>
-      <mesh position={pusat} raycast={TANPA_RAYCAST} renderOrder={20}>
+      <mesh position={pusat} raycast={TANPA_RAYCAST} renderOrder={20} onUpdate={(m) => m.layers.set(LAPIS_PRESENTASI)}>
         <boxGeometry args={ukuran} />
         <meshBasicMaterial color="#58a6ff" transparent opacity={0.1} depthWrite={false} />
       </mesh>
-      <lineSegments position={pusat} geometry={garis} raycast={TANPA_RAYCAST} renderOrder={21}>
+      <lineSegments position={pusat} geometry={garis} raycast={TANPA_RAYCAST} renderOrder={21} onUpdate={(m) => m.layers.set(LAPIS_PRESENTASI)}>
         <lineBasicMaterial color="#58a6ff" />
       </lineSegments>
       <Label position={[pusat[0], atas + 1.5, pusat[2]]}>{nama}{bisaFokus ? ' · klik untuk fokus' : ''}</Label>

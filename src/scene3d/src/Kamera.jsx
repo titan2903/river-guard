@@ -1,5 +1,6 @@
 import { Suspense, useEffect } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
+import { useProgress } from '@react-three/drei'
 import Scene, { LabelCtx } from './Scene.jsx'
 import { FOV, Pencahayaan, UKURAN, aturKamera } from './Citra.jsx'
 import { f } from './Panel.jsx'
@@ -31,15 +32,17 @@ function Kirim({ api, lokasi, selang }) {
 const TAMPIL = 0.75   // ukuran tampil di panel; buffer tetap UKURAN (dpr = 1 / TAMPIL): CV dikalibrasi dalam piksel 320×240
 
 export default function KameraVirtual({ state, api, lokasi = 'demo', selang = 1000, theme: c, hasil }) {
+  // model gagal dimuat (AmanModel) -> scene tanpa model itu (mis. rambu duga): jangan kirim citra salah ke Edge AI
+  const gagal = useProgress((m) => m.errors.length > 0)
   return (
     <figure style={{ margin: 0, background: c.panel, border: `1px solid ${c.wall}`, borderRadius: 8, padding: 6, color: c.text, fontSize: 12 }}>
-      <figcaption style={{ fontWeight: 600, marginBottom: 4 }}>Kamera virtual titik ukur S {api ? '· dikirim ke Edge AI' : '· (tidak dikirim: mode rekaman)'}</figcaption>
-      <Canvas dpr={1 / TAMPIL} frameloop="demand" style={{ width: UKURAN[0] * TAMPIL, height: UKURAN[1] * TAMPIL, borderRadius: 4 }} shadows
+      <figcaption style={{ fontWeight: 600, marginBottom: 4 }}>Kamera virtual titik ukur S {gagal ? '· TIDAK dikirim: model 3D gagal dimuat' : api ? '· dikirim ke Edge AI' : '· (tidak dikirim: mode rekaman)'}</figcaption>
+      <Canvas dpr={1 / TAMPIL} frameloop="demand" style={{ width: UKURAN[0] * TAMPIL, height: UKURAN[1] * TAMPIL, borderRadius: 4 }} shadows="percentage"
         gl={{ preserveDrawingBuffer: true }} camera={{ fov: FOV, near: 0.05, far: 300 }}>
         <Pencahayaan />
         <Suspense fallback={null}>
           <LabelCtx.Provider value={false}><Scene state={state} theme={THEMES.light} /></LabelCtx.Provider>
-          <Kirim api={api} lokasi={lokasi} selang={selang} />
+          <Kirim api={gagal ? null : api} lokasi={lokasi} selang={selang} />
         </Suspense>
       </Canvas>
       <div style={{ marginTop: 4, lineHeight: 1.4 }}>

@@ -4,7 +4,8 @@
     src/sim/.venv/bin/python scripts/ukur-fps.py [URL] [lebar tinggi]  # default http://127.0.0.1:8000/scene/ 1920 1080
 
 Melaporkan renderer WebGL (GPU yang benar-benar dipakai), median dan minimum FPS selama 30 detik setelah 10 detik
-pemanasan. FPS dibaca dari window.__fps (penghitung di main.jsx). Chrome membatasi frame ke 60 per detik (seperti
+pemanasan. FPS dibaca dari window.__fps (penghitung di main.jsx); draw call, segitiga, geometri, tekstur, dan program
+shader satu frame dari window.__info (renderer.info, pedoman threejs-performance). Chrome membatasi frame ke 60 per detik (seperti
 layar 60 Hz). TANPA_BATAS=1 menambah --disable-frame-rate-limit untuk mengukur kapasitas render. Renderer dicetak
 agar jelas GPU mana yang terukur (SwiftShader = tanpa GPU, tidak mewakili laptop).
 """
@@ -65,8 +66,9 @@ def main():
                 v = nilai("window.__fps")
                 if v:
                     fps.append(v)
+            info = nilai("window.__info")
         print(json.dumps({"url": URL, "ukuran": f"{W}×{H}", "renderer": renderer, "n": len(fps),
-                          "fps_median": st.median(fps) if fps else None, "fps_min": min(fps) if fps else None}, ensure_ascii=False))
+                          "fps_median": st.median(fps) if fps else None, "fps_min": min(fps) if fps else None, "info": info}, ensure_ascii=False))
     finally:
         chrome.terminate()
         chrome.wait()

@@ -1,10 +1,12 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
+import { Object3D } from 'three'
 import { createRoot } from 'react-dom/client'
-import { Canvas, useFrame } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { OrbitControls, PerformanceMonitor, useProgress } from '@react-three/drei'
 import Scene, { PRESET } from './Scene.jsx'
 import { FokusCtx, KameraRig } from './Interaksi.jsx'
 import { UjiAliranCtx } from './Aliran.jsx'
+import { GarisTepi, Lingkungan, ProyeksiKamera, TeknisCtx } from './Ilustrasi.jsx'
 import S11Scene, { TitrasiPanel } from './S11Scene.jsx'
 import { API, LOKASI, useSimState } from './useSimState.js'
 import { useTheme } from './theme.js'
@@ -19,14 +21,48 @@ const JAUH = Math.max(1, 1800 / window.innerWidth)
 const VIEW = S11 ? { cam: [0, 7, 13], target: [0, 1, 0] }
   : { cam: [-33, -6 + 64 * JAUH, 4 + 66 * JAUH], target: [-33, -6, 4] }
 
-// FPS rata-rata per detik (metrik visualisasi §6.2: ≥ 30 FPS pada laptop uji)
+// FPS rata-rata per detik (metrik visualisasi §6.2: ≥ 30 FPS pada laptop uji). Juga window.__info = renderer.info
+// satu frame utuh (pedoman threejs-performance "Measure First"): GarisTepi me-render 3× per frame, jadi autoReset
+// dimatikan dan penghitung dibaca + direset sekali di awal frame (prioritas 0 jalan sebelum render prioritas 1)
 function HitungFps({ lapor }) {
   const n = useRef(0), t0 = useRef(performance.now())
-  useFrame(() => {
+  useFrame(({ gl }) => {
+    const i = gl.info
+    i.autoReset = false
+    window.__info = { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries,
+      textures: i.memory.textures, programs: i.programs?.length }
+    i.reset()
     n.current++
     const dt = performance.now() - t0.current
     if (dt >= 1000) { lapor(Math.round((n.current * 1000) / dt)); n.current = 0; t0.current = performance.now() }
   })
+  return null
+}
+
+// Cahaya utama. Pedoman threejs-lighting: frustum bayangan dipaskan ke area pabrik (sump x ≈ −94 s.d. sungai x ≈ +25,
+// unit bak z ≈ −23 s.d. KP4 z ≈ +14). Kamera bayangan bawaan hanya ±5 m di sekitar titik asal, jadi hampir semua objek
+// tanpa bayangan. Arah cahaya tetap (20, 30, 10) seperti sebelumnya; target ikut digeser ke pusat pabrik.
+const PUSAT_PABRIK = [-35, 0, -4], ARAH_MATAHARI = [20, 30, 10]
+function Matahari() {
+  const [target] = useState(() => new Object3D())
+  return (
+    <>
+      <primitive object={target} position={PUSAT_PABRIK} />
+      <directionalLight target={target} position={PUSAT_PABRIK.map((p, i) => p + ARAH_MATAHARI[i])} intensity={1.2}
+        castShadow shadow-bias={-0.0005} shadow-normalBias={0.05} shadow-mapSize={[2048, 2048]}>
+        {/* ±75 m dalam ruang cahaya menutup seluruh pabrik; 2048 px → ±7 cm per texel */}
+        <orthographicCamera attach="shadow-camera" args={[-75, 75, 75, -75, 0.5, 200]} />
+      </directionalLight>
+    </>
+  )
+}
+
+// Pedoman threejs-performance: cahaya utama diam, jadi peta bayangan dibekukan dan hanya digambar ulang saat ada yang
+// berubah: render ulang React (state simulator baru), model GLB masuk (useModel), daun gerbang bergerak (Gate).
+function BayanganBeku() {
+  const gl = useThree((s) => s.gl)
+  useEffect(() => { gl.shadowMap.autoUpdate = false; return () => { gl.shadowMap.autoUpdate = true } }, [gl])
+  useEffect(() => { gl.shadowMap.needsUpdate = true })
   return null
 }
 
@@ -35,13 +71,22 @@ const kirim = (path, body) => fetch(`${API}${path}`, { method: 'POST', headers: 
 function App() {
   const { state, putus, live, source } = useSimState()
   const { theme, mode, next } = useTheme()
+  // pedoman threejs-loaders: tunjukkan progres selama model GLB dimuat (Suspense fallback kosong)
+  const muat = useProgress()
   const [panel, setPanel] = useState(true)
   const [fps, setFps] = useState(null)
+  // pedoman threejs-react-three-fiber/performance: scene dibatasi fill rate (gaya teknis = 2 pass layar penuh + MSAA);
+  // dpr diturunkan ke 1 bila frame rate menurun (diukur: Iris Xe, dpr 2, 1440×900: 40 → 150 FPS)
+  const [dpr, setDpr] = useState([1, 2])
   const [sibuk, setSibuk] = useState(false)
   // preset kamera: objek baru tiap klik agar preset yang sama bisa dipanggil ulang setelah kamera digeser
   const [tujuan, setTujuan] = useState(null)
   const [pos, setPos] = useState('ikhtisar')
   const [uji, setUji] = useState(false)   // Uji aliran: animasi semua jalur tangki, visual saja
+  // gaya ilustrasi teknis (outline, grid, cahaya lingkungan) dan proyeksi isometrik; ?gaya=standar mematikan gaya teknis
+  const [teknis, setTeknis] = useState(P.get('gaya') !== 'standar')
+  const [iso, setIso] = useState(false)
+  const gantiIso = () => { setIso(!iso); setTujuan({ ...(pos === 'ikhtisar' ? VIEW : PRESET[pos]) }) }
   const fokus = (kunci) => { setPos(kunci); setTujuan({ ...(kunci === 'ikhtisar' ? VIEW : PRESET[kunci]) }) }
   const URUT = Object.keys(PRESET)   // urutan aliran: sump -> ... -> gerbang
   const langkah = (d) => { const i = URUT.indexOf(pos); fokus(URUT[i < 0 ? (d > 0 ? 0 : URUT.length - 1) : (i + d + URUT.length) % URUT.length]) }
@@ -53,38 +98,50 @@ function App() {
   const aktifTab = { background: theme.text, color: theme.bg, fontWeight: 700 }   // sama dengan tombol aktif di panel
   return (
     <>
-      <Canvas camera={{ position: VIEW.cam, fov: 45 }} shadows>
+      <Canvas camera={{ position: VIEW.cam, fov: 45 }} shadows="percentage" dpr={dpr}>
+        <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr([1, 2])} flipflops={3} onFallback={() => setDpr(1)} />
         <color attach="background" args={[theme.bg]} />
         <ambientLight intensity={theme.light} />
-        <directionalLight position={[20, 30, 10]} intensity={1.2} castShadow shadow-bias={-0.0005} shadow-mapSize={[2048, 2048]} />
-        <Suspense fallback={null}>{state && (S11 ? state.s11 && <S11Scene state={state} theme={theme} /> : <FokusCtx.Provider value={fokus}><UjiAliranCtx.Provider value={uji}><Scene state={state} theme={theme} /></UjiAliranCtx.Provider></FokusCtx.Provider>)}</Suspense>
-        <OrbitControls makeDefault target={VIEW.target} />
+        <Matahari />
+        <BayanganBeku />
+        <Suspense fallback={null}>{state && (S11 ? state.s11 && <S11Scene state={state} theme={theme} /> : <FokusCtx.Provider value={fokus}><UjiAliranCtx.Provider value={uji}><TeknisCtx.Provider value={teknis}><Scene state={state} theme={theme} /></TeknisCtx.Provider></UjiAliranCtx.Provider></FokusCtx.Provider>)}</Suspense>
+        {/* pedoman threejs-interaction: kamera tidak menembus tanah (polar < 90°); jarak 3–600 m mencakup semua preset
+            (terjauh: ikhtisar di layar sempit ±460 m) */}
+        <OrbitControls makeDefault target={VIEW.target} maxPolarAngle={Math.PI / 2 - 0.05} minDistance={3} maxDistance={600} />
         <KameraRig tujuan={tujuan} />
+        <ProyeksiKamera iso={iso && !S11} awalTarget={VIEW.target} />
+        {teknis && !S11 && <Lingkungan />}
+        {teknis && !S11 && <GarisTepi warna={theme.text} kuat={theme.bg === '#1b1f24' ? 0.45 : 0.6} />}
         <HitungFps lapor={setFps} />
       </Canvas>
 
       <header style={{ position: 'fixed', zIndex: 10, top: 8, left: 8, right: 8, display: 'flex', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none' }}>
         <b style={{ fontSize: 15 }}>RIVER-GUARD</b>
         <span>purwarupa virtual · {source}{putus ? ' · TERPUTUS, menyambung ulang…' : ''} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'} · {fps ?? '–'} FPS</span>
+        <span role="status">{muat.active ? `memuat model ${muat.progress.toFixed(0)} %` : muat.errors.length ? `gagal memuat ${muat.errors.join(', ')}` : ''}</span>
         <span style={{ flex: 1 }} />
         <span style={{ pointerEvents: 'auto', display: 'flex', gap: 6 }}>
           <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} aria-current={S11 ? undefined : 'page'} style={{ ...tombol, ...(S11 ? {} : aktifTab), textDecoration: 'none' }}>Kolam &amp; outlet (S1–S8)</a>
           <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} aria-current={S11 ? 'page' : undefined} style={{ ...tombol, ...(S11 ? aktifTab : {}), textDecoration: 'none' }}>Empat air (S11)</a>
+          {!S11 && <>
+            <button onClick={() => setTeknis(!teknis)} aria-pressed={teknis} title="Gaya ilustrasi teknis: garis tepi, grid lantai, cahaya lingkungan" style={{ ...tombol, ...(teknis ? aktifTab : {}) }}>Gaya teknis</button>
+            <button onClick={gantiIso} aria-pressed={iso} title="Proyeksi ortografis isometrik" style={{ ...tombol, ...(iso ? aktifTab : {}) }}>Isometrik</button>
+            <button onClick={() => setUji(!uji)} aria-pressed={uji} title="Animasikan semua jalur 5 tangki dan resirkulasi untuk demo visual; status pompa dan simulator tidak berubah" style={{ ...tombol, ...(uji ? aktifTab : {}) }}>Uji aliran{uji ? ' (visual)' : ''}</button>
+          </>}
           <button onClick={() => setPanel(!panel)} aria-pressed={panel} style={tombol}>Panel</button>
           <button onClick={next} aria-label={`Tema: ${mode}. Klik untuk ganti`} style={tombol}>Tema: {mode}</button>
         </span>
       </header>
 
       {!S11 && state && (
-        <nav aria-label="Preset kamera" style={{ position: 'fixed', zIndex: 10, bottom: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 6, alignItems: 'center', padding: '6px 8px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 13 }}>
+        <nav aria-label="Preset kamera" style={{ position: 'fixed', zIndex: 10, bottom: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', whiteSpace: 'nowrap', maxWidth: 'calc(100vw - 16px)', overflowX: 'auto', gap: 6, alignItems: 'center', padding: '6px 8px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 13 }}>
           <span>Kamera:</span>
           <button onClick={() => langkah(-1)} aria-label="Komponen sebelumnya (hulu)" style={tombol}>◀</button>
           {[['ikhtisar', 'Ikhtisar'], ...Object.entries(PRESET).map(([k, v]) => [k, v.nama])].map(([k, nama]) => (
             <button key={k} onClick={() => fokus(k)} aria-pressed={pos === k} style={{ ...tombol, ...(pos === k ? aktifTab : {}) }}>{nama}</button>
           ))}
           <button onClick={() => langkah(1)} aria-label="Komponen berikutnya (hilir)" style={tombol}>▶</button>
-          <span style={{ width: 8 }} />
-          <button onClick={() => setUji(!uji)} aria-pressed={uji} title="Animasikan semua jalur 5 tangki dan resirkulasi untuk demo visual; status pompa dan simulator tidak berubah" style={{ ...tombol, ...(uji ? aktifTab : {}) }}>Uji aliran{uji ? ' (visual)' : ''}</button>
+
         </nav>
       )}
 

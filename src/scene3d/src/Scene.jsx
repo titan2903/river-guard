@@ -1,10 +1,11 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { Shape, Vector3 } from 'three'
-import { useFrame } from '@react-three/fiber'
+import { Component, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { Color, MathUtils, Shape, Vector3 } from 'three'
+import { useFrame, useThree } from '@react-three/fiber'
 import { Html, useGLTF } from '@react-three/drei'
 import { f } from './Panel.jsx'
 import Aliran from './Aliran.jsx'
 import { Sorot } from './Interaksi.jsx'
+import { TeknisCtx, TINGGI_PANDANG, pasangGrid } from './Ilustrasi.jsx'
 
 // Satuan scene: 1 unit = 1 m. Tata letak = spesifikasi pivot §5.1/§5.11: sump -> KP1-KP3 -> KP4 (kolam penaatan)
 // -> saluran keluar (titik ukur S, rambu duga, kamera) -> gerbang -> sungai.
@@ -27,17 +28,30 @@ const LABEL_JARAK = 80         // jarak acuan ukuran label (huruf 12 px pada 80 
 const url = (name) => `${import.meta.env.BASE_URL}models/${name}.glb`
 export function useModel(name) {
   const { scene } = useGLTF(url(name))
-  return useMemo(() => {
-    const obj = scene.clone(true)
-    obj.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true })
-    return obj
+  const gl = useThree((s) => s.gl)
+  const obj = useMemo(() => {
+    const o = scene.clone(true)
+    o.traverse((m) => { if (m.isMesh) m.castShadow = m.receiveShadow = true })
+    return o
   }, [scene])
+  useEffect(() => { gl.shadowMap.needsUpdate = true }, [gl, obj])   // peta bayangan beku (main.jsx): gambar ulang saat model masuk
+  return obj
 }
 // Komponen yang memuat model dipisah dari komponen ber-label: drei <Html> tidak muncul bila komponennya sendiri suspend.
-export function Model({ name, ...props }) {
-  return <primitive object={useModel(name)} {...props} />
+// Pedoman threejs-loaders: kegagalan muat harus tertangkap. useGLTF melempar galat bila .glb gagal; tanpa batas ini
+// seluruh Canvas jatuh. Model yang gagal tidak digambar (header menampilkan "gagal memuat …" dari useProgress).
+class AmanModel extends Component {
+  state = { gagal: false }
+  static getDerivedStateFromError() { return { gagal: true } }
+  componentDidCatch(e) { console.error('model 3D gagal dimuat:', e?.message ?? e) }
+  render() { return this.state.gagal ? null : this.props.children }
 }
-['gerbang', 'titik-ukur', 'pompa', 'silo-kapur', 'rambu-duga'].forEach((n) => useGLTF.preload(url(n)))
+const aman = (Isi) => function Aman(props) { return <AmanModel><Isi {...props} /></AmanModel> }
+
+export const Model = aman(function ModelIsi({ name, ...props }) {
+  return <primitive object={useModel(name)} {...props} />
+})
+;['gerbang', 'titik-ukur', 'pompa', 'silo-kapur', 'rambu-duga'].forEach((n) => useGLTF.preload(url(n)))   // ; di depan: baris sebelumnya ekspresi (aman(...)) tanpa titik koma
 
 // Kamera virtual dan generator citra merender Scene tanpa label HTML (label bukan bagian dunia 3D).
 export const LabelCtx = createContext(true)
@@ -53,9 +67,10 @@ const ukuranLabel = (d) => Math.min(14, Math.max(9, (12 * LABEL_JARAK) / Math.ma
 function LabelIsi({ position, children, rinci }) {
   const grup = useRef(), kotak = useRef(), lihat = useRef(true)
   const [, setLihat] = useState(true)
-  useFrame(({ camera }) => {
+  useFrame(({ camera, size }) => {
     if (!grup.current) return
-    const d = camera.position.distanceTo(grup.current.getWorldPosition(_v))
+    // kamera ortografis: jarak setara dari zoom (posisinya jauh dan tetap)
+    const d = camera.isOrthographicCamera ? size.height / (TINGGI_PANDANG * camera.zoom) : camera.position.distanceTo(grup.current.getWorldPosition(_v))
     if (kotak.current) kotak.current.style.fontSize = `${ukuranLabel(d).toFixed(1)}px`   // langsung ke DOM, tanpa render ulang
     if (!rinci) return
     const baru = lihat.current ? d < RINCI_JARAK + 5 : d < RINCI_JARAK - 5
@@ -106,18 +121,45 @@ function Kolam({ k: [x0, x1, w], muka, warna, keruh, c }) {
         <mesh key={i} position={[x, y, 0]} receiveShadow><boxGeometry args={[t, DALAM, w]} /><meshStandardMaterial color={c.wall} /></mesh>
       ))}
       <mesh position={[cx, BASE - DALAM - 0.05, 0]} receiveShadow><boxGeometry args={[len, 0.1, w]} /><meshStandardMaterial color="#5c5247" /></mesh>
-      {h > 0.01 && (
-        <mesh position={[cx, BASE - DALAM + h / 2, 0]}>
-          <boxGeometry args={[len - 0.02, h, w - 0.02]} />
-          <meshStandardMaterial color={warna} transparent opacity={opasitas(keruh)} depthWrite={false} roughness={0.25} />
-        </mesh>
-      )}
+      <Air pusat={[cx, BASE - DALAM, 0]} ukuran={[len - 0.02, w - 0.02]} tinggi={h} warna={warna} opasitas={opasitas(keruh)} />
     </group>
+  )
+}
+
+// Air kolam: kotak satuan diskalakan (muka air berubah -> hanya matriks, bukan geometri baru). Di kanvas utama muka air,
+// warna, dan opasitas bergerak halus ke nilai simulator (MathUtils.damp, pedoman threejs-animation) alih-alih melompat
+// tiap pesan. Kamera virtual/generator citra (LabelCtx false) memakai nilai persis: CV membaca muka air dan warna.
+const _warna = new Color()
+function Air({ pusat: [x, y0, z], ukuran: [a, b], tinggi, warna, opasitas }) {
+  const halus = useContext(LabelCtx)
+  const mesh = useRef(), mat = useRef()
+  const [awal] = useState(() => ({ warna, opasitas }))   // prop tetap: R3F tidak menimpa nilai yang sedang dihaluskan
+  const atur = (m, k, h, op) => {
+    m.scale.set(a, Math.max(h, 1e-3), b); m.position.set(x, y0 + h / 2, z); m.visible = h > 0.01
+    k.opacity = op
+  }
+  useFrame((_, dt) => {
+    const m = mesh.current, k = mat.current
+    if (!m || !k) return
+    if (!halus) { atur(m, k, tinggi, opasitas); k.color.set(warna); return }
+    atur(m, k, MathUtils.damp(m.scale.y, tinggi, 2, dt), MathUtils.damp(k.opacity, opasitas, 2, dt))
+    k.color.lerp(_warna.set(warna), 1 - Math.exp(-2 * dt))   // = damp per kanal warna
+  })
+  return (
+    <mesh ref={mesh} position={[x, y0 + tinggi / 2, z]} scale={[a, Math.max(tinggi, 1e-3), b]} visible={tinggi > 0.01}>
+      <boxGeometry />
+      {/* warna/opasitas awal saja; setelah itu diatur useFrame (prop tidak ditulis ulang tiap render) */}
+      <meshStandardMaterial ref={mat} color={awal.warna} opacity={awal.opasitas} transparent depthWrite={false} roughness={0.25} />
+    </mesh>
   )
 }
 
 // Tanah dengan lubang kolam (bidang XY diputar -90° di X: y bentuk -> -z dunia, lubang simetris di z).
 function Tanah({ c }) {
+  // grid shader hanya di kanvas utama saat gaya teknis; kamera virtual/generator citra tetap tanah polos
+  const teknis = useContext(TeknisCtx), utama = useContext(LabelCtx)
+  const grid = teknis && utama
+  const muat = useMemo(() => (grid ? pasangGrid(c.text) : undefined), [grid, c.text])
   const geo = useMemo(() => {
     const s = new Shape().moveTo(-140, -70).lineTo(80, -70).lineTo(80, 70).lineTo(-140, 70).lineTo(-140, -70)
     for (const [x0, x1, w] of TERPAKAI) {
@@ -128,23 +170,28 @@ function Tanah({ c }) {
   }, [])
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, BASE - 0.01, 0]} receiveShadow>
-      <shapeGeometry args={[geo]} /><meshStandardMaterial color={c.ground} />
+      <shapeGeometry args={[geo]} />
+      <meshStandardMaterial key={grid ? `grid${c.text}` : 'polos'} color={c.ground} onBeforeCompile={muat}
+        customProgramCacheKey={grid ? () => `grid${c.text}` : undefined} />
     </mesh>
   )
 }
 
 // Pintu sorong bermotor di titik penaatan: daun gerbang.glb melintang saluran, naik (lepas) / turun (tutup, air ditahan di KP4).
-function Gate({ posisi }) {
+const Gate = aman(function GateIsi({ posisi }) {
   const obj = useModel('gerbang')
   const daun = useMemo(() => { const d = obj.getObjectByName('daun'); d.rotation.y = Math.PI / 2; return d }, [obj])
-  useFrame((_, dt) => {   // posisi 0 = terbuka (daun terangkat 1 m), 1 = tertutup; lerp = visual waktu aktuasi
+  useFrame(({ gl }, dt) => {   // posisi 0 = terbuka (daun terangkat 1 m), 1 = tertutup; lerp = visual waktu aktuasi
     const target = 0.55 + (1 - posisi) * 1.0
-    daun.position.y += (target - daun.position.y) * Math.min(1, dt * 2)
+    const y0 = daun.position.y
+    daun.position.y = MathUtils.damp(y0, target, 2, dt)   // pedoman threejs-animation: eksponensial, bebas frame rate
+    const langkah = daun.position.y - y0
+    if (Math.abs(langkah) > 1e-4) gl.shadowMap.needsUpdate = true   // daun bergerak: peta bayangan beku digambar ulang
   })
   return <primitive object={obj} position={[X_GATE, BASE, 0]} />
-}
+})
 
-function PumpModel({ on }) {
+const PumpModel = aman(function PumpModelIsi({ on }) {
   const obj = useModel('pompa')
   const lampu = useMemo(() => {
     const m = obj.getObjectByName('lampu')
@@ -156,7 +203,7 @@ function PumpModel({ on }) {
     lampu.emissive.set(on ? '#3fb950' : '#000000')
   }, [on, lampu])
   return <primitive object={obj} position={[0, BASE, 0]} />
-}
+})
 
 function Pump({ position, on, nama, ly = 1.5 }) {
   return (

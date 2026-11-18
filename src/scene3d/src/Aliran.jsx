@@ -1,7 +1,8 @@
-import { createContext, useContext, useMemo, useRef } from 'react'
-import { AdditiveBlending, CatmullRomCurve3, Color, ShaderMaterial, Vector3 } from 'three'
+import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
+import { AdditiveBlending, CatmullRomCurve3, Color, MathUtils, ShaderMaterial, Vector3 } from 'three'
 import { useFrame } from '@react-three/fiber'
 import { LabelCtx } from './Scene.jsx'
+import { LAPIS_PRESENTASI } from './Ilustrasi.jsx'
 
 // Lapisan presentasi: pulsa aliran bergerak di sepanjang saluran dan pipa (rekomendasi-3d §1). Hanya di kanvas utama
 // (LabelCtx true); kamera virtual dan generator citra Edge AI tidak merendernya, jadi warna/opasitas air yang dibaca
@@ -24,6 +25,10 @@ void main() {
   float a = (0.12 + 0.88 * pita) * uKuat;
   if (a < 0.01) discard;
   gl_FragColor = vec4(uWarna * (0.6 + 0.8 * pita), a);
+  // pedoman threejs-shaders: uWarna linear; tanpa dua include ini gaya standar (render ke layar) tidak di-tone-map dan
+  // tidak dikodekan ke sRGB, jadi pulsa lebih gelap daripada di gaya teknis (render target linear + komposit)
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
 }`
 
 export function Tabung({ titik, r = 0.12, warna = '#7fdcff', laju = 0, jarakPulsa = 3 }) {
@@ -38,14 +43,16 @@ export function Tabung({ titik, r = 0.12, warna = '#7fdcff', laju = 0, jarakPuls
     // ±2 segmen per meter agar belokan pipa tetap tajam (tension 0 ≈ garis lurus antar titik)
     return { geo: [kurva, Math.max(8, Math.round(panjang * 2)), r, 8, false], mat: m }
   }, [kunci, r, warna, jarakPulsa])   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => mat.dispose(), [mat])   // material lewat prop: fiber tidak men-dispose-nya (pedoman threejs-fundamentals)
   const kuat = useRef(0)
   useFrame((_, dt) => {
     const u = mat.uniforms
     u.uFase.value = (u.uFase.value + dt * laju) % 1000   // fase diakumulasi: perubahan laju tidak membuat pulsa melompat
-    kuat.current += ((laju > 0.01 ? 1 : 0) - kuat.current) * Math.min(1, dt * 3)   // pudar halus saat aliran berhenti
+    kuat.current = MathUtils.damp(kuat.current, laju > 0.01 ? 1 : 0, 3, dt)   // pudar halus saat aliran berhenti (bebas frame rate)
     u.uKuat.value = kuat.current
   })
-  return <mesh material={mat} renderOrder={10}><tubeGeometry args={geo} /></mesh>
+  // lapis presentasi: tidak ikut pass normal outline (Ilustrasi.jsx)
+  return <mesh material={mat} renderOrder={10} onUpdate={(m) => m.layers.set(LAPIS_PRESENTASI)}><tubeGeometry args={geo} /></mesh>
 }
 
 // Mode "Uji aliran" (tombol di main.jsx): semua jalur larutan dan resirkulasi dianimasikan untuk demo visual. Hanya
