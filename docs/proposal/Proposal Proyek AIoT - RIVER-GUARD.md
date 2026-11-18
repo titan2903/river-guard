@@ -399,7 +399,7 @@ Batasan: kalibrasi berlaku per lokasi dan per musim; citra render tidak memuat p
 
 Dashboard yang berjalan saat ini adalah dashboard web backend dan panel scene 3D (§4.9, §4.10). Untuk menggambarkan dashboard yang akan dipakai operator IPAL sehari-hari, antarmukanya dirancang sebagai prototipe klik di Figma:
 
-Tautan demo prototipe: <https://www.figma.com/proto/oOGM8NdyB9ztOTR3lOzLLs/Dashboard-RIVER-GUARD?node-id=36-349&t=LAVyfF7zGsjip6U3-1&scaling=min-zoom&content-scaling=fixed&page-id=33%3A47&starting-point-node-id=35%3A391&show-proto-sidebar=1>
+Demo prototipe: [Prototipe Dashboard RIVER-GUARD (Figma)](https://www.figma.com/proto/oOGM8NdyB9ztOTR3lOzLLs/Dashboard-RIVER-GUARD?node-id=36-349&t=LAVyfF7zGsjip6U3-1&scaling=min-zoom&content-scaling=fixed&page-id=33%3A47&starting-point-node-id=35%3A391&show-proto-sidebar=1)
 
 | Halaman | Isi | Sumber angka |
 | :-- | :-- | :-- |
@@ -841,8 +841,8 @@ Pembagian tugas mengikuti rencana kerja tim (slide *Next steps* pada dek brainst
 
 | Anggota | Tanggung jawab |
 | :-- | :-- |
-| Titanio Yudista | Daftar aset 3D (kolam bertingkat, saluran keluar, gerbang outlet, rambu duga, silo kapur, pompa); simulator inti (kimia AAT, pengapuran, pengendapan), interlock, aturan pemicu Fe/Mn, dan dashboard ujung-ke-ujung, termasuk demo empat bejana (S11); pemodelan aset di Blender (via mcp-for-blender) dan ekspor glTF ke Three.js |
-| Muhammad Wildan Irsyadulloh | Penghubung *state* simulator ke animasi 3D (gerbang, warna air, muka air KP4, pompa) lewat WebSocket; render citra rambu duga dengan variasi kondisi air dan cahaya untuk data latih kamera |
+| Titanio Yudista | Daftar aset 3D (kolam bertingkat, saluran keluar, gerbang outlet, rambu duga, silo kapur, pompa); simulator inti (kimia AAT, pengapuran, pengendapan), interlock, aturan pemicu Fe/Mn, dan dashboard ujung-ke-ujung, termasuk demo empat bejana (S11); pemodelan aset di Blender (via mcp-for-blender) dan ekspor glTF ke Three.js; desain dan prototipe antarmuka operator di Figma (§4.12) |
+| Muhammad Wildan Irsyadulloh | Penghubung *state* simulator ke animasi 3D (gerbang, warna air, muka air KP4, pompa) lewat WebSocket; render citra rambu duga dengan variasi kondisi air dan cahaya untuk data latih kamera; wawancara operator IPAL untuk menguji prototipe antarmuka (§4.12) |
 
 ---
 
