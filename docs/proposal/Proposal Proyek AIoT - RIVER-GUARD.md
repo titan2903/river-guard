@@ -343,6 +343,8 @@ Topic dan payload MQTT sama dengan yang akan dipakai perangkat fisik (`docs/skem
 
 ### 4.9 Visualisasi 3D dan Peran MCP
 
+Demo simulasi 3D: [Simulasi 3D RIVER-GUARD](https://riverguard.yudista.tech/scene/)
+
 - Scene 3D di web memakai Three.js [G8] / React Three Fiber: sump, saluran masuk, empat kolam berjajar dengan muka air KP4 yang naik-turun, saluran keluar dengan titik ukur, rambu duga, kamera, gerbang, dan sungai; unit dosing di belakang KP4: bak air bersih, bak slurry kapur dengan silo, bak asam encer, bak larutan flokulan, dan bak pencampur pada loop KP4 (§4.5), yang menyala sesuai fase olah; pompa resirkulasi dari KP4 ke KP1. Animasi digerakkan state simulator lewat WebSocket.
 - Warna air adalah campuran air jernih, coklat sedimen, dan oranye Fe(OH)₃ menurut komposisi simulator (bobot warna ASUMSI). Warna KP1–KP3 memakai nilai outlet, dan pompa flokulan hanya tampil pada fase endap; keduanya penyederhanaan visual.
 - Scene yang sama dipakai untuk merender citra latih dan uji modul kamera, sehingga keadaan berbahaya dapat diuji tanpa air tambang nyata.
