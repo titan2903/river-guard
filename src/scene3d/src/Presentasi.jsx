@@ -105,3 +105,51 @@ export function useCerita({ state, aktif, rekaman, fokus }) {
   useEffect(() => { if (!aktif) setAntre([]) }, [aktif])
   return kini
 }
+
+// Keterangan warna & istilah (tombol di header, semua mode). Isi = definisi di repo: warna air src/sim/riverguard_sim/tampilan.py,
+// baku mutu verifikasi.baku_mutu (Kepmen LH 113/2003), ambang L1 skenario.js.
+const BARIS = [
+  ['Warna status', [
+    [WARNA.lepas, 'Hijau: normal · gerbang BUKA, air ke sungai · LEPAS'],
+    [WARNA.alih, 'Oranye: TAHAN · gerbang tutup, air ditahan di KP4'],
+    [WARNA.L0, 'Merah: L0 fail-safe aktif atau alarm'],
+  ]],
+  ['Warna air (tampilan, bukan nilai ukur)', [
+    ['#3a7d6e', 'Hijau kebiruan: air jernih'],
+    ['#8a6a3a', 'Coklat: sedimen (TSS tinggi); makin pekat = makin keruh'],
+    ['#d9822b', 'Oranye: endapan besi Fe(OH)₃ ("yellow boy")'],
+  ]],
+]
+const ISTILAH = [
+  ['L0', 'pengaman fail-safe: gerbang tutup bila data sensor/edge berhenti > 3 s'],
+  ['L1', 'aturan ambang di node: pH 6,3–8,7 dan turbiditas (≈ TSS)'],
+  ['L2', 'AI di edge: kamera (kekeruhan, warna oranye, muka air), drift sensor, anomali'],
+  ['KP1–KP3', 'kolam pengendap bertingkat'],
+  ['KP4', 'kolam penaatan: air yang ditahan diolah per batch lalu diverifikasi'],
+  ['AAT', 'air asam tambang'],
+  ['TSS / NTU', 'padatan tersuspensi (mg/L) / satuan turbiditas'],
+  ['Baku mutu', 'Kepmen LH 113/2003: pH 6–9, TSS 400 mg/L, Fe 7 mg/L, Mn 4 mg/L'],
+]
+export function Keterangan({ c, tombol }) {
+  const [buka, setBuka] = useState(false)
+  return (
+    <span style={{ position: 'relative' }}>
+      <button onClick={() => setBuka(!buka)} aria-expanded={buka} aria-controls="keterangan" style={tombol}>ⓘ Keterangan</button>
+      {buka && (
+        <div id="keterangan" role="dialog" aria-label="Keterangan warna dan istilah" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 360, maxHeight: 'calc(100vh - 70px)', overflow: 'auto',
+          background: c.bg, border: `1px solid ${c.wall}`, borderRadius: 8, padding: '8px 12px', color: c.text, fontSize: 12.5, lineHeight: 1.45, boxShadow: '0 4px 16px #0004', textAlign: 'left', whiteSpace: 'normal' }}>
+          {BARIS.map(([judul, isi]) => (
+            <div key={judul} style={{ marginBottom: 6 }}>
+              <b>{judul}</b>
+              {isi.map(([w, t]) => <div key={t} style={{ display: 'flex', gap: 8, alignItems: 'center' }}><span aria-hidden style={{ flex: '0 0 14px', height: 14, borderRadius: 3, background: w }} />{t}</div>)}
+            </div>
+          ))}
+          <b>Istilah</b>
+          <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '2px 8px' }}>
+            {ISTILAH.flatMap(([k, v]) => [<dt key={k} style={{ fontWeight: 700 }}>{k}</dt>, <dd key={`${k}d`} style={{ margin: 0 }}>{v}</dd>])}
+          </dl>
+        </div>
+      )}
+    </span>
+  )
+}

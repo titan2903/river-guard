@@ -323,12 +323,12 @@ const PENANDA = [
   { nama: 'KP2', peran: 'Kolam pengendap 2', kat: 'kolam', posisi: [pusat(KP[1]), BASE, 0], tinggi: 6, fokus: 'kp2' },
   { nama: 'KP3', peran: 'Kolam pengendap 3', kat: 'kolam', posisi: [pusat(KP[2]), BASE, 0], tinggi: 6, fokus: 'kp3' },
   { nama: 'KP4 kolam penaatan', peran: 'Batch ditahan dan diolah: kapur, endap + pisah lumpur, asam, verifikasi lab Fe/Mn', kat: 'olah', posisi: [pusat(KP4) - 8, BASE, 6], tinggi: 6, fokus: 'kp4' },
-  { nama: 'Rambu duga 0–2,5 m', peran: 'Skala muka air KP4 yang dibaca kamera CV', kat: 'ukur', posisi: [RAMBU[0], BASE, RAMBU[2]], tinggi: 2.5, fokus: 's' },
+  { nama: 'Rambu duga 0–2,5 m', peran: 'Skala muka air KP4 yang dibaca kamera CV', kat: 'ukur', posisi: [RAMBU[0], BASE, RAMBU[2]], tinggi: 3, fokus: 's' },
   { nama: 'Tangki larutan', peran: 'Air bersih (pelarut), slurry kapur, asam H₂SO₄ encer, flokulan', kat: 'olah', posisi: [-32, BASE + 2.2, Z_BAK], tinggi: 5, fokus: 'bak' },
   { nama: 'Bak pencampur', peran: 'Mencampur larutan lalu mengalirkannya ke KP4 (loop KP4)', kat: 'olah', posisi: [X_MIXER, BASE + 2.6, Z_BAK + 1.8], tinggi: 4, fokus: 'bak' },
   { nama: 'Pompa resirkulasi', peran: 'Memompa batch gagal verifikasi kembali ke KP1', kat: 'olah', posisi: [KP4[0] + 4, BASE, Z_PIPA - 1.5], tinggi: 4, fokus: 'kp4' },
-  { nama: 'Sensor titik ukur S', peran: 'pH, turbiditas (→ TSS), konduktivitas, debit flume', kat: 'ukur', posisi: [X_SENSOR, BASE + 1, -1.1], tinggi: 9.5, fokus: 's' },
-  { nama: 'Kamera CV (Edge AI L2)', peran: 'Membaca kekeruhan, indeks oranye Fe(OH)₃, dan muka air dari rambu duga', kat: 'ukur', posisi: KAMERA_CV, tinggi: 5, fokus: 's' },
+  { nama: 'Sensor titik ukur S', peran: 'pH, turbiditas (→ TSS), konduktivitas, debit flume', kat: 'ukur', posisi: [X_SENSOR, BASE + 1, -1.1], tinggi: 11.5, fokus: 's' },
+  { nama: 'Kamera CV (Edge AI L2)', peran: 'Membaca kekeruhan, indeks oranye Fe(OH)₃, dan muka air dari rambu duga', kat: 'ukur', posisi: KAMERA_CV, tinggi: 6.5, fokus: 's' },
   { nama: 'Gerbang outlet', peran: 'Pintu sorong bermotor; tutup bila L0/L1/L2 meminta (Kepmen ESDM 1827)', kat: 'gerbang', posisi: [X_GATE, BASE + 1.5, 0], tinggi: 5, fokus: 'gerbang' },
   { nama: 'Sungai', peran: 'Badan air penerima', kat: 'kolam', posisi: [X_GATE + 13, BASE, -6], tinggi: 4 },
 ]
@@ -382,7 +382,7 @@ export default function Scene({ state: s, theme: c }) {
       <Sorot nama="Titik ukur S · sensor pH, turbiditas, konduktivitas, debit, kamera" fokus="s">
         <Model name="titik-ukur" position={[X_SENSOR, BASE, -1.1]} />
       </Sorot>
-      <Label position={[X_SENSOR, 3, -1.1]}>
+      <Label position={[X_SENSOR, 3, -1.1]} rinci>
         S · pH {f(s.sensor.ph)} · {f(s.sensor.turbiditas_ntu, 0)} NTU · TSS {f(s.sensor.tss_mg_l, 0)} mg/L · debit {f(s.sensor.debit_m3_hari, 0)} m³/hari
       </Label>
       <Sorot nama="Gerbang outlet · pintu sorong bermotor" fokus="gerbang">
@@ -391,7 +391,7 @@ export default function Scene({ state: s, theme: c }) {
       <Denyut kunci={s.gerbang.target} posisi={[X_GATE, 0.4, 0]} r={2.5} warna={s.gerbang.target === 'lepas' ? '#2e9e4f' : '#c62828'}
         teks={s.gerbang.target === 'lepas' ? 'Gerbang MEMBUKA · air ke sungai' : 'Gerbang MENUTUP · air ditahan'} />
       <Denyut kunci={k.fase} posisi={[pusat(KP4), 0.4, 0]} r={6} warna="#1f6fd1" teks={`KP4: ${fase(k.fase)}`} />
-      <Label position={[X_GATE, 2.9, 0]}>G · alat penghenti aliran outlet (Kepmen ESDM 1827 Lamp. V huruf g) · {tutup ? 'TUTUP' : 'buka'} · {s.status.lapisan}: {s.status.keputusan}</Label>
+      <Label position={[X_GATE, 2.9, 0]} rinci>G · alat penghenti aliran outlet (Kepmen ESDM 1827 Lamp. V huruf g) · {tutup ? 'TUTUP' : 'buka'} · {s.status.lapisan}: {s.status.keputusan}</Label>
       <Channel from={X_GATE + 0.9} to={X_GATE + 9} color={luap ? k.warna : tutup ? c.empty : air} wall={c.wall} />
       {luap && <Label position={[X_GATE + 5, 1.5, 0]}>PELIMPAH (luapan)</Label>}
       <mesh position={[X_GATE + 13, BASE + 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[6, 30]} /><meshStandardMaterial color={luap ? k.warna : '#2f6f8f'} /></mesh>

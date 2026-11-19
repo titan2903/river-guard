@@ -8,13 +8,13 @@ import { FokusCtx, KameraRig } from './Interaksi.jsx'
 import { UjiAliranCtx } from './Aliran.jsx'
 import { KATEGORI, PenandaCtx } from './Penanda.jsx'
 import { GarisTepi, Lingkungan, ProyeksiKamera, TeknisCtx } from './Ilustrasi.jsx'
-import S11Scene, { TitrasiPanel } from './S11Scene.jsx'
+import S11Scene, { JudulS11, TitrasiPanel } from './S11Scene.jsx'
 import { API, LOKASI, useSimState } from './useSimState.js'
 import { useTheme } from './theme.js'
 import Citra from './Citra.jsx'
 import KameraVirtual, { PenandaKamera } from './Kamera.jsx'
 import { Kendali, Log, Rekaman, Status } from './Panel.jsx'
-import { Ringkasan, useCerita } from './Presentasi.jsx'
+import { Keterangan, Ringkasan, useCerita } from './Presentasi.jsx'
 
 const P = new URLSearchParams(location.search)
 const S11 = P.get('demo') === 's11'
@@ -112,7 +112,7 @@ function App() {
   const pilih = (skenario) => { setSibuk(true); kirim(`/api/demo/${LOKASI}`, { skenario }).finally(() => setTimeout(() => setSibuk(false), 800)) }
   const kecepatan = (k) => kirim(`/api/demo/${LOKASI}`, { kecepatan: k })
   const jeda = (v) => kirim(`/api/demo/${LOKASI}`, { jeda: v })
-  const tombol = { padding: '6px 12px', fontSize: 13, cursor: 'pointer', borderRadius: 6, border: `1px solid ${theme.wall}`, background: theme.bg, color: theme.text }
+  const tombol = { padding: '6px 12px', fontSize: 13, whiteSpace: 'nowrap', cursor: 'pointer', borderRadius: 6, border: `1px solid ${theme.wall}`, background: theme.bg, color: theme.text }
   const aktifTab = { background: theme.text, color: theme.bg, fontWeight: 700 }   // sama dengan tombol aktif di panel
   return (
     <>
@@ -134,12 +134,12 @@ function App() {
         <HitungFps lapor={setFps} />
       </Canvas>
 
-      <header style={{ position: 'fixed', zIndex: 10, top: 8, left: 8, right: 8, display: 'flex', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none' }}>
-        <b style={{ fontSize: 15 }}>RIVER-GUARD</b>
-        <span>{pres ? 'simulasi purwarupa' : `purwarupa virtual · ${source}`}{putus ? ' · TERPUTUS, menyambung ulang…' : ''} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'}{!pres && ` · ${fps ?? '–'} FPS`}</span>
+      <header style={{ position: 'fixed', zIndex: 12, top: 0, left: 0, right: 0, padding: '6px 8px', display: 'flex', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none', background: c.panel }}>
+        <b style={{ fontSize: 15, whiteSpace: 'nowrap' }}>RIVER-GUARD</b>
+        <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pres ? 'simulasi purwarupa' : `purwarupa virtual · ${source}`}{putus ? ' · TERPUTUS, menyambung ulang…' : ''} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'}{!pres && ` · ${fps ?? '–'} FPS`}</span>
         <span role="status">{muat.active ? `memuat model ${muat.progress.toFixed(0)} %` : muat.errors.length ? `gagal memuat ${muat.errors.join(', ')}` : ''}</span>
         <span style={{ flex: 1 }} />
-        <span style={{ pointerEvents: 'auto', display: 'flex', gap: 6 }}>
+        <span style={{ pointerEvents: 'auto', display: 'flex', gap: 6, flexShrink: 0 }}>
           <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} aria-current={S11 ? undefined : 'page'} style={{ ...tombol, ...(S11 ? {} : aktifTab), textDecoration: 'none' }}>Kolam &amp; outlet (S1–S8)</a>
           <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} aria-current={S11 ? 'page' : undefined} style={{ ...tombol, ...(S11 ? aktifTab : {}), textDecoration: 'none' }}>Empat air (S11)</a>
           <button onClick={() => setPres(!pres)} aria-pressed={pres} title="Mode presentasi: ringkasan besar dan cerita otomatis tiap peristiwa; panel teknis disembunyikan" style={{ ...tombol, ...(pres ? aktifTab : {}) }}>Presentasi</button>
@@ -152,6 +152,7 @@ function App() {
           {!S11 && <button onClick={() => setUji(!uji)} aria-pressed={uji} title="Animasikan semua jalur 5 tangki dan resirkulasi untuk demo visual; status pompa dan simulator tidak berubah" style={{ ...tombol, ...(uji ? aktifTab : {}) }}>Uji aliran{uji ? ' (visual)' : ''}</button>}
           <button onClick={() => setPanel(!panel)} aria-pressed={panel} style={tombol}>Panel</button>
           </>}
+          <Keterangan c={c} tombol={tombol} />
           <button onClick={next} aria-label={`Tema: ${mode}. Klik untuk ganti`} style={tombol}>Tema: {mode}</button>
         </span>
       </header>
@@ -198,6 +199,7 @@ function App() {
         </>
       )}
       {(panel || pres) && S11 && state?.s11 && <TitrasiPanel state={state} theme={theme} />}
+      {S11 && state?.s11 && <JudulS11 theme={theme} />}
     </>
   )
 }
