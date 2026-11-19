@@ -20,7 +20,9 @@ const P = new URLSearchParams(location.search)
 const S11 = P.get('demo') === 's11'
 // layar sempit: kamera dijauhkan agar sump–sungai tetap di antara panel. shortcut: dihitung sekali saat muat, bukan saat resize
 const JAUH = Math.max(1, 1800 / window.innerWidth)
-const VIEW = S11 ? { cam: [0, 7, 13], target: [0, 1, 0] }
+// S11: lebar setengah ±8,5 m (bejana + label) harus masuk sudut pandang horizontal fov 45°; jarak bawaan ±14,8 m
+const JAUH_S11 = Math.max(1, 8.5 / (Math.tan(Math.PI / 8) * (window.innerWidth / window.innerHeight)) / 14.8)
+const VIEW = S11 ? { cam: [0, 1 + 6 * JAUH_S11, 13 * JAUH_S11], target: [0, 1, 0] }
   : { cam: [-33, -6 + 64 * JAUH, 4 + 66 * JAUH], target: [-33, -6, 4] }
 
 // FPS rata-rata per detik (metrik visualisasi §6.2: ≥ 30 FPS pada laptop uji). Juga window.__info = renderer.info
@@ -68,6 +70,15 @@ function BayanganBeku() {
   return null
 }
 
+const LEBAR_PANEL = 'min(330px, calc(50vw - 12px))'
+// tinggi header (bisa 2 baris di layar sempit) -> --kepala, dipakai semua panel yang diletakkan di bawahnya
+function ukurKepala(el) {
+  if (!el) return undefined
+  const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--kepala', `${el.offsetHeight}px`))
+  ro.observe(el)
+  return () => ro.disconnect()
+}
+
 const kirim = (path, body) => fetch(`${API}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
 function App() {
@@ -75,7 +86,7 @@ function App() {
   const { theme, mode, next } = useTheme()
   // pedoman threejs-loaders: tunjukkan progres selama model GLB dimuat (Suspense fallback kosong)
   const muat = useProgress()
-  const [panel, setPanel] = useState(true)
+  const [panel, setPanel] = useState(window.innerWidth >= 1100)   // layar sempit: panel tertutup dulu agar adegan terlihat
   const [fps, setFps] = useState(null)
   // pedoman threejs-react-three-fiber/performance: scene dibatasi fill rate (gaya teknis = 2 pass layar penuh + MSAA);
   // dpr diturunkan ke 1 bila frame rate menurun (diukur: Iris Xe, dpr 2, 1440×900: 40 → 150 FPS)
@@ -134,12 +145,12 @@ function App() {
         <HitungFps lapor={setFps} />
       </Canvas>
 
-      <header style={{ position: 'fixed', zIndex: 12, top: 0, left: 0, right: 0, padding: '6px 8px', display: 'flex', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none', background: c.panel }}>
+      <header ref={ukurKepala} style={{ position: 'fixed', zIndex: 12, top: 0, left: 0, right: 0, padding: '6px 8px', display: 'flex', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none', background: c.panel }}>
         <b style={{ fontSize: 15, whiteSpace: 'nowrap' }}>RIVER-GUARD</b>
-        <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pres ? 'simulasi purwarupa' : `purwarupa virtual · ${source}`}{putus ? ' · TERPUTUS, menyambung ulang…' : ''} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'}{!pres && ` · ${fps ?? '–'} FPS`}</span>
+        <span style={{ flex: '1 1 0', minWidth: 40, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pres ? 'simulasi purwarupa' : `purwarupa virtual · ${source}`}{putus ? ' · TERPUTUS, menyambung ulang…' : ''} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'}{!pres && ` · ${fps ?? '–'} FPS`}</span>
         <span role="status">{muat.active ? `memuat model ${muat.progress.toFixed(0)} %` : muat.errors.length ? `gagal memuat ${muat.errors.join(', ')}` : ''}</span>
         <span style={{ flex: 1 }} />
-        <span style={{ pointerEvents: 'auto', display: 'flex', gap: 6, flexShrink: 0 }}>
+        <span style={{ pointerEvents: 'auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6, minWidth: 0, flex: '0 1 auto' }}>
           <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} aria-current={S11 ? undefined : 'page'} style={{ ...tombol, ...(S11 ? {} : aktifTab), textDecoration: 'none' }}>Kolam &amp; outlet (S1–S8)</a>
           <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} aria-current={S11 ? 'page' : undefined} style={{ ...tombol, ...(S11 ? aktifTab : {}), textDecoration: 'none' }}>Empat air (S11)</a>
           <button onClick={() => setPres(!pres)} aria-pressed={pres} title="Mode presentasi: ringkasan besar dan cerita otomatis tiap peristiwa; panel teknis disembunyikan" style={{ ...tombol, ...(pres ? aktifTab : {}) }}>Presentasi</button>
@@ -158,7 +169,7 @@ function App() {
       </header>
 
       {!S11 && state && pin && (
-        <ul aria-label="Legenda penanda" style={{ position: 'fixed', zIndex: 10, top: 48, left: '50%', transform: 'translateX(-50%)', margin: 0, padding: '5px 10px', listStyle: 'none', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 14px', maxWidth: 'calc(100vw - 700px)', minWidth: 200, borderRadius: 8, background: c.panel, color: theme.text, fontSize: 12 }}>
+        <ul aria-label="Legenda penanda" style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', left: '50%', transform: 'translateX(-50%)', margin: 0, padding: '5px 10px', listStyle: 'none', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 14px', maxWidth: 'calc(100vw - 700px)', minWidth: 200, borderRadius: 8, background: c.panel, color: theme.text, fontSize: 12 }}>
           {Object.values(KATEGORI).map(({ warna, nama }) => (
             <li key={nama} style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
               <span aria-hidden style={{ width: 12, height: 12, borderRadius: '50%', background: warna }} />{nama}
@@ -172,7 +183,9 @@ function App() {
         </div>
       )}
       {!S11 && state && (
-        <nav aria-label="Preset kamera" style={{ position: 'fixed', zIndex: 10, bottom: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', whiteSpace: 'nowrap', maxWidth: 'calc(100vw - 16px)', overflowX: 'auto', gap: 6, alignItems: 'center', padding: '6px 8px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 13 }}>
+        <nav aria-label="Preset kamera" style={{ position: 'fixed', zIndex: 10, bottom: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', whiteSpace: 'nowrap', overflowX: 'auto',
+          // panel samping terbuka: bar kamera dipersempit (bisa digulir) agar tidak tertutup panel
+          maxWidth: panel && !pres ? `max(240px, calc(100vw - 2 * ${LEBAR_PANEL} - 48px))` : 'calc(100vw - 16px)', gap: 6, alignItems: 'center', padding: '6px 8px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 13 }}>
           <span>Kamera:</span>
           <button onClick={mulaiTur} aria-pressed={tur} title={`Tur otomatis: ${TUR_S} s per komponen, mengikuti aliran`} style={{ ...tombol, ...(tur ? aktifTab : {}) }}>{tur ? '■ Hentikan tur' : '▶ Tur aliran'}</button>
           <button onClick={() => manual(langkah)(-1)} aria-label="Komponen sebelumnya (hulu)" style={tombol}>◀</button>
@@ -187,12 +200,12 @@ function App() {
       {pres && !S11 && state && <Ringkasan c={c} s={state} putar={rekaman} />}
       {panel && !pres && !S11 && state && (
         <>
-          <aside style={{ position: 'fixed', zIndex: 10, top: 48, left: 8, width: 330, maxHeight: 'calc(100vh - 56px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <aside style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', left: 8, width: LEBAR_PANEL, maxHeight: 'calc(100vh - var(--kepala, 46px) - 10px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
             {live ? <Kendali c={c} demo={state.demo} pilih={pilih} kecepatan={kecepatan} sibuk={sibuk} jeda={jeda} />
               : <Rekaman c={c} demo={state.demo} putar={rekaman} t={state.t} />}
             <Log c={c} log={state.log} />
           </aside>
-          <aside style={{ position: 'fixed', zIndex: 10, top: 48, right: 8, width: 330, maxHeight: 'calc(100vh - 56px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <aside style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', right: 8, width: LEBAR_PANEL, maxHeight: 'calc(100vh - var(--kepala, 46px) - 10px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
             <Status c={c} s={state} />
             <KameraVirtual state={state} api={live ? API : null} lokasi={LOKASI} theme={c} hasil={state.lapis?.L2?.kamera} />
           </aside>

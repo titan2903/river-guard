@@ -27,7 +27,7 @@ export function Ringkasan({ c, s, putar }) {
   const masalah = g.l0 ? 'Data sensor terputus' : L1.target && L1.target !== 'lepas' ? 'Di luar ambang' : L2.target && L2.target !== 'lepas' ? 'Tidak wajar (AI)' : 'Normal'
   const wMasalah = g.l0 ? WARNA.L0 : masalah === 'Normal' ? WARNA.lepas : WARNA.alih
   return (
-    <aside aria-label="Ringkasan presentasi" style={{ position: 'fixed', zIndex: 10, top: 48, left: 8, width: 320, maxHeight: 'calc(100vh - 120px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <aside aria-label="Ringkasan presentasi" style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', left: 8, width: 'min(320px, calc(100vw - 16px))', maxHeight: 'calc(100vh - var(--kepala, 46px) - 120px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
       <Kartu c={c} judul="1 · Air tiba di titik ukur" warna={wMasalah} besar={masalah}>
         pH <b>{f(n.ph, 1)}</b> · TSS <b>{f(n.tss_mg_l, 0)}</b> mg/L · {f(n.turbiditas_ntu, 0)} NTU
         {masalah !== 'Normal' && <div style={{ opacity: 0.85 }}>alasan: {g.l0 ? 'node/edge tidak mengirim data > 3 s' : alasanTutup(s) ?? '–'}</div>}

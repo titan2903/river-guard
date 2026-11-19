@@ -80,7 +80,7 @@ const PH = [2, 12]
 // Judul + pengantar halaman S11 (atas tengah)
 export function JudulS11({ theme: c }) {
   return (
-    <div style={{ position: 'fixed', zIndex: 10, top: 52, left: '50%', transform: 'translateX(-50%)', width: 'min(760px, calc(100vw - 16px))', padding: '8px 14px', borderRadius: 8, background: `${c.bg}e8`, border: `1px solid ${c.wall}`, color: c.text, textAlign: 'center', lineHeight: 1.4 }}>
+    <div style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', left: '50%', transform: 'translateX(-50%)', width: 'min(760px, calc(100vw - 16px))', padding: '8px 14px', borderRadius: 8, background: `${c.bg}e8`, border: `1px solid ${c.wall}`, color: c.text, textAlign: 'center', lineHeight: 1.4 }}>
       <div style={{ fontSize: 17, fontWeight: 700 }}>Jar-test virtual kapur · empat jenis air tambang</div>
       <div style={{ fontSize: 13 }}>Berapa kapur Ca(OH)₂ yang dibutuhkan tiap air agar pH masuk baku mutu (6–9)? Dosis dibaca dari kurva titrasi
         simulator sampai pH 8,5. Label TAHAN/LEPAS = keputusan aturan ambang L1 untuk air itu.</div>
