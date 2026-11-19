@@ -11,7 +11,7 @@ import S11Scene, { TitrasiPanel } from './S11Scene.jsx'
 import { API, LOKASI, useSimState } from './useSimState.js'
 import { useTheme } from './theme.js'
 import Citra from './Citra.jsx'
-import KameraVirtual from './Kamera.jsx'
+import KameraVirtual, { PenandaKamera } from './Kamera.jsx'
 import { Kendali, Log, Rekaman, Status } from './Panel.jsx'
 
 const P = new URLSearchParams(location.search)
@@ -120,6 +120,7 @@ function App() {
             (terjauh: ikhtisar di layar sempit ±460 m) */}
         <OrbitControls makeDefault target={VIEW.target} maxPolarAngle={Math.PI / 2 - 0.05} minDistance={3} maxDistance={600} />
         <KameraRig tujuan={tujuan} />
+        {!S11 && state && <PenandaKamera />}
         <ProyeksiKamera iso={iso && !S11} awalTarget={VIEW.target} />
         {teknis && !S11 && <Lingkungan />}
         {teknis && !S11 && <GarisTepi warna={theme.text} kuat={theme.bg === '#1b1f24' ? 0.45 : 0.6} />}

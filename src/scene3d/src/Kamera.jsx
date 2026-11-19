@@ -1,7 +1,9 @@
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useMemo } from 'react'
+import { BufferGeometry, PerspectiveCamera, Vector3 } from 'three'
 import { Canvas, useThree } from '@react-three/fiber'
 import { useProgress } from '@react-three/drei'
-import Scene, { LabelCtx } from './Scene.jsx'
+import Scene, { Label, LabelCtx } from './Scene.jsx'
+import { LAPIS_PRESENTASI } from './Ilustrasi.jsx'
 import { FOV, Pencahayaan, UKURAN, aturKamera } from './Citra.jsx'
 import { f } from './Panel.jsx'
 import { THEMES } from './theme.js'
@@ -27,6 +29,36 @@ function Kirim({ api, lokasi, selang }) {
     return () => clearInterval(id)
   }, [api, lokasi, selang])
   return null
+}
+
+// Penanda di kanvas utama: posisi kamera CV dan kerucut pandangnya, dari pose dan FOV yang sama dengan render citra
+// (aturKamera/FOV/UKURAN), jadi tidak bisa melenceng dari kamera sebenarnya. Kerucut sampai 7 m (±jarak ke rambu duga).
+// Lapis presentasi: tidak ikut pass normal garis tepi; kamera virtual sendiri tidak merender penanda ini.
+export function PenandaKamera({ warna = '#f0883e' }) {
+  const { garis, apex, bidang, label } = useMemo(() => {
+    const cam = new PerspectiveCamera(FOV, UKURAN[0] / UKURAN[1], 0.05, 7)
+    aturKamera(cam)
+    cam.updateMatrixWorld()
+    cam.updateProjectionMatrix()
+    const s = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new Vector3(x, y, 1).unproject(cam))
+    const p = cam.position.clone()
+    const titik = [...s.flatMap((v) => [p, v]), ...s.flatMap((v, i) => [v, s[(i + 1) % 4]])]
+    const b = new BufferGeometry().setFromPoints([s[0], s[1], s[2], s[0], s[2], s[3]])
+    // label di tengah kerucut, sedikit di atas: tidak menumpuk dengan label sensor S di tiang yang sama
+    const tengah = s.reduce((a, v) => a.add(v), new Vector3()).multiplyScalar(0.25).lerp(p, 0.5).add(new Vector3(0, 1.4, 0))
+    return { garis: new BufferGeometry().setFromPoints(titik), apex: p.toArray(), bidang: b, label: tengah.toArray() }
+  }, [])
+  const lapis = (m) => m.layers.set(LAPIS_PRESENTASI)
+  return (
+    <group>
+      <lineSegments geometry={garis} onUpdate={lapis} renderOrder={15}><lineBasicMaterial color={warna} /></lineSegments>
+      <mesh geometry={bidang} onUpdate={lapis} renderOrder={15}>
+        <meshBasicMaterial color={warna} transparent opacity={0.12} depthWrite={false} side={2} />
+      </mesh>
+      <mesh position={apex} onUpdate={lapis}><sphereGeometry args={[0.18, 16, 12]} /><meshBasicMaterial color={warna} /></mesh>
+      <Label position={label}>📷 Kamera CV · Edge AI L2 → rambu duga & air KP4</Label>
+    </group>
+  )
 }
 
 const TAMPIL = 0.75   // ukuran tampil di panel; buffer tetap UKURAN (dpr = 1 / TAMPIL): CV dikalibrasi dalam piksel 320×240
