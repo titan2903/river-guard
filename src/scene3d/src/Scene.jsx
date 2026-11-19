@@ -548,3 +548,4 @@ function Endapan({ aktif, muka }) {
     </instancedMesh>
   )
 }
+
