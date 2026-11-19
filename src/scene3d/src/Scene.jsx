@@ -97,12 +97,37 @@ export function LateHtml(props) {
   return ready && <Html {...props} />
 }
 
+// --- Riak permukaan air (kanvas utama saja): normal muka atas digeser gelombang sinus di koordinat dunia, jadi
+// kotak air tanpa subdivisi tetap beriak lewat pantulan cahaya. Warna dan opasitas (kekeruhan dari simulator) tidak diubah;
+// kamera virtual dan generator citra (LabelCtx false) memakai material polos, jadi citra Edge AI tidak terpengaruh.
+const WAKTU_AIR = { value: 0 }   // satu uniform dipakai bersama semua material air
+const riak = (alir) => (shader) => {   // alir: kecepatan arus searah +x (m/s visual); 0 = kolam tenang
+  shader.uniforms.uWaktu = WAKTU_AIR
+  shader.uniforms.uAlir = { value: alir }
+  shader.vertexShader = 'varying vec3 vPosDunia; varying vec3 vNormDunia;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vPosDunia = (modelMatrix * vec4(transformed, 1.0)).xyz;
+    vNormDunia = normalize(mat3(modelMatrix) * objectNormal);`)
+  shader.fragmentShader = 'uniform float uWaktu; uniform float uAlir; varying vec3 vPosDunia; varying vec3 vNormDunia;\n' + shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    if (vNormDunia.y > 0.5) {   // hanya muka atas; sisi kotak air tetap rata
+      vec2 p = vPosDunia.xz - vec2(uWaktu * uAlir, 0.0);
+      float t = uWaktu;
+      float a = cos(dot(p, vec2(1.3, 0.4)) + t * 1.6), b = cos(dot(p, vec2(-0.5, 1.7)) - t * 1.3), c = cos(dot(p, vec2(0.9, 0.9)) * 1.8 - t * 2.1);
+      vec2 g = (vec2(1.3, 0.4) * a + vec2(-0.5, 1.7) * b + vec2(0.9, 0.9) * 1.8 * c * 0.4) * 0.06;   // gradien tinggi riak
+      normal = normalize((viewMatrix * vec4(normalize(vec3(-g.x, 1.0, -g.y)), 0.0)).xyz);
+    }`)
+}
+const RIAK_KOLAM = riak(0), RIAK_ALIR = riak(1.2)
+// semua pemakai memanggil ini; nilai sama per frame (jam root R3F yang sama), jadi penulisan ganda tidak masalah
+function useJamAir(aktif) { useFrame(({ clock }) => { if (aktif) WAKTU_AIR.value = clock.elapsedTime }) }
+
 function Channel({ from, to, z = 0, color, wall }) {
   const len = to - from
+  const utama = useContext(LabelCtx)
+  useJamAir(utama)
   return (
     <group position={[(from + to) / 2, 0, z]}>
       <mesh receiveShadow><boxGeometry args={[len, 0.6, 1.6]} /><meshStandardMaterial color={wall} /></mesh>
-      <mesh position={[0, 0.31, 0]}><boxGeometry args={[len, 0.02, 1.2]} /><meshStandardMaterial color={color} transparent opacity={0.85} /></mesh>
+      <mesh position={[0, 0.31, 0]}><boxGeometry args={[len, 0.02, 1.2]} /><meshStandardMaterial key={utama ? 'riak' : 'polos'} onBeforeCompile={utama ? RIAK_ALIR : undefined} color={color} transparent opacity={0.85} roughness={0.25} /></mesh>
     </group>
   )
 }
@@ -135,6 +160,7 @@ const _warna = new Color()
 // children = geometri bertinggi 1 (default kotak satuan); dipakai ulang bejana S11 (silinder).
 export function Air({ pusat: [x, y0, z], ukuran: [a, b], tinggi, warna, opasitas, children }) {
   const halus = useContext(LabelCtx)
+  useJamAir(halus)
   const mesh = useRef(), mat = useRef()
   const [awal] = useState(() => ({ warna, opasitas }))   // prop tetap: R3F tidak menimpa nilai yang sedang dihaluskan
   const atur = (m, k, h, op) => {
@@ -152,7 +178,7 @@ export function Air({ pusat: [x, y0, z], ukuran: [a, b], tinggi, warna, opasitas
     <mesh ref={mesh} position={[x, y0 + tinggi / 2, z]} scale={[a, Math.max(tinggi, 1e-3), b]} visible={tinggi > 0.01}>
       {children ?? <boxGeometry />}
       {/* warna/opasitas awal saja; setelah itu diatur useFrame (prop tidak ditulis ulang tiap render) */}
-      <meshStandardMaterial ref={mat} color={awal.warna} opacity={awal.opasitas} transparent depthWrite={false} roughness={0.25} />
+      <meshStandardMaterial key={halus ? 'riak' : 'polos'} onBeforeCompile={halus ? RIAK_KOLAM : undefined} ref={mat} color={awal.warna} opacity={awal.opasitas} transparent depthWrite={false} roughness={0.25} />
     </mesh>
   )
 }
@@ -411,10 +437,22 @@ export default function Scene({ state: s, theme: c }) {
       <Label position={[X_GATE, 2.9, 0]} rinci>G · alat penghenti aliran outlet (Kepmen ESDM 1827 Lamp. V huruf g) · {tutup ? 'TUTUP' : 'buka'} · {s.status.lapisan}: {s.status.keputusan}</Label>
       <Channel from={X_GATE + 0.9} to={X_GATE + 9} color={luap ? k.warna : tutup ? c.empty : air} wall={c.wall} />
       {luap && <Label position={[X_GATE + 5, 1.5, 0]}>PELIMPAH (luapan)</Label>}
-      <mesh position={[X_GATE + 13, BASE + 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[6, 30]} /><meshStandardMaterial color={luap ? k.warna : '#2f6f8f'} /></mesh>
+      <Sungai warna={luap ? k.warna : '#2f6f8f'} />
       {!pin && <Label position={[X_GATE + 13, 1, -6]}>Sungai</Label>}
       <Aliran s={s} tata={TATA} />
       <Penanda daftar={PENANDA} />
     </>
+  )
+}
+
+// Sungai: bidang datar; arus searah +x, riak hanya di kanvas utama
+function Sungai({ warna }) {
+  const utama = useContext(LabelCtx)
+  useJamAir(utama)
+  return (
+    <mesh position={[X_GATE + 13, BASE + 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[6, 30]} />
+      <meshStandardMaterial key={utama ? 'riak' : 'polos'} onBeforeCompile={utama ? RIAK_ALIR : undefined} color={warna} roughness={0.3} />
+    </mesh>
   )
 }
