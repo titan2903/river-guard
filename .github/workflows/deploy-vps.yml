@@ -79,6 +79,6 @@ jobs:
         env:
           HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          PORT: ${{ secrets.VPS_PORT || '22' }}
+          PORT: ${{ secrets.VPS_PORT }}
           DIR: ${{ secrets.VPS_PATH }}
         run: ssh -i ~/.ssh/id_deploy -p "$PORT" "$VPS_USER@$HOST" "cd '$DIR' && ./scripts/deploy-vps.sh"
