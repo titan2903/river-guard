@@ -90,7 +90,9 @@ def test_s8_node_mati_l0_alih_lalu_pulih():
         n.wait()
         mati = time.time()
         g = p.tunggu(lambda g: g["l0"] and g["target"] == "alih", batas=6)
-        assert 3.0 <= time.time() - mati < 4.5 and g["sumber"] == "L0"   # N = 3 s
+        # L0 menghitung 3 s dari telemetri TERAKHIR, yang bisa tiba sesaat sebelum `mati` (terminate + wait):
+        # selisih dari `mati` boleh sedikit < 3 s (teramati 2,997 s). Batas bawah tetap menangkap L0 yang terlalu cepat.
+        assert 2.9 <= time.time() - mati < 4.5 and g["sumber"] == "L0"   # N = 3 s
         n = node("uji-s8")                                                  # node hidup lagi
         p.tunggu(lambda g: not g["l0"] and g["target"] == "lepas" and g["sumber"] == "L1", batas=15)
     finally:
