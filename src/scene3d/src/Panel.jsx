@@ -67,7 +67,9 @@ export function Kendali({ c, demo, pilih, kecepatan, sibuk, jeda }) {
 const tombolKecil = (c, aktif) => ({ fontSize: 11, padding: '2px 6px', borderRadius: 5, cursor: 'pointer', border: `1px solid ${c.wall}`,
   background: aktif ? c.text : 'transparent', color: aktif ? c.bg : c.text })
 const menit = (t) => `${f((t ?? 0) / 60, 1)} mnt`
-const namaMomen = (m) => (m.jenis === 'gerbang' ? (m.nilai === 'alih' ? 'Gerbang menutup' : 'Gerbang membuka') : fase(m.nilai))
+const NAMA_PERINGATAN = { alarm: '⚠ KP4 > 80 %', luap: '⚠ Luapan ke sungai', l0: '⚠ Sensor mati (L0)', l2: '⚠ Alarm AI (L2)', lab: 'Sampel lab Fe/Mn' }
+const namaMomen = (m) => (m.jenis === 'gerbang' ? (m.nilai === 'alih' || m.nilai === 'tahan' ? 'Gerbang menutup' : 'Gerbang membuka')
+  : m.jenis === 'fase' ? fase(m.nilai) : NAMA_PERINGATAN[m.jenis])
 
 // Putar/jeda, penggeser waktu, dan lompat ke momen penting (gerbang berganti, fase kolam berganti): untuk pitching offline.
 export function Pemutar({ c, p, t }) {
@@ -83,7 +85,7 @@ export function Pemutar({ c, p, t }) {
       </div>
       {p.momen.length > 0 && (
         <div role="group" aria-label="Lompat ke momen" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4, maxHeight: 96, overflow: 'auto' }}>
-          {p.momen.map((m) => (
+          {p.momen.filter((m) => m.jenis !== 'tutup').map((m) => (
             <button key={`${m.i}${m.jenis}`} onClick={() => p.lompat(m.i)} title={`frame ${m.i}`}
               style={{ ...tombolKecil(c, m.i === p.i), borderColor: m.jenis === 'gerbang' ? WARNA[m.nilai] : c.wall }}>
               {menit(m.t)} · {namaMomen(m)}

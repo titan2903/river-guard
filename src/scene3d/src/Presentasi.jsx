@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { f, fase, Kotak, Pemutar, WARNA } from './Panel.jsx'
+import { meluap } from './useSimState.js'
 
 // Mode presentasi (investor/pemangku kepentingan): panel teknis diganti kartu ringkas, dan cerita otomatis menyorot
 // tiap peristiwa (gerbang berganti, fase KP4 berganti). Semua teks diambil dari state simulator, tanpa angka tambahan.
@@ -28,6 +29,7 @@ export function Ringkasan({ c, s, putar }) {
   const wMasalah = g.l0 ? WARNA.L0 : masalah === 'Normal' ? WARNA.lepas : WARNA.alih
   return (
     <aside aria-label="Ringkasan presentasi" style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', left: 8, width: 'min(320px, calc(100vw - 16px))', maxHeight: 'calc(100vh - var(--kepala, 46px) - 120px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <DemoPeringatan c={c} s={s} putar={putar} />
       <Kartu c={c} judul="1 · Air tiba di titik ukur" warna={wMasalah} besar={masalah}>
         pH <b>{f(n.ph, 1)}</b> · TSS <b>{f(n.tss_mg_l, 0)}</b> mg/L · {f(n.turbiditas_ntu, 0)} NTU
         {masalah !== 'Normal' && <div style={{ opacity: 0.85 }}>alasan: {g.l0 ? 'node/edge tidak mengirim data > 3 s' : alasanTutup(s) ?? '–'}</div>}
@@ -70,10 +72,25 @@ export function peristiwa(p, s) {
     const teks = !tutup(g) ? `Air di titik ukur kembali normal (${s.lapis?.L1?.alasan ?? '–'}) → gerbang membuka; air mengalir ke sungai.`
       : g.l0 ? 'Sensor/edge berhenti mengirim data > 3 s → pengaman L0 menutup gerbang (fail-safe). Air ditahan di KP4.'
         : `Titik ukur S: ${alasanTutup(s) ?? 'parameter di luar ambang'} → ${peran(g.sumber)} menutup gerbang. Air ditahan di KP4, tidak ke sungai.`
-    out.push({ fokus: 'gerbang', teks, warna: tutup(g) ? WARNA.alih : WARNA.lepas })
+    // L0: penyebabnya di sensor/edge, jadi kamera ke titik ukur S (label SENSOR MATI); selain itu ke gerbang
+    out.push({ fokus: g.l0 && tutup(g) ? 's' : 'gerbang', teks, warna: g.l0 && tutup(g) ? WARNA.L0 : tutup(g) ? WARNA.alih : WARNA.lepas })
   }
+  else if (g.l0 && !p.gerbang?.l0) out.push({ fokus: 's', warna: WARNA.L0, teks: 'Sensor/edge berhenti mengirim data > 3 s → pengaman L0 aktif; gerbang tetap tertutup (fail-safe).' })
+  if (!g.l0 && p.gerbang?.l0) out.push({ fokus: 's', warna: WARNA.lepas, teks: 'Data sensor/edge kembali → pengaman L0 lepas; keputusan kembali ke L1/L2.' })
   const fs = s.kolam?.fase
   if (fs && fs !== p.kolam?.fase && KET_FASE[fs]) out.push({ fokus: kamFase(fs), teks: KET_FASE[fs], warna: null })
+  const k = s.kolam ?? {}, kp = p.kolam ?? {}
+  if (k.alarm && !kp.alarm) out.push({ fokus: 'kp4', warna: WARNA.alih, teks: `KP4 terisi ${f((k.level ?? 0) * 100, 0)}% (${f(k.isi_m3, 0)} dari ${f(k.kapasitas_m3, 0)} m³) → alarm: kapasitas penampung hampir habis.` })
+  if (meluap(s) && !meluap(p)) out.push({ fokus: 'gerbang', warna: WARNA.L0, teks: 'KP4 penuh dan gerbang tertutup → air meluap lewat pelimpah ke sungai (batas fisik kolam, dicatat sebagai luapan).' })
+  if (k.alarm_operator && !kp.alarm_operator) out.push({ fokus: 'kp4', warna: WARNA.L0, teks: 'Batch KP4 gagal verifikasi 2 siklus → alarm operator: perlu penanganan manual.' })
+  const L2 = s.lapis?.L2?.alarm ?? [], L2p = p.lapis?.L2?.alarm ?? []
+  if (L2.length && L2.join() !== L2p.join()) {
+    const ph = s.lapis.L2.sensor_ph ?? []
+    out.push({ fokus: 's', warna: WARNA.alih, teks: `AI di edge${ph.length ? ` mendeteksi ${ph.join(', ')} pada sensor pH` : ''} → alarm: ${L2.join('; ')}.` })
+  }
+  const lab = (x) => (!x.uji_lab ? null : x.uji_lab.hasil ? 'hasil' : 'menunggu')
+  if (lab(k) === 'menunggu' && lab(kp) !== 'menunggu') out.push({ fokus: 'kp4', warna: null, teks: 'Sampel batch KP4 dikirim ke lab untuk uji Fe/Mn; batch ditahan sampai hasil keluar.' })
+  if (lab(k) === 'hasil' && lab(kp) !== 'hasil') out.push({ fokus: 'kp4', warna: null, teks: `Hasil lab batch KP4: Fe ${f(k.uji_lab.hasil.fe, 1)} · Mn ${f(k.uji_lab.hasil.mn, 1)} mg/L (baku mutu Fe 7, Mn 4).` })
   return out
 }
 
@@ -87,9 +104,10 @@ export function useCerita({ state, aktif, rekaman, fokus }) {
     const p = prev.current, i = rekaman?.i
     const urut = rekaman == null || prevI.current == null || i === prevI.current + 1
     prev.current = state; prevI.current = i
+    if (!urut) setAntre([])   // lompatan rekaman: buang keterangan lama agar peringatan tujuan langsung tampil
     if (!aktif || !p || !state || !urut) return
     const baru = peristiwa(p, state)
-    if (baru.length) setAntre((a) => [...a, ...baru].slice(-3))
+    if (baru.length) setAntre((a) => [...a, ...baru].slice(-4))
   }, [state])   // eslint-disable-line react-hooks/exhaustive-deps
   const kini = aktif ? antre[0] : null
   useEffect(() => {
@@ -151,5 +169,43 @@ export function Keterangan({ c, tombol }) {
         </div>
       )}
     </span>
+  )
+}
+
+// Tombol "Lompat ke peringatan" untuk demo cepat. Sumbernya rekaman keluaran simulator (public/mock), bukan alert buatan:
+// rekaman skenario yang sama -> lompat ke 2 frame sebelum peringatan dan putar; selain itu (live / skenario lain) ->
+// buka rekaman skenario itu dengan ?lompat=<jenis> (useSimState.js).
+export const DEMO_PERINGATAN = [
+  { jenis: 'tutup', sk: 's1', nama: 'Gerbang menutup (air asam)' },
+  { jenis: 'alarm', sk: 's7', nama: 'KP4 hampir penuh' },
+  { jenis: 'luap', sk: 's7', nama: 'Luapan ke sungai' },
+  { jenis: 'l0', sk: 's8', nama: 'Sensor mati (L0)' },
+  { jenis: 'l2', sk: 's5', nama: 'Alarm AI: drift sensor pH' },
+  { jenis: 'lab', sk: 's7', nama: 'Uji lab Fe/Mn' },
+]
+export function DemoPeringatan({ c, s, putar }) {
+  const kembali = new URLSearchParams(location.search).get('kembali')
+  const lompat = ({ jenis, sk }) => {
+    const m = putar && s.demo?.skenario === sk && putar.momen.find((x) => x.jenis === jenis)
+    if (m) { putar.lompat(Math.max(0, m.i - 2)); putar.setJalan(true); return }
+    const q = new URLSearchParams(location.search)
+    ;['ws', 'demo'].forEach((k) => q.delete(k))
+    if (!putar) q.set('kembali', location.search || '?')   // dari live: simpan alamat live untuk tautan kembali
+    q.set('mock', `demo-${sk}`); q.set('lompat', jenis); q.set('presentasi', '')
+    location.search = q.toString()
+  }
+  return (
+    <Kotak c={c} judul="Lompat ke peringatan">
+      <div role="group" aria-label="Lompat ke peringatan" style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+        {DEMO_PERINGATAN.map((d) => (
+          <button key={d.jenis} onClick={() => lompat(d)} title={`rekaman ${d.sk.toUpperCase()}`}
+            style={{ fontSize: 12, padding: '3px 8px', borderRadius: 5, cursor: 'pointer', border: `1px solid ${c.wall}`, background: 'transparent', color: c.text }}>
+            {d.nama} <span style={{ opacity: 0.6 }}>· {d.sk.toUpperCase()}</span>
+          </button>
+        ))}
+      </div>
+      <div style={{ opacity: 0.7, marginTop: 4 }}>diputar dari rekaman keluaran simulator{!putar ? ' (meninggalkan mode live)' : ''}</div>
+      {putar && kembali != null && <a href={kembali} style={{ display: 'inline-block', marginTop: 4, color: c.text, fontWeight: 600 }}>← Kembali ke live</a>}
+    </Kotak>
   )
 }

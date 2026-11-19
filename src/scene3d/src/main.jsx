@@ -14,10 +14,13 @@ import { useTheme } from './theme.js'
 import Citra from './Citra.jsx'
 import KameraVirtual, { PenandaKamera } from './Kamera.jsx'
 import { Kendali, Log, Rekaman, Status } from './Panel.jsx'
-import { Keterangan, Ringkasan, useCerita } from './Presentasi.jsx'
+import { DemoPeringatan, Keterangan, Ringkasan, useCerita } from './Presentasi.jsx'
+import { LANGKAH_PITCH, NilaiBukti, Pembuka, PitchBar, mulaiPitch } from './Pitch.jsx'
 
 const P = new URLSearchParams(location.search)
 const S11 = P.get('demo') === 's11'
+const PITCH = P.has('pitch') ? Number(P.get('pitch')) : null   // langkah pitch otomatis (Pitch.jsx)
+const LANGKAH = PITCH != null ? LANGKAH_PITCH[PITCH] : null
 // layar sempit: kamera dijauhkan agar sump–sungai tetap di antara panel. shortcut: dihitung sekali saat muat, bukan saat resize
 const JAUH = Math.max(1, 1800 / window.innerWidth)
 // S11: lebar setengah ±8,5 m (bejana + label) harus masuk sudut pandang horizontal fov 45°; jarak bawaan ±14,8 m
@@ -102,6 +105,7 @@ function App() {
   const [pin, setPin] = useState(true)   // penanda komponen bernomor
   // mode presentasi (?presentasi): kartu ringkas + cerita otomatis menggantikan panel teknis (Presentasi.jsx)
   const [pres, setPres] = useState(P.has('presentasi'))
+  const [nilai, setNilai] = useState(false)   // kartu Nilai & bukti
   const gantiIso = () => { setIso(!iso); setTujuan({ ...(pos === 'ikhtisar' ? VIEW : PRESET[pos]) }) }
   const fokus = (kunci) => { setPos(kunci); setTujuan({ ...(kunci === 'ikhtisar' ? VIEW : PRESET[kunci]) }) }
   const URUT = Object.keys(PRESET)   // urutan aliran: sump -> ... -> gerbang
@@ -117,6 +121,8 @@ function App() {
   const mulaiTur = () => { if (!tur) fokus('ikhtisar'); setTur(!tur) }
   const manual = (f) => (...a) => { setTur(false); f(...a) }
   const cerita = useCerita({ state, aktif: pres && !S11, rekaman, fokus: manual(fokus) })
+  // langkah pembuka/penutup pitch: rekaman diam di belakang kartu agar tidak ada keterangan cerita yang menyela
+  useEffect(() => { if (LANGKAH?.layar && rekaman) rekaman.setJalan(false) }, [rekaman?.n])   // eslint-disable-line react-hooks/exhaustive-deps
   const langkah = (d) => { const i = URUT.indexOf(pos); fokus(URUT[i < 0 ? (d > 0 ? 0 : URUT.length - 1) : (i + d + URUT.length) % URUT.length]) }
   useEffect(() => { window.__fps = fps }, [fps])   // dibaca skrip pengukur FPS (scripts/ukur-fps.py)
   const c = { ...theme, panel: `${theme.bg}e8` }
@@ -163,6 +169,8 @@ function App() {
           {!S11 && <button onClick={() => setUji(!uji)} aria-pressed={uji} title="Animasikan semua jalur 5 tangki dan resirkulasi untuk demo visual; status pompa dan simulator tidak berubah" style={{ ...tombol, ...(uji ? aktifTab : {}) }}>Uji aliran{uji ? ' (visual)' : ''}</button>}
           <button onClick={() => setPanel(!panel)} aria-pressed={panel} style={tombol}>Panel</button>
           </>}
+          <button onClick={() => mulaiPitch(live)} title="Pitch otomatis ±2,5 menit: pembuka, 5 peringatan dari rekaman simulator, jar-test, lalu Nilai & bukti" style={tombol}>▶ Pitch otomatis</button>
+          <button onClick={() => setNilai(!nilai)} aria-pressed={nilai} title="Estimasi biaya, risiko denda, dan bukti simulasi (dengan sumber dokumen)" style={{ ...tombol, ...(nilai ? aktifTab : {}) }}>Nilai &amp; bukti</button>
           <Keterangan c={c} tombol={tombol} />
           <button onClick={next} aria-label={`Tema: ${mode}. Klik untuk ganti`} style={tombol}>Tema: {mode}</button>
         </span>
@@ -203,6 +211,7 @@ function App() {
           <aside style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', left: 8, width: LEBAR_PANEL, maxHeight: 'calc(100vh - var(--kepala, 46px) - 10px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
             {live ? <Kendali c={c} demo={state.demo} pilih={pilih} kecepatan={kecepatan} sibuk={sibuk} jeda={jeda} />
               : <Rekaman c={c} demo={state.demo} putar={rekaman} t={state.t} />}
+            <DemoPeringatan c={c} s={state} putar={rekaman} />
             <Log c={c} log={state.log} />
           </aside>
           <aside style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', right: 8, width: LEBAR_PANEL, maxHeight: 'calc(100vh - var(--kepala, 46px) - 10px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -213,6 +222,9 @@ function App() {
       )}
       {(panel || pres) && S11 && state?.s11 && <TitrasiPanel state={state} theme={theme} />}
       {S11 && state?.s11 && <JudulS11 theme={theme} />}
+      {LANGKAH?.layar === 'pembuka' && <Pembuka c={c} />}
+      {(nilai || LANGKAH?.layar === 'penutup') && <NilaiBukti c={c} tutup={nilai ? () => setNilai(false) : undefined} />}
+      {LANGKAH && <PitchBar c={c} i={PITCH} />}
     </>
   )
 }

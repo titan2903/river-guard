@@ -61,6 +61,12 @@ export function useSimState() {
   }, [rek, jalan])
   useEffect(() => { if (rek) setState(lengkapi(rek.frames[i])) }, [rek, i])
   const momen = useMemo(() => (rek ? momenPenting(rek.frames) : []), [rek])
+  // ?lompat=<jenis> (tombol "Lompat ke peringatan"): mulai 2 frame sebelum peringatan pertama jenis itu, lalu putar,
+  // sehingga cerita/denyut terpicu oleh langkah frame biasa
+  useEffect(() => {
+    const j = P.get('lompat'), m = j && momen.find((x) => x.jenis === j)
+    if (m) { setI(Math.max(0, m.i - 2)); setJalan(true) }
+  }, [momen])
 
   return {
     state, putus, live: !!WS, source: WS ? `live ${WS}` : `rekaman ${mock}`,
@@ -68,7 +74,19 @@ export function useSimState() {
   }
 }
 
-// Momen untuk lompat cepat di rekaman: gerbang berganti target (menutup/membuka) dan fase kolam KP4 berganti.
+// KP4 penuh + gerbang tertutup -> pelimpah ke sungai (sama dengan `luap` di Scene.jsx)
+export const meluap = (x) => (x.gerbang?.posisi ?? 0) >= 0.5 && (x.kolam?.level ?? 0) >= 0.999
+const tutup = (x) => x.gerbang?.target === 'alih' || x.gerbang?.target === 'tahan'
+// Peringatan (awal kondisi, false -> true): jenis = kunci tombol "Lompat ke peringatan" (Presentasi.jsx)
+const PERINGATAN = {
+  tutup: (f, p) => tutup(f) && !tutup(p) && !f.gerbang?.l0,
+  alarm: (f, p) => !!f.kolam?.alarm && !p.kolam?.alarm,
+  luap: (f, p) => meluap(f) && !meluap(p),
+  l0: (f, p) => !!f.gerbang?.l0 && !p.gerbang?.l0,
+  l2: (f, p) => !!f.lapis?.L2?.alarm?.length && !p.lapis?.L2?.alarm?.length,
+  lab: (f, p) => !!f.kolam?.uji_lab && !f.kolam.uji_lab.hasil && !(p.kolam?.uji_lab && !p.kolam.uji_lab.hasil),
+}
+// Momen untuk lompat cepat di rekaman: gerbang berganti target, fase kolam KP4 berganti, dan awal tiap peringatan.
 export function momenPenting(frames) {
   const out = []
   frames.forEach((f, i) => {
@@ -76,6 +94,7 @@ export function momenPenting(frames) {
     if (!p) return
     if (f.gerbang?.target !== p.gerbang?.target) out.push({ i, t: f.t, jenis: 'gerbang', nilai: f.gerbang?.target })
     if (f.kolam?.fase !== p.kolam?.fase) out.push({ i, t: f.t, jenis: 'fase', nilai: f.kolam?.fase })
+    for (const [jenis, cek] of Object.entries(PERINGATAN)) if (cek(f, p)) out.push({ i, t: f.t, jenis })
   })
   return out
 }

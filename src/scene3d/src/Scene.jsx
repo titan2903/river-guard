@@ -180,31 +180,41 @@ function Tanah({ c }) {
   )
 }
 
-// Sorotan peristiwa (kanvas utama saja): saat `kunci` berganti (target gerbang, fase KP4), cincin berdenyut melebar
-// dan teks melayang selama DENYUT_S detik. Nilai awal saat halaman dimuat tidak memicu sorotan.
+// Sorotan peristiwa (kanvas utama saja): saat `kunci` berganti ke nilai bukan-null (target gerbang, fase KP4, alarm),
+// cincin berdenyut melebar selama DENYUT_S detik dan teks melayang. tetap = peringatan berlangsung (alarm KP4, luapan,
+// L0, alarm L2): teks tetap tampil selama kunci bukan null. Nilai awal saat halaman dimuat tidak memicu denyut.
 const DENYUT_S = 6
-function Denyut({ kunci, posisi, r = 2, warna, teks }) {
+function Denyut({ kunci, posisi, r = 2, warna, teks, tetap = false, naik = 1.5 }) {
   const utama = useContext(LabelCtx)
-  const [mulai, setMulai] = useState(null)
+  // peringatan yang sudah aktif saat dimuat: teks langsung tampil, tanpa denyut
+  const [mulai, setMulai] = useState(() => (tetap && kunci != null ? -Infinity : null))
   const awal = useRef(kunci), cincin = useRef()
-  useEffect(() => { if (kunci !== awal.current) { awal.current = kunci; setMulai(performance.now()) } }, [kunci])
+  useEffect(() => {
+    if (kunci === awal.current) return
+    awal.current = kunci
+    setMulai(kunci == null ? null : performance.now())
+  }, [kunci])
   useFrame(() => {
     if (mulai == null || !cincin.current) return
     const e = (performance.now() - mulai) / 1000
-    if (e > DENYUT_S) { setMulai(null); return }
+    cincin.current.visible = e <= DENYUT_S
+    if (e > DENYUT_S) { if (!tetap) setMulai(null); return }
     const fasa = e % 1   // satu denyut per detik
     cincin.current.scale.setScalar(1 + fasa * 3)
     cincin.current.material.opacity = (1 - fasa) * (1 - e / DENYUT_S) * 0.9
   })
-  if (!utama || mulai == null) return null
+  if (!utama) return null
+  // Html tetap terpasang dan hanya disembunyikan: melepas drei <Html> bersamaan dengan label lain saat rekaman dilompati
+  // memicu galat React "removeChild ... not a child of this node"
+  const aktif = mulai != null
   return (
     <group position={posisi}>
-      <mesh ref={cincin} rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}>
+      <mesh ref={cincin} rotation={[-Math.PI / 2, 0, 0]} renderOrder={5} visible={aktif && mulai !== -Infinity}>
         <ringGeometry args={[r, r * 1.25, 64]} />
         <meshBasicMaterial color={warna} transparent depthWrite={false} toneMapped={false} />
       </mesh>
-      <Html center position={[0, 1.5, 3]} zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
-        <div style={{ background: warna, color: '#fff', padding: '4px 10px', borderRadius: 6, fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 2px 8px #0005' }}>{teks}</div>
+      <Html center position={[0, naik, 3]} zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
+        <div style={{ display: aktif ? 'block' : 'none', background: warna, color: '#fff', padding: '4px 10px', borderRadius: 6, fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 2px 8px #0005' }}>{teks}</div>
       </Html>
     </group>
   )
@@ -391,6 +401,13 @@ export default function Scene({ state: s, theme: c }) {
       <Denyut kunci={s.gerbang.target} posisi={[X_GATE, 0.4, 0]} r={2.5} warna={s.gerbang.target === 'lepas' ? '#2e9e4f' : '#c62828'}
         teks={s.gerbang.target === 'lepas' ? 'Gerbang MEMBUKA · air ke sungai' : 'Gerbang MENUTUP · air ditahan'} />
       <Denyut kunci={k.fase} posisi={[pusat(KP4), 0.4, 0]} r={6} warna="#1f6fd1" teks={`KP4: ${fase(k.fase)}`} />
+      {/* peringatan berlangsung: KP4 > 80 %, luapan ke sungai, L0 fail-safe, alarm AI edge (L2) */}
+      <Denyut tetap kunci={k.alarm ? 'alarm' : null} posisi={[pusat(KP4), 0.4, 0]} r={9} naik={5} warna="#d08a00"
+        teks={(k.level ?? 0) >= 0.999 ? 'KP4 PENUH · isi 100%' : `KP4 hampir penuh · isi ${f((k.level ?? 0) * 100, 0)}%`} />
+      <Denyut tetap kunci={luap ? 'luap' : null} posisi={[X_GATE + 5, 0.4, 0]} r={3} naik={0.2} warna="#c62828" teks="LUAPAN ke sungai (KP4 penuh)" />
+      <Denyut tetap kunci={s.gerbang.l0 ? 'l0' : null} posisi={[X_SENSOR, 0.4, -1.1]} r={2} warna="#c62828" teks="SENSOR MATI → fail-safe L0" />
+      <Denyut tetap kunci={s.lapis?.L2?.alarm?.length ? s.lapis.L2.alarm.join('; ') : null} posisi={[X_SENSOR, 0.4, -1.1]} r={2.5} naik={2.6}
+        warna="#d08a00" teks={`AI edge: ${s.lapis?.L2?.alarm?.join('; ')}`} />
       <Label position={[X_GATE, 2.9, 0]} rinci>G · alat penghenti aliran outlet (Kepmen ESDM 1827 Lamp. V huruf g) · {tutup ? 'TUTUP' : 'buka'} · {s.status.lapisan}: {s.status.keputusan}</Label>
       <Channel from={X_GATE + 0.9} to={X_GATE + 9} color={luap ? k.warna : tutup ? c.empty : air} wall={c.wall} />
       {luap && <Label position={[X_GATE + 5, 1.5, 0]}>PELIMPAH (luapan)</Label>}

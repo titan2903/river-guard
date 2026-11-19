@@ -46,12 +46,13 @@ src/sim/           Simulator fisika-kimia KP4, node sensor virtual + interlock L
 src/edge/          Edge AI L2: CV kamera (kekeruhan, oranye, muka air), anomali (ONNX), drift/macet/fouling, ML dosis kapur; container; lihat README
 src/backend/       Backend FastAPI (MQTT -> log kejadian SQLite -> dashboard + WebSocket)
 assets/diagrams/   Diagram hasil render (.jpg) yang dipakai proposal
-scripts/           Build dokumen proposal; demo.sh (jalankan seluruh demo), stop-demo.sh (matikan demo), rekam-demo.py, ukur-fps.py
+scripts/           Build dokumen proposal; demo.sh (jalankan seluruh demo), stop-demo.sh (matikan demo), test.sh (jalankan semua pytest), rekam-demo.py, ukur-fps.py
 ```
 
 ## Uji dan evaluasi
 
 ```bash
+./scripts/test.sh                                                              # jalankan semua pytest: simulator, Edge AI, dan backend (otomatis nyalakan broker MQTT bila perlu)
 cd src/sim && docker compose up -d && .venv/bin/python -m pytest -q tests     # uji MQTT butuh broker
 cd src/edge && .venv/bin/python -m pytest -q
 cd src/sim && .venv/bin/python -m riverguard_sim.evaluasi <kunci>             # evaluasi offline
