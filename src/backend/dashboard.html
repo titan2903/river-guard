@@ -6,10 +6,10 @@
 <title>RIVER-GUARD Dashboard</title>
 <style>
   :root { --bg: #f4f6f8; --card: #ffffff; --text: #1f2933; --muted: #5f6b76; --line: #d5dbe1;
-          --ok: #1f7a3a; --warn: #a15c00; --bad: #b42318; color-scheme: light; }
+          --ok: #1f7a3a; --on-ok: #ffffff; --warn: #a15c00; --bad: #b42318; color-scheme: light; }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) { --bg: #15191d; --card: #1e242a; --text: #e3e8ed; --muted: #9aa6b2; --line: #333c45;
-      --ok: #4cc38a; --warn: #f0a83c; --bad: #f97066; color-scheme: dark; }
+      --ok: #4cc38a; --on-ok: #15191d; --warn: #f0a83c; --bad: #f97066; color-scheme: dark; }
   }
   body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
   h1 { font-size: 18px; margin: 0 0 4px; }
@@ -26,13 +26,25 @@
   .bar > div { height: 100%; background: var(--warn); }
   .wrap { overflow-x: auto; }
   a { color: inherit; }
+  .kepala { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+            padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .kepala nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { display: inline-block; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--card);
+         font-weight: 600; text-decoration: none; }
+  .btn.utama { background: var(--ok); border-color: var(--ok); color: var(--on-ok); }
+  .btn:hover { filter: brightness(1.1); }
+  .btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 </style>
 </head>
 <body>
-<h1>RIVER-GUARD · Command Center</h1>
-<div class="muted">Data dari topic MQTT perangkat (riverguard/v1). Sumber saat ini: simulator + node sensor virtual. Diperbarui tiap 1 s.
-  Scene 3D: <a href="http://localhost:5173/?ws=ws://localhost:8000/ws/lokasi/demo">tata letak (lokasi demo)</a> ·
-  <a href="http://localhost:5173/?demo=s11&amp;ws=ws://localhost:8000/ws/s11">empat air (S11)</a></div>
+<header class="kepala">
+  <h1>RIVER-GUARD · Command Center</h1>
+  <nav aria-label="Demo scene 3D">
+    <a class="btn utama" href="scene/">Buka demo 3D (lokasi demo)</a>
+    <a class="btn" href="scene/?demo=s11">Empat air (S11)</a>
+  </nav>
+</header>
+<div class="muted">Data dari topic MQTT perangkat (riverguard/v1). Sumber saat ini: simulator + node sensor virtual. Diperbarui tiap 1 s.</div>
 <div id="lokasi" class="grid"><div class="card muted">Menunggu data MQTT…</div></div>
 <div class="card wrap">
   <h2>Log kejadian <span class="muted" style="font-weight:400">50 terakhir</span></h2>
