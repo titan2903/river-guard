@@ -145,7 +145,8 @@ export function Status({ c, s }) {
         <Lapis c={c} nama="L2" target={L2.target} alasan={L2.alasan} />
         {L2.alarm?.length > 0 && <div style={{ color: WARNA.alih, fontWeight: 600 }}>⚠ {L2.alarm.join('; ')}</div>}
       </Kotak>
-      <Kotak c={c} judul={`Telemetri node sensor ${umur != null && umur > 3 ? `· TERPUTUS ${f(umur, 0)} s` : ''}`}>
+      {/* selama jeda node memang tidak mengirim telemetri (sim_mqtt.py): bukan terputus */}
+      <Kotak c={c} judul={`Telemetri node sensor ${demo?.jeda ? '· DIJEDA' : umur != null && umur > 3 ? `· TERPUTUS ${f(umur, 0)} s` : ''}`}>
         <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: 10 }}>
           <span>pH</span><b>{f(n.ph, 2)}{n.ph_b != null && ` · elektroda B ${f(n.ph_b, 2)}`}</b>
           <span>Turbiditas</span><b>{f(n.turbiditas_ntu, 1)} NTU</b>
