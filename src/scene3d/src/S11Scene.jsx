@@ -1,4 +1,4 @@
-import { AIR, Model, BASE, LateHtml, opasitas } from './Scene.jsx'
+import { AIR, Air, Model, BASE, LateHtml, opasitas } from './Scene.jsx'
 import { f } from './Panel.jsx'
 
 // Demo S11 (spesifikasi pivot §5.6, §5.11): empat bejana jar-test kapur A/B/C/D berdampingan. Scene hanya menampilkan state.
@@ -12,10 +12,10 @@ function Wadah({ x, a }) {
     <group position={[x, BASE, 0]}>
       <Model name="tangki" scale={SCALE} />
       <Model name="titik-ukur" position={[0, 0, -1.3]} />
-      <mesh position={[0, WATER_H / 2, 0]}>
-        <cylinderGeometry args={[R, R, WATER_H, 48]} />
-        <meshStandardMaterial color={a.warna ?? AIR} transparent opacity={opasitas(a.sensor?.tss_mg_l)} />
-      </mesh>
+      {/* warna dan opasitas bergerak halus ke nilai simulator (seperti air kolam); depthWrite mati: air transparan */}
+      <Air pusat={[0, 0, 0]} ukuran={[1, 1]} tinggi={WATER_H} warna={a.warna ?? AIR} opasitas={opasitas(a.sensor?.tss_mg_l)}>
+        <cylinderGeometry args={[R, R, 1, 48]} />
+      </Air>
       <LateHtml position={[0, 3.3, 0]} center distanceFactor={9} zIndexRange={[5, 0]}>
         <div style={{ background: '#000c', color: '#fff', padding: '6px 8px', borderRadius: 6, fontSize: 12, width: 210, lineHeight: 1.4 }}>
           <b>{a.id} · {a.nama}</b><br />

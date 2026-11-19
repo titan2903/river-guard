@@ -89,6 +89,17 @@ function App() {
   const gantiIso = () => { setIso(!iso); setTujuan({ ...(pos === 'ikhtisar' ? VIEW : PRESET[pos]) }) }
   const fokus = (kunci) => { setPos(kunci); setTujuan({ ...(kunci === 'ikhtisar' ? VIEW : PRESET[kunci]) }) }
   const URUT = Object.keys(PRESET)   // urutan aliran: sump -> ... -> gerbang
+  // tur otomatis (presentasi): Ikhtisar -> Sump pit -> ... -> Gerbang -> Ikhtisar, berulang; klik kamera manual menghentikannya
+  const [tur, setTur] = useState(false)
+  const TUR = ['ikhtisar', ...URUT]
+  const TUR_S = 7   // detik per komponen
+  useEffect(() => {
+    if (!tur) return undefined
+    const id = setInterval(() => setPos((p) => { const k = TUR[(TUR.indexOf(p) + 1) % TUR.length]; setTujuan({ ...(k === 'ikhtisar' ? VIEW : PRESET[k]) }); return k }), TUR_S * 1000)
+    return () => clearInterval(id)
+  }, [tur])   // eslint-disable-line react-hooks/exhaustive-deps
+  const mulaiTur = () => { if (!tur) fokus('ikhtisar'); setTur(!tur) }
+  const manual = (f) => (...a) => { setTur(false); f(...a) }
   const langkah = (d) => { const i = URUT.indexOf(pos); fokus(URUT[i < 0 ? (d > 0 ? 0 : URUT.length - 1) : (i + d + URUT.length) % URUT.length]) }
   useEffect(() => { window.__fps = fps }, [fps])   // dibaca skrip pengukur FPS (scripts/ukur-fps.py)
   const c = { ...theme, panel: `${theme.bg}e8` }
@@ -104,7 +115,7 @@ function App() {
         <ambientLight intensity={theme.light} />
         <Matahari />
         <BayanganBeku />
-        <Suspense fallback={null}>{state && (S11 ? state.s11 && <S11Scene state={state} theme={theme} /> : <FokusCtx.Provider value={fokus}><UjiAliranCtx.Provider value={uji}><TeknisCtx.Provider value={teknis}><Scene state={state} theme={theme} /></TeknisCtx.Provider></UjiAliranCtx.Provider></FokusCtx.Provider>)}</Suspense>
+        <Suspense fallback={null}>{state && (S11 ? state.s11 && <S11Scene state={state} theme={theme} /> : <FokusCtx.Provider value={manual(fokus)}><UjiAliranCtx.Provider value={uji}><TeknisCtx.Provider value={teknis}><Scene state={state} theme={theme} /></TeknisCtx.Provider></UjiAliranCtx.Provider></FokusCtx.Provider>)}</Suspense>
         {/* pedoman threejs-interaction: kamera tidak menembus tanah (polar < 90°); jarak 3–600 m mencakup semua preset
             (terjauh: ikhtisar di layar sempit ±460 m) */}
         <OrbitControls makeDefault target={VIEW.target} maxPolarAngle={Math.PI / 2 - 0.05} minDistance={3} maxDistance={600} />
@@ -133,14 +144,20 @@ function App() {
         </span>
       </header>
 
+      {!S11 && state && tur && (
+        <div role="status" aria-live="polite" style={{ position: 'fixed', zIndex: 10, bottom: 64, left: '50%', transform: 'translateX(-50%)', width: 'min(760px, calc(100vw - 16px))', padding: '10px 14px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 15, lineHeight: 1.45, textAlign: 'center' }}>
+          {pos === 'ikhtisar' ? 'Ikhtisar: air mengalir dari sump → KP1–KP3 → KP4 → titik ukur S → gerbang → sungai.' : PRESET[pos].ket}
+        </div>
+      )}
       {!S11 && state && (
         <nav aria-label="Preset kamera" style={{ position: 'fixed', zIndex: 10, bottom: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', whiteSpace: 'nowrap', maxWidth: 'calc(100vw - 16px)', overflowX: 'auto', gap: 6, alignItems: 'center', padding: '6px 8px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 13 }}>
           <span>Kamera:</span>
-          <button onClick={() => langkah(-1)} aria-label="Komponen sebelumnya (hulu)" style={tombol}>◀</button>
+          <button onClick={mulaiTur} aria-pressed={tur} title={`Tur otomatis: ${TUR_S} s per komponen, mengikuti aliran`} style={{ ...tombol, ...(tur ? aktifTab : {}) }}>{tur ? '■ Hentikan tur' : '▶ Tur aliran'}</button>
+          <button onClick={() => manual(langkah)(-1)} aria-label="Komponen sebelumnya (hulu)" style={tombol}>◀</button>
           {[['ikhtisar', 'Ikhtisar'], ...Object.entries(PRESET).map(([k, v]) => [k, v.nama])].map(([k, nama]) => (
-            <button key={k} onClick={() => fokus(k)} aria-pressed={pos === k} style={{ ...tombol, ...(pos === k ? aktifTab : {}) }}>{nama}</button>
+            <button key={k} onClick={() => manual(fokus)(k)} aria-pressed={pos === k} style={{ ...tombol, ...(pos === k ? aktifTab : {}) }}>{nama}</button>
           ))}
-          <button onClick={() => langkah(1)} aria-label="Komponen berikutnya (hilir)" style={tombol}>▶</button>
+          <button onClick={() => manual(langkah)(1)} aria-label="Komponen berikutnya (hilir)" style={tombol}>▶</button>
 
         </nav>
       )}

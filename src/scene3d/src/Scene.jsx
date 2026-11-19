@@ -130,7 +130,8 @@ function Kolam({ k: [x0, x1, w], muka, warna, keruh, c }) {
 // warna, dan opasitas bergerak halus ke nilai simulator (MathUtils.damp, pedoman threejs-animation) alih-alih melompat
 // tiap pesan. Kamera virtual/generator citra (LabelCtx false) memakai nilai persis: CV membaca muka air dan warna.
 const _warna = new Color()
-function Air({ pusat: [x, y0, z], ukuran: [a, b], tinggi, warna, opasitas }) {
+// children = geometri bertinggi 1 (default kotak satuan); dipakai ulang bejana S11 (silinder).
+export function Air({ pusat: [x, y0, z], ukuran: [a, b], tinggi, warna, opasitas, children }) {
   const halus = useContext(LabelCtx)
   const mesh = useRef(), mat = useRef()
   const [awal] = useState(() => ({ warna, opasitas }))   // prop tetap: R3F tidak menimpa nilai yang sedang dihaluskan
@@ -147,7 +148,7 @@ function Air({ pusat: [x, y0, z], ukuran: [a, b], tinggi, warna, opasitas }) {
   })
   return (
     <mesh ref={mesh} position={[x, y0 + tinggi / 2, z]} scale={[a, Math.max(tinggi, 1e-3), b]} visible={tinggi > 0.01}>
-      <boxGeometry />
+      {children ?? <boxGeometry />}
       {/* warna/opasitas awal saja; setelah itu diatur useFrame (prop tidak ditulis ulang tiap render) */}
       <meshStandardMaterial ref={mat} color={awal.warna} opacity={awal.opasitas} transparent depthWrite={false} roughness={0.25} />
     </mesh>
@@ -274,14 +275,14 @@ const pusat = ([x0, x1]) => (x0 + x1) / 2
 // Urutan = urutan aliran (tombol ◀ ▶ di main.jsx). Kamera agak ke hilir (+x) agar saluran masuk dan keluar ikut terlihat.
 const dekat = (k, tinggi, mundur, geser = 3) => ({ cam: [pusat(k) + geser, tinggi, mundur], target: [pusat(k), BASE - 1, 0] })
 export const PRESET = {
-  sump: { nama: 'Sump pit', ...dekat(SUMP, 7, 10, 2) },
-  kp1: { nama: 'KP1', ...dekat(KP[0], 11, 15) },
-  kp2: { nama: 'KP2', ...dekat(KP[1], 11, 15) },
-  kp3: { nama: 'KP3', ...dekat(KP[2], 11, 15) },
-  kp4: { nama: 'KP4', ...dekat(KP4, 20, 26, 5) },
-  bak: { nama: 'Unit bak', cam: [pusat([BAK[0][1], X_MIXER]), 13, Z_BAK + 17], target: [pusat([BAK[0][1], X_MIXER]), 1, Z_BAK] },
-  s: { nama: 'Titik ukur S', cam: [X_SENSOR + 4, 5, 9], target: [X_SENSOR, 0.3, -0.5] },
-  gerbang: { nama: 'Gerbang', cam: [X_GATE + 8, 6, 10], target: [X_GATE + 1, 0.5, 0] },
+  sump: { nama: 'Sump pit', ket: 'Sump pit: air larian dan air asam tambang dari pit ditampung, lalu mengalir ke kolam pengendap.', ...dekat(SUMP, 7, 10, 2) },
+  kp1: { nama: 'KP1', ket: 'KP1: kolam pengendap pertama; partikel kasar (TSS) mulai mengendap.', ...dekat(KP[0], 11, 15) },
+  kp2: { nama: 'KP2', ket: 'KP2: kolam pengendap kedua; pengendapan berlanjut.', ...dekat(KP[1], 11, 15) },
+  kp3: { nama: 'KP3', ket: 'KP3: kolam pengendap ketiga, sebelum air masuk ke kolam penaatan.', ...dekat(KP[2], 11, 15) },
+  kp4: { nama: 'KP4', ket: 'KP4 kolam penaatan (2.000 m³): saat gerbang tutup, air ditahan di sini dan diolah per batch: kapur, endap + pisah lumpur, asam, verifikasi lab Fe/Mn.', ...dekat(KP4, 20, 26, 5) },
+  bak: { nama: 'Unit bak', ket: 'Unit bak: slurry kapur, asam H₂SO₄ encer, dan flokulan (air bersih hanya pelarut) dicampur di bak pencampur, lalu masuk ke KP4.', cam: [pusat([BAK[0][1], X_MIXER]), 13, Z_BAK + 17], target: [pusat([BAK[0][1], X_MIXER]), 1, Z_BAK] },
+  s: { nama: 'Titik ukur S', ket: 'Titik ukur S: sensor pH, turbiditas (→ TSS), konduktivitas, debit flume, dan kamera Edge AI membaca air sebelum gerbang.', cam: [X_SENSOR + 4, 5, 9], target: [X_SENSOR, 0.3, -0.5] },
+  gerbang: { nama: 'Gerbang', ket: 'Gerbang outlet (Kepmen ESDM 1827): tutup bila L0, L1, atau L2 meminta; buka bila semua normal ≥ 60 s. Air yang lolos mengalir ke sungai.', cam: [X_GATE + 8, 6, 10], target: [X_GATE + 1, 0.5, 0] },
 }
 const TATA = { SUMP, KP, KP4, X_GATE, Z_PIPA, Z_BAK, BAK, X_MIXER, Y_AIR: 0.34, Y_PIPA: BASE + 0.25 }
 // tanpa muka_air_m (mock lama): muka dasar 0,8 m + level × (muka penuh 2,47 − 0,8) seperti simulator

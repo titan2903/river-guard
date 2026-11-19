@@ -143,6 +143,7 @@ DEMO = {
     "s5": {"air": "normal", "ph": {"drift_per_jam": 1.0}, "rekam": (60, 60, 0.5)},
     "s5b": {"air": "normal", "ph": {"drift_per_jam": -0.5}},
     "s6": {"air": "s1", "turbiditas": {"faktor_fouling": 10.0}, "rekam": (30, 40, 0.5)},
-    "s7": {"air": "s7", "rekam": (60, 600, 2.0)},   # luapan KP4 + tahan kamera 300 s jam dinding setelah kejadian
+    "s7": {"air": "s7", "rekam": (60, 780, 2.0)},   # luapan KP4 + tahan kamera 300 s jam dinding setelah kejadian; 780 s agar
+    # awal fase lepas ikut terekam (pelepasan dibatasi q_lepas_m3_jam ±208 m³/jam sejak 18 Nov 2026)
     "s8": {"air": "normal", "putus_s": 20.0, "t_gangguan": 180.0, "rekam": (20, 45, 0.5)},
 }
