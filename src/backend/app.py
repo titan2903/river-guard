@@ -21,6 +21,7 @@ from pathlib import Path
 import paho.mqtt.client as mqtt
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 HERE = Path(__file__).parent
@@ -113,6 +114,8 @@ def mulai_mqtt():
 
 
 app = FastAPI(title="RIVER-GUARD backend")
+# scene 3D: bundle JS 1,2 MB dan rekaman mock JSON 0,2–1 MB (demo-s1: 830 KB → 22 KB gzip); WebSocket tidak terpengaruh
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 MQTT = mulai_mqtt()
 
 

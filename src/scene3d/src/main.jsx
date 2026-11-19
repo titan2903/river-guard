@@ -125,6 +125,20 @@ function App() {
   // langkah pembuka/penutup pitch: rekaman diam di belakang kartu agar tidak ada keterangan cerita yang menyela
   useEffect(() => { if (LANGKAH?.layar && rekaman) rekaman.setJalan(false) }, [rekaman?.n])   // eslint-disable-line react-hooks/exhaustive-deps
   const langkah = (d) => { const i = URUT.indexOf(pos); fokus(URUT[i < 0 ? (d > 0 ? 0 : URUT.length - 1) : (i + d + URUT.length) % URUT.length]) }
+  // pintasan presenter (live/presentasi, bukan pitch yang punya ← → sendiri, bukan S11): ← → komponen hulu/hilir,
+  // 0/Home = Ikhtisar, Esc = hentikan tur. Diabaikan saat mengetik atau menggeser slider; tombol yang sedang fokus tidak
+  // menghalangi (setelah klik preset, fokus tertinggal di tombol itu).
+  useEffect(() => {
+    if (LANGKAH || S11) return undefined
+    const tekan = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); manual(langkah)(e.key === 'ArrowRight' ? 1 : -1) }
+      else if (e.key === '0' || e.key === 'Home') manual(fokus)('ikhtisar')
+      else if (e.key === 'Escape') setTur(false)
+    }
+    addEventListener('keydown', tekan)
+    return () => removeEventListener('keydown', tekan)
+  })
   useEffect(() => { window.__fps = fps }, [fps])   // dibaca skrip pengukur FPS (scripts/ukur-fps.py)
   const c = { ...theme, panel: `${theme.bg}e8` }
   // S1 mulai 10×: pada 20× gerbang menutup hanya ±6 s jam dinding, terlalu cepat untuk diikuti penonton
@@ -204,7 +218,7 @@ function App() {
         <nav aria-label="Preset kamera" style={{ position: 'fixed', zIndex: 10, bottom: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', whiteSpace: 'nowrap', overflowX: 'auto',
           // panel samping terbuka: bar kamera dipersempit (bisa digulir) agar tidak tertutup panel
           maxWidth: panel && !pres ? `max(240px, calc(100vw - 2 * ${LEBAR_PANEL} - 48px))` : 'calc(100vw - 16px)', gap: 6, alignItems: 'center', padding: '6px 8px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 13 }}>
-          <span>Kamera:</span>
+          <span title="Keyboard: ← → komponen hulu/hilir · 0 Ikhtisar · Esc hentikan tur">Kamera <span style={{ opacity: 0.6 }}>(← → 0)</span>:</span>
           <button onClick={mulaiTur} aria-pressed={tur} title={`Tur otomatis: ${TUR_S} s per komponen, mengikuti aliran`} style={{ ...tombol, ...(tur ? aktifTab : {}) }}>{tur ? '■ Hentikan tur' : '▶ Tur aliran'}</button>
           <button onClick={() => manual(langkah)(-1)} aria-label="Komponen sebelumnya (hulu)" style={tombol}>◀</button>
           {[['ikhtisar', 'Ikhtisar'], ...Object.entries(PRESET).map(([k, v]) => [k, v.nama])].map(([k, nama]) => (
