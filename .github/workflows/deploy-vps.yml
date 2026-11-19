@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  uji:
+  test:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -35,11 +35,11 @@ jobs:
         working-directory: src/scene3d
         run: npm ci && npm run build
 
-      - name: Broker MQTT (untuk uji ujung-ke-ujung)
+      - name: Broker MQTT (untuk test ujung-ke-ujung)
         working-directory: src/sim
         run: docker compose up -d
 
-      - name: Uji simulator
+      - name: test simulator
         working-directory: src/sim
         run: |
           python -m venv .venv
@@ -47,7 +47,7 @@ jobs:
           .venv/bin/python -m pytest -q tests
 
   deploy:
-    needs: uji
+    needs: test
     runs-on: ubuntu-24.04
     environment: production   # beri "required reviewers" di Settings -> Environments bila perlu persetujuan
     steps:
