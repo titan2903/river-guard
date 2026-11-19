@@ -53,7 +53,7 @@ const aman = (Isi) => function Aman(props) { return <AmanModel><Isi {...props} /
 export const Model = aman(function ModelIsi({ name, ...props }) {
   return <primitive object={useModel(name)} {...props} />
 })
-;['gerbang', 'titik-ukur', 'pompa', 'silo-kapur', 'rambu-duga'].forEach((n) => useGLTF.preload(url(n)))   // ; di depan: baris sebelumnya ekspresi (aman(...)) tanpa titik koma
+;['gerbang', 'titik-ukur', 'pompa', 'silo-kapur', 'rambu-duga', 'tangki'].forEach((n) => useGLTF.preload(url(n)))   // ; di depan: baris sebelumnya ekspresi (aman(...)) tanpa titik koma
 
 // Kamera virtual dan generator citra merender Scene tanpa label HTML (label bukan bagian dunia 3D).
 export const LabelCtx = createContext(true)

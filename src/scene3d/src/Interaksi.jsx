@@ -67,7 +67,7 @@ function SorotIsi({ nama, fokus, children }) {
   const klik = (e) => { if (bisaFokus && e.delta <= 4) { e.stopPropagation(); pilih(fokus) } }
   return (
     <>
-      <group ref={grup} onPointerOver={masuk} onPointerOut={keluar} onClick={klik}>{children}</group>
+      <group ref={grup} userData={{ fokus }} onPointerOver={masuk} onPointerOut={keluar} onClick={klik}>{children}</group>
       {kotak && <Sorotan {...kotak} nama={nama} bisaFokus={bisaFokus} />}
     </>
   )

@@ -1,6 +1,6 @@
 import { createContext, useEffect, useMemo, useRef } from 'react'
 import {
-  Color, DepthTexture, Mesh, MeshNormalMaterial, OrthographicCamera, PlaneGeometry, PMREMGenerator, Scene as Adegan,
+  Color, DepthTexture, Mesh, MeshBasicMaterial, MeshNormalMaterial, OrthographicCamera, PlaneGeometry, PMREMGenerator, Scene as Adegan,
   ShaderMaterial, Vector2, Vector3, WebGLRenderTarget,
 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
@@ -53,7 +53,8 @@ export function Lingkungan({ kuat = 0.18 }) {
 const VERT = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`
 const FRAG = /* glsl */ `
 #include <common>
-uniform sampler2D tWarna; uniform sampler2D tKedalaman; uniform sampler2D tNormal;
+uniform sampler2D tWarna; uniform sampler2D tKedalaman; uniform sampler2D tNormal; uniform sampler2D tFokus;
+uniform vec3 uSorot; uniform float uAdaFokus;
 uniform vec2 uTexel; uniform float uNear; uniform float uFar; uniform float uOrto; uniform vec3 uGaris; uniform float uKuat;
 varying vec2 vUv;
 float linear(float z) {
@@ -73,12 +74,25 @@ void main() {
     vec3 n = texture2D(tNormal, vUv + o[i]).xyz * 2.0 - 1.0;
     tepi = max(tepi, smoothstep(0.2, 0.45, 1.0 - dot(n0, n)));
   }
-  gl_FragColor = vec4(mix(c.rgb, uGaris, tepi * uKuat), 1.0);
+  vec3 hasil = mix(c.rgb, uGaris, tepi * uKuat);
+  // outline fokus: tepi luar topeng komponen yang sedang difokus (lebar ±3 px), juga terlihat di balik objek lain
+  if (uAdaFokus > 0.5) {
+    float m0 = texture2D(tFokus, vUv).r, m = 0.0;
+    for (int i = 1; i <= 3; i++) {
+      float s = float(i);
+      m = max(m, texture2D(tFokus, vUv + vec2(uTexel.x, 0.0) * s).r); m = max(m, texture2D(tFokus, vUv - vec2(uTexel.x, 0.0) * s).r);
+      m = max(m, texture2D(tFokus, vUv + vec2(0.0, uTexel.y) * s).r); m = max(m, texture2D(tFokus, vUv - vec2(0.0, uTexel.y) * s).r);
+      m = max(m, texture2D(tFokus, vUv + uTexel * s * 0.7).r); m = max(m, texture2D(tFokus, vUv - uTexel * s * 0.7).r);
+    }
+    hasil = mix(hasil, uSorot, clamp(m - m0, 0.0, 1.0));
+  }
+  gl_FragColor = vec4(hasil, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
 
-export function GarisTepi({ warna, kuat = 0.6 }) {
+// fokus = kunci preset kamera (main.jsx); grup Sorot ber-userData.fokus yang sama diberi outline
+export function GarisTepi({ warna, kuat = 0.6, fokus, sorot = '#ffb020' }) {
   const { gl, size } = useThree()
   const dpr = gl.getPixelRatio()
   const t = useMemo(() => {
@@ -87,20 +101,24 @@ export function GarisTepi({ warna, kuat = 0.6 }) {
     const warnaRT = new WebGLRenderTarget(w, h, { samples: 4 })
     warnaRT.depthTexture = new DepthTexture(w, h)
     const normalRT = new WebGLRenderTarget(w, h)
+    const fokusRT = new WebGLRenderTarget(w, h)   // topeng putih komponen yang difokus
     const mat = new ShaderMaterial({
       vertexShader: VERT, fragmentShader: FRAG, depthTest: false, depthWrite: false,
       uniforms: {
         tWarna: { value: warnaRT.texture }, tKedalaman: { value: warnaRT.depthTexture }, tNormal: { value: normalRT.texture },
         uTexel: { value: new Vector2(1 / w, 1 / h) }, uNear: { value: 0.1 }, uFar: { value: 1000 }, uOrto: { value: 0 },
         uGaris: { value: new Color(warna) }, uKuat: { value: kuat },
+        tFokus: { value: fokusRT.texture }, uSorot: { value: new Color(sorot) }, uAdaFokus: { value: 0 },
       },
     })
     const layar = new Adegan()
     layar.add(new Mesh(new PlaneGeometry(2, 2), mat))
-    return { warnaRT, normalRT, mat, layar, kamLayar: new OrthographicCamera(-1, 1, 1, -1, 0, 1), normalMat: new MeshNormalMaterial() }
+    return { warnaRT, normalRT, fokusRT, mat, layar, kamLayar: new OrthographicCamera(-1, 1, 1, -1, 0, 1), normalMat: new MeshNormalMaterial(), putih: new MeshBasicMaterial({ color: 0xffffff }) }
   }, [size.width, size.height, dpr])   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { t.mat.uniforms.uGaris.value.set(warna); t.mat.uniforms.uKuat.value = kuat }, [t, warna, kuat])
-  useEffect(() => () => { t.warnaRT.dispose(); t.normalRT.dispose(); t.mat.dispose(); t.normalMat.dispose() }, [t])
+  useEffect(() => { t.mat.uniforms.uSorot.value.set(sorot) }, [t, sorot])
+  useEffect(() => () => { t.warnaRT.dispose(); t.normalRT.dispose(); t.fokusRT.dispose(); t.mat.dispose(); t.normalMat.dispose(); t.putih.dispose() }, [t])
+  const asli = useRef(new Map())
   const bersih = useRef(new Color())
   useFrame(({ gl: r, scene, camera }) => {
     const u = t.mat.uniforms
@@ -119,6 +137,21 @@ export function GarisTepi({ warna, kuat = 0.6 }) {
     camera.layers.enable(LAPIS_PRESENTASI)
     r.setClearColor(bersih.current, alpha)
     scene.background = latar; scene.overrideMaterial = null; r.shadowMap.autoUpdate = auto
+    // topeng fokus: hanya mesh di grup terfokus, material putih, tanpa latar (hitam)
+    const grup = []
+    if (fokus) scene.traverse((o) => { if (o.userData?.fokus === fokus) grup.push(o) })
+    u.uAdaFokus.value = grup.length ? 1 : 0
+    if (grup.length) {
+      const m = asli.current
+      for (const g of grup) g.traverse((o) => { if (o.isMesh) { m.set(o, o.material); o.material = t.putih } })
+      r.setRenderTarget(t.fokusRT); r.setClearColor(0x000000, 1); r.clear()
+      r.shadowMap.autoUpdate = false
+      for (const g of grup) r.render(g, camera)
+      r.shadowMap.autoUpdate = auto
+      for (const [o, mat] of m) o.material = mat
+      m.clear()
+      r.setClearColor(bersih.current, alpha)
+    }
     r.setRenderTarget(null)
     r.render(t.layar, t.kamLayar)
   }, 1)

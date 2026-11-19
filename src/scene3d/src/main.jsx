@@ -149,7 +149,7 @@ function App() {
         {!S11 && state && <PenandaCtx.Provider value={pin}><PenandaKamera /></PenandaCtx.Provider>}
         <ProyeksiKamera iso={iso} awalTarget={VIEW.target} />
         {teknis && <Lingkungan />}
-        {teknis && <GarisTepi warna={theme.text} kuat={theme.bg === '#1b1f24' ? 0.45 : 0.6} />}
+        {teknis && <GarisTepi fokus={pos} warna={theme.text} kuat={theme.bg === '#1b1f24' ? 0.45 : 0.6} />}
         <HitungFps lapor={setFps} />
       </Canvas>
 
