@@ -160,6 +160,9 @@ function App() {
           <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} aria-current={S11 ? undefined : 'page'} style={{ ...tombol, ...(S11 ? {} : aktifTab), textDecoration: 'none' }}>Kolam &amp; outlet (S1–S8)</a>
           <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} aria-current={S11 ? 'page' : undefined} style={{ ...tombol, ...(S11 ? aktifTab : {}), textDecoration: 'none' }}>Empat air (S11)</a>
           <button onClick={() => setPres(!pres)} aria-pressed={pres} title="Mode presentasi: ringkasan besar dan cerita otomatis tiap peristiwa; panel teknis disembunyikan" style={{ ...tombol, ...(pres ? aktifTab : {}) }}>Presentasi</button>
+          {/* dashboard 2D Command Center disajikan backend di "/" (app.py); mode rekaman tanpa backend -> tombol nonaktif */}
+          {API ? <a href={`${API}/`} style={{ ...tombol, textDecoration: 'none' }} title="Kembali ke dashboard Command Center">← Command Center</a>
+            : <span title="Dashboard Command Center hanya tersedia saat stack demo berjalan (scripts/demo.sh)" style={{ ...tombol, opacity: 0.5, cursor: 'not-allowed' }}>← Command Center</span>}
           {!S11 && <>
             <button onClick={() => setPin(!pin)} aria-pressed={pin} title="Penanda bernomor tiap komponen; klik penanda untuk fokus" style={{ ...tombol, ...(pin ? aktifTab : {}) }}>Penanda</button>
           </>}
