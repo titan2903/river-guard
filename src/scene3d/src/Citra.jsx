@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useProgress } from '@react-three/drei'
-import Scene, { BASE, DALAM, LabelCtx, RAMBU, X_SENSOR } from './Scene.jsx'
+import Scene, { DALAM, KAMERA_CV, LabelCtx, RAMBU } from './Scene.jsx'
 import { lengkapi } from './useSimState.js'
 import { THEMES } from './theme.js'
 
@@ -10,7 +10,7 @@ import { THEMES } from './theme.js'
 // Kamera S membidik ke hulu: rambu duga 0-2,5 m dan permukaan air KP4 (indeks kekeruhan, oranye, muka air; spesifikasi §5.9).
 export const UKURAN = [320, 240]
 export const FOV = 28                            // rambu duga (13°–33° di bawah horizon, 7 m) tetap di bingkai walau titik bidik digeser 0,6 m
-const KAMERA = [X_SENSOR, BASE + 2.08, -0.2]   // di bawah kotak "kamera" model titik-ukur (src/blender/buat-aset.py)
+const KAMERA = KAMERA_CV
 const PUSAT_ROI = [RAMBU[0], RAMBU[1] + DALAM / 2, RAMBU[2]]   // titik bidik dasar = tengah rambu duga
 const RAD = Math.PI / 180
 

@@ -6,6 +6,7 @@ import { f } from './Panel.jsx'
 import Aliran from './Aliran.jsx'
 import { Sorot } from './Interaksi.jsx'
 import { TeknisCtx, TINGGI_PANDANG, pasangGrid } from './Ilustrasi.jsx'
+import Penanda, { PenandaCtx } from './Penanda.jsx'
 
 // Satuan scene: 1 unit = 1 m. Tata letak = spesifikasi pivot §5.1/§5.11: sump -> KP1-KP3 -> KP4 (kolam penaatan)
 // -> saluran keluar (titik ukur S, rambu duga, kamera) -> gerbang -> sungai.
@@ -19,6 +20,7 @@ export const DALAM = 2.5       // kedalaman kolam = rentang rambu duga 0-2,5 m
 const KP4 = [-L / 2 - 28, -L / 2, 28]
 const KP = [[-87, -75, 12], [-72.5, -60.5, 12], [-58, -46, 12]]
 const SUMP = [-94, -89.5, 5]
+export const KAMERA_CV = [X_SENSOR, BASE + 2.08, -0.2]   // lensa kamera CV, di bawah kotak "kamera" model titik-ukur (buat-aset.py); dipakai Citra.jsx
 export const RAMBU = [KP4[1] - 5, BASE - DALAM, 0]   // rambu duga berdiri di dasar KP4 (angka 0), muka menghadap kamera S
 const TERPAKAI = [KP4, ...KP, SUMP]
 export const AIR = '#3a7d6e'   // air jernih kehijauan (tampilan.JERNIH di src/sim); warna sebenarnya dari simulator
@@ -284,11 +286,29 @@ export const PRESET = {
   s: { nama: 'Titik ukur S', ket: 'Titik ukur S: sensor pH, turbiditas (→ TSS), konduktivitas, debit flume, dan kamera Edge AI membaca air sebelum gerbang.', cam: [X_SENSOR + 4, 5, 9], target: [X_SENSOR, 0.3, -0.5] },
   gerbang: { nama: 'Gerbang', ket: 'Gerbang outlet (Kepmen ESDM 1827): tutup bila L0, L1, atau L2 meminta; buka bila semua normal ≥ 60 s. Air yang lolos mengalir ke sungai.', cam: [X_GATE + 8, 6, 10], target: [X_GATE + 1, 0.5, 0] },
 }
+// Penanda komponen (Penanda.jsx), urut mengikuti aliran. Tinggi pin bertingkat agar pin di titik S tidak menumpuk.
+const PENANDA = [
+  { nama: 'Sump pit', peran: 'Penampung air larian dan air asam tambang dari pit', kat: 'kolam', posisi: [pusat(SUMP), BASE, 0], tinggi: 6, fokus: 'sump' },
+  { nama: 'KP1', peran: 'Kolam pengendap 1: partikel kasar mengendap', kat: 'kolam', posisi: [pusat(KP[0]), BASE, 0], tinggi: 6, fokus: 'kp1' },
+  { nama: 'KP2', peran: 'Kolam pengendap 2', kat: 'kolam', posisi: [pusat(KP[1]), BASE, 0], tinggi: 6, fokus: 'kp2' },
+  { nama: 'KP3', peran: 'Kolam pengendap 3', kat: 'kolam', posisi: [pusat(KP[2]), BASE, 0], tinggi: 6, fokus: 'kp3' },
+  { nama: 'KP4 kolam penaatan', peran: 'Batch ditahan dan diolah: kapur, endap + pisah lumpur, asam, verifikasi lab Fe/Mn', kat: 'olah', posisi: [pusat(KP4) - 8, BASE, 6], tinggi: 6, fokus: 'kp4' },
+  { nama: 'Rambu duga 0–2,5 m', peran: 'Skala muka air KP4 yang dibaca kamera CV', kat: 'ukur', posisi: [RAMBU[0], BASE, RAMBU[2]], tinggi: 2.5, fokus: 's' },
+  { nama: 'Tangki larutan', peran: 'Air bersih (pelarut), slurry kapur, asam H₂SO₄ encer, flokulan', kat: 'olah', posisi: [-32, BASE + 2.2, Z_BAK], tinggi: 5, fokus: 'bak' },
+  { nama: 'Bak pencampur', peran: 'Mencampur larutan lalu mengalirkannya ke KP4 (loop KP4)', kat: 'olah', posisi: [X_MIXER, BASE + 2.6, Z_BAK + 1.8], tinggi: 4, fokus: 'bak' },
+  { nama: 'Pompa resirkulasi', peran: 'Memompa batch gagal verifikasi kembali ke KP1', kat: 'olah', posisi: [KP4[0] + 4, BASE, Z_PIPA - 1.5], tinggi: 4, fokus: 'kp4' },
+  { nama: 'Sensor titik ukur S', peran: 'pH, turbiditas (→ TSS), konduktivitas, debit flume', kat: 'ukur', posisi: [X_SENSOR, BASE + 1, -1.1], tinggi: 9.5, fokus: 's' },
+  { nama: 'Kamera CV (Edge AI L2)', peran: 'Membaca kekeruhan, indeks oranye Fe(OH)₃, dan muka air dari rambu duga', kat: 'ukur', posisi: KAMERA_CV, tinggi: 5, fokus: 's' },
+  { nama: 'Gerbang outlet', peran: 'Pintu sorong bermotor; tutup bila L0/L1/L2 meminta (Kepmen ESDM 1827)', kat: 'gerbang', posisi: [X_GATE, BASE + 1.5, 0], tinggi: 5, fokus: 'gerbang' },
+  { nama: 'Sungai', peran: 'Badan air penerima', kat: 'kolam', posisi: [X_GATE + 13, BASE, -6], tinggi: 4 },
+]
 const TATA = { SUMP, KP, KP4, X_GATE, Z_PIPA, Z_BAK, BAK, X_MIXER, Y_AIR: 0.34, Y_PIPA: BASE + 0.25 }
 // tanpa muka_air_m (mock lama): muka dasar 0,8 m + level × (muka penuh 2,47 − 0,8) seperti simulator
 export const mukaKolam = (k) => (typeof k.muka_air_m === 'number' ? k.muka_air_m : 0.8 + (k.level ?? 0) * (2.47 - 0.8))
 
 export default function Scene({ state: s, theme: c }) {
+  const adaPin = useContext(PenandaCtx), utama = useContext(LabelCtx)
+  const pin = adaPin && utama   // pin bernama menggantikan label nama polos
   const k = s.kolam, tutup = s.gerbang.posisi >= 0.5, air = s.saluran.warna
   // opasitas = TSS benar air yang tampak (simulator tampilan); sensor.tss_mg_l hanya cadangan untuk mock lama
   const keruh = s.saluran.tss ?? s.sensor.tss_mg_l, keruhKP4 = k.tss ?? keruh
@@ -302,14 +322,14 @@ export default function Scene({ state: s, theme: c }) {
       <Sorot nama="Sump pit · penampung air tambang dari pit" fokus="sump">
         <Kolam k={SUMP} muka={0.6 * DALAM} warna={air} keruh={keruh} c={c} />
       </Sorot>
-      <Label position={[pusat(SUMP), 1.5, 0]}>Sump pit</Label>
+      {!pin && <Label position={[pusat(SUMP), 1.5, 0]}>Sump pit</Label>}
       <Channel from={SUMP[1] + 0.3} to={KP[0][0] - 0.3} color={air} wall={c.wall} />
       {KP.map((kp, i) => (
         <group key={i}>
           <Sorot nama={`KP${i + 1} · kolam pengendap bertingkat`} fokus={`kp${i + 1}`}>
             <Kolam k={kp} muka={0.7 * DALAM} warna={air} keruh={keruh} c={c} />
           </Sorot>
-          <Label position={[pusat(kp), 1.5, 0]}>KP{i + 1}</Label>
+          {!pin && <Label position={[pusat(kp), 1.5, 0]}>KP{i + 1}</Label>}
           <Channel from={kp[1] + 0.3} to={(KP[i + 1] ?? KP4)[0] - 0.3} color={air} wall={c.wall} />
         </group>
       ))}
@@ -318,7 +338,7 @@ export default function Scene({ state: s, theme: c }) {
         <Model name="rambu-duga" position={RAMBU} />
       </Sorot>
       <Label position={[pusat(KP4), 1, -KP4[2] / 2 - 1]}>KP4 kolam penaatan · isi {f((k.level ?? 0) * 100, 0)}% · muka air {f(muka, 2)} m</Label>
-      <Label position={[RAMBU[0], 0, RAMBU[2] + 6]} rinci>Rambu duga 0–2,5 m</Label>
+      {!pin && <Label position={[RAMBU[0], 0, RAMBU[2] + 6]} rinci>Rambu duga 0–2,5 m</Label>}
 
       {/* unit bak larutan + bak pencampur di belakang KP4; pompa resirkulasi KP4 -> KP1 */}
       <Sorot nama="Unit bak larutan · kapur, asam, flokulan, bak pencampur" fokus="bak">
@@ -342,8 +362,9 @@ export default function Scene({ state: s, theme: c }) {
       <Channel from={X_GATE + 0.9} to={X_GATE + 9} color={luap ? k.warna : tutup ? c.empty : air} wall={c.wall} />
       {luap && <Label position={[X_GATE + 5, 1.5, 0]}>PELIMPAH (luapan)</Label>}
       <mesh position={[X_GATE + 13, BASE + 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[6, 30]} /><meshStandardMaterial color={luap ? k.warna : '#2f6f8f'} /></mesh>
-      <Label position={[X_GATE + 13, 1, -6]}>Sungai</Label>
+      {!pin && <Label position={[X_GATE + 13, 1, -6]}>Sungai</Label>}
       <Aliran s={s} tata={TATA} />
+      <Penanda daftar={PENANDA} />
     </>
   )
 }

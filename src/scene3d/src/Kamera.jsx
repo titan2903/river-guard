@@ -1,8 +1,9 @@
-import { Suspense, useEffect, useMemo } from 'react'
+import { Suspense, useContext, useEffect, useMemo } from 'react'
 import { BufferGeometry, PerspectiveCamera, Vector3 } from 'three'
 import { Canvas, useThree } from '@react-three/fiber'
 import { useProgress } from '@react-three/drei'
 import Scene, { Label, LabelCtx } from './Scene.jsx'
+import { PenandaCtx } from './Penanda.jsx'
 import { LAPIS_PRESENTASI } from './Ilustrasi.jsx'
 import { FOV, Pencahayaan, UKURAN, aturKamera } from './Citra.jsx'
 import { f } from './Panel.jsx'
@@ -35,6 +36,7 @@ function Kirim({ api, lokasi, selang }) {
 // (aturKamera/FOV/UKURAN), jadi tidak bisa melenceng dari kamera sebenarnya. Kerucut sampai 7 m (±jarak ke rambu duga).
 // Lapis presentasi: tidak ikut pass normal garis tepi; kamera virtual sendiri tidak merender penanda ini.
 export function PenandaKamera({ warna = '#f0883e' }) {
+  const adaPin = useContext(PenandaCtx)   // pin 'Kamera CV' sudah memberi nama; label sendiri hanya bila penanda mati
   const { garis, apex, bidang, label } = useMemo(() => {
     const cam = new PerspectiveCamera(FOV, UKURAN[0] / UKURAN[1], 0.05, 7)
     aturKamera(cam)
@@ -56,7 +58,7 @@ export function PenandaKamera({ warna = '#f0883e' }) {
         <meshBasicMaterial color={warna} transparent opacity={0.12} depthWrite={false} side={2} />
       </mesh>
       <mesh position={apex} onUpdate={lapis}><sphereGeometry args={[0.18, 16, 12]} /><meshBasicMaterial color={warna} /></mesh>
-      <Label position={label}>📷 Kamera CV · Edge AI L2 → rambu duga & air KP4</Label>
+      {!adaPin && <Label position={label}>📷 Kamera CV · Edge AI L2 → rambu duga & air KP4</Label>}
     </group>
   )
 }

@@ -6,6 +6,7 @@ import { OrbitControls, PerformanceMonitor, useProgress } from '@react-three/dre
 import Scene, { PRESET } from './Scene.jsx'
 import { FokusCtx, KameraRig } from './Interaksi.jsx'
 import { UjiAliranCtx } from './Aliran.jsx'
+import { KATEGORI, PenandaCtx } from './Penanda.jsx'
 import { GarisTepi, Lingkungan, ProyeksiKamera, TeknisCtx } from './Ilustrasi.jsx'
 import S11Scene, { TitrasiPanel } from './S11Scene.jsx'
 import { API, LOKASI, useSimState } from './useSimState.js'
@@ -86,6 +87,7 @@ function App() {
   // gaya ilustrasi teknis (outline, grid, cahaya lingkungan) dan proyeksi isometrik; ?gaya=standar mematikan gaya teknis
   const [teknis, setTeknis] = useState(P.get('gaya') !== 'standar')
   const [iso, setIso] = useState(false)
+  const [pin, setPin] = useState(true)   // penanda komponen bernomor
   const gantiIso = () => { setIso(!iso); setTujuan({ ...(pos === 'ikhtisar' ? VIEW : PRESET[pos]) }) }
   const fokus = (kunci) => { setPos(kunci); setTujuan({ ...(kunci === 'ikhtisar' ? VIEW : PRESET[kunci]) }) }
   const URUT = Object.keys(PRESET)   // urutan aliran: sump -> ... -> gerbang
@@ -115,12 +117,12 @@ function App() {
         <ambientLight intensity={theme.light} />
         <Matahari />
         <BayanganBeku />
-        <Suspense fallback={null}>{state && (S11 ? state.s11 && <S11Scene state={state} theme={theme} /> : <FokusCtx.Provider value={manual(fokus)}><UjiAliranCtx.Provider value={uji}><TeknisCtx.Provider value={teknis}><Scene state={state} theme={theme} /></TeknisCtx.Provider></UjiAliranCtx.Provider></FokusCtx.Provider>)}</Suspense>
+        <Suspense fallback={null}>{state && (S11 ? state.s11 && <S11Scene state={state} theme={theme} /> : <FokusCtx.Provider value={manual(fokus)}><UjiAliranCtx.Provider value={uji}><TeknisCtx.Provider value={teknis}><PenandaCtx.Provider value={pin}><Scene state={state} theme={theme} /></PenandaCtx.Provider></TeknisCtx.Provider></UjiAliranCtx.Provider></FokusCtx.Provider>)}</Suspense>
         {/* pedoman threejs-interaction: kamera tidak menembus tanah (polar < 90°); jarak 3–600 m mencakup semua preset
             (terjauh: ikhtisar di layar sempit ±460 m) */}
         <OrbitControls makeDefault target={VIEW.target} maxPolarAngle={Math.PI / 2 - 0.05} minDistance={3} maxDistance={600} />
         <KameraRig tujuan={tujuan} />
-        {!S11 && state && <PenandaKamera />}
+        {!S11 && state && <PenandaCtx.Provider value={pin}><PenandaKamera /></PenandaCtx.Provider>}
         <ProyeksiKamera iso={iso && !S11} awalTarget={VIEW.target} />
         {teknis && !S11 && <Lingkungan />}
         {teknis && !S11 && <GarisTepi warna={theme.text} kuat={theme.bg === '#1b1f24' ? 0.45 : 0.6} />}
@@ -136,6 +138,7 @@ function App() {
           <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} aria-current={S11 ? undefined : 'page'} style={{ ...tombol, ...(S11 ? {} : aktifTab), textDecoration: 'none' }}>Kolam &amp; outlet (S1–S8)</a>
           <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} aria-current={S11 ? 'page' : undefined} style={{ ...tombol, ...(S11 ? aktifTab : {}), textDecoration: 'none' }}>Empat air (S11)</a>
           {!S11 && <>
+            <button onClick={() => setPin(!pin)} aria-pressed={pin} title="Penanda bernomor tiap komponen; klik penanda untuk fokus" style={{ ...tombol, ...(pin ? aktifTab : {}) }}>Penanda</button>
             <button onClick={() => setTeknis(!teknis)} aria-pressed={teknis} title="Gaya ilustrasi teknis: garis tepi, grid lantai, cahaya lingkungan" style={{ ...tombol, ...(teknis ? aktifTab : {}) }}>Gaya teknis</button>
             <button onClick={gantiIso} aria-pressed={iso} title="Proyeksi ortografis isometrik" style={{ ...tombol, ...(iso ? aktifTab : {}) }}>Isometrik</button>
             <button onClick={() => setUji(!uji)} aria-pressed={uji} title="Animasikan semua jalur 5 tangki dan resirkulasi untuk demo visual; status pompa dan simulator tidak berubah" style={{ ...tombol, ...(uji ? aktifTab : {}) }}>Uji aliran{uji ? ' (visual)' : ''}</button>
@@ -145,6 +148,15 @@ function App() {
         </span>
       </header>
 
+      {!S11 && state && pin && (
+        <ul aria-label="Legenda penanda" style={{ position: 'fixed', zIndex: 10, top: 48, left: '50%', transform: 'translateX(-50%)', margin: 0, padding: '5px 10px', listStyle: 'none', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 14px', maxWidth: 'calc(100vw - 700px)', minWidth: 200, borderRadius: 8, background: c.panel, color: theme.text, fontSize: 12 }}>
+          {Object.values(KATEGORI).map(({ warna, nama }) => (
+            <li key={nama} style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+              <span aria-hidden style={{ width: 12, height: 12, borderRadius: '50%', background: warna }} />{nama}
+            </li>
+          ))}
+        </ul>
+      )}
       {!S11 && state && tur && (
         <div role="status" aria-live="polite" style={{ position: 'fixed', zIndex: 10, bottom: 64, left: '50%', transform: 'translateX(-50%)', width: 'min(760px, calc(100vw - 16px))', padding: '10px 14px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 15, lineHeight: 1.45, textAlign: 'center' }}>
           {pos === 'ikhtisar' ? 'Ikhtisar: air mengalir dari sump → KP1–KP3 → KP4 → titik ukur S → gerbang → sungai.' : PRESET[pos].ket}
