@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
 export const THEMES = {
-  dark: { bg: '#1b1f24', ground: '#2a3036', text: '#cfd6dd', wall: '#6b7178', building: '#56606a', empty: '#3a4047', light: 0.5 },
-  light: { bg: '#eef1f4', ground: '#c9d0d6', text: '#1f2933', wall: '#8b939b', building: '#9aa3ab', empty: '#b4bcc3', light: 0.9 },
+  dark: { bg: '#1b1f24', ground: '#2a3036', text: '#cfd6dd', wall: '#6b7178', building: '#56606a', empty: '#3a4047', light: 0.5, langit: '#c8d8e8', tanah: '#4a4036' },
+  light: { bg: '#eef1f4', ground: '#c9d0d6', text: '#1f2933', wall: '#8b939b', building: '#9aa3ab', empty: '#b4bcc3', light: 0.9, langit: '#e4eef8', tanah: '#8a7a66' },
 }
 export const MODES = ['sistem', 'terang', 'gelap']
 const KEY = 'river-guard-tema'

@@ -1,5 +1,5 @@
 import { Component, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { Color, MathUtils, Shape, Vector3 } from 'three'
+import { CanvasTexture, Color, MathUtils, RepeatWrapping, SRGBColorSpace, Shape, Vector3 } from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html, useGLTF } from '@react-three/drei'
 import { f, fase } from './Panel.jsx'
@@ -117,6 +117,41 @@ const riak = (alir) => (shader) => {   // alir: kecepatan arus searah +x (m/s vi
     }`)
 }
 const RIAK_KOLAM = riak(0), RIAK_ALIR = riak(1.2)
+
+// --- Tekstur beton prosedural (CanvasTexture, tanpa file gambar) untuk dinding/dasar kolam dan saluran, kanvas utama saja.
+// Abu-abu terang (±0,8–1) dikalikan warna material, jadi warna tema tetap. Dipetakan triplanar di koordinat dunia
+// (4 m per ulangan) agar dinding 60 m tidak tampak melar seperti UV kotak bawaan.
+let _beton = null
+function teksturBeton() {
+  if (_beton) return _beton
+  const n = 256, cv = document.createElement('canvas'); cv.width = cv.height = n
+  const g = cv.getContext('2d'), img = g.createImageData(n, n)
+  let acak = 12345   // LCG berbiji tetap: pola sama di setiap muat (citra demo konsisten)
+  const r = () => ((acak = (acak * 1664525 + 1013904223) >>> 0) / 4294967296)
+  for (let i = 0; i < n * n; i++) { const v = 214 + r() * 34; img.data.set([v, v, v, 255], i * 4) }
+  g.putImageData(img, 0, 0)
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(90,90,90,${0.08 + r() * 0.12})`; g.beginPath(); g.arc(r() * n, r() * n, 0.6 + r() * 1.6, 0, 7); g.fill() }   // pori
+  g.fillStyle = 'rgba(80,80,80,0.18)'; g.fillRect(0, 0, n, 2); g.fillRect(0, 0, 2, n)   // sambungan panel bekisting tiap 4 m
+  const t = new CanvasTexture(cv)
+  t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 4
+  return (_beton = t)
+}
+function beton(shader) {
+  shader.uniforms.tBeton = { value: teksturBeton() }
+  shader.vertexShader = 'varying vec3 vPosB; varying vec3 vNormB;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vPosB = (modelMatrix * vec4(transformed, 1.0)).xyz;
+    vNormB = normalize(mat3(modelMatrix) * objectNormal);`)
+  shader.fragmentShader = 'uniform sampler2D tBeton; varying vec3 vPosB; varying vec3 vNormB;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    vec3 w = pow(abs(normalize(vNormB)), vec3(4.0)); w /= (w.x + w.y + w.z);
+    vec3 p = vPosB / 4.0;
+    vec3 tb = texture2D(tBeton, p.zy).rgb * w.x + texture2D(tBeton, p.xz).rgb * w.y + texture2D(tBeton, p.xy).rgb * w.z;
+    diffuseColor.rgb *= tb;`)
+}
+// material dinding/dasar: bertekstur di kanvas utama, polos di kamera virtual dan generator citra
+function MatBeton({ color }) {
+  const utama = useContext(LabelCtx)
+  return <meshStandardMaterial key={utama ? 'beton' : 'polos'} onBeforeCompile={utama ? beton : undefined} color={color} roughness={0.95} />
+}
 // semua pemakai memanggil ini; nilai sama per frame (jam root R3F yang sama), jadi penulisan ganda tidak masalah
 function useJamAir(aktif) { useFrame(({ clock }) => { if (aktif) WAKTU_AIR.value = clock.elapsedTime }) }
 
@@ -126,7 +161,7 @@ function Channel({ from, to, z = 0, color, wall }) {
   useJamAir(utama)
   return (
     <group position={[(from + to) / 2, 0, z]}>
-      <mesh receiveShadow><boxGeometry args={[len, 0.6, 1.6]} /><meshStandardMaterial color={wall} /></mesh>
+      <mesh receiveShadow><boxGeometry args={[len, 0.6, 1.6]} /><MatBeton color={wall} /></mesh>
       <mesh position={[0, 0.31, 0]}><boxGeometry args={[len, 0.02, 1.2]} /><meshStandardMaterial key={utama ? 'riak' : 'polos'} onBeforeCompile={utama ? RIAK_ALIR : undefined} color={color} transparent opacity={0.85} roughness={0.25} /></mesh>
     </group>
   )
@@ -142,12 +177,12 @@ function Kolam({ k: [x0, x1, w], muka, warna, keruh, c }) {
   return (
     <group>
       {[[cx, -w / 2 - t / 2, len + 2 * t, t], [cx, w / 2 + t / 2, len + 2 * t, t]].map(([x, z, a, b], i) => (
-        <mesh key={i} position={[x, y, z]} receiveShadow><boxGeometry args={[a, DALAM, b]} /><meshStandardMaterial color={c.wall} /></mesh>
+        <mesh key={i} position={[x, y, z]} receiveShadow><boxGeometry args={[a, DALAM, b]} /><MatBeton color={c.wall} /></mesh>
       ))}
       {[x0 - t / 2, x1 + t / 2].map((x, i) => (
-        <mesh key={i} position={[x, y, 0]} receiveShadow><boxGeometry args={[t, DALAM, w]} /><meshStandardMaterial color={c.wall} /></mesh>
+        <mesh key={i} position={[x, y, 0]} receiveShadow><boxGeometry args={[t, DALAM, w]} /><MatBeton color={c.wall} /></mesh>
       ))}
-      <mesh position={[cx, BASE - DALAM - 0.05, 0]} receiveShadow><boxGeometry args={[len, 0.1, w]} /><meshStandardMaterial color="#5c5247" /></mesh>
+      <mesh position={[cx, BASE - DALAM - 0.05, 0]} receiveShadow><boxGeometry args={[len, 0.1, w]} /><MatBeton color="#5c5247" /></mesh>
       <Air pusat={[cx, BASE - DALAM, 0]} ukuran={[len - 0.02, w - 0.02]} tinggi={h} warna={warna} opasitas={opasitas(keruh)} />
     </group>
   )

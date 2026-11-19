@@ -138,7 +138,9 @@ function App() {
       <Canvas camera={{ position: VIEW.cam, fov: 45 }} shadows="percentage" dpr={dpr}>
         <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr([1, 2])} flipflops={3} onFallback={() => setDpr(1)} />
         <color attach="background" args={[theme.bg]} />
-        <ambientLight intensity={theme.light} />
+        {/* langit/tanah menggantikan ambient rata: muka atas (air, atap) lebih terang dari sisi bawah, jadi bentuk kolam dan
+            dinding lebih terbaca. Hanya kanvas utama; kamera virtual Edge AI punya pencahayaan sendiri (Kamera.jsx). */}
+        <hemisphereLight args={[theme.langit, theme.tanah, theme.light * 1.3]} />
         <Matahari />
         <BayanganBeku />
         <Suspense fallback={null}>{state && (S11 ? state.s11 && <TeknisCtx.Provider value={teknis}><S11Scene state={state} theme={theme} /></TeknisCtx.Provider> : <FokusCtx.Provider value={manual(fokus)}><UjiAliranCtx.Provider value={uji}><TeknisCtx.Provider value={teknis}><PenandaCtx.Provider value={pin}><Scene state={state} theme={theme} /></PenandaCtx.Provider></TeknisCtx.Provider></UjiAliranCtx.Provider></FokusCtx.Provider>)}</Suspense>
