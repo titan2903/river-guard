@@ -1,0 +1,82 @@
+# Deploy purwarupa RIVER-GUARD ke VPS (panduan: docs/deploy-vps.md).
+# Untuk saat ini HANYA manual (Actions -> "Deploy ke VPS" -> Run workflow). Deploy otomatis tiap push ke main:
+# tambahkan `push: { branches: [main] }` di bawah `on:` setelah VPS dan secret siap.
+name: Deploy ke VPS
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false   # jangan memotong deploy yang sedang berjalan
+
+permissions:
+  contents: read
+
+jobs:
+  uji:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: src/scene3d/package-lock.json
+
+      - name: Build scene 3D
+        working-directory: src/scene3d
+        run: npm ci && npm run build
+
+      - name: Broker MQTT (untuk uji ujung-ke-ujung)
+        working-directory: src/sim
+        run: docker compose up -d
+
+      - name: Uji simulator
+        working-directory: src/sim
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q -r requirements.txt -r ../backend/requirements.txt
+          .venv/bin/python -m pytest -q tests
+
+  deploy:
+    needs: uji
+    runs-on: ubuntu-24.04
+    environment: production   # beri "required reviewers" di Settings -> Environments bila perlu persetujuan
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Siapkan kunci SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}   # keluaran `ssh-keyscan -p <port> <host>`: host key diverifikasi
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Kirim berkas (rsync)
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          PORT: ${{ secrets.VPS_PORT || '22' }}
+          DIR: ${{ secrets.VPS_PATH }}
+        # --delete menghapus berkas yang dihapus dari repo; yang dikecualikan (venv, build, data, log SQLite) tidak disentuh
+        run: |
+          rsync -az --delete -e "ssh -i ~/.ssh/id_deploy -p $PORT" \
+            --exclude .git/ --exclude .venv/ --exclude node_modules/ --exclude src/scene3d/dist/ \
+            --exclude build/ --exclude data/ --exclude '*.sqlite' \
+            ./ "$VPS_USER@$HOST:$DIR/"
+
+      - name: Pasang dan mulai ulang layanan
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          PORT: ${{ secrets.VPS_PORT || '22' }}
+          DIR: ${{ secrets.VPS_PATH }}
+        run: ssh -i ~/.ssh/id_deploy -p "$PORT" "$VPS_USER@$HOST" "cd '$DIR' && ./scripts/deploy-vps.sh"

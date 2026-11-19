@@ -1,4 +1,7 @@
+import { useContext, useMemo } from 'react'
 import { AIR, Air, Model, BASE, LateHtml, opasitas } from './Scene.jsx'
+import { useThree } from '@react-three/fiber'
+import { TeknisCtx, pasangGrid } from './Ilustrasi.jsx'
 import { f } from './Panel.jsx'
 
 // Demo S11 (spesifikasi pivot §5.6, §5.11): empat bejana jar-test kapur A/B/C/D berdampingan. Scene hanya menampilkan state.
@@ -8,6 +11,9 @@ const R = 3 * SCALE * 0.98
 const KEPUTUSAN = { lepas: '#2e9e4f', tahan: '#d08a00' }
 
 function Wadah({ x, a }) {
+  // drei Html: skala ortografis = zoom × distanceFactor (zoom = piksel/m, label jadi ±1000×). Setara perspektif:
+  // distanceFactor / tinggi layar (jarak setara = tinggi / (tinggi pandang × zoom), lihat zoomUntuk di Ilustrasi.jsx)
+  const orto = useThree((s) => s.camera.isOrthographicCamera), tinggi = useThree((s) => s.size.height)
   return (
     <group position={[x, BASE, 0]}>
       <Model name="tangki" scale={SCALE} />
@@ -16,7 +22,7 @@ function Wadah({ x, a }) {
       <Air pusat={[0, 0, 0]} ukuran={[1, 1]} tinggi={WATER_H} warna={a.warna ?? AIR} opasitas={opasitas(a.sensor?.tss_mg_l)}>
         <cylinderGeometry args={[R, R, 1, 48]} />
       </Air>
-      <LateHtml position={[0, 3.3, 0]} center distanceFactor={9} zIndexRange={[5, 0]}>
+      <LateHtml position={[0, 3.3, 0]} center distanceFactor={orto ? 9 / tinggi : 9} zIndexRange={[5, 0]}>
         <div style={{ background: '#000c', color: '#fff', padding: '6px 8px', borderRadius: 6, fontSize: 12, width: 210, lineHeight: 1.4 }}>
           <b>{a.id} · {a.nama}</b><br />
           pH {f(a.sensor?.ph)} · {f(a.sensor?.turbiditas_ntu, 0)} NTU · TSS {f(a.sensor?.tss_mg_l, 0)} mg/L<br />
@@ -29,12 +35,23 @@ function Wadah({ x, a }) {
   )
 }
 
+// Lantai; gaya teknis = grid shader yang sama dengan Tanah di Scene.jsx (S11 tidak dirender kamera CV)
+function Lantai({ c }) {
+  const grid = useContext(TeknisCtx)
+  const muat = useMemo(() => (grid ? pasangGrid(c.text) : undefined), [grid, c.text])
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, BASE - 0.01, 0]} receiveShadow>
+      <planeGeometry args={[30, 20]} />
+      <meshStandardMaterial key={grid ? `grid${c.text}` : 'polos'} color={c.ground} onBeforeCompile={muat}
+        customProgramCacheKey={grid ? () => `grid${c.text}` : undefined} />
+    </mesh>
+  )
+}
+
 export default function S11Scene({ state, theme: c }) {
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, BASE - 0.01, 0]} receiveShadow>
-        <planeGeometry args={[30, 20]} /><meshStandardMaterial color={c.ground} />
-      </mesh>
+      <Lantai c={c} />
       {state.s11.map((a, i, all) => <Wadah key={a.id} x={(i - (all.length - 1) / 2) * 4.5} a={a} />)}
     </>
   )

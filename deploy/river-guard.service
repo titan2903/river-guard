@@ -1,0 +1,23 @@
+# Layanan systemd purwarupa RIVER-GUARD di VPS: menjalankan scripts/demo.sh (broker, backend, node, edge, simulator).
+# Pasang: sudo cp deploy/river-guard.service /etc/systemd/system/ && sudo systemctl daemon-reload \
+#         && sudo systemctl enable --now river-guard
+# Sesuaikan User dan path bila berbeda dari docs/deploy-vps.md.
+[Unit]
+Description=RIVER-GUARD purwarupa virtual (scripts/demo.sh)
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+User=riverguard
+WorkingDirectory=/opt/river-guard
+Environment=KECEPATAN=20
+ExecStart=/opt/river-guard/scripts/demo.sh
+# SIGTERM hanya ke demo.sh: trap-nya menghentikan semua proses demo dan container edge; sisanya dibunuh setelah batas waktu
+KillMode=mixed
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

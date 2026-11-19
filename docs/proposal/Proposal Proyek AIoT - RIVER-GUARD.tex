@@ -1345,6 +1345,15 @@ MCP}\label{visualisasi-3d-dan-peran-mcp}
   kamera, sehingga keadaan berbahaya dapat diuji tanpa air tambang
   nyata.
 \item
+  Fitur presentasi (hanya di tampilan utama): pulsa aliran bergerak di
+  saluran dan pipa (laju relatif terhadap debit, bukan kecepatan m/s);
+  preset kamera per komponen searah aliran, sump sampai gerbang, dengan
+  tur otomatis berketerangan; 13 penanda bernomor dengan legenda warna;
+  penanda posisi dan kerucut pandang kamera CV; gaya ilustrasi teknis
+  (garis tepi, grid lantai) dan proyeksi isometrik; serta jeda simulasi.
+  Kamera virtual Edge AI dirender di kanvas terpisah tanpa efek ini,
+  sehingga citra yang dibaca L2 tidak berubah.
+\item
   Demo empat bejana (S11): empat air pembanding dititrasi kapur
   berdampingan; sumbu dosis dalam g/L Ca(OH)₂. Demo ini versi virtual
   dari usulan mentor Checkpoint 2 (tiga wadah fisik), ditambah bejana D.
@@ -2141,9 +2150,13 @@ Latensi L2 per pesan pada container 1 CPU / 1 GiB: telemetri p50/p95
 (HE, \texttt{bench}, diukur ulang 14 November 2026). Pada 0,5 CPU p95
 naik ke ±53--60 ms. Latensi lebih tinggi saat demo live (tidak dicatat
 ke log), ketika CPU dipakai bersama simulator, broker, dan browser.
-Fail-safe L0 (S8) diuji di tes unit simulator dan demo live; waktunya
-tidak diukur ulang di HE. Scene 3D berjalan 60 FPS (dibatasi) pada
-1920×1080, kapasitas render tanpa batas 515,5 FPS (HE, "FPS scene 3D").
+Scene 3D dengan fitur presentasi dan gaya ilustrasi teknis aktif: median
+60, minimum 59 FPS pada 1920×1080 (\texttt{ukur-fps.py}, stack live, GPU
+Intel Iris Xe, 19 November 2026; target ≥ 30 FPS); laptop presentasi
+belum diukur. Fail-safe L0 (S8) diuji di tes unit simulator dan demo
+live; waktunya tidak diukur ulang di HE. Scene 3D berjalan 60 FPS
+(dibatasi) pada 1920×1080, kapasitas render tanpa batas 515,5 FPS (HE,
+"FPS scene 3D").
 
 Batasan hasil. Tidak ada validasi dengan perangkat atau air tambang
 nyata. Citra kamera adalah hasil render tanpa pantulan, hujan, atau

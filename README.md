@@ -31,7 +31,7 @@ Batasan: tanpa validasi dengan perangkat atau air tambang nyata (pekerjaan lanju
 KEEP_BROKER=1 ./scripts/stop-demo.sh   # sama, tetapi broker MQTT tetap jalan
 ```
 
-Persiapan, alur presentasi, klaim yang aman, dan penanganan masalah: [docs/panduan-demo.md](docs/panduan-demo.md). Tanpa backend/Docker, scene dapat memutar **rekaman keluaran simulator** (`?mock=demo-s1`; rekaman dibuat dengan `scripts/rekam-demo.py`, hasil rekaman dibahas di [docs/hasil-evaluasi.md](docs/hasil-evaluasi.md) bagian RQ3 "Rekaman live").
+Persiapan, alur presentasi, klaim yang aman, dan penanganan masalah: [docs/panduan-demo.md](docs/panduan-demo.md). Deploy ke VPS (GitHub Actions, manual): [docs/deploy-vps.md](docs/deploy-vps.md). Tanpa backend/Docker, scene dapat memutar **rekaman keluaran simulator** (`?mock=demo-s1`; rekaman dibuat dengan `scripts/rekam-demo.py`, hasil rekaman dibahas di [docs/hasil-evaluasi.md](docs/hasil-evaluasi.md) bagian RQ3 "Rekaman live").
 
 ## Struktur repo
 

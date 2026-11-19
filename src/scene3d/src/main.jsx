@@ -118,15 +118,15 @@ function App() {
         <ambientLight intensity={theme.light} />
         <Matahari />
         <BayanganBeku />
-        <Suspense fallback={null}>{state && (S11 ? state.s11 && <S11Scene state={state} theme={theme} /> : <FokusCtx.Provider value={manual(fokus)}><UjiAliranCtx.Provider value={uji}><TeknisCtx.Provider value={teknis}><PenandaCtx.Provider value={pin}><Scene state={state} theme={theme} /></PenandaCtx.Provider></TeknisCtx.Provider></UjiAliranCtx.Provider></FokusCtx.Provider>)}</Suspense>
+        <Suspense fallback={null}>{state && (S11 ? state.s11 && <TeknisCtx.Provider value={teknis}><S11Scene state={state} theme={theme} /></TeknisCtx.Provider> : <FokusCtx.Provider value={manual(fokus)}><UjiAliranCtx.Provider value={uji}><TeknisCtx.Provider value={teknis}><PenandaCtx.Provider value={pin}><Scene state={state} theme={theme} /></PenandaCtx.Provider></TeknisCtx.Provider></UjiAliranCtx.Provider></FokusCtx.Provider>)}</Suspense>
         {/* pedoman threejs-interaction: kamera tidak menembus tanah (polar < 90°); jarak 3–600 m mencakup semua preset
             (terjauh: ikhtisar di layar sempit ±460 m) */}
         <OrbitControls makeDefault target={VIEW.target} maxPolarAngle={Math.PI / 2 - 0.05} minDistance={3} maxDistance={600} />
         <KameraRig tujuan={tujuan} />
         {!S11 && state && <PenandaCtx.Provider value={pin}><PenandaKamera /></PenandaCtx.Provider>}
-        <ProyeksiKamera iso={iso && !S11} awalTarget={VIEW.target} />
-        {teknis && !S11 && <Lingkungan />}
-        {teknis && !S11 && <GarisTepi warna={theme.text} kuat={theme.bg === '#1b1f24' ? 0.45 : 0.6} />}
+        <ProyeksiKamera iso={iso} awalTarget={VIEW.target} />
+        {teknis && <Lingkungan />}
+        {teknis && <GarisTepi warna={theme.text} kuat={theme.bg === '#1b1f24' ? 0.45 : 0.6} />}
         <HitungFps lapor={setFps} />
       </Canvas>
 
@@ -140,10 +140,10 @@ function App() {
           <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} aria-current={S11 ? 'page' : undefined} style={{ ...tombol, ...(S11 ? aktifTab : {}), textDecoration: 'none' }}>Empat air (S11)</a>
           {!S11 && <>
             <button onClick={() => setPin(!pin)} aria-pressed={pin} title="Penanda bernomor tiap komponen; klik penanda untuk fokus" style={{ ...tombol, ...(pin ? aktifTab : {}) }}>Penanda</button>
-            <button onClick={() => setTeknis(!teknis)} aria-pressed={teknis} title="Gaya ilustrasi teknis: garis tepi, grid lantai, cahaya lingkungan" style={{ ...tombol, ...(teknis ? aktifTab : {}) }}>Gaya teknis</button>
-            <button onClick={gantiIso} aria-pressed={iso} title="Proyeksi ortografis isometrik" style={{ ...tombol, ...(iso ? aktifTab : {}) }}>Isometrik</button>
-            <button onClick={() => setUji(!uji)} aria-pressed={uji} title="Animasikan semua jalur 5 tangki dan resirkulasi untuk demo visual; status pompa dan simulator tidak berubah" style={{ ...tombol, ...(uji ? aktifTab : {}) }}>Uji aliran{uji ? ' (visual)' : ''}</button>
           </>}
+          <button onClick={() => setTeknis(!teknis)} aria-pressed={teknis} title="Gaya ilustrasi teknis: garis tepi, grid lantai, cahaya lingkungan" style={{ ...tombol, ...(teknis ? aktifTab : {}) }}>Gaya teknis</button>
+          <button onClick={gantiIso} aria-pressed={iso} title="Proyeksi ortografis isometrik" style={{ ...tombol, ...(iso ? aktifTab : {}) }}>Isometrik</button>
+          {!S11 && <button onClick={() => setUji(!uji)} aria-pressed={uji} title="Animasikan semua jalur 5 tangki dan resirkulasi untuk demo visual; status pompa dan simulator tidak berubah" style={{ ...tombol, ...(uji ? aktifTab : {}) }}>Uji aliran{uji ? ' (visual)' : ''}</button>}
           <button onClick={() => setPanel(!panel)} aria-pressed={panel} style={tombol}>Panel</button>
           <button onClick={next} aria-label={`Tema: ${mode}. Klik untuk ganti`} style={tombol}>Tema: {mode}</button>
         </span>
@@ -189,7 +189,7 @@ function App() {
           </aside>
         </>
       )}
-      {S11 && state?.s11 && <TitrasiPanel state={state} theme={theme} />}
+      {panel && S11 && state?.s11 && <TitrasiPanel state={state} theme={theme} />}
     </>
   )
 }

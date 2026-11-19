@@ -466,8 +466,9 @@ Perintah: `src/sim/.venv/bin/python scripts/ukur-fps.py "http://127.0.0.1:4173/?
 | :-- | :-- | --: | --: |
 | 1920×1080 | dibatasi 60 per detik | 60 | 60 |
 | 1920×1080 | tanpa batas (kapasitas render) | 515,5 | 489 |
+| 1920×1080 | dibatasi 60, stack live `/scene/`, gaya teknis + pulsa aliran + penanda aktif (19 Nov 2026) | 60 | 59 |
 
-Target ≥ 30 FPS terpenuhi pada laptop ini; laptop presentasi belum diukur.
+Baris terakhir: `src/sim/.venv/bin/python scripts/ukur-fps.py http://127.0.0.1:8000/scene/` (Chrome headless + GPU, Intel Iris Xe), setelah fitur presentasi scene 3D (pulsa aliran, garis tepi 2 pass, grid, penanda). Target ≥ 30 FPS terpenuhi pada laptop ini; laptop presentasi belum diukur.
 
 ## Batasan yang harus disebut saat presentasi
 
