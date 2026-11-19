@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AIR } from './Scene.jsx'
 
 // Sumber state:
@@ -32,6 +32,11 @@ export function useSimState() {
   const [putus, setPutus] = useState(false)
   const mock = P.get('mock') ?? (S11 ? 'demo-s11' : 'demo-s1')
 
+  // Rekaman: putar/jeda dan lompat ke frame (mode live dijeda lewat /api/demo, lihat main.jsx)
+  const [rek, setRek] = useState(null)
+  const [i, setI] = useState(0)
+  const [jalan, setJalan] = useState(true)
+
   useEffect(() => {
     if (WS) {
       let sock, ulang, hidup = true
@@ -44,15 +49,33 @@ export function useSimState() {
       buka()
       return () => { hidup = false; clearTimeout(ulang); sock.close() }
     }
-    let i = 0, timer
     fetch(`${import.meta.env.BASE_URL}mock/${mock}.json`)
       .then((r) => r.json())
-      .then((r) => {   // {selang_ms, frames} dari scripts/rekam-demo.py
-        setState(lengkapi(r.frames[0]))
-        timer = setInterval(() => setState(lengkapi(r.frames[++i % r.frames.length])), r.selang_ms ?? 500)
-      })
-    return () => clearInterval(timer)
+      .then((r) => { setRek(r); setI(0) })   // {selang_ms, frames} dari scripts/rekam-demo.py
   }, [mock])
 
-  return { state, putus, live: !!WS, source: WS ? `live ${WS}` : `rekaman ${mock}` }
+  useEffect(() => {
+    if (!rek || !jalan) return
+    const id = setInterval(() => setI((k) => (k + 1) % rek.frames.length), rek.selang_ms ?? 500)
+    return () => clearInterval(id)
+  }, [rek, jalan])
+  useEffect(() => { if (rek) setState(lengkapi(rek.frames[i])) }, [rek, i])
+  const momen = useMemo(() => (rek ? momenPenting(rek.frames) : []), [rek])
+
+  return {
+    state, putus, live: !!WS, source: WS ? `live ${WS}` : `rekaman ${mock}`,
+    rekaman: rek && { i, n: rek.frames.length, jalan, setJalan, lompat: setI, momen },
+  }
+}
+
+// Momen untuk lompat cepat di rekaman: gerbang berganti target (menutup/membuka) dan fase kolam KP4 berganti.
+export function momenPenting(frames) {
+  const out = []
+  frames.forEach((f, i) => {
+    const p = frames[i - 1]
+    if (!p) return
+    if (f.gerbang?.target !== p.gerbang?.target) out.push({ i, t: f.t, jenis: 'gerbang', nilai: f.gerbang?.target })
+    if (f.kolam?.fase !== p.kolam?.fase) out.push({ i, t: f.t, jenis: 'fase', nilai: f.kolam?.fase })
+  })
+  return out
 }

@@ -7,9 +7,11 @@
 
 Gerbang menggabungkan perintah per sumber (L1, L2, operator): "alih" bila salah satu sumber terakhir meminta
 alih, "lepas" hanya bila semua sumber yang pernah mengirim perintah meminta lepas. L0 mengesampingkan semuanya.
-Mode --kontrol: topic sim/v1/{lokasi}/kontrol {"skenario": "s3", "kecepatan": 30} memulai ulang simulator dengan
+Mode --kontrol: topic sim/v1/{lokasi}/kontrol {"skenario": "s3", "kecepatan": 30, "jeda": true} memulai ulang simulator dengan
 sumber air skenario.DEMO[...]["air"] (jam ts tetap maju, agar log dan L0 tidak mundur). Nama skenario ikut di
-topic kebenaran; node virtual memakainya untuk menerapkan gangguan sensor/jaringan.
+topic kebenaran; node virtual memakainya untuk menerapkan gangguan sensor/jaringan. "jeda": true membekukan waktu
+simulasi (tidak ada kebenaran, jadi node berhenti bertelemetri); denyut L0 digeser selama jeda agar gerbang tidak
+ditutup L0 karena node dianggap mati. Ganti skenario melanjutkan simulasi.
 Simulator membaca `l2/status.kamera.oranye_indeks` (bacaan > 10 s atau `di_luar_rentang` diabaikan) sebagai pemicu logam (c) siklus KP4 (§5.3).
 """
 import argparse
@@ -121,6 +123,7 @@ def main(argv=None):
     t0 = time.time()
     lok = {n: Lokasi(n, sk, cfg, a.l0, a.watchdog_edge, t0) for n, sk in pasangan}
     kecepatan = [a.kecepatan]
+    dijeda = [False]
 
     def on_connect(c, _u, _f, _rc, _p):
         for L in lok.values():
@@ -156,6 +159,9 @@ def main(argv=None):
         if msg.topic == L.tp["kontrol"]:
             if a.kontrol and p.get("skenario") in DEMO:
                 L.ganti = p["skenario"]          # dikerjakan di loop utama (bukan di thread paho)
+                dijeda[0] = False
+            elif a.kontrol and isinstance(p.get("jeda"), bool):
+                dijeda[0] = p["jeda"]
             # rentang sama dengan backend /api/demo; topic MQTT tetap divalidasi sendiri (batas kepercayaan simulator)
             if a.kontrol and isinstance(p.get("kecepatan"), (int, float)) and 0.1 <= p["kecepatan"] <= 120:
                 kecepatan[0] = float(p["kecepatan"])
@@ -180,6 +186,14 @@ def main(argv=None):
                   qos=1, retain=True)
     try:
         while a.kontrol or max(L.sim.t for L in lok.values()) < a.durasi:
+            if dijeda[0]:
+                # node diam karena simulator tidak menerbitkan kebenaran, bukan karena putus: geser denyut L0
+                # (sama dengan jeda CPU di bawah). Putus broker (terhubung=False) tetap memicu L0 saat dilanjutkan.
+                mulai = time.time()
+                time.sleep(0.2)
+                for L in lok.values():
+                    geser_denyut(L.l0, time.time() - mulai)
+                continue
             now = time.time()
             for L in lok.values():
                 if L.ganti:

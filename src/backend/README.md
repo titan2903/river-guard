@@ -16,7 +16,7 @@ FastAPI (proposal §4.10): berlangganan topic MQTT perangkat, menyimpan state da
 | `GET /api/kejadian?limit=50` | Log: perubahan status node/edge, perintah gerbang, perubahan target / L0, keputusan L2, fase KP4, alarm KP4 ≥ 80% |
 | `WS /ws/lokasi/{lokasi}` | Kontrak scene tata letak (`src/scene3d/README.md`) |
 | `WS /ws/s11` | Kontrak scene S11 dari lokasi `s11-a`, `s11-b`, `s11-c`, `s11-d` |
-| `POST /api/demo/{lokasi}` | `{"skenario": "s4", "kecepatan": 30}` → topic `sim/v1/{lokasi}/kontrol` (hanya simulator); log `demo` |
+| `POST /api/demo/{lokasi}` | `{"skenario": "s4", "kecepatan": 30, "jeda": true}` (semua opsional) → topic `sim/v1/{lokasi}/kontrol` (hanya simulator); log `demo`; status jeda di `demo.jeda` scene |
 | `POST /api/kamera/{lokasi}` | Citra PNG/JPEG ≤ 2 MB dari kamera virtual → `riverguard/v1/{lokasi}/kamera/kam-01/citra` |
 | `GET /scene/` | Build scene 3D (`src/scene3d/dist`), bila ada |
 

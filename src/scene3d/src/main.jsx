@@ -70,7 +70,7 @@ function BayanganBeku() {
 const kirim = (path, body) => fetch(`${API}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
 function App() {
-  const { state, putus, live, source } = useSimState()
+  const { state, putus, live, source, rekaman } = useSimState()
   const { theme, mode, next } = useTheme()
   // pedoman threejs-loaders: tunjukkan progres selama model GLB dimuat (Suspense fallback kosong)
   const muat = useProgress()
@@ -107,6 +107,7 @@ function App() {
   const c = { ...theme, panel: `${theme.bg}e8` }
   const pilih = (skenario) => { setSibuk(true); kirim(`/api/demo/${LOKASI}`, { skenario }).finally(() => setTimeout(() => setSibuk(false), 800)) }
   const kecepatan = (k) => kirim(`/api/demo/${LOKASI}`, { kecepatan: k })
+  const jeda = (v) => kirim(`/api/demo/${LOKASI}`, { jeda: v })
   const tombol = { padding: '6px 12px', fontSize: 13, cursor: 'pointer', borderRadius: 6, border: `1px solid ${theme.wall}`, background: theme.bg, color: theme.text }
   const aktifTab = { background: theme.text, color: theme.bg, fontWeight: 700 }   // sama dengan tombol aktif di panel
   return (
@@ -178,8 +179,8 @@ function App() {
       {panel && !S11 && state && (
         <>
           <aside style={{ position: 'fixed', zIndex: 10, top: 48, left: 8, width: 330, maxHeight: 'calc(100vh - 56px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {live ? <Kendali c={c} demo={state.demo} pilih={pilih} kecepatan={kecepatan} sibuk={sibuk} />
-              : <Rekaman c={c} demo={state.demo} />}
+            {live ? <Kendali c={c} demo={state.demo} pilih={pilih} kecepatan={kecepatan} sibuk={sibuk} jeda={jeda} />
+              : <Rekaman c={c} demo={state.demo} putar={rekaman} t={state.t} />}
             <Log c={c} log={state.log} />
           </aside>
           <aside style={{ position: 'fixed', zIndex: 10, top: 48, right: 8, width: 330, maxHeight: 'calc(100vh - 56px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>

@@ -120,7 +120,7 @@ def test_ke_scene_kontrak(be):
     assert d["kolam"]["uji_lab"] == UJI_LAB and d["kolam"]["pemicu_logam"] == ["ph"]   # diteruskan apa adanya
     assert d["pompa"] == {"kapur": True, "flokulan": False, "resirkulasi": True, "asam": False}   # kapur lewat resirkulasi
     assert d["demo"] == {"skenario": "s1", "kecepatan": 20, "t_sim": 10.0, "lolos_m3": 0.0, "luapan_m3": 0.5,
-                         "lumpur_kg": 42.0}
+                         "lumpur_kg": 42.0, "jeda": False}
     assert [e["detail"]["fase"] for e in d["log"] if e["jenis"] == "kolam"] == ["kapur_10.5"]
     for fase, pompa in (("endap", {"flokulan"}), ("asam_8.5", {"asam", "resirkulasi"}), ("kembali", {"resirkulasi"}),
                         ("verifikasi", set()), ("lepas", set())):
@@ -274,6 +274,34 @@ def test_demo_kontrol_dan_payload_rusak(stack):
         d = tunggu_ws(f"/ws/lokasi/{lok}", lambda d: d["demo"]["skenario"] == "s4" and d["kolam"]["kapasitas_m3"], batas=20)
         assert d["sensor"]["tss_mg_l"] is not None and d["saluran"]["warna"].startswith("#")
         assert post(f"/api/kamera/{lok}", _png_oranye(), "image/png")["ok"]
+    finally:
+        henti(procs)
+        bersihkan(lok)
+
+
+def test_demo_jeda_tidak_memicu_l0(stack):
+    """Simulasi dijeda lebih lama dari batas L0 (node ikut diam): waktu simulasi beku, dan setelah dilanjutkan gerbang
+    tidak ditutup L0 karena node dianggap mati."""
+    lok = "uji-jeda"
+    procs = [jalan(["-m", "riverguard_sim.sim_mqtt", "--kontrol", "--lokasi", lok, "--skenario", "normal",
+                    "--kecepatan", "20"]),
+             jalan(["-m", "riverguard_sim.node_mqtt", "--lokasi", lok, "--seed", "5"])]
+    try:
+        tunggu_ws(f"/ws/lokasi/{lok}", lambda d: d["demo"] and d["gerbang"].get("l0") is False and d["sensor"].get("ph"),
+                  batas=20)
+        with pytest.raises(urllib.error.HTTPError):
+            post(f"/api/demo/{lok}", json.dumps({"jeda": "ya"}).encode())
+        assert post(f"/api/demo/{lok}", json.dumps({"jeda": True}).encode())["ok"]
+        d = tunggu_ws(f"/ws/lokasi/{lok}", lambda d: d["demo"]["jeda"])
+        beku, t_beku = d["demo"]["t_sim"], d["t"]
+        time.sleep(6)                                      # > batas L0 3 s
+        d = tunggu_ws(f"/ws/lokasi/{lok}", lambda d: True)
+        assert d["demo"]["jeda"] and d["demo"]["t_sim"] - beku < 2   # sisa pesan yang sudah di jalan saat jeda
+        assert post(f"/api/demo/{lok}", json.dumps({"jeda": False}).encode())["ok"]
+        d = tunggu_ws(f"/ws/lokasi/{lok}", lambda d: not d["demo"]["jeda"] and d["demo"]["t_sim"] > beku + 2)
+        # log mencatat tiap perubahan gerbang: L0 yang aktif sesaat lalu pulih tetap tercatat
+        l0 = [e for e in d["log"] if e["jenis"] == "gerbang" and e["detail"]["l0"] and (e["t"] or 0) >= t_beku]
+        assert d["gerbang"]["l0"] is False and not l0, l0
     finally:
         henti(procs)
         bersihkan(lok)

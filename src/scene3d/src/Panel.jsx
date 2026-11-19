@@ -31,7 +31,7 @@ function Narasi({ id }) {
   )
 }
 
-export function Kendali({ c, demo, pilih, kecepatan, sibuk }) {
+export function Kendali({ c, demo, pilih, kecepatan, sibuk, jeda }) {
   const aktif = demo?.skenario
   return (
     <Kotak c={c} judul="Skenario uji (simulasi live)">
@@ -45,6 +45,10 @@ export function Kendali({ c, demo, pilih, kecepatan, sibuk }) {
         ))}
       </div>
       <div role="group" aria-label="Kecepatan simulasi" style={{ display: 'flex', gap: 4, marginTop: 6, alignItems: 'center' }}>
+        {/* jeda membekukan waktu simulasi; watchdog L0 tidak menganggap node mati selama jeda (sim_mqtt.py) */}
+        <button onClick={() => jeda(!demo?.jeda)} aria-pressed={!!demo?.jeda} style={{ ...tombolKecil(c), fontWeight: 600 }}>
+          {demo?.jeda ? '▶ Lanjut' : '⏸ Jeda'}
+        </button>
         <span>Kecepatan:</span>
         {KECEPATAN.map((k) => (
           <button key={k} onClick={() => kecepatan(k)} aria-pressed={demo?.kecepatan === k}
@@ -60,7 +64,38 @@ export function Kendali({ c, demo, pilih, kecepatan, sibuk }) {
   )
 }
 
-export function Rekaman({ c, demo }) {
+const tombolKecil = (c, aktif) => ({ fontSize: 11, padding: '2px 6px', borderRadius: 5, cursor: 'pointer', border: `1px solid ${c.wall}`,
+  background: aktif ? c.text : 'transparent', color: aktif ? c.bg : c.text })
+const menit = (t) => `${f((t ?? 0) / 60, 1)} mnt`
+const namaMomen = (m) => (m.jenis === 'gerbang' ? (m.nilai === 'alih' ? 'Gerbang menutup' : 'Gerbang membuka') : fase(m.nilai))
+
+// Putar/jeda, penggeser waktu, dan lompat ke momen penting (gerbang berganti, fase kolam berganti): untuk pitching offline.
+function Pemutar({ c, p, t }) {
+  return (
+    <div style={{ marginTop: 6 }}>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        <button onClick={() => p.setJalan(!p.jalan)} aria-label={p.jalan ? 'Jeda rekaman' : 'Putar rekaman'} style={{ ...tombolKecil(c), fontWeight: 600 }}>
+          {p.jalan ? '⏸ Jeda' : '▶ Putar'}
+        </button>
+        <input type="range" min={0} max={p.n - 1} value={p.i} onChange={(e) => p.lompat(Number(e.target.value))}
+          aria-label="Posisi rekaman" style={{ flex: 1 }} />
+        <span style={{ whiteSpace: 'nowrap' }}>{menit(t)}</span>
+      </div>
+      {p.momen.length > 0 && (
+        <div role="group" aria-label="Lompat ke momen" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4, maxHeight: 96, overflow: 'auto' }}>
+          {p.momen.map((m) => (
+            <button key={`${m.i}${m.jenis}`} onClick={() => p.lompat(m.i)} title={`frame ${m.i}`}
+              style={{ ...tombolKecil(c, m.i === p.i), borderColor: m.jenis === 'gerbang' ? WARNA[m.nilai] : c.wall }}>
+              {menit(m.t)} · {namaMomen(m)}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function Rekaman({ c, demo, putar, t }) {
   return (
     <Kotak c={c} judul="Mode rekaman (tanpa backend)">
       Memutar rekaman keluaran simulator live. Untuk demo live: <code>scripts/demo.sh</code>, lalu buka <code>http://localhost:8000/scene/</code>.
@@ -71,6 +106,7 @@ export function Rekaman({ c, demo }) {
               background: demo?.skenario === id ? c.text : 'transparent', color: demo?.skenario === id ? c.bg : c.text }}>{id.toUpperCase()}</a>
         ))}
       </div>
+      {putar && <Pemutar c={c} p={putar} t={t} />}
       <div style={{ marginTop: 6, opacity: 0.8 }}>S11 (jar-test kapur empat air) ada di tab <b>Empat air (S11)</b> di atas.</div>
       <Narasi id={demo?.skenario} />
     </Kotak>

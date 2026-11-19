@@ -177,7 +177,7 @@ def ke_scene(s, lokasi=None):
         },
         "perangkat": {"node": {"online": (s.get("node") or {}).get("online"), "umur_telemetri_s": _umur(s.get("telemetri"), now)},
                       "edge": {"online": (s.get("edge") or {}).get("online"), "umur_s": _umur(s.get("edge"), now)}},
-        "demo": s.get("demo"),
+        "demo": s.get("demo") and {**s["demo"], "jeda": s.get("jeda", False)},
         "log": _log(lokasi, s.get("t0")) if lokasi else [],
     }
 
@@ -240,21 +240,28 @@ def api_kejadian(limit: int = 50):
 
 @app.post("/api/demo/{lokasi}")
 def api_demo(lokasi: str, body: dict):
-    """Ganti skenario demo (skenario.DEMO di src/sim) dan/atau kecepatan simulasi. Hanya untuk simulator."""
-    sk, kec = body.get("skenario"), body.get("kecepatan")
+    """Ganti skenario demo (skenario.DEMO di src/sim), kecepatan, dan/atau jeda simulasi. Hanya untuk simulator."""
+    sk, kec, jd = body.get("skenario"), body.get("kecepatan"), body.get("jeda")
     if not NAMA.match(lokasi) or (sk is not None and not (isinstance(sk, str) and NAMA.match(sk))):
         raise HTTPException(400, "nama lokasi/skenario tidak valid")
     # rentang sama dengan sim_mqtt: divalidasi di kedua batas kepercayaan (HTTP di sini, MQTT di simulator)
     if kec is not None and not (isinstance(kec, (int, float)) and 0.1 <= kec <= 120):
         raise HTTPException(400, "kecepatan 0,1–120")
+    if jd is not None and not isinstance(jd, bool):
+        raise HTTPException(400, "jeda harus true/false")
     MQTT.publish(f"sim/v1/{lokasi}/kontrol", json.dumps({"skema": "kontrol/1", "ts": time.time(), "skenario": sk,
-                                                       "kecepatan": kec}), qos=1)
+                                                       "kecepatan": kec, "jeda": jd}), qos=1)
+    if jd is not None or sk:
+        with LOCK:   # di luar "demo": pesan kebenaran yang masih di jalan tidak menimpanya; ganti skenario = lanjut
+            STATE.setdefault(lokasi, {})["jeda"] = bool(jd) and not sk
     if sk:
         with LOCK:
             s = STATE.setdefault(lokasi, {})
             for k in ("telemetri", "perintah", "l2", "t0"):    # state lama tidak berlaku untuk skenario baru
                 s.pop(k, None)
         catat(time.time(), lokasi, "demo", {"skenario": sk, "kecepatan": kec})
+    elif jd is not None:
+        catat(time.time(), lokasi, "demo", {"jeda": jd})
     return {"ok": True}
 
 
