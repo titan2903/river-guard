@@ -1,9 +1,11 @@
 # Deploy purwarupa RIVER-GUARD ke VPS (panduan: docs/deploy-vps.md).
-# Untuk saat ini HANYA manual (Actions -> "Deploy ke VPS" -> Run workflow). Deploy otomatis tiap push ke main:
-# tambahkan `push: { branches: [main] }` di bawah `on:` setelah VPS dan secret siap.
+# Deployment manual atau otomatis saat ada push ke branch main.
 name: Deploy ke VPS
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 concurrency:
