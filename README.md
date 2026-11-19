@@ -72,3 +72,10 @@ Edit hanya `docs/proposal/Proposal Proyek AIoT - RIVER-GUARD.md`, lalu jalankan:
 Kebutuhan: Python 3, [pandoc](https://pandoc.org/) 3.x (dicari juga di `~/bin`), `pdflatex` (TeX Live), dan `pdftotext`/`pdfinfo` (poppler-utils). Nomor halaman Daftar Isi `.docx` memakai konverter OnlyOffice (`/opt/onlyoffice/desktopeditors/converter/x2t`); tanpa itu nomor halaman diisi 0 dan perlu diperbarui di Word.
 
 Diagram di proposal memakai gambar jadi di `assets/diagrams/`. Jika sumber `.mmd` diubah, render ulang gambarnya dengan [mermaid-cli](https://github.com/mermaid-js/mermaid-cli) (`mmdc`).
+
+## Lisensi
+
+- **Kode** (`src/`, `scripts/`): [MIT](LICENSE). Seluruh dependensi runtime berlisensi permisif (MIT, BSD, Apache-2.0; paho-mqtt EPL-2.0/EDL-1.0), jadi MIT dapat dipakai tanpa konflik.
+- **Dokumen dan data** (`docs/`, rekaman `src/scene3d/public/mock/`, model 3D `src/scene3d/public/models/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.id); boleh dipakai ulang dengan menyebut RIVER-GUARD, Kelompok 15.
+- **Tidak termasuk**: logo pihak ketiga (Danantara, IDSurvey, SUCOFINDO, Ruangguru) di dek presentasi, serta isi peraturan dan publikasi yang dikutip; hak tetap pada pemiliknya.
+- Simulator adalah purwarupa virtual tanpa jaminan; keluarannya bukan data kepatuhan resmi.
