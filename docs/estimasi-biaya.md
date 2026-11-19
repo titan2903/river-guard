@@ -88,7 +88,7 @@ Dasar perhitungan adalah hasil simulator untuk skenario S1 (air asam tambang, pH
 | Verifikasi lab Fe + Mn (1 sampel) | 2 parameter | Fe Rp50.000, Mn Rp50.000 (tarif PNBP; paket limbah tertulis waktu analisa 10 hari kerja) | Rp100.000 | [Labkesmas Palembang](https://labkesmas-palembang.go.id/tarif_layanan) |
 | Lumpur (berat kering) | 920 kg | biaya angkut/penimbunan **belum diverifikasi** | — | — |
 
-Harga kapur di atas adalah harga karungan eceran; harga curah per ton untuk tambang **belum diverifikasi** dan kemungkinan lebih rendah. Waktu analisa lab 10 hari kerja di tarif tersebut jauh lebih lama dari asumsi verifikasi lab di simulator; lab di lokasi tambang tidak dihitung.
+Biaya kapur sebanding dengan volume yang ditahan: ±Rp2.700–4.700 per m³ (0,31 kg/m³ × Rp8.800–15.120/kg). Batch 2.000 m³ adalah batas atas (KP4 penuh); kejadian 30 menit pada debit 5.000 m³/hari hanya ±104 m³ (proposal §4.3), atau ±32 kg kapur, Rp0,28–0,49 juta. Harga kapur di atas adalah harga karungan eceran; harga curah per ton untuk tambang **belum diverifikasi** dan kemungkinan lebih rendah. Waktu analisa lab 10 hari kerja di tarif tersebut jauh lebih lama dari asumsi verifikasi lab di simulator; lab di lokasi tambang tidak dihitung.
 
 ### 2.2 Skenario per tahun
 

@@ -675,7 +675,7 @@ Sebagian komponen sudah dikenal dalam praktik tambang (kolam pengendap, pengapur
 | 5 | Proteksi berlapis: AI sebagai lapis tambahan | Fail-safe L0 dan interlock L1 tetap lapis utama; posisi default gerbang tertutup |
 | 6 | Kamera rambu duga sebagai sensor ganda: muka air, kekeruhan, dan warna besi | Satu kamera memberi cadangan pengukuran muka air dan indikator Fe partikulat [T17, T20] |
 | 7 | Desain diturunkan dari fisika sistem: jarak sensor–gerbang, volume KP4 terhadap debit hujan, dan waktu siklus | §4.2, §4.3; Kepmen 1827/2018 Lampiran II [R11] |
-| 8 | Scene 3D sebagai penghasil data latih kamera, sehingga AAT, hujan, dan endapan besi bisa diuji tanpa air tambang nyata | S1–S10 (§6.1) |
+| 8 | Scene 3D sebagai penghasil data latih kamera, sehingga AAT, hujan, dan endapan besi bisa diuji tanpa air tambang nyata | S1–S10 (§6.1); S11 jar-test empat bejana divisualkan di scene tetapi tidak memakai kamera |
 
 ### 9.3 Perbandingan dengan Pendekatan yang Ada
 
@@ -772,11 +772,12 @@ Belum termasuk: pekerjaan sipil KP4 dan dudukan gerbang, Parshall flume rupiah (
 | Butir | Biaya per batch KP4 2.000 m³ |
 | :-- | --: |
 | Kapur Ca(OH)₂ S1: ±0,31 kg/m³ × 2.000 m³ = 620 kg × Rp8.800–15.120/kg (karungan eceran) | Rp5,46 juta – Rp9,37 juta |
+| *Pembanding: kapur untuk kejadian 30 menit pada 5.000 m³/hari (±104 m³, §4.3) = ±32 kg* | *Rp0,28 juta – Rp0,49 juta* |
 | Flokulan anionik 2 mg/L (ASUMSI) = 4 kg × Rp48.500–123.000/kg | Rp0,19 juta – Rp0,49 juta |
 | Uji lab Fe + Mn per sampel (tarif PNBP [G17]) | Rp100.000 |
 | Lumpur kering ±0,46 kg/m³ = 920 kg | biaya angkut/penimbunan belum diverifikasi |
 
-*Sumber: `docs/estimasi-biaya.md` §2.1; kapur dan lumpur dari §6.4.* Harga kapur curah per ton, asam, listrik pompa, dan tenaga kerja belum dihitung.
+*Sumber: `docs/estimasi-biaya.md` §2.1; kapur dan lumpur dari §6.4.* Biaya kapur sebanding dengan volume yang ditahan (±Rp2.700–4.700 per m³). Tabel memakai KP4 penuh 2.000 m³ sebagai batas atas per batch; kejadian pendek pada debit normal jauh lebih kecil (§4.3). Harga kapur curah per ton, asam, listrik pompa, dan tenaga kerja belum dihitung.
 
 ### 10.5 Potensi Jasa
 
@@ -797,7 +798,7 @@ Masa balik modal belum dapat dihitung karena frekuensi kejadian yang akan menjad
 | 4 | Rp21,8 – 37,5 juta | Rp630 juta |
 | 12 | Rp65,5 – 112,5 juta | Rp1,89 miliar |
 
-*Biaya kapur dari `docs/estimasi-biaya.md` §2.2; denda = jumlah kejadian × contoh Fe §10.2.* Satu temuan Fe hampir setara dengan batas bawah CAPEX opsi A (±Rp181 juta); satu temuan Mn (Rp525 juta) melebihi opsi A tetapi di bawah opsi B (±Rp785–876 juta). Apakah tiap kejadian yang ditahan benar akan menjadi temuan berdenda tidak diketahui, sehingga tabel ini bukan perhitungan masa balik modal.
+*Biaya kapur dari `docs/estimasi-biaya.md` §2.2, dengan asumsi tiap kejadian mengisi KP4 penuh 2.000 m³ (batas atas; kejadian 30 menit ±104 m³ hanya ±5 % dari biaya itu); denda = jumlah kejadian × contoh Fe §10.2.* Satu temuan Fe hampir setara dengan batas bawah CAPEX opsi A (±Rp181 juta); satu temuan Mn (Rp525 juta) melebihi opsi A tetapi di bawah opsi B (±Rp785–876 juta). Apakah tiap kejadian yang ditahan benar akan menjadi temuan berdenda tidak diketahui, sehingga tabel ini bukan perhitungan masa balik modal.
 
 Data yang masih dibutuhkan:
 - Frekuensi kejadian per titik penaatan. Direncanakan wawancara 2–3 pengelola air tambang (masukan mentor).
@@ -805,7 +806,7 @@ Data yang masih dibutuhkan:
 - Kerugian produksi bila dikenai paksaan pemerintah.
 - Kemungkinan memakai bersama sensor SPARING yang sudah terpasang.
 
-### 10.7 Biaya Rendah, Manfaat Besar
+### 10.7 Ringkasan Biaya dan Manfaat yang Sudah Diketahui
 
 Ringkasan biaya terhadap manfaat. Semua angka berasal dari subbab sebelumnya; denda adalah contoh hipotetis, bukan kasus nyata.
 
@@ -814,7 +815,7 @@ Ringkasan biaya terhadap manfaat. Semua angka berasal dari subbab sebelumnya; de
 | Purwarupa proyek ini (sepenuhnya virtual) | Rp420.000 | Logika gerbang, olah, dan verifikasi diuji pada 11 skenario tanpa membeli perangkat atau bahan kimia | §5, §6.4 |
 | Perangkat satu titik penaatan (opsi A, marketplace) | ±Rp180,8–238,6 juta, sekali | Batas bawahnya hampir setara satu temuan Fe 10 mg/L (Rp157,5 juta); seluruhnya di bawah satu temuan Mn 14 mg/L (Rp525 juta); denda melampaui baku mutu paling banyak Rp3 miliar per pelanggaran | §10.2, §10.3 |
 | Proksi Fe/Mn dari sensor murah dan kamera | Termasuk opsi A | Pemicu uji lab Fe/Mn tanpa analyzer kolorimetri daring, yang harganya tidak dipublikasikan vendor | §2.1, [T26] |
-| Dosis kapur per batch dari jar-test | Kapur ±Rp5,5–9,4 juta per batch 2.000 m³; lab Fe + Mn Rp100.000 per sampel | Dosis mengikuti kebutuhan batch, bukan takaran tetap; di satu tambang, pemakaian kapur lapangan dua kali kebutuhan jar-test, dengan biaya kapur aktual Rp381,6 juta per bulan, Rp156,96 juta di atas kebutuhan ideal | §10.4, [G2] |
+| Dosis kapur per batch dari jar-test | Kapur ±Rp2.700–4.700 per m³ yang ditahan: ±Rp0,28–0,49 juta untuk kejadian 30 menit (±104 m³), sampai ±Rp5,5–9,4 juta bila KP4 penuh 2.000 m³; lab Fe + Mn Rp100.000 per sampel | Kapur hanya dipakai untuk air yang ditahan di KP4, dengan dosis dari jar-test batch itu, bukan takaran tetap | §4.3, §10.4 |
 | Manfaat lingkungan (di simulator) | – | AAT pH 2,57 (S1) ditahan dengan 0,00 m³ air tidak memenuhi baku mutu yang lolos ke sungai | §6.4 |
 
 Batasan: masa balik modal belum dapat dihitung karena frekuensi kejadian per titik penaatan belum diketahui (§10.6); CAPEX belum memuat pekerjaan sipil, bak larutan, dan PPN; manfaat lingkungan berasal dari simulator, bukan pengukuran lapangan.

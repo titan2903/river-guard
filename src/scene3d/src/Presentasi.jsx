@@ -22,14 +22,14 @@ function Kartu({ c, judul, warna, besar, children }) {
   )
 }
 
-export function Ringkasan({ c, s, putar }) {
+export function Ringkasan({ c, s, putar, pitch }) {
   const { sensor: n = {}, gerbang: g = {}, kolam: k = {}, demo } = s
   const L1 = s.lapis?.L1 ?? {}, L2 = s.lapis?.L2 ?? {}
   const masalah = g.l0 ? 'Data sensor terputus' : L1.target && L1.target !== 'lepas' ? 'Di luar ambang' : L2.target && L2.target !== 'lepas' ? 'Tidak wajar (AI)' : 'Normal'
   const wMasalah = g.l0 ? WARNA.L0 : masalah === 'Normal' ? WARNA.lepas : WARNA.alih
   return (
     <aside aria-label="Ringkasan presentasi" style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', left: 8, width: 'min(320px, calc(100vw - 16px))', maxHeight: 'calc(100vh - var(--kepala, 46px) - 120px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <DemoPeringatan c={c} s={s} putar={putar} />
+      {!pitch && <DemoPeringatan c={c} s={s} putar={putar} />}
       <Kartu c={c} judul="1 · Air tiba di titik ukur" warna={wMasalah} besar={masalah}>
         pH <b>{f(n.ph, 1)}</b> · TSS <b>{f(n.tss_mg_l, 0)}</b> mg/L · {f(n.turbiditas_ntu, 0)} NTU
         {masalah !== 'Normal' && <div style={{ opacity: 0.85 }}>alasan: {g.l0 ? 'node/edge tidak mengirim data > 3 s' : alasanTutup(s) ?? '–'}</div>}
@@ -97,7 +97,7 @@ export function peristiwa(p, s) {
 const TAHAN_MS = 6000   // lama keterangan tiap peristiwa
 // Cerita otomatis: tiap peristiwa -> kamera ke komponen terkait + keterangan; rekaman dijeda selama keterangan tampil.
 // Lompatan rekaman (penggeser/momen) tidak memicu cerita, hanya langkah frame berurutan.
-export function useCerita({ state, aktif, rekaman, fokus }) {
+export function useCerita({ state, aktif, rekaman, fokus, tahan }) {
   const [antre, setAntre] = useState([])
   const prev = useRef(null), prevI = useRef(null), kamiJeda = useRef(false)
   useEffect(() => {
@@ -111,6 +111,7 @@ export function useCerita({ state, aktif, rekaman, fokus }) {
   }, [state])   // eslint-disable-line react-hooks/exhaustive-deps
   const kini = aktif ? antre[0] : null
   useEffect(() => {
+    if (tahan) return undefined   // presenter menjeda pitch: keterangan tetap tampil, rekaman tidak dilanjutkan
     if (!kini) {
       if (kamiJeda.current) { kamiJeda.current = false; rekaman?.setJalan(true) }
       return undefined
@@ -119,7 +120,7 @@ export function useCerita({ state, aktif, rekaman, fokus }) {
     if (rekaman?.jalan) { kamiJeda.current = true; rekaman.setJalan(false) }
     const id = setTimeout(() => setAntre((a) => a.slice(1)), TAHAN_MS)
     return () => clearTimeout(id)
-  }, [kini])   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [kini, tahan])   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!aktif) setAntre([]) }, [aktif])
   return kini
 }

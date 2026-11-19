@@ -89,7 +89,7 @@ function App() {
   const { theme, mode, next } = useTheme()
   // pedoman threejs-loaders: tunjukkan progres selama model GLB dimuat (Suspense fallback kosong)
   const muat = useProgress()
-  const [panel, setPanel] = useState(window.innerWidth >= 1100)   // layar sempit: panel tertutup dulu agar adegan terlihat
+  const [panel, setPanel] = useState(window.innerWidth >= 1400)   // < 1400 (mis. proyektor 1280×720): panel tertutup dulu agar gerbang dan sungai terlihat
   const [fps, setFps] = useState(null)
   // pedoman threejs-react-three-fiber/performance: scene dibatasi fill rate (gaya teknis = 2 pass layar penuh + MSAA);
   // dpr diturunkan ke 1 bila frame rate menurun (diukur: Iris Xe, dpr 2, 1440×900: 40 → 150 FPS)
@@ -120,13 +120,15 @@ function App() {
   }, [tur])   // eslint-disable-line react-hooks/exhaustive-deps
   const mulaiTur = () => { if (!tur) fokus('ikhtisar'); setTur(!tur) }
   const manual = (f) => (...a) => { setTur(false); f(...a) }
-  const cerita = useCerita({ state, aktif: pres && !S11, rekaman, fokus: manual(fokus) })
+  const [jedaPitch, setJedaPitch] = useState(false)   // dipegang di sini agar useCerita ikut tertahan saat pitch dijeda
+  const cerita = useCerita({ state, aktif: pres && !S11, rekaman, fokus: manual(fokus), tahan: jedaPitch })
   // langkah pembuka/penutup pitch: rekaman diam di belakang kartu agar tidak ada keterangan cerita yang menyela
   useEffect(() => { if (LANGKAH?.layar && rekaman) rekaman.setJalan(false) }, [rekaman?.n])   // eslint-disable-line react-hooks/exhaustive-deps
   const langkah = (d) => { const i = URUT.indexOf(pos); fokus(URUT[i < 0 ? (d > 0 ? 0 : URUT.length - 1) : (i + d + URUT.length) % URUT.length]) }
   useEffect(() => { window.__fps = fps }, [fps])   // dibaca skrip pengukur FPS (scripts/ukur-fps.py)
   const c = { ...theme, panel: `${theme.bg}e8` }
-  const pilih = (skenario) => { setSibuk(true); kirim(`/api/demo/${LOKASI}`, { skenario }).finally(() => setTimeout(() => setSibuk(false), 800)) }
+  // S1 mulai 10×: pada 20× gerbang menutup hanya ±6 s jam dinding, terlalu cepat untuk diikuti penonton
+  const pilih = (skenario) => { setSibuk(true); kirim(`/api/demo/${LOKASI}`, { skenario, ...(skenario === 's1' ? { kecepatan: 10 } : {}) }).finally(() => setTimeout(() => setSibuk(false), 800)) }
   const kecepatan = (k) => kirim(`/api/demo/${LOKASI}`, { kecepatan: k })
   const jeda = (v) => kirim(`/api/demo/${LOKASI}`, { jeda: v })
   const tombol = { padding: '6px 12px', fontSize: 13, whiteSpace: 'nowrap', cursor: 'pointer', borderRadius: 6, border: `1px solid ${theme.wall}`, background: theme.bg, color: theme.text }
@@ -153,7 +155,10 @@ function App() {
 
       <header ref={ukurKepala} style={{ position: 'fixed', zIndex: 12, top: 0, left: 0, right: 0, padding: '6px 8px', display: 'flex', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none', background: c.panel }}>
         <b style={{ fontSize: 15, whiteSpace: 'nowrap' }}>RIVER-GUARD</b>
-        <span style={{ flex: '1 1 0', minWidth: 40, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pres ? 'simulasi purwarupa' : `purwarupa virtual · ${source}`}{putus ? ' · TERPUTUS, menyambung ulang…' : ''} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'}{!pres && ` · ${fps ?? '–'} FPS`}</span>
+        {/* label kejujuran dan status putus tidak boleh terpotong ellipsis di layar sempit */}
+        <span title="Purwarupa virtual: data dari simulator, bukan perangkat atau air tambang nyata" style={{ flex: 'none', padding: '1px 8px', borderRadius: 999, border: `1px solid ${theme.text}`, fontSize: 11, fontWeight: 700, letterSpacing: 0.5, whiteSpace: 'nowrap' }}>SIMULASI</span>
+        {putus && <span role="alert" style={{ flex: 'none', padding: '1px 8px', borderRadius: 999, background: '#b42318', color: '#fff', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>TERPUTUS · menyambung ulang…</span>}
+        <span style={{ flex: '1 1 0', minWidth: 40, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pres ? 'purwarupa virtual' : `purwarupa virtual · ${source}`} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'}{!pres && ` · ${fps ?? '–'} FPS`}</span>
         <span role="status">{muat.active ? `memuat model ${muat.progress.toFixed(0)} %` : muat.errors.length ? `gagal memuat ${muat.errors.join(', ')}` : ''}</span>
         <span style={{ flex: 1 }} />
         <span style={{ pointerEvents: 'auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6, minWidth: 0, flex: '0 1 auto' }}>
@@ -208,7 +213,7 @@ function App() {
         </nav>
       )}
 
-      {pres && !S11 && state && <Ringkasan c={c} s={state} putar={rekaman} />}
+      {pres && !S11 && state && <Ringkasan c={c} s={state} putar={rekaman} pitch={!!LANGKAH} />}
       {panel && !pres && !S11 && state && (
         <>
           <aside style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', left: 8, width: LEBAR_PANEL, maxHeight: 'calc(100vh - var(--kepala, 46px) - 10px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -227,7 +232,7 @@ function App() {
       {S11 && state?.s11 && <JudulS11 theme={theme} />}
       {LANGKAH?.layar === 'pembuka' && <Pembuka c={c} />}
       {(nilai || LANGKAH?.layar === 'penutup') && <NilaiBukti c={c} tutup={nilai ? () => setNilai(false) : undefined} />}
-      {LANGKAH && <PitchBar c={c} i={PITCH} />}
+      {LANGKAH && <PitchBar c={c} i={PITCH} putar={rekaman} jeda={jedaPitch} setJeda={setJedaPitch} />}
     </>
   )
 }
