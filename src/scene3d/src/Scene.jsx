@@ -2,7 +2,7 @@ import { Component, createContext, useContext, useEffect, useMemo, useRef, useSt
 import { Color, MathUtils, Shape, Vector3 } from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html, useGLTF } from '@react-three/drei'
-import { f } from './Panel.jsx'
+import { f, fase } from './Panel.jsx'
 import Aliran from './Aliran.jsx'
 import { Sorot } from './Interaksi.jsx'
 import { TeknisCtx, TINGGI_PANDANG, pasangGrid } from './Ilustrasi.jsx'
@@ -177,6 +177,36 @@ function Tanah({ c }) {
       <meshStandardMaterial key={grid ? `grid${c.text}` : 'polos'} color={c.ground} onBeforeCompile={muat}
         customProgramCacheKey={grid ? () => `grid${c.text}` : undefined} />
     </mesh>
+  )
+}
+
+// Sorotan peristiwa (kanvas utama saja): saat `kunci` berganti (target gerbang, fase KP4), cincin berdenyut melebar
+// dan teks melayang selama DENYUT_S detik. Nilai awal saat halaman dimuat tidak memicu sorotan.
+const DENYUT_S = 6
+function Denyut({ kunci, posisi, r = 2, warna, teks }) {
+  const utama = useContext(LabelCtx)
+  const [mulai, setMulai] = useState(null)
+  const awal = useRef(kunci), cincin = useRef()
+  useEffect(() => { if (kunci !== awal.current) { awal.current = kunci; setMulai(performance.now()) } }, [kunci])
+  useFrame(() => {
+    if (mulai == null || !cincin.current) return
+    const e = (performance.now() - mulai) / 1000
+    if (e > DENYUT_S) { setMulai(null); return }
+    const fasa = e % 1   // satu denyut per detik
+    cincin.current.scale.setScalar(1 + fasa * 3)
+    cincin.current.material.opacity = (1 - fasa) * (1 - e / DENYUT_S) * 0.9
+  })
+  if (!utama || mulai == null) return null
+  return (
+    <group position={posisi}>
+      <mesh ref={cincin} rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}>
+        <ringGeometry args={[r, r * 1.25, 64]} />
+        <meshBasicMaterial color={warna} transparent depthWrite={false} toneMapped={false} />
+      </mesh>
+      <Html center position={[0, 1.5, 3]} zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
+        <div style={{ background: warna, color: '#fff', padding: '4px 10px', borderRadius: 6, fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 2px 8px #0005' }}>{teks}</div>
+      </Html>
+    </group>
   )
 }
 
@@ -358,6 +388,9 @@ export default function Scene({ state: s, theme: c }) {
       <Sorot nama="Gerbang outlet · pintu sorong bermotor" fokus="gerbang">
         <Gate posisi={s.gerbang.posisi} />
       </Sorot>
+      <Denyut kunci={s.gerbang.target} posisi={[X_GATE, 0.4, 0]} r={2.5} warna={s.gerbang.target === 'lepas' ? '#2e9e4f' : '#c62828'}
+        teks={s.gerbang.target === 'lepas' ? 'Gerbang MEMBUKA · air ke sungai' : 'Gerbang MENUTUP · air ditahan'} />
+      <Denyut kunci={k.fase} posisi={[pusat(KP4), 0.4, 0]} r={6} warna="#1f6fd1" teks={`KP4: ${fase(k.fase)}`} />
       <Label position={[X_GATE, 2.9, 0]}>G · alat penghenti aliran outlet (Kepmen ESDM 1827 Lamp. V huruf g) · {tutup ? 'TUTUP' : 'buka'} · {s.status.lapisan}: {s.status.keputusan}</Label>
       <Channel from={X_GATE + 0.9} to={X_GATE + 9} color={luap ? k.warna : tutup ? c.empty : air} wall={c.wall} />
       {luap && <Label position={[X_GATE + 5, 1.5, 0]}>PELIMPAH (luapan)</Label>}

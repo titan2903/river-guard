@@ -19,7 +19,7 @@ from websockets.sync.client import connect
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4173/"
 PORT = 9335
-HALAMAN = ["?mock=demo-s1", "?mock=demo-s1&gaya=standar", "?demo=s11&mock=demo-s11"]
+HALAMAN = ["?mock=demo-s1", "?mock=demo-s1&gaya=standar", "?demo=s11&mock=demo-s11", "?mock=demo-s8&presentasi", "?demo=s11&mock=demo-s11&presentasi"]
 TUNGGU_S = 12
 # label drei <Html>: div ber-transform translate3d berisi teks; status = <span role="status"> di header (kosong = model termuat)
 PERIKSA = """(() => ({

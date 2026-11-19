@@ -1,10 +1,10 @@
 import { KECEPATAN, REKAMAN, SKENARIO } from './skenario.js'
 
-const WARNA = { alih: '#d08a00', tahan: '#d08a00', lepas: '#2e9e4f', L0: '#c62828', mati: '#6b7178' }
+export const WARNA = { alih: '#d08a00', tahan: '#d08a00', lepas: '#2e9e4f', L0: '#c62828', mati: '#6b7178' }
 export const f = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d) : '–')
 const FASE = { menampung: 'Menampung', 'kapur_8.5': 'Kapur → pH 8,5', 'kapur_10.5': 'Kapur → pH 10,5 (endapkan Mn)',
   endap: 'Endap', 'asam_8.5': 'Asam → pH 8,5', verifikasi: 'Verifikasi', lepas: 'Lepas ke sungai', kembali: 'Pompa kembali ke KP1' }
-const fase = (x) => FASE[x] ?? x ?? '–'
+export const fase = (x) => FASE[x] ?? x ?? '–'
 
 export function Kotak({ c, judul, children, style }) {
   return (
@@ -70,7 +70,7 @@ const menit = (t) => `${f((t ?? 0) / 60, 1)} mnt`
 const namaMomen = (m) => (m.jenis === 'gerbang' ? (m.nilai === 'alih' ? 'Gerbang menutup' : 'Gerbang membuka') : fase(m.nilai))
 
 // Putar/jeda, penggeser waktu, dan lompat ke momen penting (gerbang berganti, fase kolam berganti): untuk pitching offline.
-function Pemutar({ c, p, t }) {
+export function Pemutar({ c, p, t }) {
   return (
     <div style={{ marginTop: 6 }}>
       <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>

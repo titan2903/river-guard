@@ -14,6 +14,7 @@ import { useTheme } from './theme.js'
 import Citra from './Citra.jsx'
 import KameraVirtual, { PenandaKamera } from './Kamera.jsx'
 import { Kendali, Log, Rekaman, Status } from './Panel.jsx'
+import { Ringkasan, useCerita } from './Presentasi.jsx'
 
 const P = new URLSearchParams(location.search)
 const S11 = P.get('demo') === 's11'
@@ -88,6 +89,8 @@ function App() {
   const [teknis, setTeknis] = useState(P.get('gaya') !== 'standar')
   const [iso, setIso] = useState(false)
   const [pin, setPin] = useState(true)   // penanda komponen bernomor
+  // mode presentasi (?presentasi): kartu ringkas + cerita otomatis menggantikan panel teknis (Presentasi.jsx)
+  const [pres, setPres] = useState(P.has('presentasi'))
   const gantiIso = () => { setIso(!iso); setTujuan({ ...(pos === 'ikhtisar' ? VIEW : PRESET[pos]) }) }
   const fokus = (kunci) => { setPos(kunci); setTujuan({ ...(kunci === 'ikhtisar' ? VIEW : PRESET[kunci]) }) }
   const URUT = Object.keys(PRESET)   // urutan aliran: sump -> ... -> gerbang
@@ -102,6 +105,7 @@ function App() {
   }, [tur])   // eslint-disable-line react-hooks/exhaustive-deps
   const mulaiTur = () => { if (!tur) fokus('ikhtisar'); setTur(!tur) }
   const manual = (f) => (...a) => { setTur(false); f(...a) }
+  const cerita = useCerita({ state, aktif: pres && !S11, rekaman, fokus: manual(fokus) })
   const langkah = (d) => { const i = URUT.indexOf(pos); fokus(URUT[i < 0 ? (d > 0 ? 0 : URUT.length - 1) : (i + d + URUT.length) % URUT.length]) }
   useEffect(() => { window.__fps = fps }, [fps])   // dibaca skrip pengukur FPS (scripts/ukur-fps.py)
   const c = { ...theme, panel: `${theme.bg}e8` }
@@ -132,19 +136,22 @@ function App() {
 
       <header style={{ position: 'fixed', zIndex: 10, top: 8, left: 8, right: 8, display: 'flex', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none' }}>
         <b style={{ fontSize: 15 }}>RIVER-GUARD</b>
-        <span>purwarupa virtual · {source}{putus ? ' · TERPUTUS, menyambung ulang…' : ''} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'} · {fps ?? '–'} FPS</span>
+        <span>{pres ? 'simulasi purwarupa' : `purwarupa virtual · ${source}`}{putus ? ' · TERPUTUS, menyambung ulang…' : ''} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'}{!pres && ` · ${fps ?? '–'} FPS`}</span>
         <span role="status">{muat.active ? `memuat model ${muat.progress.toFixed(0)} %` : muat.errors.length ? `gagal memuat ${muat.errors.join(', ')}` : ''}</span>
         <span style={{ flex: 1 }} />
         <span style={{ pointerEvents: 'auto', display: 'flex', gap: 6 }}>
           <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} aria-current={S11 ? undefined : 'page'} style={{ ...tombol, ...(S11 ? {} : aktifTab), textDecoration: 'none' }}>Kolam &amp; outlet (S1–S8)</a>
           <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} aria-current={S11 ? 'page' : undefined} style={{ ...tombol, ...(S11 ? aktifTab : {}), textDecoration: 'none' }}>Empat air (S11)</a>
+          <button onClick={() => setPres(!pres)} aria-pressed={pres} title="Mode presentasi: ringkasan besar dan cerita otomatis tiap peristiwa; panel teknis disembunyikan" style={{ ...tombol, ...(pres ? aktifTab : {}) }}>Presentasi</button>
           {!S11 && <>
             <button onClick={() => setPin(!pin)} aria-pressed={pin} title="Penanda bernomor tiap komponen; klik penanda untuk fokus" style={{ ...tombol, ...(pin ? aktifTab : {}) }}>Penanda</button>
           </>}
+          {!pres && <>
           <button onClick={() => setTeknis(!teknis)} aria-pressed={teknis} title="Gaya ilustrasi teknis: garis tepi, grid lantai, cahaya lingkungan" style={{ ...tombol, ...(teknis ? aktifTab : {}) }}>Gaya teknis</button>
           <button onClick={gantiIso} aria-pressed={iso} title="Proyeksi ortografis isometrik" style={{ ...tombol, ...(iso ? aktifTab : {}) }}>Isometrik</button>
           {!S11 && <button onClick={() => setUji(!uji)} aria-pressed={uji} title="Animasikan semua jalur 5 tangki dan resirkulasi untuk demo visual; status pompa dan simulator tidak berubah" style={{ ...tombol, ...(uji ? aktifTab : {}) }}>Uji aliran{uji ? ' (visual)' : ''}</button>}
           <button onClick={() => setPanel(!panel)} aria-pressed={panel} style={tombol}>Panel</button>
+          </>}
           <button onClick={next} aria-label={`Tema: ${mode}. Klik untuk ganti`} style={tombol}>Tema: {mode}</button>
         </span>
       </header>
@@ -158,9 +165,9 @@ function App() {
           ))}
         </ul>
       )}
-      {!S11 && state && tur && (
-        <div role="status" aria-live="polite" style={{ position: 'fixed', zIndex: 10, bottom: 64, left: '50%', transform: 'translateX(-50%)', width: 'min(760px, calc(100vw - 16px))', padding: '10px 14px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 15, lineHeight: 1.45, textAlign: 'center' }}>
-          {pos === 'ikhtisar' ? 'Ikhtisar: air mengalir dari sump → KP1–KP3 → KP4 → titik ukur S → gerbang → sungai.' : PRESET[pos].ket}
+      {!S11 && state && (cerita || tur) && (
+        <div role="status" aria-live="polite" style={{ borderTop: cerita ? `4px solid ${cerita.warna ?? theme.text}` : undefined, position: 'fixed', zIndex: 10, bottom: 64, left: '50%', transform: 'translateX(-50%)', width: 'min(760px, calc(100vw - 16px))', padding: '10px 14px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 15, lineHeight: 1.45, textAlign: 'center' }}>
+          {cerita ? cerita.teks : pos === 'ikhtisar' ? 'Ikhtisar: air mengalir dari sump → KP1–KP3 → KP4 → titik ukur S → gerbang → sungai.' : PRESET[pos].ket}
         </div>
       )}
       {!S11 && state && (
@@ -176,7 +183,8 @@ function App() {
         </nav>
       )}
 
-      {panel && !S11 && state && (
+      {pres && !S11 && state && <Ringkasan c={c} s={state} putar={rekaman} />}
+      {panel && !pres && !S11 && state && (
         <>
           <aside style={{ position: 'fixed', zIndex: 10, top: 48, left: 8, width: 330, maxHeight: 'calc(100vh - 56px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
             {live ? <Kendali c={c} demo={state.demo} pilih={pilih} kecepatan={kecepatan} sibuk={sibuk} jeda={jeda} />
@@ -189,7 +197,7 @@ function App() {
           </aside>
         </>
       )}
-      {panel && S11 && state?.s11 && <TitrasiPanel state={state} theme={theme} />}
+      {(panel || pres) && S11 && state?.s11 && <TitrasiPanel state={state} theme={theme} />}
     </>
   )
 }
