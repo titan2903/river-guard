@@ -1,11 +1,11 @@
 import { Component, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { CanvasTexture, Color, MathUtils, RepeatWrapping, SRGBColorSpace, Shape, Vector3 } from 'three'
+import { CanvasTexture, Color, MathUtils, Object3D, RepeatWrapping, SRGBColorSpace, Shape, Vector3 } from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html, useGLTF } from '@react-three/drei'
 import { f, fase } from './Panel.jsx'
 import Aliran from './Aliran.jsx'
 import { Sorot } from './Interaksi.jsx'
-import { TeknisCtx, TINGGI_PANDANG, pasangGrid } from './Ilustrasi.jsx'
+import { LAPIS_PRESENTASI, TeknisCtx, TINGGI_PANDANG, pasangGrid } from './Ilustrasi.jsx'
 import Penanda, { PenandaCtx } from './Penanda.jsx'
 
 // Satuan scene: 1 unit = 1 m. Tata letak = spesifikasi pivot §5.1/§5.11: sump -> KP1-KP3 -> KP4 (kolam penaatan)
@@ -318,16 +318,33 @@ function Pump({ position, on, nama, ly = 1.5 }) {
   )
 }
 
+// Kekasaran per jenis permukaan (kanvas utama saja; kamera virtual dan generator citra memakai bawaan roughness 1 agar
+// citra Edge AI tetap seperti saat dikalibrasi). Model GLB sudah membawa nilai sendiri dari Blender (baja 0,6/0,4 dst.).
+const KASAR = { pipa: 0.55, tangki: 0.6, larutan: 0.3 }   // HDPE pipa/tangki: plastik agak licin; muka larutan cair
+const useKasar = (jenis) => (useContext(LabelCtx) ? KASAR[jenis] : 1)
+
 // Pipa resirkulasi KP4 -> KP1 di belakang kolam (z negatif); hijau saat pompa resirkulasi jalan.
 const Z_PIPA = -KP4[2] / 2 - 3
 function Pipa({ on, c }) {
+  const kasar = useKasar('pipa')
   const warna = on ? '#3fb950' : c.wall
   const ruas = [[[KP4[0] + 4, Z_PIPA], [KP[0][0] + 1, Z_PIPA]], [[KP4[0] + 4, Z_PIPA], [KP4[0] + 4, -KP4[2] / 2]], [[KP[0][0] + 1, Z_PIPA], [KP[0][0] + 1, -KP[0][2] / 2]]]
-  return ruas.map(([[xa, za], [xb, zb]], i) => (
-    <mesh key={i} position={[(xa + xb) / 2, BASE + 0.25, (za + zb) / 2]} rotation={[0, xa === xb ? 0 : Math.PI / 2, 0]}>
-      <boxGeometry args={[0.25, 0.25, Math.hypot(xb - xa, zb - za) + 0.25]} /><meshStandardMaterial color={warna} emissive={on ? '#1d5a26' : '#000000'} />
-    </mesh>
-  ))
+  return ruas.map(([a, b], i) => <RuasPipa key={i} a={a} b={b} r={0.125} warna={warna} emissive={on ? '#1d5a26' : '#000000'} kasar={kasar} />)
+}
+
+// Satu ruas pipa bulat lurus (sumbu x atau z) di ketinggian pipa, dengan bola sambungan di kedua ujung sebagai siku.
+// Silinder bawaan bersumbu Y: diputar 90° di X agar sejajar z, lalu grup diputar 90° di Y untuk ruas sejajar x.
+const SISI_PIPA = 16   // segmen keliling: cukup bulat dari jarak preset kamera
+function RuasPipa({ a: [xa, za], b: [xb, zb], r, warna, emissive = '#000000', kasar }) {
+  const p = { color: warna, emissive, roughness: kasar }
+  return (
+    <group position={[(xa + xb) / 2, BASE + 0.25, (za + zb) / 2]} rotation={[0, xa === xb ? 0 : Math.PI / 2, 0]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[r, r, Math.hypot(xb - xa, zb - za), SISI_PIPA]} /><meshStandardMaterial {...p} /></mesh>
+      {[-1, 1].map((k) => (
+        <mesh key={k} position={[0, 0, (k * Math.hypot(xb - xa, zb - za)) / 2]}><sphereGeometry args={[r * 1.15, SISI_PIPA, 8]} /><meshStandardMaterial {...p} /></mesh>
+      ))}
+    </group>
+  )
 }
 
 // Unit bak larutan di belakang KP4 (masukan mentor CP3): satu bak per larutan + bak air bersih + bak pencampur pada loop
@@ -339,21 +356,18 @@ const BAK = [['Air bersih (pelarut)', -42, '#9fd3ea', 'air'], ['Slurry kapur', -
 const X_MIXER = -16.5
 
 function Bak({ x, z = Z_BAK, r = 1.4, h = 2.2, ly = 1.2, isi, on, nama, c }) {
+  const kTangki = useKasar('tangki'), kLarutan = useKasar('larutan')
   return (
     <group position={[x, BASE, z]}>
-      <mesh position={[0, h / 2, 0]} castShadow><cylinderGeometry args={[r, r, h, 24, 1, true]} /><meshStandardMaterial color={c.wall} side={2} /></mesh>
-      <mesh position={[0, h * 0.4, 0]}><cylinderGeometry args={[r * 0.95, r * 0.95, h * 0.8, 24]} /><meshStandardMaterial color={isi} emissive={on ? isi : '#000000'} emissiveIntensity={on ? 0.35 : 0} /></mesh>
+      <mesh position={[0, h / 2, 0]} castShadow><cylinderGeometry args={[r, r, h, 24, 1, true]} /><meshStandardMaterial color={c.wall} side={2} roughness={kTangki} /></mesh>
+      <mesh position={[0, h * 0.4, 0]}><cylinderGeometry args={[r * 0.95, r * 0.95, h * 0.8, 24]} /><meshStandardMaterial color={isi} emissive={on ? isi : '#000000'} emissiveIntensity={on ? 0.35 : 0} roughness={kLarutan} /></mesh>
       <Label position={[0, h + ly, 0]} rinci>{nama}: {on ? 'aktif' : 'siaga'}</Label>
     </group>
   )
 }
 
-function Ruas({ a: [xa, za], b: [xb, zb], on, c }) {
-  return (
-    <mesh position={[(xa + xb) / 2, BASE + 0.25, (za + zb) / 2]} rotation={[0, xa === xb ? 0 : Math.PI / 2, 0]}>
-      <boxGeometry args={[0.18, 0.18, Math.hypot(xb - xa, zb - za) + 0.18]} /><meshStandardMaterial color={on ? '#3fb950' : c.wall} />
-    </mesh>
-  )
+function Ruas({ a, b, on, c }) {
+  return <RuasPipa a={a} b={b} r={0.09} warna={on ? '#3fb950' : c.wall} kasar={useKasar('pipa')} />
 }
 
 function UnitBak({ s, warnaKP4, c }) {
@@ -436,6 +450,7 @@ export default function Scene({ state: s, theme: c }) {
       ))}
       <Sorot nama="KP4 · kolam penaatan (batch ditahan & diolah di sini)" fokus="kp4">
         <Kolam k={KP4} muka={muka} warna={k.warna} keruh={keruhKP4} c={c} />
+        <Endapan aktif={k.fase === 'endap'} muka={muka} />
         <Model name="rambu-duga" position={RAMBU} />
       </Sorot>
       <Label position={[pusat(KP4), 1, -KP4[2] / 2 - 1]}>KP4 kolam penaatan · isi {f((k.level ?? 0) * 100, 0)}% · muka air {f(muka, 2)} m</Label>
@@ -489,5 +504,47 @@ function Sungai({ warna }) {
       <planeGeometry args={[6, 30]} />
       <meshStandardMaterial key={utama ? 'riak' : 'polos'} onBeforeCompile={utama ? RIAK_ALIR : undefined} color={warna} roughness={0.3} />
     </mesh>
+  )
+}
+
+// Endapan flok/lumpur di KP4 selama fase "endap" (kanvas utama saja): partikel turun dari muka air ke dasar lalu muncul
+// lagi di atas, memudar masuk/keluar mengikuti fase (MathUtils.damp, pedoman threejs-animation). ILUSTRASI: kecepatan
+// dan jumlah partikel bukan v_s simulator (endap 2 jam dipadatkan ke ±6 s per siklus jatuh); lumpur tercatat di metrik
+// simulator. Tidak dirender kamera virtual (LabelCtx false) agar citra Edge AI KP4 tidak berubah.
+const N_ENDAP = 260, JATUH_S = 6
+function Endapan({ aktif, muka }) {
+  const utama = useContext(LabelCtx)
+  const mesh = useRef(), mat = useRef(), kuat = useRef(0)
+  const [acak] = useState(() => {   // posisi xz dan fase jatuh tetap per partikel; LCG berbiji tetap
+    let a = 777; const r = () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296)
+    return Array.from({ length: N_ENDAP }, () => [KP4[0] + 1 + r() * (KP4[1] - KP4[0] - 2), -KP4[2] / 2 + 1 + r() * (KP4[2] - 2), r(), 0.6 + r() * 0.8])
+  })
+  const bantu = useMemo(() => new Object3D(), [])
+  useFrame(({ clock }, dt) => {
+    const m = mesh.current
+    if (!m) return
+    kuat.current = MathUtils.damp(kuat.current, aktif ? 1 : 0, 1.5, dt)
+    m.visible = kuat.current > 0.01
+    if (!m.visible) return
+    mat.current.opacity = 0.85 * kuat.current
+    const dasar = BASE - DALAM, h = Math.max(0.05, Math.min(DALAM, muka))
+    for (let i = 0; i < N_ENDAP; i++) {
+      const [x, z, f, v] = acak[i]
+      const jatuh = ((clock.elapsedTime / JATUH_S) * v + f) % 1   // 0 = muka air, 1 = dasar
+      bantu.position.set(x, dasar + h * (1 - jatuh) + 0.04, z)
+      bantu.scale.setScalar(0.08 + 0.06 * jatuh)   // flok membesar saat turun (koagulasi)
+      bantu.updateMatrix()
+      m.setMatrixAt(i, bantu.matrix)
+    }
+    m.instanceMatrix.needsUpdate = true
+  })
+  if (!utama) return null
+  return (
+    // frustumCulled false: bola batas dihitung dari matriks awal (semua di titik asal) dan tidak mengikuti partikel.
+    // Lapis presentasi: pass normal GarisTepi melewatinya, jadi flok kecil tidak diberi garis tepi putih.
+    <instancedMesh ref={mesh} args={[undefined, undefined, N_ENDAP]} frustumCulled={false} visible={false} onUpdate={(m) => m.layers.set(LAPIS_PRESENTASI)}>
+      <icosahedronGeometry args={[1, 0]} />
+      <meshStandardMaterial ref={mat} color="#8a5a2b" roughness={0.9} transparent opacity={0} depthWrite={false} />
+    </instancedMesh>
   )
 }
