@@ -1,7 +1,10 @@
 import { KECEPATAN, REKAMAN, SKENARIO } from './skenario.js'
 
 export const WARNA = { alih: '#d08a00', tahan: '#d08a00', lepas: '#2e9e4f', L0: '#c62828', mati: '#6b7178' }
-export const f = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d) : '–')
+export const f = (v, d = 1) => (typeof v === 'number' ? v.toFixed(d).replace('.', ',') : '–')   // koma desimal (Bahasa Indonesia)
+// Teks alasan dari simulator/edge (titik desimal) -> koma desimal untuk tampilan.
+// shortcut: rekaman lama menulis ambang kamera 2 desimal (0.19); diganti 0,188 (= ORANYE_AMBANG) sampai public/mock direkam ulang.
+export const id = (t) => (t == null ? t : String(t).replace(/(indeks \d+\.\d+ > )0\.19\b/g, '$10.188').replace(/(\d)\.(\d)/g, '$1,$2'))
 const FASE = { menampung: 'Menampung', 'kapur_8.5': 'Kapur → pH 8,5', 'kapur_10.5': 'Kapur → pH 10,5 (endapkan Mn)',
   endap: 'Endap', 'asam_8.5': 'Asam → pH 8,5', verifikasi: 'Verifikasi', lepas: 'Lepas ke sungai', kembali: 'Pompa kembali ke KP1' }
 export const fase = (x) => FASE[x] ?? x ?? '–'
@@ -120,7 +123,7 @@ function Lapis({ nama, target, aktif, alasan, c }) {
   return (
     <div style={{ display: 'flex', gap: 6, alignItems: 'baseline', marginBottom: 2 }}>
       <Chip teks={nama} warna={w} />
-      <span><b>{aktif ? 'AKTIF: paksa tutup' : target ?? 'belum ada keputusan'}</b>{alasan ? ` · ${alasan}` : ''}</span>
+      <span><b>{aktif ? 'AKTIF: paksa tutup' : target ?? 'belum ada keputusan'}</b>{alasan ? ` · ${id(alasan)}` : ''}</span>
     </div>
   )
 }
@@ -145,7 +148,7 @@ export function Status({ c, s }) {
         <Lapis c={c} nama="L0" aktif={lapis.L0?.aktif} target={lapis.L0?.aktif ? 'alih' : 'lepas'} alasan={lapis.L0?.aktif ? 'heartbeat node/edge hilang atau gerbang putus' : 'heartbeat normal'} />
         <Lapis c={c} nama="L1" target={lapis.L1?.target} alasan={lapis.L1?.alasan} />
         <Lapis c={c} nama="L2" target={L2.target} alasan={L2.alasan} />
-        {L2.alarm?.length > 0 && <div style={{ color: WARNA.alih, fontWeight: 600 }}>⚠ {L2.alarm.join('; ')}</div>}
+        {L2.alarm?.length > 0 && <div style={{ color: WARNA.alih, fontWeight: 600 }}>⚠ {id(L2.alarm.join('; '))}</div>}
       </Kotak>
       {/* selama jeda node memang tidak mengirim telemetri (sim_mqtt.py): bukan terputus */}
       <Kotak c={c} judul={`Telemetri node sensor ${demo?.jeda ? '· DIJEDA' : umur != null && umur > 3 ? `· TERPUTUS ${f(umur, 0)} s` : ''}`}>
@@ -189,10 +192,10 @@ const JENIS = { perintah: 'perintah', gerbang: 'gerbang', kolam: 'kolam', alarm:
 function ringkas(e) {
   const d = e.detail
   switch (e.jenis) {
-    case 'perintah': return `${d.sumber} → ${d.target}${d.alasan ? `: ${d.alasan}` : ''}`
+    case 'perintah': return `${d.sumber} → ${d.target}${d.alasan ? `: ${id(d.alasan)}` : ''}`
     case 'gerbang': return `target ${d.target} (${d.sumber})${d.l0 ? ' · L0 aktif' : ''}`
     case 'kolam': return `fase ${fase(d.fase)}${d.keputusan ? ` · ${d.keputusan}` : ''}`
-    case 'l2': return `${d.keputusan ?? '–'}${d.sensor_ph?.length ? ` · sensor pH: ${d.sensor_ph.join(', ')}` : ''}${d.alarm?.length ? ` · ${d.alarm.join('; ')}` : ''}`
+    case 'l2': return `${d.keputusan ?? '–'}${d.sensor_ph?.length ? ` · sensor pH: ${d.sensor_ph.join(', ')}` : ''}${d.alarm?.length ? ` · ${id(d.alarm.join('; '))}` : ''}`
     case 'node': case 'edge': return d.online ? 'online' : 'OFFLINE'
     case 'demo': return `skenario ${d.skenario ?? '–'}${d.kecepatan ? ` · ${d.kecepatan}×` : ''}`
     default: return d.pesan ?? JSON.stringify(d)
@@ -206,7 +209,7 @@ export function Log({ c, log = [] }) {
       <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {log.map((e, i) => (
           <li key={i} style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            <span style={{ opacity: 0.7, display: 'inline-block', minWidth: 52 }}>{e.t != null ? `t=${(e.t / 60).toFixed(1)}′` : ''}</span>
+            <span style={{ opacity: 0.7, display: 'inline-block', minWidth: 52 }}>{e.t != null ? `t=${f(e.t / 60, 1)}′` : ''}</span>
             <b>{JENIS[e.jenis] ?? e.jenis}</b> {ringkas(e)}
           </li>
         ))}

@@ -13,7 +13,7 @@ import { API, LOKASI, useSimState } from './useSimState.js'
 import { useTheme } from './theme.js'
 import Citra from './Citra.jsx'
 import KameraVirtual, { PenandaKamera } from './Kamera.jsx'
-import { Kendali, Log, Rekaman, Status } from './Panel.jsx'
+import { f, Kendali, Log, Rekaman, Status } from './Panel.jsx'
 import { DemoPeringatan, Keterangan, Ringkasan, useCerita } from './Presentasi.jsx'
 import { LANGKAH_PITCH, NilaiBukti, Pembuka, PitchBar, mulaiPitch } from './Pitch.jsx'
 
@@ -177,7 +177,7 @@ function App() {
         {putus && <span role="alert" style={{ flex: 'none', padding: '1px 8px', borderRadius: 999, background: '#b42318', color: '#fff', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>TERPUTUS · menyambung ulang…</span>}
         {/* waktu simulasi tidak boleh ikut terpotong; yang dipotong ellipsis hanya keterangan sumber data */}
         <span style={{ flex: '1 1 0', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pres ? 'purwarupa virtual' : `purwarupa virtual · ${source}`}</span>
-        <span style={{ flex: 'none', whiteSpace: 'nowrap' }}>t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'}{!pres && ` · ${fps ?? '–'} FPS`}</span>
+        <span style={{ flex: 'none', whiteSpace: 'nowrap' }}>t = {state?.t != null ? `${f(state.t / 60, 1)} menit` : '–'}{!pres && ` · ${fps ?? '–'} FPS`}</span>
         <span role="status">{muat.active ? `memuat model ${muat.progress.toFixed(0)} %` : muat.errors.length ? `gagal memuat ${muat.errors.join(', ')}` : ''}</span>
         <span style={{ flex: 1 }} />
         <span style={{ pointerEvents: 'auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6, minWidth: 0, flex: '0 1 auto' }}>

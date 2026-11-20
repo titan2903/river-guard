@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { f, fase, Kotak, Pemutar, WARNA } from './Panel.jsx'
+import { f, fase, id, Kotak, Pemutar, WARNA } from './Panel.jsx'
 import { meluap } from './useSimState.js'
 
 // Mode presentasi (investor/pemangku kepentingan): panel teknis diganti kartu ringkas, dan cerita otomatis menyorot
@@ -9,7 +9,7 @@ const tutup = (g) => g.target === 'alih' || g.target === 'tahan'
 const PERAN = { L0: 'pengaman fail-safe', L1: 'aturan ambang', L2: 'AI di edge' }
 const peran = (sumber) => (sumber ?? '').split('+').map((x) => PERAN[x] ?? x).filter(Boolean).join(' + ') || '–'
 // alasan lapisan yang meminta tutup (L1 dulu, lalu L2)
-const alasanTutup = (s) => [s.lapis?.L1, s.lapis?.L2].find((l) => l && l.target && l.target !== 'lepas')?.alasan
+const alasanTutup = (s) => id([s.lapis?.L1, s.lapis?.L2].find((l) => l && l.target && l.target !== 'lepas')?.alasan)
 
 function Kartu({ c, judul, warna, besar, children }) {
   return (
@@ -69,7 +69,7 @@ const kamFase = (x) => (/^(kapur|asam)/.test(x ?? '') ? 'bak' : 'kp4')
 export function peristiwa(p, s) {
   const out = [], g = s.gerbang ?? {}
   if (g.target !== p.gerbang?.target && g.target) {
-    const teks = !tutup(g) ? `Air di titik ukur kembali normal (${s.lapis?.L1?.alasan ?? '–'}) → gerbang membuka; air mengalir ke sungai.`
+    const teks = !tutup(g) ? `Air di titik ukur kembali normal (${id(s.lapis?.L1?.alasan) ?? '–'}) → gerbang membuka; air mengalir ke sungai.`
       : g.l0 ? 'Sensor/edge berhenti mengirim data > 3 s → pengaman L0 menutup gerbang (fail-safe). Air ditahan di KP4.'
         : `Titik ukur S saat keputusan: ${alasanTutup(s) ?? 'parameter di luar ambang'} → ${peran(g.sumber)} menutup gerbang. Air ditahan di KP4, tidak ke sungai.`
     // L0: penyebabnya di sensor/edge, jadi kamera ke titik ukur S (label SENSOR MATI); selain itu ke gerbang
@@ -86,7 +86,7 @@ export function peristiwa(p, s) {
   const L2 = s.lapis?.L2?.alarm ?? [], L2p = p.lapis?.L2?.alarm ?? []
   if (L2.length && L2.join() !== L2p.join()) {
     const ph = s.lapis.L2.sensor_ph ?? []
-    out.push({ fokus: 's', warna: WARNA.alih, teks: `AI di edge${ph.length ? ` mendeteksi ${ph.join(', ')} pada sensor pH` : ''} → alarm: ${L2.join('; ')}.` })
+    out.push({ fokus: 's', warna: WARNA.alih, teks: `AI di edge${ph.length ? ` mendeteksi ${ph.join(', ')} pada sensor pH` : ''} → alarm: ${id(L2.join('; '))}.` })
   }
   const lab = (x) => (!x.uji_lab ? null : x.uji_lab.hasil ? 'hasil' : 'menunggu')
   if (lab(k) === 'menunggu' && lab(kp) !== 'menunggu') out.push({ fokus: 'kp4', warna: null, teks: 'Sampel batch KP4 dikirim ke lab untuk uji Fe/Mn; batch ditahan sampai hasil keluar.' })

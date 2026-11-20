@@ -48,7 +48,7 @@ def masalah(sensor_ph: set, anomali: bool, skor: float, ambang: float, kamera: d
     if anomali:
         out.append(f"anomali multivariat (skor {skor:.3f} < {ambang:.3f})")
     if oranye(kamera):
-        out.append(f"kamera_oranye (indeks {kamera['oranye_indeks']:.2f} > {ORANYE_AMBANG:.2f})")
+        out.append(f"kamera_oranye (indeks {kamera['oranye_indeks']:.2f} > {ORANYE_AMBANG:.3f})")
     if kamera and kamera["warna_tidak_wajar"]:
         out.append("warna air tidak wajar (kamera)")
     return out

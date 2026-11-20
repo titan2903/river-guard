@@ -2,7 +2,7 @@ import { useContext, useMemo } from 'react'
 import { AIR, Air, Model, BASE, LateHtml, opasitas } from './Scene.jsx'
 import { useThree } from '@react-three/fiber'
 import { TeknisCtx, pasangGrid } from './Ilustrasi.jsx'
-import { f } from './Panel.jsx'
+import { f, id } from './Panel.jsx'
 
 // Demo S11 (spesifikasi pivot §5.6, §5.11): empat bejana jar-test kapur A/B/C/D berdampingan. Scene hanya menampilkan state.
 const SCALE = 0.35                  // tangki.glb (r 3 m, t 5,3 m) -> wadah demo r ±1 m
@@ -44,7 +44,7 @@ function Wadah({ x, a }) {
           <b>{a.id} · {a.nama}</b><br />
           pH {f(a.sensor?.ph)} · {f(a.sensor?.turbiditas_ntu, 0)} NTU · TSS {f(a.sensor?.tss_mg_l, 0)} mg/L<br />
           <span style={{ background: KEPUTUSAN[a.keputusan], padding: '0 6px', borderRadius: 4, fontWeight: 600 }}>{a.keputusan?.toUpperCase() ?? '–'}</span>{' '}
-          <span style={{ opacity: 0.85 }}>{a.alasan}</span>
+          <span style={{ opacity: 0.85 }}>{id(a.alasan)}</span>
           {a.keterangan && <div style={{ marginTop: 4, borderTop: '1px solid #fff4', paddingTop: 4 }}>{a.keterangan}</div>}
         </div>
       </LateHtml>
@@ -101,7 +101,7 @@ export function TitrasiPanel({ state, theme: c }) {
           <g key={ph}><line x1={P} x2={W - 10} y1={sy(ph)} y2={sy(ph)} stroke={c.wall} strokeOpacity={0.35} />
             <text x={P - 6} y={sy(ph) + 3} textAnchor="end" fill={c.text}>{ph}</text></g>
         ))}
-        {[0, 0.25, 0.5, 0.75, 1].map((q) => <text key={q} x={sx(q * xmaks)} y={H - 10} textAnchor="middle" fill={c.text}>{+(q * xmaks).toFixed(2)}</text>)}
+        {[0, 0.25, 0.5, 0.75, 1].map((q) => <text key={q} x={sx(q * xmaks)} y={H - 10} textAnchor="middle" fill={c.text}>{String(+(q * xmaks).toFixed(2)).replace('.', ',')}</text>)}
         <text x={W - 10} y={H + 10} textAnchor="end" fill={c.text}>Ca(OH)₂ ditambahkan (g/L)</text>
         <text x={4} y={12} fill={c.text}>pH</text>
         {state.s11.map((a) => {

@@ -2,7 +2,7 @@ import { Component, createContext, useContext, useEffect, useMemo, useRef, useSt
 import { CanvasTexture, Color, MathUtils, Object3D, RepeatWrapping, SRGBColorSpace, Shape, Vector3 } from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html, useGLTF } from '@react-three/drei'
-import { f, fase } from './Panel.jsx'
+import { f, fase, id } from './Panel.jsx'
 import Aliran from './Aliran.jsx'
 import { Sorot } from './Interaksi.jsx'
 import { LAPIS_PRESENTASI, TeknisCtx, TINGGI_PANDANG, pasangGrid } from './Ilustrasi.jsx'
@@ -484,7 +484,7 @@ export default function Scene({ state: s, theme: c }) {
       <Denyut tetap kunci={luap ? 'luap' : null} posisi={[X_GATE + 5, 0.4, 0]} r={3} naik={0.2} warna="#c62828" teks="LUAPAN ke sungai (KP4 penuh)" />
       <Denyut tetap kunci={s.gerbang.l0 ? 'l0' : null} posisi={[X_SENSOR, 0.4, -1.1]} r={2} warna="#c62828" teks="SENSOR MATI → fail-safe L0" />
       <Denyut tetap kunci={s.lapis?.L2?.alarm?.length ? s.lapis.L2.alarm.join('; ') : null} posisi={[X_SENSOR, 0.4, -1.1]} r={2.5} naik={2.6}
-        warna="#d08a00" teks={`AI edge: ${s.lapis?.L2?.alarm?.join('; ')}`} />
+        warna="#d08a00" teks={`AI edge: ${id(s.lapis?.L2?.alarm?.join('; '))}`} />
       <Label position={[X_GATE, 2.9, -3.5]} rinci>G · gerbang outlet (Kepmen ESDM 1827) · {tutup ? 'TUTUP' : 'buka'} · {s.status.lapisan}: {s.status.keputusan}</Label>
       <Channel from={X_GATE + 0.9} to={X_GATE + 9} color={luap ? k.warna : tutup ? c.empty : air} wall={c.wall} />
       {luap && <Label position={[X_GATE + 5, 1.5, 0]}>PELIMPAH (luapan)</Label>}
