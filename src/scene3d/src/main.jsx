@@ -23,8 +23,6 @@ const PITCH = P.has('pitch') ? Number(P.get('pitch')) : null   // langkah pitch 
 const LANGKAH = PITCH != null ? LANGKAH_PITCH[PITCH] : null
 // layar sempit: kamera dijauhkan agar sump–sungai tetap di antara panel. shortcut: dihitung sekali saat muat, bukan saat resize
 const JAUH = Math.max(1, 1800 / window.innerWidth)
-// ponsel: tombol header satu baris yang bisa digeser (seperti bar kamera), bukan menumpuk menutupi scene. shortcut: sama, saat muat
-const SEMPIT = window.innerWidth < 700
 // S11: lebar setengah ±8,5 m (bejana + label) harus masuk sudut pandang horizontal fov 45°; jarak bawaan ±14,8 m
 const JAUH_S11 = Math.max(1, 8.5 / (Math.tan(Math.PI / 8) * (window.innerWidth / window.innerHeight)) / 14.8)
 const VIEW = S11 ? { cam: [0, 1 + 6 * JAUH_S11, 13 * JAUH_S11], target: [0, 1, 0] }
@@ -104,7 +102,7 @@ function App() {
   // gaya ilustrasi teknis (outline, grid, cahaya lingkungan) dan proyeksi isometrik; ?gaya=standar mematikan gaya teknis
   const [teknis, setTeknis] = useState(P.get('gaya') !== 'standar')
   const [iso, setIso] = useState(false)
-  const [pin, setPin] = useState(!SEMPIT)   // penanda komponen bernomor; di ponsel 13 penanda saling menumpuk, jadi mati dulu
+  const [pin, setPin] = useState(true)   // penanda komponen bernomor
   // mode presentasi (?presentasi): kartu ringkas + cerita otomatis menggantikan panel teknis (Presentasi.jsx)
   const [pres, setPres] = useState(P.has('presentasi'))
   const [nilai, setNilai] = useState(false)   // kartu Nilai & bukti
@@ -172,16 +170,17 @@ function App() {
         <HitungFps lapor={setFps} />
       </Canvas>
 
-      <header ref={ukurKepala} style={{ position: 'fixed', zIndex: 12, top: 0, left: 0, right: 0, padding: '6px 8px', display: 'flex', flexWrap: SEMPIT ? 'wrap' : 'nowrap', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none', background: c.panel }}>
+      <header ref={ukurKepala} style={{ position: 'fixed', zIndex: 12, top: 0, left: 0, right: 0, padding: '6px 8px', display: 'flex', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none', background: theme.bg }}>{/* opak: label 3D tidak tembus samar di belakang header */}
         <b style={{ fontSize: 15, whiteSpace: 'nowrap' }}>RIVER-GUARD</b>
         {/* label kejujuran dan status putus tidak boleh terpotong ellipsis di layar sempit */}
         <span title="Purwarupa virtual: data dari simulator, bukan perangkat atau air tambang nyata" style={{ flex: 'none', padding: '1px 8px', borderRadius: 999, border: `1px solid ${theme.text}`, fontSize: 11, fontWeight: 700, letterSpacing: 0.5, whiteSpace: 'nowrap' }}>SIMULASI</span>
         {putus && <span role="alert" style={{ flex: 'none', padding: '1px 8px', borderRadius: 999, background: '#b42318', color: '#fff', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>TERPUTUS · menyambung ulang…</span>}
-        <span style={{ flex: '1 1 0', minWidth: 40, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pres ? 'purwarupa virtual' : `purwarupa virtual · ${source}`} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'}{!pres && ` · ${fps ?? '–'} FPS`}</span>
+        {/* waktu simulasi tidak boleh ikut terpotong; yang dipotong ellipsis hanya keterangan sumber data */}
+        <span style={{ flex: '1 1 0', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pres ? 'purwarupa virtual' : `purwarupa virtual · ${source}`}</span>
+        <span style={{ flex: 'none', whiteSpace: 'nowrap' }}>t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'}{!pres && ` · ${fps ?? '–'} FPS`}</span>
         <span role="status">{muat.active ? `memuat model ${muat.progress.toFixed(0)} %` : muat.errors.length ? `gagal memuat ${muat.errors.join(', ')}` : ''}</span>
         <span style={{ flex: 1 }} />
-        <span style={{ pointerEvents: 'auto', display: 'flex', gap: 6, minWidth: 0,
-          ...(SEMPIT ? { flex: '1 1 100%', flexWrap: 'nowrap', overflowX: 'auto' } : { flex: '0 1 auto', flexWrap: 'wrap', justifyContent: 'flex-end' }) }}>
+        <span style={{ pointerEvents: 'auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6, minWidth: 0, flex: '0 1 auto' }}>
           <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} aria-current={S11 ? undefined : 'page'} style={{ ...tombol, ...(S11 ? {} : aktifTab), textDecoration: 'none' }}>Kolam &amp; outlet (S1–S8)</a>
           <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} aria-current={S11 ? 'page' : undefined} style={{ ...tombol, ...(S11 ? aktifTab : {}), textDecoration: 'none' }}>Empat air (S11)</a>
           <button onClick={() => setPres(!pres)} aria-pressed={pres} title="Mode presentasi: ringkasan besar dan cerita otomatis tiap peristiwa; panel teknis disembunyikan" style={{ ...tombol, ...(pres ? aktifTab : {}) }}>Presentasi</button>

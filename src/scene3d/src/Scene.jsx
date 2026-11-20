@@ -485,7 +485,7 @@ export default function Scene({ state: s, theme: c }) {
       <Denyut tetap kunci={s.gerbang.l0 ? 'l0' : null} posisi={[X_SENSOR, 0.4, -1.1]} r={2} warna="#c62828" teks="SENSOR MATI → fail-safe L0" />
       <Denyut tetap kunci={s.lapis?.L2?.alarm?.length ? s.lapis.L2.alarm.join('; ') : null} posisi={[X_SENSOR, 0.4, -1.1]} r={2.5} naik={2.6}
         warna="#d08a00" teks={`AI edge: ${s.lapis?.L2?.alarm?.join('; ')}`} />
-      <Label position={[X_GATE, 2.9, 0]} rinci>G · alat penghenti aliran outlet (Kepmen ESDM 1827 Lamp. V huruf g) · {tutup ? 'TUTUP' : 'buka'} · {s.status.lapisan}: {s.status.keputusan}</Label>
+      <Label position={[X_GATE, 2.9, -3.5]} rinci>G · gerbang outlet (Kepmen ESDM 1827) · {tutup ? 'TUTUP' : 'buka'} · {s.status.lapisan}: {s.status.keputusan}</Label>
       <Channel from={X_GATE + 0.9} to={X_GATE + 9} color={luap ? k.warna : tutup ? c.empty : air} wall={c.wall} />
       {luap && <Label position={[X_GATE + 5, 1.5, 0]}>PELIMPAH (luapan)</Label>}
       <Sungai warna={luap ? k.warna : '#2f6f8f'} />

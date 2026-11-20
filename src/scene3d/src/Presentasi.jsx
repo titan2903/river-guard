@@ -32,7 +32,7 @@ export function Ringkasan({ c, s, putar, pitch }) {
       {!pitch && <DemoPeringatan c={c} s={s} putar={putar} />}
       <Kartu c={c} judul="1 · Air tiba di titik ukur" warna={wMasalah} besar={masalah}>
         pH <b>{f(n.ph, 1)}</b> · TSS <b>{f(n.tss_mg_l, 0)}</b> mg/L · {f(n.turbiditas_ntu, 0)} NTU
-        {masalah !== 'Normal' && <div style={{ opacity: 0.85 }}>alasan: {g.l0 ? 'node/edge tidak mengirim data > 3 s' : alasanTutup(s) ?? '–'}</div>}
+        {masalah !== 'Normal' && <div style={{ opacity: 0.85 }}>{/* alasan L1/L2 disimpan saat gerbang diputuskan (node_mqtt.py), bisa beda dari angka terkini di atas */}alasan saat keputusan: {g.l0 ? 'node/edge tidak mengirim data > 3 s' : alasanTutup(s) ?? '–'}</div>}
       </Kartu>
       <Kartu c={c} judul="2 · Keputusan gerbang outlet" warna={tutup(g) ? WARNA.alih : g.target === 'lepas' ? WARNA.lepas : WARNA.mati}
         besar={tutup(g) ? 'TUTUP · air ditahan di KP4' : g.target === 'lepas' ? 'BUKA · air ke sungai' : '–'}>
@@ -71,7 +71,7 @@ export function peristiwa(p, s) {
   if (g.target !== p.gerbang?.target && g.target) {
     const teks = !tutup(g) ? `Air di titik ukur kembali normal (${s.lapis?.L1?.alasan ?? '–'}) → gerbang membuka; air mengalir ke sungai.`
       : g.l0 ? 'Sensor/edge berhenti mengirim data > 3 s → pengaman L0 menutup gerbang (fail-safe). Air ditahan di KP4.'
-        : `Titik ukur S: ${alasanTutup(s) ?? 'parameter di luar ambang'} → ${peran(g.sumber)} menutup gerbang. Air ditahan di KP4, tidak ke sungai.`
+        : `Titik ukur S saat keputusan: ${alasanTutup(s) ?? 'parameter di luar ambang'} → ${peran(g.sumber)} menutup gerbang. Air ditahan di KP4, tidak ke sungai.`
     // L0: penyebabnya di sensor/edge, jadi kamera ke titik ukur S (label SENSOR MATI); selain itu ke gerbang
     out.push({ fokus: g.l0 && tutup(g) ? 's' : 'gerbang', teks, warna: g.l0 && tutup(g) ? WARNA.L0 : tutup(g) ? WARNA.alih : WARNA.lepas })
   }
