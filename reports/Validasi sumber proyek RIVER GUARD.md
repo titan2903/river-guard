@@ -85,7 +85,7 @@ Isi slide tidak ditemukan di repositori. `docs/deck` hanya berisi poin presentas
 
 | Klaim | Status |
 | :-- | :-- |
-| Isi Kepmen 3441/2025 (interval 2 menit, kirim per jam, pH ±0,05, 24 data/hari) | Teks primer tidak ada di JDIH KLH; satu-satunya sumber daring adalah blog vendor yang kini 404. Sebut "salinan dari mentor, belum terbit di JDIH" |
+| Isi Kepmen 3441/2025 (interval 2 menit, kirim per jam, pH ±0,05, 24 data/hari) | Dicocokkan 20 Nov 2026 dengan salinan SK di `docs/references/` (butir 6.2.3.4, 6.2.6.6 b, c, f, 6.2.9 a): semua angka sesuai. Teks resmi di JDIH KLH tetap belum ditemukan |
 | "Produksi 790 juta ton pada 2025" [R13] | Terverifikasi 20 Nov 2026: siaran pers menyebut "total produksi batubara mencapai 790 juta ton" |
 | Kepmen 113/2003 masih berlaku | Belum dicek di JDIH BPK; ditopang PP 22/2021 Pasal 528 |
 | [T2] SP-39: 0,30 g/L CaO untuk pH 6,32 | Catatan riset menyebut dosis jar test 0,46 g/L; PDF KURVATEK menolak akses otomatis, jadi angka belum dicocokkan |

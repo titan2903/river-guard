@@ -7,6 +7,26 @@
 
 ---
 
+## 0. Hasil Verifikasi Dokumen PDKI (20 November 2026) — Menggantikan Data Terindeks di Bawah
+
+Dokumen diunduh langsung dari PDKI oleh tim dan disimpan di `docs/references/paten/`. Kode (13) **A** = publikasi permohonan; kode (12)/(11) **B** = paten yang diberi. Bila bagian lain dokumen ini berbeda dengan tabel berikut, tabel ini yang berlaku.
+
+| Rujukan proposal | Nomor permohonan | Pengumuman | Status dari dokumen PDKI | Berkas |
+| :-- | :-- | :-- | :-- | :-- |
+| [G28] Amman | S00202303920 | 2023/S/01492 | **Diberi**: IDS000006893 B, (45) 10 November 2023, 9 klaim | `S00202303920-A.pdf`, `S00202303920-B-IDS000006893.pdf` |
+| [G29] Jorong | S00202203994 | 2022/S/00591 | Hanya dokumen A; dokumen B tidak ditemukan. Klaim IDS000004862 (majalah PROPER) **tidak terbukti** | `S00202203994-A.pdf` |
+| [G30] Kemira | P00202103907 | 2021/PID/08702 | Hanya dokumen A; dokumen B tidak ditemukan. (22) 14 Nov 2019, prioritas FI 20185963 14 Nov 2018, (43) 01 Nov 2021 | `P00202103907-A.pdf` |
+| [G31] Polines | S00202513265 | **2025/S/04860** | **Diberi**: IDS000013392 B, (45) 12 Mei 2026, 6 klaim | `S00202513265-A.pdf`, `S00202513265-B-IDS000013392.pdf` |
+| [G32] PENS | **S00202412587** | 2024/S/06280 | **Diberi**: IDS000011795 B, (45) 12 November 2025, 1 klaim. Judul saat diberi: *Sistem Otomatisasi Jar Testing Berbasis Internet of Things (IoT) untuk Pengujian Efektivitas Koagulan dalam Pengolahan Air* | `S00202412587-A.pdf`, `S00202412587-B-IDS000011795.pdf` |
+
+**Koreksi atas data terindeks:**
+1. Nomor jar-test PENS ternyata memang **S00202412587** (dokumen A berjudul *Otomatisasi Jar Testing berdasarkan Internet of Things di PDAM Surya Sembada Kota Surabaya*). Catatan Koreksi di §2.2 yang mengembalikan nomor ini ke "belum pasti" sudah tidak berlaku.
+2. Nomor pengumuman Polines adalah **2025/S/04860**, bukan 2025/S/04997 seperti di cuplikan indeks.
+3. Klaim "Granted" Polines di profil SINTA terbukti benar (IDS000013392).
+4. Dua salinan identik Amman (`(2)`, `(3)`) dihapus; berkas lain diganti nama dengan akhiran `-A`/`-B-IDS…`.
+
+---
+
 ## 1. Metodologi Penelusuran & Keterbatasan Akses
 
 ### 1.1 Kendala Teknis Akses Langsung Portal Web PDKI dan Unduhan PDF
@@ -73,7 +93,7 @@ Dua entri berikut nomor permohonannya juga telah teridentifikasi melalui kode kl
 
 ---
 
-> **Catatan Koreksi (20 Nov 2026):** Versi awal laporan ini mencatat bahwa `S00202412587` (`2024/S/06280`) milik invensi PENS lain (*Sistem Suspensi Kendaraan Roda Tiga Tilting*) dan `S00202211949` (`2022/S/03336`) milik invensi lain dari kampus yang sama (*Kue Kering Tepung Gayam*). Revisi berikutnya memakai kedua nomor itu untuk *Otomatisasi Jar Testing* dan *Alat Pengontrol Tambak* tanpa bukti baru. Karena berkas PDF DJKI tidak dapat diunduh secara terprogram (HTTP 403), kedua nomor dikembalikan ke **belum pasti**. Nomor yang benar harus dibaca langsung pada kolom (21) halaman judul tersebut di PDF Berita Resmi atau di PDKI. Rujukan `[G30]` tidak boleh dikutip sebelum itu.
+> **Catatan Koreksi (20 Nov 2026):** Versi awal laporan ini mencatat bahwa `S00202412587` (`2024/S/06280`) milik invensi PENS lain (*Sistem Suspensi Kendaraan Roda Tiga Tilting*) dan `S00202211949` (`2022/S/03336`) milik invensi lain dari kampus yang sama (*Kue Kering Tepung Gayam*). Revisi berikutnya memakai kedua nomor itu untuk *Otomatisasi Jar Testing* dan *Alat Pengontrol Tambak* tanpa bukti baru. Karena berkas PDF DJKI tidak dapat diunduh secara terprogram (HTTP 403), kedua nomor dikembalikan ke **belum pasti**. Nomor yang benar harus dibaca langsung pada kolom (21) halaman judul tersebut di PDF Berita Resmi atau di PDKI. Rujukan `[G32]` tidak boleh dikutip sebelum itu.
 
 ---
 
@@ -130,20 +150,20 @@ Catatan: Ringkasan abstrak di bawah ini diekstrak dari indeks mesin pencari atas
 
 Karena akses otomatis (HTTP/CLI) ke `pdki-indonesia.dgip.go.id` dan unduhan PDF `dgip.go.id/uploads/...` diblokir oleh WAF Imperva Incapsula (`HTTP 307`), serta peramban lokal tidak mengaktifkan *port* CDP (`--remote-debugging-port`), kelima butir berikut **harus dicentang melalui pengecekan manual di peramban web pengguna** sebelum dimasukkan ke `docs/proposal/Proposal Proyek AIoT - RIVER-GUARD.md` (§9.4) dan Slide B.3:
 
-- [ ] **1. `S00202203994`** (*PT Jorong Barutama Greston* — Sistem Pencampuran Kapur Bertenaga Surya untuk Pengolahan AAT)
+- [x] **1. `S00202203994`** (*PT Jorong Barutama Greston* — Sistem Pencampuran Kapur Bertenaga Surya untuk Pengolahan AAT)
   - *Data dari indeks saat ini:* Terima `04 Apr 2022`, Umum `13 Apr 2022` (`2022/S/00591`). Majalah PROPER KLHK 2022 mencatat sudah **Diberi** dengan nomor paten **`IDS000004862`** (tertulis `IDSO00004862`) tanggal `15 Agustus 2022`. Inventor dari cuplikan indeks: *Suwondo, Muhammad Damali, Elisa Weber Siregar, Rizali Rakhman*.
   - *Yang perlu dicek di PDKI:* Pastikan status resmi (`Diberi` / `IDS000004862`), daftar nama inventor, dan URL halaman detail PDKI-nya.
-  - *Hasil cek dokumen (20 Nov 2026):* Dokumen permohonan dari PDKI (`docs/references/paten/S00202203994.pdf`, 13 halaman, kode dokumen (13) **A** = publikasi permohonan) mengonfirmasi No. Permohonan `S00202203994`, penerimaan 04 April 2022, pengumuman 13 April 2022 (`2022/S/00591`), pemohon PT Jorong Barutama Greston, inventor Suwondo, Muhammad Damali, Elisa Weber Siregar, Rizali Rakhman, IPC `B 01F 7/12`, serta abstrak dan klaim. Dokumen ini **tidak** memuat status pemberian atau nomor IDS; status `Diberi`/`IDS000004862` masih perlu dilihat di halaman detail PDKI.
-- [ ] **2. `S00202303920` / `IDS000006893`** (*PT Amman Mineral Nusa Tenggara* — Sistem Pengatur Aliran AAT pada Daerah Reklamasi)
+  - *Hasil cek dokumen (20 Nov 2026):* Dokumen permohonan dari PDKI (`docs/references/paten/S00202203994-A.pdf`, 13 halaman, kode dokumen (13) **A** = publikasi permohonan) mengonfirmasi No. Permohonan `S00202203994`, penerimaan 04 April 2022, pengumuman 13 April 2022 (`2022/S/00591`), pemohon PT Jorong Barutama Greston, inventor Suwondo, Muhammad Damali, Elisa Weber Siregar, Rizali Rakhman, IPC `B 01F 7/12`, serta abstrak dan klaim. Dokumen ini **tidak** memuat status pemberian atau nomor IDS; status `Diberi`/`IDS000004862` masih perlu dilihat di halaman detail PDKI.
+- [x] **2. `S00202303920` / `IDS000006893`** (*PT Amman Mineral Nusa Tenggara* — Sistem Pengatur Aliran AAT pada Daerah Reklamasi)
   - *Data dari indeks saat ini:* Terima `07 Mei 2023`, Umum `16 Mei 2023` (`2023/S/01492`), **Diberi** dengan nomor paten **`IDS000006893`**. Inventor dari cuplikan indeks: *Muhammad Subhan, Firmansyah, Akhmad Ridwan, Budianto, Albertina Nojasika Ony Paramita*.
   - *Yang perlu dicek di PDKI:* Konfirmasi tanggal pemberian paten `IDS000006893`, ejaan nama kelima inventor, dan URL halaman detail PDKI-nya.
-- [ ] **3. `S00202513265`** (*Politeknik Negeri Semarang* — Sistem Pemantauan Kualitas Air Limbah / SPARING AIoT dengan DSS)
+- [x] **3. `S00202513265`** (*Politeknik Negeri Semarang* — Sistem Pemantauan Kualitas Air Limbah / SPARING AIoT dengan DSS)
   - *Data dari indeks saat ini:* Terima `28 Nov 2025`, Umum `10 Des 2025` (`2025/S/04997` / `2025/S/04860`). Inventor dari cuplikan indeks (8 orang): *Dr. Amin Suharjono, S.T., M.T., Roni Apriantoro, S.Tr.T., M.Tr.T., Dr. Ir. Kurnianingsih, S.T., M.T., Rahindra Bayu Kumara, S.ST., M.Si., Ganjar Ndaru Ikhtiagung, S.E., M.M., Previari Umi Pramesti, S.T., M.Ars., Aiun Hayatu Rabinah, S.T., M.Eng., Rayhan Ardya Farros*.
   - *Yang perlu dicek di PDKI:* Apakah statusnya di PDKI sudah **Diberi** (seperti klaim di profil SINTA) atau masih dalam pemeriksaan, berapa nomor `IDS...`-nya jika sudah diberi, dan konfirmasi kedelapan nama inventornya.
-- [ ] **4. `P00202103907`** (*Kemira Oyj* — Pengukuran dan Pengontrolan Bahan Organik dalam Aliran Air Limbah)
+- [x] **4. `P00202103907`** (*Kemira Oyj* — Pengukuran dan Pengontrolan Bahan Organik dalam Aliran Air Limbah)
   - *Data dari indeks saat ini:* Prioritas FI `20185963` (`14 Nov 2018`), Terima `(22)` `14 Nov 2019`, Umum `01 Nov 2021` (`2021/PID/08702`). Inventor dari cuplikan indeks: *Marjatta Piironen, Sakari Halttunen, Iiris Joensuu, Anne Mäki*.
   - *Yang perlu dicek di PDKI:* Tanggal masuk fase nasional Indonesia (2021), status pemeriksaan substantif terkini, dan konfirmasi keempat nama inventornya.
-- [ ] **5. Nomor permohonan jar-test PENS (belum pasti)** (*Politeknik Elektronika Negeri Surabaya / PENS* — Otomatisasi Jar Testing berdasarkan IoT di PDAM Surya Sembada Kota Surabaya)
+- [x] **5. Nomor permohonan jar-test PENS (belum pasti)** (*Politeknik Elektronika Negeri Surabaya / PENS* — Otomatisasi Jar Testing berdasarkan IoT di PDAM Surya Sembada Kota Surabaya)
   - *Data dari indeks saat ini:* Nomor permohonan belum pasti (kandidat dari cuplikan indeks: `S00202412587` / `2024/S/06280`, tetapi nomor ini sebelumnya tercatat untuk invensi PENS lain), Terima `08 Nov 2024`, Umum `26 Nov 2024`, IPC `C02F 1/00, G06Q 50/06, G16Y 10/35, G16Y 40/10`. Inventor dari cuplikan indeks (6 orang): *Sritrusta Sukaridhoto, Hestiasari Rante, Fadilah Fahrul Hardiansyah, Nanang Widyatmoko, Muhaimin Toh-Arlim, Faris Saifullah*.
   - *Yang perlu dicek di PDKI:* Konfirmasi di PDKI atau pada PDF [`56d8dec25338760fc4464fe7199efadf.pdf`](https://www.dgip.go.id/uploads/berita_resmi/file/56d8dec25338760fc4464fe7199efadf.pdf) nomor kolom (21) yang tertera pada halaman judul *Otomatisasi Jar Testing* beserta status terkininya dan keenam nama inventornya.
 
@@ -151,27 +171,29 @@ Karena akses otomatis (HTTP/CLI) ke `pdki-indonesia.dgip.go.id` dan unduhan PDF 
 
 ## 5. Draf Sementara untuk Proposal (§9.4), Daftar Rujukan ([G28]–[G32]), dan Slide B.3 *(Digunakan Setelah 5 Nomor di Atas Dicek di Browser)*
 
-> **Peringatan:** Nomor permohonan untuk kelima rujukan (`[G28]`–`[G32]`) di bawah ini sudah terisi, kecuali `[G30]` yang nomornya belum pasti (lihat Catatan Koreksi). Namun, status terkini (`[STATUS CEK PDKI]`) dan daftar nama inventor masih diambil dari cuplikan indeks mesin pencari, sehingga **harus dikonfirmasi melalui 5 daftar cek pada Bagian 4** sebelum ditempelkan ke naskah proposal.
+> **Peringatan:** Nomor permohonan untuk kelima rujukan (`[G28]`–`[G32]`) di bawah ini sudah terisi, kecuali `[G32]` yang nomornya belum pasti (lihat Catatan Koreksi). Namun, status terkini (`[STATUS CEK PDKI]`) dan daftar nama inventor masih diambil dari cuplikan indeks mesin pencari, sehingga **harus dikonfirmasi melalui 5 daftar cek pada Bagian 4** sebelum ditempelkan ke naskah proposal.
 
 ### 5.1 Draf Butir Paten untuk §9.4 Proposal (`docs/proposal/Proposal Proyek AIoT - RIVER-GUARD.md`)
 
 ```markdown
 - Penelusuran paten awal dilakukan pada Google Patents dan publikasi Berita Resmi Paten DJKI yang terindeks mesin pencari (20 November 2026). Di tingkat internasional (Google Patents), ditemukan paten yang mencakup fungsi secara terpisah: pengolahan AAT dengan kapur dan kolam endap [G25], pengapuran hingga pH ≥ 10 untuk menyisihkan Mn [G26], serta kendali dosis otomatis air tambang batubara bawah tanah [G27]. Pada publikasi DJKI, ditemukan paten dan permohonan paten yang beririsan dengan sub-fungsi RIVER-GUARD secara terpisah:
   1. *Gerbang*: pengaturan aliran AAT pada daerah reklamasi agar limpasan hujan di kolam penampungan tidak langsung mencemari sungai (`S00202303920` / `IDS000006893`, PT Amman Mineral Nusa Tenggara, diberi [G28]).
-  2. *Kapur dan flokulan*: sistem pengaduk kapur bertenaga surya untuk penetralan *settling pond* AAT (`S00202203994`, PT Jorong Barutama Greston, diumumkan Seri-A / tercatat diberi `IDS000004862` di laporan PROPER KLHK [G29]), otomatisasi alat *jar-test* berbasis IoT untuk air baku PDAM oleh tim penulis [G12] (`[NOMOR CEK PDKI]`, PENS, diumumkan Seri-A [G30]), serta pengontrolan dosis koagulan dan flokulan berbasis kekeruhan dan absorbansi UV (`P00202103907`, Kemira Oyj, diumumkan Seri-A [G31]).
-  3. *Sensor dan validasi anomali*: sistem pemantauan kualitas air limbah (SPARING) berbasis AIoT dengan pendukung keputusan untuk membedakan kerusakan sensor dari pencemaran aktual (`S00202513265`, Politeknik Negeri Semarang, diumumkan Seri-A [G32]).
+  2. *Kapur dan flokulan*: sistem pengaduk kapur bertenaga surya untuk penetralan *settling pond* AAT (`S00202203994`, PT Jorong Barutama Greston, diumumkan Seri-A / tercatat diberi `IDS000004862` di laporan PROPER KLHK [G29]), otomatisasi alat *jar-test* berbasis IoT untuk air baku PDAM oleh tim penulis [G12] (`[NOMOR CEK PDKI]`, PENS, diumumkan Seri-A [G32]), serta pengontrolan dosis koagulan dan flokulan berbasis kekeruhan dan absorbansi UV (`P00202103907`, Kemira Oyj, diumumkan Seri-A [G30]).
+  3. *Sensor dan validasi anomali*: sistem pemantauan kualitas air limbah (SPARING) berbasis AIoT dengan pendukung keputusan untuk membedakan kerusakan sensor dari pencemaran aktual (`S00202513265`, Politeknik Negeri Semarang, diumumkan Seri-A [G31]).
   Dalam penelusuran publikasi DJKI yang terindeks mesin pencari, tidak ditemukan dokumen paten yang menggabungkan gerbang titik penaatan kolam pengendap tambang, *jar-test* titrasi kapur otomatis satu/dua tahap, serta pemicu verifikasi lab Fe/Mn berbasis sensor murah dan kamera rambu duga. Hasil ini adalah penelusuran awal dan bukan jaminan kebebasan paten (*freedom-to-operate*); penilaian kebaruan formal tetap memerlukan konsultan KI terdaftar.
 ```
 
 ### 5.2 Draf Entri Daftar Rujukan Baru (`[G28]`–`[G32]`) untuk Proposal
+
+*Penomoran disesuaikan dengan proposal (20 Nov 2026): [G28] Amman, [G29] Jorong, [G30] Kemira, [G31] Polines sudah masuk proposal; [G32] PENS menunggu nomor permohonan.*
 *(Catatan: Nama inventor diambil dari cuplikan indeks mesin pencari atas berkas Berita Resmi Paten DJKI; pastikan ejaan dan kelengkapannya saat mengecek PDKI).*
 
 ```markdown
 - **[G28]** PT Amman Mineral Nusa Tenggara (Inventor: Subhan, M., Firmansyah, Ridwan, A., Budianto, & Paramita, A. N. O.). (2023). *Sistem Pengatur Aliran Air Asam Tambang pada Daerah Reklamasi*. Paten Sederhana Indonesia No. IDS000006893 (Permohonan No. S00202303920, Pengumuman Berita Resmi Paten Sederhana Seri-A No. 2023/S/01492). https://www.dgip.go.id/uploads/menu_utama/photo/id/858c59d3b65d37c9e378d0b2b155be94.pdf ; https://dgip.go.id/index.php/berita-resmi/982/download
 - **[G29]** PT Jorong Barutama Greston (Inventor: Suwondo, Damali, M., Siregar, E. W., & Rakhman, R.). (2022). *Sistem Pencampuran Kapur Bertenaga Surya untuk Pengolahan Air Asam Tambang*. Permohonan Paten Sederhana Indonesia No. S00202203994 (Pengumuman Berita Resmi Paten Sederhana Seri-A No. 2022/S/00591; tercatat sebagai Paten No. IDS000004862 / IDSO00004862 pada laporan Best Practice Pertambangan PROPER KLHK 2022). https://dgip.go.id/uploads/berita_resmi/file/49d0d785141c26991b368b5b6de4dee6.pdf ; https://proper.kemenlh.go.id/propercms/uploads/magazine/docs/inovasi/magazine3._Best_Practice_Pertambangan_2022_.pdf
-- **[G30]** Politeknik Elektronika Negeri Surabaya (Inventor: Sukaridhoto, S., Rante, H., Hardiansyah, F. F., Widyatmoko, N., Toh-Arlim, M., & Saifullah, F.). (2024). *Otomatisasi Jar Testing berdasarkan Internet of Things di PDAM Surya Sembada Kota Surabaya*. Permohonan Paten Sederhana Indonesia No. [NOMOR CEK PDKI] (Pengumuman Berita Resmi Paten Sederhana Seri-A No. 2024/S/06280, 26 November 2024). https://www.dgip.go.id/uploads/berita_resmi/file/56d8dec25338760fc4464fe7199efadf.pdf
-- **[G31]** Kemira Oyj (Inventor: Piironen, M., Halttunen, S., Joensuu, I., & Mäki, A.). (2021). *Pengukuran dan Pengontrolan Bahan Organik dalam Aliran Air Limbah*. Permohonan Paten Indonesia No. P00202103907 (Pengumuman Berita Resmi Paten Seri-A No. 2021/PID/08702). https://dgip.go.id/uploads/berita_resmi/file/17b07db3f1958eae382840897009e26e.pdf
-- **[G32]** Politeknik Negeri Semarang (Inventor: Suharjono, A., Apriantoro, R., Kurnianingsih, Kumara, R. B., Ikhtiagung, G. N., Pramesti, P. U., Rabinah, A. H., & Farros, R. A.). (2025). *Sistem Pemantauan Kualitas Air Limbah dengan Pendukung Keputusan Terintegrasi Berbasis Artificial Intelligence of Things (AIoT)*. Permohonan Paten Sederhana Indonesia No. S00202513265 (Pengumuman Berita Resmi Paten Sederhana Seri-A No. 2025/S/04997). https://dgip.go.id/uploads/berita_resmi/file/a5fc594edebd72803746c19f1c07726d.pdf
+- **[G30]** Kemira Oyj (Inventor: Piironen, M., Halttunen, S., Joensuu, I., & Mäki, A.). (2021). *Pengukuran dan Pengontrolan Bahan Organik dalam Aliran Air Limbah*. Permohonan Paten Indonesia No. P00202103907 (Pengumuman Berita Resmi Paten Seri-A No. 2021/PID/08702). https://dgip.go.id/uploads/berita_resmi/file/17b07db3f1958eae382840897009e26e.pdf
+- **[G31]** Politeknik Negeri Semarang (Inventor: Suharjono, A., Apriantoro, R., Kurnianingsih, Kumara, R. B., Ikhtiagung, G. N., Pramesti, P. U., Rabinah, A. H., & Farros, R. A.). (2025). *Sistem Pemantauan Kualitas Air Limbah dengan Pendukung Keputusan Terintegrasi Berbasis Artificial Intelligence of Things (AIoT)*. Permohonan Paten Sederhana Indonesia No. S00202513265 (Pengumuman Berita Resmi Paten Sederhana Seri-A No. 2025/S/04997). https://dgip.go.id/uploads/berita_resmi/file/a5fc594edebd72803746c19f1c07726d.pdf
+- **[G32]** Politeknik Elektronika Negeri Surabaya (Inventor: Sukaridhoto, S., Rante, H., Hardiansyah, F. F., Widyatmoko, N., Toh-Arlim, M., & Saifullah, F.). (2024). *Otomatisasi Jar Testing berdasarkan Internet of Things di PDAM Surya Sembada Kota Surabaya*. Permohonan Paten Sederhana Indonesia No. [NOMOR CEK PDKI] (Pengumuman Berita Resmi Paten Sederhana Seri-A No. 2024/S/06280, 26 November 2024). https://www.dgip.go.id/uploads/berita_resmi/file/56d8dec25338760fc4464fe7199efadf.pdf
 ```
 
 ### 5.3 Draf Satu Bullet untuk Slide B.3
