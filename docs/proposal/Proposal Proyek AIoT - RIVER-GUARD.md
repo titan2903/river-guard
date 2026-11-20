@@ -405,7 +405,7 @@ Batasan: kalibrasi berlaku per lokasi dan per musim; citra render tidak memuat p
 
 Dashboard yang berjalan saat ini adalah dashboard web backend dan panel scene 3D (§4.9, §4.10). Untuk menggambarkan dashboard yang akan dipakai operator IPAL sehari-hari, antarmukanya dirancang sebagai prototipe klik di Figma:
 
-Demo prototipe: [Prototipe Dashboard RIVER-GUARD (Figma)](https://www.figma.com/proto/oOGM8NdyB9ztOTR3lOzLLs/Dashboard-RIVER-GUARD?node-id=36-349&t=LAVyfF7zGsjip6U3-1&scaling=min-zoom&content-scaling=fixed&page-id=33%3A47&starting-point-node-id=35%3A391&show-proto-sidebar=1)
+Demo prototipe: [Prototipe Dashboard RIVER-GUARD (Figma)](https://www.figma.com/proto/oOGM8NdyB9ztOTR3lOzLLs/Dashboard-RIVER-GUARD?node-id=35-391&t=LAVyfF7zGsjip6U3-1&scaling=min-zoom&content-scaling=fixed&page-id=33%3A47&starting-point-node-id=35%3A391&show-proto-sidebar=1)
 
 | Halaman | Isi | Sumber angka |
 | :-- | :-- | :-- |
