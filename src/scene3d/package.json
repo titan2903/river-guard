@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "citra": "node scripts/render-citra.mjs"
+    "citra": "node scripts/render-citra.mjs",
+    "test": "node --test src/frame.test.js"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

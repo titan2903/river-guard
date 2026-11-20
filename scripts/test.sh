@@ -49,14 +49,18 @@ if [[ "${NO_BROKER:-0}" != 1 ]] && ! broker_aktif; then
   fi
 fi
 
-echo "1/3 uji simulator (src/sim/tests)"
+echo "1/4 uji simulator (src/sim/tests)"
 (cd "$SIM" && "$PY_SIM" -m pytest -q tests "$@")
 
-echo "2/3 uji Edge AI (src/edge/tests)"
+echo "2/4 uji Edge AI (src/edge/tests)"
 (cd "$EDGE_DIR" && "$PY_EDGE" -m pytest -q tests "$@")
 
-echo "3/3 uji backend (src/backend/test_backend.py)"
-(cd "$BACKEND_DIR" && "$PY_SIM" -m pytest -q test_backend.py "$@")
+echo "3/4 uji backend (src/backend/test_backend.py)"
+# kode 5 = semua uji di-skip (broker mati, NO_BROKER=1): bukan kegagalan
+(cd "$BACKEND_DIR" && "$PY_SIM" -m pytest -q test_backend.py "$@") || [[ $? == 5 ]]
+
+echo "4/4 uji scene 3D (src/scene3d/src/frame.test.js)"
+(cd "$ROOT/src/scene3d" && node --test src/frame.test.js)
 
 echo
 echo "Semua rangkaian uji selesai."

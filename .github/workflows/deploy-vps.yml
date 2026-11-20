@@ -33,7 +33,7 @@ jobs:
 
       - name: Build scene 3D
         working-directory: src/scene3d
-        run: npm ci && npm run build
+        run: npm ci && npm test && npm run build
 
       - name: Broker MQTT (untuk test ujung-ke-ujung)
         working-directory: src/sim

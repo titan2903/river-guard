@@ -5,6 +5,7 @@ Visualisasi web (Three.js + React Three Fiber) untuk proposal §4.9: outlet kola
 ```bash
 npm install
 npm run build        # -> dist/, disajikan backend di http://localhost:8000/scene/ (live, panel kendali)
+npm test             # node --test src/frame.test.js: lengkapi(), meluap(), momenPenting() pada rekaman public/mock
 npm run dev          # pengembangan: putar rekaman S1 (public/mock/demo-s1.json)
 # http://localhost:5173/?mock=demo-s4                                   # rekaman lain di public/mock/
 # http://localhost:5173/?ws=ws://localhost:8000/ws/lokasi/demo          # live dari backend saat dev
@@ -53,7 +54,7 @@ Tombol **Tema** di kanan atas berganti urut: sistem → terang → gelap. Mode *
 | `status.lapisan`, `status.keputusan` | teks | Lapisan proteksi yang memutuskan (L0/L1/L2) dan keputusannya |
 | `lapis.L0.aktif`, `lapis.L1.{target, alasan}`, `lapis.L2.{target, alasan, sensor_ph, t90_ph_s, alarm, anomali, kamera, latensi_ms}` | | Keputusan per lapis. `L2.kamera = {kekeruhan_indeks, oranye_indeks, muka_air_m, warna_tidak_wajar, umur_s, di_luar_rentang}` (`di_luar_rentang` = muka air node > 2,0 m: kamera hanya dilaporkan) |
 | `perangkat.node.{online, umur_telemetri_s}`, `perangkat.edge.{online, umur_s}` | | Kesehatan perangkat |
-| `demo.{skenario, kecepatan, t_sim, lolos_m3, luapan_m3, lumpur_kg}` | | Nama skenario dan metrik simulator (kebenaran), hanya untuk tampilan |
+| `demo.{skenario, kecepatan, jeda, t_sim, lolos_m3, luapan_m3, lumpur_kg}` | | Nama skenario, kendali demo (`jeda` = simulator dijeda lewat `/api/demo`) dan metrik simulator (kebenaran), hanya untuk tampilan |
 | `log[]` | `{ts, t, jenis, detail}` | Kejadian sejak skenario terakhir dimulai; `t` = detik simulasi |
 
 Frame yang tidak lengkap tetap dirender: `lengkapi()` di `src/useSimState.js` mengisi default (warna air jernih, gerbang tertutup, pompa mati). Kontrak bersifat aditif: rekaman tanpa `saluran.tss`/`kolam.tss`/`pompa.asam` tetap diputar. Rekaman `public/mock` direkam ulang 14 Nov 2026 (kontrak dengan `saluran.tss`, `kolam.tss`, `pompa.asam`; S1 dan S2 sampai `lepas`).
@@ -109,6 +110,9 @@ Kode scene mengikuti [threejs-skills](https://github.com/CloudAI-X/threejs-skill
 - Model GLB yang gagal dimuat (`Model`, `Gate`, `PumpModel`) ditangkap error boundary `AmanModel` di `Scene.jsx`: hanya model itu yang hilang, scene dan header ("gagal memuat …") tetap tampil.
   Kamera virtual tidak mengirim citra ke Edge AI dan generator citra (`npm run citra`) berhenti tanpa menulis PNG bila ada model gagal dimuat: citra tanpa model (mis. rambu duga) akan salah dibaca CV.
 - Uji asap: `src/sim/.venv/bin/python scripts/uji-asap-3d.py [BASE]` (termasuk halaman `&presentasi`) memuat S1–S8 (teknis dan standar) dan S11, lalu gagal (kode 1) bila ada galat konsol, scene tidak tergambar, model gagal dimuat, atau label tidak muncul.
+- Tanpa WebGL 2, `main.jsx` menampilkan pesan dan tautan ke dashboard 2D, bukan kanvas kosong. Sebelum frame pertama tiba tampil "Menunggu data simulator…".
+- Cakupan rekaman: `public/mock` memuat S1–S8 dan S11. `normal` dan `s5b` hanya bisa dipilih saat live. S9 (normal bervariasi 7 hari) dan S10 (fouling) hanya dievaluasi offline (`docs/hasil-evaluasi.md`) dan tidak ditampilkan di scene. Belum ada rekaman batch gagal (fase `kembali`, pompa balik ke KP1).
+- Invarian kamera CV (lapisan presentasi tidak mengubah piksel `Kamera.jsx`/`Citra.jsx`) dijaga lewat tinjauan kode. Belum ada uji piksel otomatis.
 - Aset GLB lewat `useGLTF` (`Model`/`useModel` di `Scene.jsx`) di bawah `<Suspense>`; jangan `new GLTFLoader()` di `useEffect`.
 - Impor addon dari `three/addons/…`, bukan `three/examples/jsm/…`.
 - `ShaderMaterial` kustom yang menggambar ke layar diakhiri `#include <tonemapping_fragment>` dan `#include <colorspace_fragment>` (pedoman `threejs-shaders`), agar warnanya diproses sama seperti material bawaan; contoh: pulsa aliran (`Aliran.jsx`) dan komposit garis tepi (`Ilustrasi.jsx`).

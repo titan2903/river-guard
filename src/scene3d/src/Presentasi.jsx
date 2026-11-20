@@ -201,7 +201,7 @@ export function DemoPeringatan({ c, s, putar }) {
         {DEMO_PERINGATAN.map((d) => (
           <button key={d.jenis} onClick={() => lompat(d)} title={`rekaman ${d.sk.toUpperCase()}`}
             style={{ fontSize: 12, padding: '3px 8px', borderRadius: 5, cursor: 'pointer', border: `1px solid ${c.wall}`, background: 'transparent', color: c.text }}>
-            {d.nama} <span style={{ opacity: 0.6 }}>· {d.sk.toUpperCase()}</span>
+            {d.nama} <span style={{ opacity: 0.75 }}>· {d.sk.toUpperCase()}</span>
           </button>
         ))}
       </div>

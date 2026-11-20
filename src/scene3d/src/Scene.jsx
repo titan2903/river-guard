@@ -23,7 +23,8 @@ const SUMP = [-94, -89.5, 5]
 export const KAMERA_CV = [X_SENSOR, BASE + 2.08, -0.2]   // lensa kamera CV, di bawah kotak "kamera" model titik-ukur (buat-aset.py); dipakai Citra.jsx
 export const RAMBU = [KP4[1] - 5, BASE - DALAM, 0]   // rambu duga berdiri di dasar KP4 (angka 0), muka menghadap kamera S
 const TERPAKAI = [KP4, ...KP, SUMP]
-export const AIR = '#3a7d6e'   // air jernih kehijauan (tampilan.JERNIH di src/sim); warna sebenarnya dari simulator
+import { AIR } from './frame.js'
+export { AIR }
 const LABEL_JARAK = 80         // jarak acuan ukuran label (huruf 12 px pada 80 m), lihat ukuranLabel
 
 // Model dari src/blender/buat-aset.py. Di-clone agar satu model bisa dipakai di beberapa tempat.

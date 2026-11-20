@@ -23,6 +23,8 @@ const PITCH = P.has('pitch') ? Number(P.get('pitch')) : null   // langkah pitch 
 const LANGKAH = PITCH != null ? LANGKAH_PITCH[PITCH] : null
 // layar sempit: kamera dijauhkan agar sump–sungai tetap di antara panel. shortcut: dihitung sekali saat muat, bukan saat resize
 const JAUH = Math.max(1, 1800 / window.innerWidth)
+// ponsel: tombol header satu baris yang bisa digeser (seperti bar kamera), bukan menumpuk menutupi scene. shortcut: sama, saat muat
+const SEMPIT = window.innerWidth < 700
 // S11: lebar setengah ±8,5 m (bejana + label) harus masuk sudut pandang horizontal fov 45°; jarak bawaan ±14,8 m
 const JAUH_S11 = Math.max(1, 8.5 / (Math.tan(Math.PI / 8) * (window.innerWidth / window.innerHeight)) / 14.8)
 const VIEW = S11 ? { cam: [0, 1 + 6 * JAUH_S11, 13 * JAUH_S11], target: [0, 1, 0] }
@@ -85,7 +87,7 @@ function ukurKepala(el) {
 const kirim = (path, body) => fetch(`${API}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
 function App() {
-  const { state, putus, live, source, rekaman } = useSimState()
+  const { state, putus, gagal, live, source, rekaman } = useSimState()
   const { theme, mode, next } = useTheme()
   // pedoman threejs-loaders: tunjukkan progres selama model GLB dimuat (Suspense fallback kosong)
   const muat = useProgress()
@@ -102,7 +104,7 @@ function App() {
   // gaya ilustrasi teknis (outline, grid, cahaya lingkungan) dan proyeksi isometrik; ?gaya=standar mematikan gaya teknis
   const [teknis, setTeknis] = useState(P.get('gaya') !== 'standar')
   const [iso, setIso] = useState(false)
-  const [pin, setPin] = useState(true)   // penanda komponen bernomor
+  const [pin, setPin] = useState(!SEMPIT)   // penanda komponen bernomor; di ponsel 13 penanda saling menumpuk, jadi mati dulu
   // mode presentasi (?presentasi): kartu ringkas + cerita otomatis menggantikan panel teknis (Presentasi.jsx)
   const [pres, setPres] = useState(P.has('presentasi'))
   const [nilai, setNilai] = useState(false)   // kartu Nilai & bukti
@@ -149,7 +151,8 @@ function App() {
   const aktifTab = { background: theme.text, color: theme.bg, fontWeight: 700 }   // sama dengan tombol aktif di panel
   return (
     <>
-      <Canvas camera={{ position: VIEW.cam, fov: 45 }} shadows="percentage" dpr={dpr}>
+      <Canvas camera={{ position: VIEW.cam, fov: 45 }} shadows="percentage" dpr={dpr} role="region"
+        aria-label={S11 ? 'Visualisasi 3D empat bejana air (data simulator)' : 'Visualisasi 3D kolam pengendap KP1–KP4, titik ukur S, gerbang, dan sungai (data simulator)'}>
         <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr([1, 2])} flipflops={3} onFallback={() => setDpr(1)} />
         <color attach="background" args={[theme.bg]} />
         {/* langit/tanah menggantikan ambient rata: muka atas (air, atap) lebih terang dari sisi bawah, jadi bentuk kolam dan
@@ -169,7 +172,7 @@ function App() {
         <HitungFps lapor={setFps} />
       </Canvas>
 
-      <header ref={ukurKepala} style={{ position: 'fixed', zIndex: 12, top: 0, left: 0, right: 0, padding: '6px 8px', display: 'flex', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none', background: c.panel }}>
+      <header ref={ukurKepala} style={{ position: 'fixed', zIndex: 12, top: 0, left: 0, right: 0, padding: '6px 8px', display: 'flex', flexWrap: SEMPIT ? 'wrap' : 'nowrap', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none', background: c.panel }}>
         <b style={{ fontSize: 15, whiteSpace: 'nowrap' }}>RIVER-GUARD</b>
         {/* label kejujuran dan status putus tidak boleh terpotong ellipsis di layar sempit */}
         <span title="Purwarupa virtual: data dari simulator, bukan perangkat atau air tambang nyata" style={{ flex: 'none', padding: '1px 8px', borderRadius: 999, border: `1px solid ${theme.text}`, fontSize: 11, fontWeight: 700, letterSpacing: 0.5, whiteSpace: 'nowrap' }}>SIMULASI</span>
@@ -177,7 +180,8 @@ function App() {
         <span style={{ flex: '1 1 0', minWidth: 40, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pres ? 'purwarupa virtual' : `purwarupa virtual · ${source}`} · t = {state?.t != null ? `${(state.t / 60).toFixed(1)} menit` : '–'}{!pres && ` · ${fps ?? '–'} FPS`}</span>
         <span role="status">{muat.active ? `memuat model ${muat.progress.toFixed(0)} %` : muat.errors.length ? `gagal memuat ${muat.errors.join(', ')}` : ''}</span>
         <span style={{ flex: 1 }} />
-        <span style={{ pointerEvents: 'auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6, minWidth: 0, flex: '0 1 auto' }}>
+        <span style={{ pointerEvents: 'auto', display: 'flex', gap: 6, minWidth: 0,
+          ...(SEMPIT ? { flex: '1 1 100%', flexWrap: 'nowrap', overflowX: 'auto' } : { flex: '0 1 auto', flexWrap: 'wrap', justifyContent: 'flex-end' }) }}>
           <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} aria-current={S11 ? undefined : 'page'} style={{ ...tombol, ...(S11 ? {} : aktifTab), textDecoration: 'none' }}>Kolam &amp; outlet (S1–S8)</a>
           <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} aria-current={S11 ? 'page' : undefined} style={{ ...tombol, ...(S11 ? aktifTab : {}), textDecoration: 'none' }}>Empat air (S11)</a>
           <button onClick={() => setPres(!pres)} aria-pressed={pres} title="Mode presentasi: ringkasan besar dan cerita otomatis tiap peristiwa; panel teknis disembunyikan" style={{ ...tombol, ...(pres ? aktifTab : {}) }}>Presentasi</button>
@@ -200,6 +204,10 @@ function App() {
         </span>
       </header>
 
+      {/* sebelum frame pertama tiba scene kosong; beri tahu penonton alih-alih layar polos */}
+      {!state && <div role="status" style={{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', color: theme.text, fontSize: 16, pointerEvents: 'none' }}>
+        {gagal ? <span>{gagal} <a href="?mock=demo-s1" style={{ color: theme.text, pointerEvents: 'auto' }}>Buka rekaman S1</a></span>
+          : live ? 'Menunggu data simulator…' : 'Memuat rekaman simulator…'}</div>}
       {!S11 && state && pin && (
         <ul aria-label="Legenda penanda" style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', left: '50%', transform: 'translateX(-50%)', margin: 0, padding: '5px 10px', listStyle: 'none', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 14px', maxWidth: 'calc(100vw - 700px)', minWidth: 200, borderRadius: 8, background: c.panel, color: theme.text, fontSize: 12 }}>
           {Object.values(KATEGORI).map(({ warna, nama }) => (
@@ -218,7 +226,7 @@ function App() {
         <nav aria-label="Preset kamera" style={{ position: 'fixed', zIndex: 10, bottom: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', whiteSpace: 'nowrap', overflowX: 'auto',
           // panel samping terbuka: bar kamera dipersempit (bisa digulir) agar tidak tertutup panel
           maxWidth: panel && !pres ? `max(240px, calc(100vw - 2 * ${LEBAR_PANEL} - 48px))` : 'calc(100vw - 16px)', gap: 6, alignItems: 'center', padding: '6px 8px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 13 }}>
-          <span title="Keyboard: ← → komponen hulu/hilir · 0 Ikhtisar · Esc hentikan tur">Kamera <span style={{ opacity: 0.6 }}>(← → 0)</span>:</span>
+          <span title="Keyboard: ← → komponen hulu/hilir · 0 Ikhtisar · Esc hentikan tur">Kamera <span style={{ opacity: 0.75 }}>(← → 0)</span>:</span>
           <button onClick={mulaiTur} aria-pressed={tur} title={`Tur otomatis: ${TUR_S} s per komponen, mengikuti aliran`} style={{ ...tombol, ...(tur ? aktifTab : {}) }}>{tur ? '■ Hentikan tur' : '▶ Tur aliran'}</button>
           <button onClick={() => manual(langkah)(-1)} aria-label="Komponen sebelumnya (hulu)" style={tombol}>◀</button>
           {[['ikhtisar', 'Ikhtisar'], ...Object.entries(PRESET).map(([k, v]) => [k, v.nama])].map(([k, nama]) => (
@@ -253,5 +261,17 @@ function App() {
   )
 }
 
+// three r187 butuh WebGL 2; tanpa itu Canvas R3F gagal diam-diam (layar kosong), jadi tampilkan alternatif
+function TanpaWebGL() {
+  return (
+    <main style={{ maxWidth: 560, margin: '12vh auto', padding: '0 16px', lineHeight: 1.5 }}>
+      <h1 style={{ fontSize: 20 }}>Scene 3D RIVER-GUARD tidak dapat dibuka</h1>
+      <p>Browser atau GPU perangkat ini tidak mendukung WebGL 2. Coba Chrome, Edge, atau Firefox versi terbaru, atau aktifkan akselerasi perangkat keras di pengaturan browser.</p>
+      {API ? <p><a href={`${API}/`}>Buka dashboard 2D Command Center</a> (data yang sama, tanpa 3D).</p>
+        : <p>Dashboard 2D Command Center tersedia saat stack demo berjalan (<code>scripts/demo.sh</code>).</p>}
+    </main>
+  )
+}
+const WEBGL = !!document.createElement('canvas').getContext('webgl2')
 const CITRA = P.has('citra') // generator citra CV, lihat scripts/render-citra.mjs
-createRoot(document.getElementById('root')).render(CITRA ? <Citra /> : <App />)
+createRoot(document.getElementById('root')).render(!WEBGL ? <TanpaWebGL /> : CITRA ? <Citra /> : <App />)

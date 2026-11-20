@@ -12,7 +12,7 @@ const kartu = (c, lebar) => ({
   background: c.bg, color: c.text, border: `1px solid ${c.wall}`, borderRadius: 10, padding: '14px 18px',
   boxShadow: '0 8px 30px #0005', lineHeight: 1.45, fontSize: 14,
 })
-const Sumber = ({ children }) => <span style={{ opacity: 0.6, fontSize: 12 }}> [{children}]</span>
+const Sumber = ({ children }) => <span style={{ opacity: 0.75, fontSize: 12 }}> [{children}]</span>
 const h = { fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5, opacity: 0.75, margin: '10px 0 4px' }
 
 export function Pembuka({ c }) {
@@ -58,7 +58,7 @@ export function NilaiBukti({ c, tutup }) {
             <li><b>Pasar:</b> ±913 izin batubara tahap produksi (854 IUP OP + 59 PKP2B, Nov 2025); 580 RKAB disetujui (Mar 2026) sebagai perkiraan bawah perusahaan yang menambang; semua wajib SPARING. Unit jual per titik penaatan; jumlahnya belum ada statistik resmi, jadi nilai pasar belum dihitung. Kutipan media dari data ESDM.<Sumber>proposal §10.1 [R14, R19]</Sumber></li>
             <li><b>Masa balik modal belum dapat dihitung:</b> frekuensi pelanggaran per tambang tidak diketahui dan beberapa harga belum diverifikasi.<Sumber>estimasi-biaya §3.1, §6</Sumber></li>
           </ul>
-          <div style={{ opacity: 0.65, fontSize: 12, marginTop: 4 }}>Harga listing 13 Nov 2026, bukan penawaran resmi; belum termasuk PPN dan ongkos kirim.</div>
+          <div style={{ opacity: 0.75, fontSize: 12, marginTop: 4 }}>Harga listing 13 Nov 2026, bukan penawaran resmi; belum termasuk PPN dan ongkos kirim.</div>
         </div>
         <div>
           <div style={h}>Bukti simulasi</div>
@@ -69,7 +69,7 @@ export function NilaiBukti({ c, tutup }) {
             <li><b>Drift sensor pH</b> (+1 pH/jam): dengan satu elektroda, seperti yang diperagakan, L2 menandai 8/20 run; dengan elektroda kedua (diuji offline) 20/20 run dalam 24,1 menit.<Sumber>hasil-evaluasi, ringkasan S5</Sumber></li>
             <li><b>Batasan:</b> target nol lepas palsu belum tercapai: 16,46 % pada k = 0,85, kebijakan lab terketat masih 4,96 % (227 dari 4.580), seluruhnya pelanggaran Fe/Mn. KP4 2.000 m³ meluap 2.998,5 m³ pada air asam + hujan 4 jam (S7); dengan KP4 6.000 m³: 0 m³.<Sumber>hasil-evaluasi RQ1, S7</Sumber></li>
           </ul>
-          <div style={{ opacity: 0.65, fontSize: 12, marginTop: 4 }}>Kinerja di bawah asumsi model simulator, bukan kinerja lapangan. Belum diuji dengan perangkat atau air tambang nyata.</div>
+          <div style={{ opacity: 0.75, fontSize: 12, marginTop: 4 }}>Kinerja di bawah asumsi model simulator, bukan kinerja lapangan. Belum diuji dengan perangkat atau air tambang nyata.</div>
         </div>
       </div>
     </section>
