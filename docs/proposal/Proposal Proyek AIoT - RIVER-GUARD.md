@@ -818,7 +818,7 @@ Masa balik modal belum dapat dihitung karena frekuensi kejadian yang akan menjad
 | 4 | Rp21,8 – 37,5 juta | Rp630 juta |
 | 12 | Rp65,5 – 112,5 juta | Rp1,89 miliar |
 
-*Biaya kapur dari `docs/estimasi-biaya.md` §2.2, dengan asumsi tiap kejadian mengisi KP4 penuh 2.000 m³ (batas atas; kejadian 30 menit ±104 m³ hanya ±5 % dari biaya itu); denda = jumlah kejadian × contoh Fe §10.2.* Satu temuan Fe hampir setara dengan batas bawah CAPEX opsi A (±Rp181 juta); satu temuan Mn (Rp525 juta) melebihi opsi A tetapi di bawah opsi B (±Rp785–876 juta). Apakah tiap kejadian yang ditahan benar akan menjadi temuan berdenda tidak diketahui, sehingga tabel ini bukan perhitungan masa balik modal.
+*Biaya kapur dari `docs/estimasi-biaya.md` §2.2, dengan asumsi tiap kejadian mengisi KP4 penuh 2.000 m³ (batas atas; kejadian 30 menit ±104 m³ hanya ±5 % dari biaya itu); denda = jumlah kejadian × contoh Fe §10.2.* Satu temuan Fe hampir setara dengan batas bawah CAPEX opsi A (±Rp180,8 juta); satu temuan Mn (Rp525 juta) melebihi opsi A tetapi di bawah opsi B (±Rp785,0–875,7 juta). Apakah tiap kejadian yang ditahan benar akan menjadi temuan berdenda tidak diketahui, sehingga tabel ini bukan perhitungan masa balik modal.
 
 Data yang masih dibutuhkan:
 - Frekuensi kejadian per titik penaatan. Belum ada sumber data terbuka; perlu data dari pengelola air tambang.
