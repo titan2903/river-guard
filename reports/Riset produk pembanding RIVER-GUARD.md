@@ -58,7 +58,10 @@ Yang tercantum di sini hanya hal yang memang dibangun dan diuji di simulator. An
   - Proposal §9.4: hasil penelusuran produk dan paten awal [G24–G27], ditambah butir keterbatasan.
   - Proposal §10.1: vendor SPARING sebagai calon mitra.
   - Google Slides: slide baru "B.3 Ide Inovasi: Pembanding Produk yang Ada".
+  - Proposal §9.4 dan daftar pustaka: paten DJKI [G28]–[G32] dari dokumen PDKI (salinan di `docs/references/paten/`).
+  - Google Slides: bullet paten DJKI di slide B.3 dan slide 19 "E. Referensi (lanjutan): Paten".
 - **Paten (Google Patents, penelusuran awal):** hanya ditemukan paten yang mencakup sebagian, yaitu [US6932909B2](https://patents.google.com/patent/US6932909B2/en) (AAT kapur + kolam endap), [US8834725B2](https://patents.google.com/patent/US8834725B2/en) (kapur pH ≥ 10, Mn < 0,005 ppm), dan [CN215559231U](https://patents.google.com/patent/CN215559231U/en) (kendali dosis otomatis air tambang bawah tanah). Tidak ditemukan paten kamera untuk air oranye. PDKI belum dicari.
+- **Paten (DJKI/PDKI, 20 Nov 2026):** dokumen PDKI juga hanya mencakup sebagian: pengatur aliran AAT di daerah reklamasi (Amman, IDS000006893, diberi), pengaduk kapur surya untuk settling pond (Jorong, S00202203994, publikasi permohonan), kendali dosis koagulan/flokulan (Kemira, P00202103907, publikasi permohonan), SPARING AIoT dengan validasi anomali sensor (Polines, IDS000013392, diberi), dan jar-test IoT untuk PDAM (PENS, IDS000011795, diberi). Gabungan gerbang titik penaatan, olah kapur per batch, dan pemicu uji lab Fe/Mn tidak ditemukan. Ini bukan penelusuran kebebasan paten.
 
 ## Sumber
 

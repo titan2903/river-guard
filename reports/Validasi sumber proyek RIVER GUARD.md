@@ -88,9 +88,10 @@ Isi slide tidak ditemukan di repositori. `docs/deck` hanya berisi poin presentas
 | Isi Kepmen 3441/2025 (interval 2 menit, kirim per jam, pH ±0,05, 24 data/hari) | Dicocokkan 20 Nov 2026 dengan salinan SK di `docs/references/` (butir 6.2.3.4, 6.2.6.6 b, c, f, 6.2.9 a): semua angka sesuai. Teks resmi di JDIH KLH tetap belum ditemukan |
 | "Produksi 790 juta ton pada 2025" [R13] | Terverifikasi 20 Nov 2026: siaran pers menyebut "total produksi batubara mencapai 790 juta ton" |
 | Kepmen 113/2003 masih berlaku | Belum dicek di JDIH BPK; ditopang PP 22/2021 Pasal 528 |
-| [T2] SP-39: 0,30 g/L CaO untuk pH 6,32 | Catatan riset menyebut dosis jar test 0,46 g/L; PDF KURVATEK menolak akses otomatis, jadi angka belum dicocokkan |
-| [T3] efluen SP-34 pH 2,57, Fe 32,61, Mn 18,22 mg/L | Maulida & Purwanti adalah kajian desain; angka belum diekstrak |
-| [T4] Magdalena 2024 | Ada, tetapi topiknya koagulan di sump pit; angka belum diekstrak |
+| [T2] SP-39: 0,30 g/L CaO untuk pH 6,32 | Dicocokkan 20 Nov 2026 dengan PDF KURVATEK 11(1) Tabel 1: SP-39, 1.000 mL, pH awal 3; 0,10–0,30 g → pH 3,35–6,32; inlet Fe 2,12, Mn 13,95 mg/L, Kutai Timur. Angka 0,46 g/L adalah pembanding dari penelitian lain yang dikutip jurnal itu ([5], pH 3,35 → 7,69), bukan data SP-39 |
+| [T3] efluen SP-34 pH 2,57, Fe 32,61, Mn 18,22 mg/L | Dicocokkan 20 Nov 2026 dengan PDF Jurnal Teknik ITS 12(1) Tabel 1: pH 2,57, TSS 520, Fe 32,61, Mn 18,22 mg/L; Tabel 2: efisiensi TSS 66,67 %; 15 settling pond (3 blok barat, 12 blok timur). Tetap dicatat bahwa ini kajian desain |
+| [T4] Magdalena 2024 | Dicocokkan 20 Nov 2026 dengan PDF Jurnal Chemurgy 8(1) Tabel 3: Fe 2,877 → < 0,003 mg/L dengan Al₂(SO₄)₃ 100–250 mg/L (sump pit A2, pH awal 2,87, Mn 6,484 mg/L); topiknya koagulan, sesuai cara dikutip proposal |
+| Penelusuran paten PDKI | Selesai 20 Nov 2026: dokumen PDKI untuk 5 nomor diunduh ke `docs/references/paten/`; Amman, Polines, PENS diberi (IDS), Jorong dan Kemira baru publikasi permohonan. Rinci di `docs/references/hasil-pencarian-paten-pdki.md` §0 |
 | Keempat PROPER Hitam 2024–2025 adalah tambang batubara | Hanya satu media lokal; SK 1881/2026 belum ditemukan |
 | Harga sensor, flow meter saluran terbuka, gerbang bermotor (CAPEX opsi A/B) | Tidak diteliti dalam riset ini |
 | Indeks oranye kamera sebagai indikator Fe(OH)₃ | Tidak ada studi lapangan pembanding; sajikan sebagai heuristik |
