@@ -92,6 +92,7 @@ Isi slide tidak ditemukan di repositori. `docs/deck` hanya berisi poin presentas
 | [T3] efluen SP-34 pH 2,57, Fe 32,61, Mn 18,22 mg/L | Dicocokkan 20 Nov 2026 dengan PDF Jurnal Teknik ITS 12(1) Tabel 1: pH 2,57, TSS 520, Fe 32,61, Mn 18,22 mg/L; Tabel 2: efisiensi TSS 66,67 %; 15 settling pond (3 blok barat, 12 blok timur). Tetap dicatat bahwa ini kajian desain |
 | [T4] Magdalena 2024 | Dicocokkan 20 Nov 2026 dengan PDF Jurnal Chemurgy 8(1) Tabel 3: Fe 2,877 → < 0,003 mg/L dengan Al₂(SO₄)₃ 100–250 mg/L (sump pit A2, pH awal 2,87, Mn 6,484 mg/L); topiknya koagulan, sesuai cara dikutip proposal |
 | Penelusuran paten PDKI | Selesai 20 Nov 2026: dokumen PDKI untuk 5 nomor diunduh ke `docs/references/paten/`; Amman, Polines, PENS diberi (IDS), Jorong dan Kemira baru publikasi permohonan. Rinci di `docs/references/hasil-pencarian-paten-pdki.md` §0 |
+| 580 RKAB batubara disetujui (Maret 2026) [R19] | Terverifikasi 20 Nov 2026 dari tangkapan layar halaman APBI-ICMA (repost Bloomberg Technoz, terbit 29 Maret 2026): "sekitar 580 RKAB … hingga hari ini, Jumat (27/3/2026)", kutipan Dirjen Minerba Tri Winarno |
 | Keempat PROPER Hitam 2024–2025 adalah tambang batubara | Hanya satu media lokal; SK 1881/2026 belum ditemukan |
 | Harga sensor, flow meter saluran terbuka, gerbang bermotor (CAPEX opsi A/B) | Tidak diteliti dalam riset ini |
 | Indeks oranye kamera sebagai indikator Fe(OH)₃ | Tidak ada studi lapangan pembanding; sajikan sebagai heuristik |

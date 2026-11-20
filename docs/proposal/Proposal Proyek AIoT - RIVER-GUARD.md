@@ -894,7 +894,7 @@ Regulasi dan data resmi
 - **[R16]** Undang-Undang No. 1 Tahun 2026 tentang Penyesuaian Pidana (Lampiran I nomor 70). https://peraturan.bpk.go.id/Details/337869/uu-no-1-tahun-2026
 - **[R17]** Undang-Undang No. 1 Tahun 2023 tentang Kitab Undang-Undang Hukum Pidana (Pasal 79). https://peraturan.bpk.go.id/Details/234935/uu-no-1-tahun-2023
 - **[R18]** Peraturan Pemerintah No. 96 Tahun 2021 tentang Pelaksanaan Kegiatan Usaha Pertambangan Mineral dan Batubara (Pasal 179, 181), Pasal 179 sebagaimana diubah dengan Peraturan Pemerintah No. 39 Tahun 2025. https://pasal.id/peraturan/pp/pp-no-96-tahun-2021/pasal-179 ; https://peraturan.bpk.go.id/Download/393131/PP%20Nomor%2039%20Tahun%202025.pdf
-- **[R19]** APBI-ICMA. (2026, Maret). Relaksasi berakhir 31 Maret, ESDM restui 580 RKAB batu bara. https://apbi-icma.org/media-article/relaksasi-berakhir-31-maret-esdm-restui-580-rkab-batu-bara (berita)
+- **[R19]** APBI-ICMA (mengutip Bloomberg Technoz). (2026, 29 Maret). Relaksasi berakhir 31 Maret, ESDM restui 580 RKAB batu bara. https://apbi-icma.org/media-article/relaksasi-berakhir-31-maret-esdm-restui-580-rkab-batu-bara (berita; Dirjen Minerba: sekitar 580 RKAB perusahaan batu bara disetujui per 27 Maret 2026; tangkapan layar 20 November 2026 di `docs/references/`)
 
 Teknis air tambang
 
