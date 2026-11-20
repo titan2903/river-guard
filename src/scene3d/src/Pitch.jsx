@@ -52,10 +52,10 @@ export function NilaiBukti({ c, tutup }) {
         <div>
           <div style={h}>Nilai bisnis (estimasi)</div>
           <ul style={{ margin: 0, paddingLeft: 20 }}>
-            <li><b>CAPEX per titik penaatan:</b> opsi A perangkat marketplace ±Rp181–239 juta; opsi B merek industri ±Rp785–876 juta. Belum termasuk pekerjaan sipil, pompa slurry kapur, bak larutan, logger SPARING, flume (opsi A), gerbang industri (opsi B), dan PPN.<Sumber>estimasi-biaya §1, §1b; proposal §10.2</Sumber></li>
-            <li><b>Biaya kimia hanya saat air ditahan:</b> kapur ±Rp2.700–4.700 per m³ air asam yang ditahan (skenario S1): ±Rp0,28–0,49 juta untuk kejadian 30 menit (±104 m³), sampai Rp5,5–9,4 juta bila KP4 penuh 2.000 m³; uji lab Fe + Mn Rp100 ribu per sampel.<Sumber>estimasi-biaya §2.1; proposal §4.3</Sumber></li>
+            <li><b>CAPEX per titik penaatan:</b> opsi A perangkat marketplace ±Rp180,8–238,6 juta; opsi B merek industri ±Rp785,0–875,7 juta. Belum termasuk pekerjaan sipil, pompa slurry kapur, bak larutan, logger SPARING, flume (opsi A), gerbang industri (opsi B), dan PPN.<Sumber>estimasi-biaya §1, §1b; proposal §10.3</Sumber></li>
+            <li><b>Biaya kimia hanya saat air ditahan:</b> kapur ±Rp2.700–4.700 per m³ air asam yang ditahan (skenario S1): ±Rp0,28–0,49 juta untuk kejadian 30 menit (±104 m³), sampai Rp5,5–9,4 juta bila KP4 penuh 2.000 m³; uji lab Fe + Mn Rp100 ribu per sampel.<Sumber>estimasi-biaya §2.1; proposal §10.4</Sumber></li>
             <li><b>Contoh denda yang dicegah</b> (ilustrasi hipotetis, debit 5.000 m³/hari): Fe 10 mg/L dari swapantau Rp157,5 juta; Mn 14 mg/L Rp525 juta; pH 4,5 selama 1 hari data SPARING Rp100 juta.<Sumber>estimasi-biaya §3.1</Sumber></li>
-            <li><b>Pasar:</b> ±913 izin batubara tahap produksi (854 IUP OP + 59 PKP2B); pasar efektif lebih dekat ke ±580 RKAB batubara yang disetujui (Mar 2026). Semua wajib SPARING. Kutipan media dari data ESDM.<Sumber>proposal §pasar [R14, R19]</Sumber></li>
+            <li><b>Pasar:</b> ±913 izin batubara tahap produksi (854 IUP OP + 59 PKP2B, Nov 2025); 580 RKAB disetujui (Mar 2026) sebagai perkiraan bawah perusahaan yang menambang; semua wajib SPARING. Unit jual per titik penaatan; jumlahnya belum ada statistik resmi, jadi nilai pasar belum dihitung. Kutipan media dari data ESDM.<Sumber>proposal §10.1 [R14, R19]</Sumber></li>
             <li><b>Masa balik modal belum dapat dihitung:</b> frekuensi pelanggaran per tambang tidak diketahui dan beberapa harga belum diverifikasi.<Sumber>estimasi-biaya §3.1, §6</Sumber></li>
           </ul>
           <div style={{ opacity: 0.65, fontSize: 12, marginTop: 4 }}>Harga listing 13 Nov 2026, bukan penawaran resmi; belum termasuk PPN dan ongkos kirim.</div>
