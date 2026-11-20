@@ -821,7 +821,7 @@ Masa balik modal belum dapat dihitung karena frekuensi kejadian yang akan menjad
 *Biaya kapur dari `docs/estimasi-biaya.md` §2.2, dengan asumsi tiap kejadian mengisi KP4 penuh 2.000 m³ (batas atas; kejadian 30 menit ±104 m³ hanya ±5 % dari biaya itu); denda = jumlah kejadian × contoh Fe §10.2.* Satu temuan Fe hampir setara dengan batas bawah CAPEX opsi A (±Rp181 juta); satu temuan Mn (Rp525 juta) melebihi opsi A tetapi di bawah opsi B (±Rp785–876 juta). Apakah tiap kejadian yang ditahan benar akan menjadi temuan berdenda tidak diketahui, sehingga tabel ini bukan perhitungan masa balik modal.
 
 Data yang masih dibutuhkan:
-- Frekuensi kejadian per titik penaatan. Direncanakan wawancara 2–3 pengelola air tambang (masukan mentor).
+- Frekuensi kejadian per titik penaatan. Belum ada sumber data terbuka; perlu data dari pengelola air tambang.
 - Biaya pekerjaan sipil KP4 dan harga lokal pintu sorong bermotor.
 - Kerugian produksi bila dikenai paksaan pemerintah.
 - Kemungkinan memakai bersama sensor SPARING yang sudah terpasang.
@@ -866,7 +866,7 @@ Pembagian tugas mengikuti rencana kerja tim (slide *Next steps* pada dek brainst
 | Anggota | Tanggung jawab |
 | :-- | :-- |
 | Titanio Yudista | Daftar aset 3D (kolam bertingkat, saluran keluar, gerbang outlet, rambu duga, silo kapur, pompa); simulator inti (kimia AAT, pengapuran, pengendapan), interlock, aturan pemicu Fe/Mn, dan dashboard ujung-ke-ujung, termasuk demo empat bejana (S11); pemodelan aset di Blender (via mcp-for-blender) dan ekspor glTF ke Three.js; desain dan prototipe antarmuka operator di Figma (§4.12) |
-| Muhammad Wildan Irsyadulloh | Penghubung *state* simulator ke animasi 3D (gerbang, warna air, muka air KP4, pompa) lewat WebSocket; render citra rambu duga dengan variasi kondisi air dan cahaya untuk data latih kamera; wawancara operator IPAL untuk menguji prototipe antarmuka (§4.12) |
+| Muhammad Wildan Irsyadulloh | Penghubung *state* simulator ke animasi 3D (gerbang, warna air, muka air KP4, pompa) lewat WebSocket; render citra rambu duga dengan variasi kondisi air dan cahaya untuk data latih kamera |
 
 ---
 
