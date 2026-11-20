@@ -2497,6 +2497,44 @@ kali kebutuhan & Jar-test diotomatisasi dan dihubungkan ke gerbang \\
 \end{longtable}
 }
 
+Produk komersial terdekat. Ringkasan berasal dari halaman vendor (klaim
+vendor, belum diverifikasi); harga tidak dipublikasikan.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.254}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.337}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.404}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Produk
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Yang sudah dilakukan
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Perbedaan RIVER-GUARD
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+SPARING tekMIRA (ESDM) dan vendor SPARING lokal {[}G19{]} & RTU pH, TSS,
+debit bertenaga surya; data ke KLHK; 17 unit terpasang, termasuk 4 di PT
+Bukit Asam & Bertindak sebelum air keluar: tahan, olah, verifikasi;
+Fe/Mn lewat pemicu dan lab \\
+Unit dosing kapur otomatis (Pinnacle Hire LDU-50; Reynolds Bauhm)
+{[}G20, G21{]} & Pompa kapur dikendalikan umpan balik pH (±0,2 pH),
+aliran sampai 50 L/s & Dosis dari kurva titrasi per batch, sehingga
+keasaman laten ikut dihitung (S11); terhubung ke keputusan lepas \\
+Analyzer Mn daring (Hach EZ2725sc) {[}G22{]} & Kolorimetri Mn total
+0,02--25 mg/L, berbasis reagen & Proksi murah (pH, konduktivitas,
+kamera) + uji lab; lebih lambat tetapi tanpa analyzer berbasis reagen di
+lapangan \\
+Kendali proses berbasis ML (Hach Claros RTC) {[}G23{]} & Optimasi dosis
+koagulan dan TSS di IPAL kota/industri & Logika gerbang titik penaatan
+tambang batubara (L0/L1/L2) \\
+\end{longtable}
+}
+
 \subsubsection{9.4 Batas Klaim Kebaruan}\label{batas-klaim-kebaruan}
 
 \begin{itemize}
@@ -2525,6 +2563,39 @@ kali kebutuhan & Jar-test diotomatisasi dan dihubungkan ke gerbang \\
   dan \texttt{acid\ mine\ drainage\ online\ monitoring\ sensor} tidak
   memberi hasil (Tinjauan Pustaka, M2 dan M4). Literatur abu-abu
   (laporan PROPER, sistem vendor) belum dicari.
+\item
+  Penelusuran produk komersial (20 November 2026) menemukan bahwa setiap
+  fungsi juga sudah dijual terpisah: pemantauan SPARING {[}G19{]},
+  penutupan katup berbasis turbiditas {[}G18{]}, dosing kapur berbasis
+  pH {[}G20, G21{]}, analyzer Mn daring {[}G22{]}, dan kendali dosis
+  berbasis ML {[}G23{]}. Tidak ditemukan produk yang menjalankan siklus
+  tahan → olah → verifikasi Fe/Mn → lepas atau kembali di titik penaatan
+  tambang batubara. Kamera untuk air oranye juga tidak ditemukan sebagai
+  produk; yang ada masih riset di IPAL kota {[}G24{]}.
+\item
+  Penelusuran paten awal lewat Google Patents (20 November 2026) hanya
+  menemukan paten yang mencakup sebagian: pengolahan AAT dengan kapur
+  dan kolam endap {[}G25{]}, kapur hingga pH ≥ 10 untuk menyisihkan Mn
+  {[}G26{]}, dan kendali dosis otomatis air tambang batubara bawah tanah
+  {[}G27{]}. Basis data PDKI (DJKI) belum dicari, jadi hasil ini bukan
+  penelusuran kebebasan paten.
+\end{itemize}
+
+Keterbatasan dibanding produk yang ada:
+
+\begin{itemize}
+\tightlist
+\item
+  Produk pembanding sudah terpasang di lapangan; RIVER-GUARD masih
+  sepenuhnya virtual.
+\item
+  Menunggu hasil lab Fe/Mn lebih lambat daripada analyzer daring,
+  sehingga kapasitas KP4 menjadi batas.
+\item
+  Vendor besar yang sudah mampu menggerakkan katup dan mengatur dosis
+  dapat menambahkan logika serupa. Keunggulan RIVER-GUARD terletak pada
+  aturan regulasi dan kimia air tambang batubara Indonesia, bukan pada
+  perangkat kerasnya.
 \end{itemize}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -2542,9 +2613,9 @@ Pasar}\label{pengguna-pembayar-dan-pasar}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.311}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.168}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.516}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.286}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.158}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.551}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Pihak
@@ -2570,23 +2641,29 @@ Laboratorium terakreditasi & Mitra jasa & Uji Fe/Mn per batch, uji
 bulanan, kalibrasi sensor \\
 Penyedia SPARING dan pengujian lingkungan & Mitra / kanal & Contoh:
 SUCOFINDO mencantumkan layanan pengujian air limbah dan konsultasi
-SPARING {[}G10{]} \\
+SPARING {[}G10{]}; vendor SPARING (mis. tekMIRA {[}G19{]}) sudah punya
+sensor di titik yang sama, sehingga RIVER-GUARD dapat ditawarkan sebagai
+modul tambahan (rencana, belum dihubungi) \\
 Regulator (KLH/BPLH, ESDM, DLH) & Bukan pembayar & Data RIVER-GUARD
 bukan data kepatuhan resmi \\
 \end{longtable}
 }
 
-Pasar. Per November 2025 terdapat 854 IUP operasi produksi batubara, 59
-PKP2B, dan 25 IUPK (total mineral dan batubara, tidak dirinci per
-komoditas) {[}R14{]}. Jadi ada sekitar 913 izin batubara tahap produksi
-(854 + 59) ditambah sebagian IUPK; pasar efektif lebih dekat ke 580 RKAB
-batubara yang disetujui per Maret 2026 {[}R19{]}. Angka ini kutipan
-media dari data Kementerian ESDM; angka lain yang beredar berkisar
-826--962. Produksi batubara nasional 836 juta ton pada 2024 dan 790 juta
-ton pada 2025 {[}R12, R13{]}. Setiap badan usaha wajib SPARING dan
-memiliki minimal satu kolam pengendap. Jumlah titik penaatan per tambang
-tidak tersedia sebagai statistik resmi; contoh satu perusahaan memiliki
-15 settling pond {[}T3{]}.
+Pasar. Per November 2025 terdapat 854 IUP operasi produksi batubara dan
+59 PKP2B {[}R14{]}. Sumber yang sama juga mencatat 25 IUPK, tetapi angka
+itu gabungan mineral dan batubara sehingga tidak ikut dihitung. Jadi ada
+sekitar 913 izin batubara tahap produksi. Jumlah izin bukan jumlah
+tambang yang beroperasi: per Maret 2026 baru 580 RKAB batubara yang
+disetujui {[}R19{]}, sehingga 580 dipakai sebagai perkiraan bawah jumlah
+perusahaan yang benar-benar menambang. Angka izin ini kutipan media dari
+data Kementerian ESDM, bukan dokumen MODI. Produksi batubara nasional
+836 juta ton pada 2024 dan 790 juta ton pada 2025 {[}R12, R13{]}. Setiap
+badan usaha wajib SPARING dan memiliki minimal satu kolam pengendap.
+Unit penjualan RIVER-GUARD adalah titik penaatan, bukan perusahaan.
+Jumlah titik penaatan per tambang tidak tersedia sebagai statistik
+resmi; contoh satu perusahaan memiliki 15 settling pond {[}T3{]}. Karena
+itu jumlah total titik pasang dan nilai pasar dalam rupiah tidak
+dihitung.
 
 \subsubsection{10.2 Risiko yang Dihindari}\label{risiko-yang-dihindari}
 
@@ -3334,6 +3411,45 @@ Umum dan karya sejenis
   turbidity monitoring (EnviroHub/Senteos di kuari Cemex).
   \url{https://atlanticpumps.co.uk/case-study/automated-dewatering-turbidity/}
   (studi kasus vendor)
+\item
+  \textbf{{[}G19{]}} Puslitbang tekMIRA, Kementerian ESDM. (2021).
+  \emph{Leaflet SPARING} (RTU pH, TSS, debit; daftar pemasangan).
+  \url{https://nas.tekmira.esdm.go.id/share.cgi/Leaflet\%20Sparing\%202021.pdf?ep=&fid=c8fe8e323fe74cc5928a2a3240bf4b30&open=normal&ssid=c8fe8e323fe74cc5928a2a3240bf4b30}
+  (brosur instansi)
+\item
+  \textbf{{[}G20{]}} Pinnacle Hire. (t.t.). Automated Lime Dosing Unit
+  LDU-50, diakses November 2026.
+  \url{https://www.pinnaclehire.com.au/product/automated-lime-dosing-unit-ldu-50/}
+  (halaman vendor)
+\item
+  \textbf{{[}G21{]}} Reynolds Bauhm. (t.t.). pH correction for mining,
+  diakses November 2026. \url{https://reynoldsbauhm.co.uk/ph-mining}
+  (halaman vendor)
+\item
+  \textbf{{[}G22{]}} Hach. (t.t.). EZ Series Manganese Analysers
+  (EZ1025sc, EZ2725sc), diakses November 2026.
+  \url{https://my.hach.com/ez-series-analysers/ez-series-manganese-analysers/family?productCategoryId=59429629660}
+  (halaman vendor)
+\item
+  \textbf{{[}G23{]}} Hach. (t.t.). Claros Process Management, diakses
+  November 2026.
+  \url{https://uk.hach.com/digital-solutions/claros/solutions/process-management}
+  (halaman vendor)
+\item
+  \textbf{{[}G24{]}} Cetaqua. (t.t.). DeepFlow monitors water quality
+  using artificial intelligence, diakses November 2026.
+  \url{https://www.cetaqua.com/en/deepflow-monitors-water-quality-using-artificial-intelligence/}
+\item
+  \textbf{{[}G25{]}} US Patent 6,932,909 B2. \emph{Method of treating
+  mine drainage}. \url{https://patents.google.com/patent/US6932909B2/en}
+\item
+  \textbf{{[}G26{]}} US Patent 8,834,725 B2. \emph{Method for treating
+  acid mine drainage}.
+  \url{https://patents.google.com/patent/US8834725B2/en}
+\item
+  \textbf{{[}G27{]}} CN Utility Model 215559231 U. \emph{Automatic
+  dosing flow control device for underground coal mine wastewater
+  treatment}. \url{https://patents.google.com/patent/CN215559231U/en}
 \end{itemize}
 
 \end{document}

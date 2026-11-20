@@ -700,12 +700,28 @@ Karya sejenis terdekat. Ringkasan berasal dari abstrak; rincian ada di dokumen T
 | Penutupan otomatis di kuari, EnviroHub/Senteos (Cemex) [G18] | Sensor turbiditas di titik buang menggerakkan katup bertenaga surya; peringatan batas lunak sebelum batas keras | Air asam tambang batubara; tahan di KP4, olah batch, verifikasi Fe/Mn; tiga lapis keputusan |
 | Pengapuran AAT dengan jar-test di PT Bukit Asam [G2] | Dosis ideal kapur tohor 0,11–0,28 g/L dari jar-test manual; pemakaian lapangan dua kali kebutuhan | Jar-test diotomatisasi dan dihubungkan ke gerbang |
 
+Produk komersial terdekat. Ringkasan berasal dari halaman vendor (klaim vendor, belum diverifikasi); harga tidak dipublikasikan.
+
+| Produk | Yang sudah dilakukan | Perbedaan RIVER-GUARD |
+| :-- | :-- | :-- |
+| SPARING tekMIRA (ESDM) dan vendor SPARING lokal [G19] | RTU pH, TSS, debit bertenaga surya; data ke KLHK; 17 unit terpasang, termasuk 4 di PT Bukit Asam | Bertindak sebelum air keluar: tahan, olah, verifikasi; Fe/Mn lewat pemicu dan lab |
+| Unit dosing kapur otomatis (Pinnacle Hire LDU-50; Reynolds Bauhm) [G20, G21] | Pompa kapur dikendalikan umpan balik pH (±0,2 pH), aliran sampai 50 L/s | Dosis dari kurva titrasi per batch, sehingga keasaman laten ikut dihitung (S11); terhubung ke keputusan lepas |
+| Analyzer Mn daring (Hach EZ2725sc) [G22] | Kolorimetri Mn total 0,02–25 mg/L, berbasis reagen | Proksi murah (pH, konduktivitas, kamera) + uji lab; lebih lambat tetapi tanpa analyzer berbasis reagen di lapangan |
+| Kendali proses berbasis ML (Hach Claros RTC) [G23] | Optimasi dosis koagulan dan TSS di IPAL kota/industri | Logika gerbang titik penaatan tambang batubara (L0/L1/L2) |
+
 ### 9.4 Batas Klaim Kebaruan
 
 - Proposal ini tidak mengklaim sebagai sistem pertama di Indonesia atau di dunia; klaim seperti itu memerlukan penelusuran paten dan basis data yang lebih luas.
 - Penelusuran OpenAlex (13 November 2026) menemukan bahwa komponen-komponennya sudah ada terpisah: pemantauan IoT air tambang dengan deteksi anomali Isolation Forest [G15], jar-test otomatis [G12], katup otomatis pada pemantauan limbah industri [G14], penutupan otomatis berbasis turbiditas di kuari [G18], dan jar-test kapur manual di tambang batubara Indonesia [G2]. Jar-test otomatis, pemantauan IoT air tambang, dan deteksi anomali masing-masing bukan kebaruan proyek ini.
 - Dalam pencarian itu tidak ditemukan karya yang menggabungkan penutupan gerbang outlet kolam pengendap, olah batch dengan jar-test kapur, pemicu uji Fe/Mn dari sensor murah dan kamera, serta pemantauan kesehatan sensor sebagai satu gerbang titik penaatan tambang batubara. Kebaruan RIVER-GUARD dibatasi pada integrasi tersebut.
 - Query OpenAlex `coal mine settling pond IoT monitoring` dan `acid mine drainage online monitoring sensor` tidak memberi hasil (Tinjauan Pustaka, M2 dan M4). Literatur abu-abu (laporan PROPER, sistem vendor) belum dicari.
+- Penelusuran produk komersial (20 November 2026) menemukan bahwa setiap fungsi juga sudah dijual terpisah: pemantauan SPARING [G19], penutupan katup berbasis turbiditas [G18], dosing kapur berbasis pH [G20, G21], analyzer Mn daring [G22], dan kendali dosis berbasis ML [G23]. Tidak ditemukan produk yang menjalankan siklus tahan → olah → verifikasi Fe/Mn → lepas atau kembali di titik penaatan tambang batubara. Kamera untuk air oranye juga tidak ditemukan sebagai produk; yang ada masih riset di IPAL kota [G24].
+- Penelusuran paten awal lewat Google Patents (20 November 2026) hanya menemukan paten yang mencakup sebagian: pengolahan AAT dengan kapur dan kolam endap [G25], kapur hingga pH ≥ 10 untuk menyisihkan Mn [G26], dan kendali dosis otomatis air tambang batubara bawah tanah [G27]. Basis data PDKI (DJKI) belum dicari, jadi hasil ini bukan penelusuran kebebasan paten.
+
+Keterbatasan dibanding produk yang ada:
+- Produk pembanding sudah terpasang di lapangan; RIVER-GUARD masih sepenuhnya virtual.
+- Menunggu hasil lab Fe/Mn lebih lambat daripada analyzer daring, sehingga kapasitas KP4 menjadi batas.
+- Vendor besar yang sudah mampu menggerakkan katup dan mengatur dosis dapat menambahkan logika serupa. Keunggulan RIVER-GUARD terletak pada aturan regulasi dan kimia air tambang batubara Indonesia, bukan pada perangkat kerasnya.
 
 ---
 
@@ -721,10 +737,10 @@ Bab ini menjawab masukan mentor bahwa kelemahan utama proposal ada pada nilai bi
 | Pemegang IUP Operasi Produksi, PKP2B, IUPK | Pembayar | Denda dan paksaan pemerintah dikenakan kepada penanggung jawab usaha [R10]; kewajiban alat penghenti aliran dan pengukur debit di outlet [R11]; peringkat PROPER [R8] |
 | Kontraktor penambangan | Pengguna / pembayar sebagian | Pengelolaan air tambang sering dikerjakan kontraktor di lokasi |
 | Laboratorium terakreditasi | Mitra jasa | Uji Fe/Mn per batch, uji bulanan, kalibrasi sensor |
-| Penyedia SPARING dan pengujian lingkungan | Mitra / kanal | Contoh: SUCOFINDO mencantumkan layanan pengujian air limbah dan konsultasi SPARING [G10] |
+| Penyedia SPARING dan pengujian lingkungan | Mitra / kanal | Contoh: SUCOFINDO mencantumkan layanan pengujian air limbah dan konsultasi SPARING [G10]; vendor SPARING (mis. tekMIRA [G19]) sudah punya sensor di titik yang sama, sehingga RIVER-GUARD dapat ditawarkan sebagai modul tambahan (rencana, belum dihubungi) |
 | Regulator (KLH/BPLH, ESDM, DLH) | Bukan pembayar | Data RIVER-GUARD bukan data kepatuhan resmi |
 
-Pasar. Per November 2025 terdapat 854 IUP operasi produksi batubara, 59 PKP2B, dan 25 IUPK (total mineral dan batubara, tidak dirinci per komoditas) [R14]. Jadi ada sekitar 913 izin batubara tahap produksi (854 + 59) ditambah sebagian IUPK; pasar efektif lebih dekat ke 580 RKAB batubara yang disetujui per Maret 2026 [R19]. Angka ini kutipan media dari data Kementerian ESDM; angka lain yang beredar berkisar 826–962. Produksi batubara nasional 836 juta ton pada 2024 dan 790 juta ton pada 2025 [R12, R13]. Setiap badan usaha wajib SPARING dan memiliki minimal satu kolam pengendap. Jumlah titik penaatan per tambang tidak tersedia sebagai statistik resmi; contoh satu perusahaan memiliki 15 settling pond [T3].
+Pasar. Per November 2025 terdapat 854 IUP operasi produksi batubara dan 59 PKP2B [R14]. Sumber yang sama juga mencatat 25 IUPK, tetapi angka itu gabungan mineral dan batubara sehingga tidak ikut dihitung. Jadi ada sekitar 913 izin batubara tahap produksi. Jumlah izin bukan jumlah tambang yang beroperasi: per Maret 2026 baru 580 RKAB batubara yang disetujui [R19], sehingga 580 dipakai sebagai perkiraan bawah jumlah perusahaan yang benar-benar menambang. Angka izin ini kutipan media dari data Kementerian ESDM, bukan dokumen MODI. Produksi batubara nasional 836 juta ton pada 2024 dan 790 juta ton pada 2025 [R12, R13]. Setiap badan usaha wajib SPARING dan memiliki minimal satu kolam pengendap. Unit penjualan RIVER-GUARD adalah titik penaatan, bukan perusahaan. Jumlah titik penaatan per tambang tidak tersedia sebagai statistik resmi; contoh satu perusahaan memiliki 15 settling pond [T3]. Karena itu jumlah total titik pasang dan nilai pasar dalam rupiah tidak dihitung.
 
 ### 10.2 Risiko yang Dihindari
 
@@ -919,3 +935,12 @@ Umum dan karya sejenis
 - **[G15]** Bo, L., Liu, Y., Zhang, Z., Zhu, D., & Wang, Y. (2022). Research on an Online Monitoring System for Efficient and Accurate Monitoring of Mine Water. *IEEE Access*, 10, 18743–18756. https://doi.org/10.1109/ACCESS.2022.3151244
 - **[G17]** Balai Laboratorium Kesehatan Masyarakat Palembang, halaman tarif layanan (tarif PNBP; parameter Fe dan Mn, waktu analisis paket air limbah 10 hari kerja), diakses November 2026. https://labkesmas-palembang.go.id/tarif_layanan
 - **[G18]** Atlantic Pumps. (t.t.). Automated dewatering with turbidity monitoring (EnviroHub/Senteos di kuari Cemex). https://atlanticpumps.co.uk/case-study/automated-dewatering-turbidity/ (studi kasus vendor)
+- **[G19]** Puslitbang tekMIRA, Kementerian ESDM. (2021). *Leaflet SPARING* (RTU pH, TSS, debit; daftar pemasangan). https://nas.tekmira.esdm.go.id/share.cgi/Leaflet%20Sparing%202021.pdf?ep=&fid=c8fe8e323fe74cc5928a2a3240bf4b30&open=normal&ssid=c8fe8e323fe74cc5928a2a3240bf4b30 (brosur instansi)
+- **[G20]** Pinnacle Hire. (t.t.). Automated Lime Dosing Unit LDU-50, diakses November 2026. https://www.pinnaclehire.com.au/product/automated-lime-dosing-unit-ldu-50/ (halaman vendor)
+- **[G21]** Reynolds Bauhm. (t.t.). pH correction for mining, diakses November 2026. https://reynoldsbauhm.co.uk/ph-mining (halaman vendor)
+- **[G22]** Hach. (t.t.). EZ Series Manganese Analysers (EZ1025sc, EZ2725sc), diakses November 2026. https://my.hach.com/ez-series-analysers/ez-series-manganese-analysers/family?productCategoryId=59429629660 (halaman vendor)
+- **[G23]** Hach. (t.t.). Claros Process Management, diakses November 2026. https://uk.hach.com/digital-solutions/claros/solutions/process-management (halaman vendor)
+- **[G24]** Cetaqua. (t.t.). DeepFlow monitors water quality using artificial intelligence, diakses November 2026. https://www.cetaqua.com/en/deepflow-monitors-water-quality-using-artificial-intelligence/
+- **[G25]** US Patent 6,932,909 B2. *Method of treating mine drainage*. https://patents.google.com/patent/US6932909B2/en
+- **[G26]** US Patent 8,834,725 B2. *Method for treating acid mine drainage*. https://patents.google.com/patent/US8834725B2/en
+- **[G27]** CN Utility Model 215559231 U. *Automatic dosing flow control device for underground coal mine wastewater treatment*. https://patents.google.com/patent/CN215559231U/en

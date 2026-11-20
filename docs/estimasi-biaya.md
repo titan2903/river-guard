@@ -145,7 +145,7 @@ Sanksi pidana UU 32/2009 Pasal 100 (lintas sektor) dibahas di proposal; ketentua
 
 ## 4. Skala pasar
 
-Data Kementerian ESDM per November 2025 (dikutip IMA dari Bloomberg Technoz) mencatat **854 IUP operasi produksi batubara, 59 PKP2B, dan 25 IUPK** (IUPK tidak dirinci per komoditas). Pasar inti sekitar **±900 badan usaha tambang batubara**, dan seluruhnya wajib SPARING untuk pH, TSS, dan debit di titik penaatan. Produksi batubara 2025 adalah 790 juta ton (Siaran Pers ESDM, 9 Januari 2026). Angka izin ini kutipan media dari pejabat ESDM, bukan dokumen MODI; sumber lain memberi angka berbeda.
+Data Kementerian ESDM per November 2025 (dikutip IMA dari Bloomberg Technoz) mencatat **854 IUP operasi produksi batubara dan 59 PKP2B**, atau sekitar **913 izin batubara tahap produksi**. Sumber yang sama mencatat 25 IUPK, tetapi angka itu gabungan mineral dan batubara sehingga tidak dihitung. Jumlah izin bukan jumlah tambang aktif: per Maret 2026 baru **580 RKAB batubara** yang disetujui (APBI-ICMA), jadi 580 dipakai sebagai perkiraan bawah jumlah perusahaan yang menambang. Seluruhnya wajib SPARING untuk pH, TSS, dan debit di titik penaatan. Produksi batubara 2025 adalah 790 juta ton (Siaran Pers ESDM 002.Pers/04/SJI/2026, 9 Januari 2026). Angka izin ini kutipan media dari data ESDM, bukan dokumen MODI.
 
 Jumlah kolam pengendap atau titik penaatan per tambang **belum diverifikasi**. Contoh yang ditemukan hanya dari materi tidak resmi (misalnya "26 titik outlet" di satu tambang besar dan "18 unit *active settling pond*" di tambang besar lain). Karena itu jumlah titik pasang total tidak dihitung.
 
@@ -182,3 +182,4 @@ Diakses 13 November 2026.
 - Permen LH/BPLH No. 6 Tahun 2026 (Pasal 43, 44, 46; Lampiran VII): https://peraturan.bpk.go.id/Download/415069/permenklhbph-no-6-tahun-2026.pdf
 - Kementerian ESDM, Siaran Pers No. 002.Pers/04/SJI/2026 (produksi 2025): https://www.esdm.go.id/id/media-center/arsip-berita/capaian-positif-tahun-2025-negara-hadir-penuhi-kebutuhan-energi-masyarakat
 - Indonesian Mining Association, "ESDM: IUP Mineral dan Batu Bara Capai 4.252 per November 2025" (5 Desember 2025): https://ima-api.org/esdm-iup-mineral-dan-batu-bara-capai-4-252-per-november-2025/
+- APBI-ICMA, "Relaksasi berakhir 31 Maret, ESDM restui 580 RKAB batu bara" (Maret 2026, berita): https://apbi-icma.org/media-article/relaksasi-berakhir-31-maret-esdm-restui-580-rkab-batu-bara
