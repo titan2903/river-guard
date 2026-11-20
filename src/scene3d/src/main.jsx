@@ -193,7 +193,7 @@ function App() {
           {!S11 && <button onClick={() => setUji(!uji)} aria-pressed={uji} title="Animasikan semua jalur 5 tangki dan resirkulasi untuk demo visual; status pompa dan simulator tidak berubah" style={{ ...tombol, ...(uji ? aktifTab : {}) }}>Uji aliran{uji ? ' (visual)' : ''}</button>}
           <button onClick={() => setPanel(!panel)} aria-pressed={panel} style={tombol}>Panel</button>
           </>}
-          <button onClick={() => mulaiPitch(live)} title="Pitch otomatis ±3 menit: pembuka, 8 momen dari rekaman simulator (termasuk batch lolos lab dilepas, kamera air oranye, Mn tinggi), jar-test, lalu Nilai & bukti" style={tombol}>▶ Pitch otomatis</button>
+          <button onClick={() => mulaiPitch(live)} title="Pitch otomatis ±3,3 menit: pembuka, 9 momen dari rekaman simulator (termasuk batch lolos lab dilepas, kamera air oranye, Mn tinggi, batasan fouling), jar-test, lalu Nilai & bukti" style={tombol}>▶ Pitch otomatis</button>
           <button onClick={() => setNilai(!nilai)} aria-pressed={nilai} title="Estimasi biaya, risiko denda, dan bukti simulasi (dengan sumber dokumen)" style={{ ...tombol, ...(nilai ? aktifTab : {}) }}>Nilai &amp; bukti</button>
           <Keterangan c={c} tombol={tombol} />
           <button onClick={next} aria-label={`Tema: ${mode}. Klik untuk ganti`} style={tombol}>Tema: {mode}</button>

@@ -86,6 +86,7 @@ export const LANGKAH_PITCH = [
   { nama: 'Batas fisik: luapan KP4', q: { mock: 'demo-s7', lompat: 'luap' }, detik: 16 },
   { nama: 'Air oranye lolos sensor → kamera AI menutup', q: { mock: 'demo-s4', lompat: 'tutup' }, detik: 16 },
   { nama: 'pH lolos, Mn tinggi → AI menahan', q: { mock: 'demo-s2', lompat: 'tutup' }, detik: 16 },
+  { nama: 'Batasan: sensor turbiditas kotor, pH tetap menutup', q: { mock: 'demo-s6', lompat: 'tutup' }, detik: 16 },
   { nama: 'Sensor mati → fail-safe L0', q: { mock: 'demo-s8', lompat: 'l0' }, detik: 16 },
   { nama: 'AI edge: drift sensor pH', q: { mock: 'demo-s5', lompat: 'l2' }, detik: 16 },
   { nama: 'Jar-test: dosis kapur tiap air', q: { demo: 's11', mock: 'demo-s11' }, detik: 18 },
