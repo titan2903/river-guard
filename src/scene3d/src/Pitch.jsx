@@ -81,8 +81,11 @@ export function NilaiBukti({ c, tutup }) {
 export const LANGKAH_PITCH = [
   { nama: 'Pembuka', q: { mock: 'demo-s1' }, detik: 15, layar: 'pembuka' },
   { nama: 'Air asam masuk → gerbang menutup', q: { mock: 'demo-s1', lompat: 'tutup' }, detik: 16 },
+  { nama: 'Lolos uji lab → batch dilepas', q: { mock: 'demo-s1', lompat: 'fase:lepas' }, detik: 16 },
   { nama: 'Hujan + air asam: KP4 hampir penuh', q: { mock: 'demo-s7', lompat: 'alarm' }, detik: 16 },
   { nama: 'Batas fisik: luapan KP4', q: { mock: 'demo-s7', lompat: 'luap' }, detik: 16 },
+  { nama: 'Air oranye lolos sensor → kamera AI menutup', q: { mock: 'demo-s4', lompat: 'tutup' }, detik: 16 },
+  { nama: 'pH lolos, Mn tinggi → AI menahan', q: { mock: 'demo-s2', lompat: 'tutup' }, detik: 16 },
   { nama: 'Sensor mati → fail-safe L0', q: { mock: 'demo-s8', lompat: 'l0' }, detik: 16 },
   { nama: 'AI edge: drift sensor pH', q: { mock: 'demo-s5', lompat: 'l2' }, detik: 16 },
   { nama: 'Jar-test: dosis kapur tiap air', q: { demo: 's11', mock: 'demo-s11' }, detik: 18 },

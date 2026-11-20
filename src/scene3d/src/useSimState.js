@@ -64,7 +64,8 @@ export function useSimState() {
   // ?lompat=<jenis> (tombol "Lompat ke peringatan"): mulai 2 frame sebelum peringatan pertama jenis itu, lalu putar,
   // sehingga cerita/denyut terpicu oleh langkah frame biasa
   useEffect(() => {
-    const j = P.get('lompat'), m = j && momen.find((x) => x.jenis === j)
+    // ?lompat=<jenis> atau <jenis>:<nilai> (mis. fase:lepas = batch KP4 lolos verifikasi dan dilepas)
+    const [j, v] = (P.get('lompat') ?? '').split(':'), m = j && momen.find((x) => x.jenis === j && (v == null || x.nilai === v))
     if (m) { setI(Math.max(0, m.i - 2)); setJalan(true) }
   }, [momen])
 
