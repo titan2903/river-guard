@@ -867,6 +867,7 @@ Pembagian tugas mengikuti rencana kerja tim (slide *Next steps* pada dek brainst
 | :-- | :-- |
 | Titanio Yudista | Daftar aset 3D (kolam bertingkat, saluran keluar, gerbang outlet, rambu duga, silo kapur, pompa); simulator inti (kimia AAT, pengapuran, pengendapan), interlock, aturan pemicu Fe/Mn, dan dashboard ujung-ke-ujung, termasuk demo empat bejana (S11); pemodelan aset di Blender (via mcp-for-blender) dan ekspor glTF ke Three.js; desain dan prototipe antarmuka operator di Figma (§4.12) |
 | Muhammad Wildan Irsyadulloh | Penghubung *state* simulator ke animasi 3D (gerbang, warna air, muka air KP4, pompa) lewat WebSocket; render citra rambu duga dengan variasi kondisi air dan cahaya untuk data latih kamera |
+| M. Dioni Saputra | – |
 
 ---
 
