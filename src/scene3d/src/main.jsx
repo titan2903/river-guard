@@ -102,7 +102,7 @@ function App() {
   // gaya ilustrasi teknis (outline, grid, cahaya lingkungan) dan proyeksi isometrik; ?gaya=standar mematikan gaya teknis
   const [teknis, setTeknis] = useState(P.get('gaya') !== 'standar')
   const [iso, setIso] = useState(false)
-  const [pin, setPin] = useState(true)   // penanda komponen bernomor
+  const [pin, setPin] = useState(window.innerWidth >= 600 && window.innerHeight >= 500)   // penanda komponen bernomor; HP: mati dulu, label 3D saling tumpuk
   // mode presentasi (?presentasi): kartu ringkas + cerita otomatis menggantikan panel teknis (Presentasi.jsx)
   const [pres, setPres] = useState(P.has('presentasi'))
   const [nilai, setNilai] = useState(false)   // kartu Nilai & bukti
@@ -170,7 +170,7 @@ function App() {
         <HitungFps lapor={setFps} />
       </Canvas>
 
-      <header ref={ukurKepala} style={{ position: 'fixed', zIndex: 12, top: 0, left: 0, right: 0, padding: '6px 8px', display: 'flex', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none', background: theme.bg }}>{/* opak: label 3D tidak tembus samar di belakang header */}
+      <header ref={ukurKepala} className="rg-kepala" style={{ position: 'fixed', zIndex: 12, top: 0, left: 0, right: 0, padding: '6px 8px', display: 'flex', gap: 8, alignItems: 'center', color: theme.text, fontSize: 13, pointerEvents: 'none', background: theme.bg }}>{/* opak: label 3D tidak tembus samar di belakang header */}
         <b style={{ fontSize: 15, whiteSpace: 'nowrap' }}>RIVER-GUARD</b>
         {/* label kejujuran dan status putus tidak boleh terpotong ellipsis di layar sempit */}
         <span title="Purwarupa virtual: data dari simulator, bukan perangkat atau air tambang nyata" style={{ flex: 'none', padding: '1px 8px', borderRadius: 999, border: `1px solid ${theme.text}`, fontSize: 11, fontWeight: 700, letterSpacing: 0.5, whiteSpace: 'nowrap' }}>SIMULASI</span>
@@ -180,7 +180,7 @@ function App() {
         <span style={{ flex: 'none', whiteSpace: 'nowrap' }}>t = {state?.t != null ? `${f(state.t / 60, 1)} menit` : '–'}{!pres && ` · ${fps ?? '–'} FPS`}</span>
         <span role="status">{muat.active ? `memuat model ${muat.progress.toFixed(0)} %` : muat.errors.length ? `gagal memuat ${muat.errors.join(', ')}` : ''}</span>
         <span style={{ flex: 1 }} />
-        <span style={{ pointerEvents: 'auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6, minWidth: 0, flex: '0 1 auto' }}>
+        <span className="rg-tombol" style={{ pointerEvents: 'auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6, minWidth: 0, flex: '0 1 auto' }}>
           <a href={!live ? '?mock=demo-s1' : `?${P.get('ws') ? `ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/lokasi/demo'))}` : ''}`} aria-current={S11 ? undefined : 'page'} style={{ ...tombol, ...(S11 ? {} : aktifTab), textDecoration: 'none' }}>Kolam &amp; outlet (S1–S8)</a>
           <a href={!live ? '?demo=s11&mock=demo-s11' : `?demo=s11${P.get('ws') ? `&ws=${encodeURIComponent(P.get('ws').replace(/\/ws\/.*/, '/ws/s11'))}` : ''}`} aria-current={S11 ? 'page' : undefined} style={{ ...tombol, ...(S11 ? aktifTab : {}), textDecoration: 'none' }}>Empat air (S11)</a>
           <button onClick={() => setPres(!pres)} aria-pressed={pres} title="Mode presentasi: ringkasan besar dan cerita otomatis tiap peristiwa; panel teknis disembunyikan" style={{ ...tombol, ...(pres ? aktifTab : {}) }}>Presentasi</button>
@@ -208,7 +208,7 @@ function App() {
         {gagal ? <span>{gagal} <a href="?mock=demo-s1" style={{ color: theme.text, pointerEvents: 'auto' }}>Buka rekaman S1</a></span>
           : live ? 'Menunggu data simulator…' : 'Memuat rekaman simulator…'}</div>}
       {!S11 && state && pin && (
-        <ul aria-label="Legenda penanda" style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', left: '50%', transform: 'translateX(-50%)', margin: 0, padding: '5px 10px', listStyle: 'none', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 14px', maxWidth: 'calc(100vw - 700px)', minWidth: 200, borderRadius: 8, background: c.panel, color: theme.text, fontSize: 12 }}>
+        <ul aria-label="Legenda penanda" className="rg-legenda" style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', left: '50%', transform: 'translateX(-50%)', margin: 0, padding: '5px 10px', listStyle: 'none', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 14px', maxWidth: 'calc(100vw - 700px)', minWidth: 200, borderRadius: 8, background: c.panel, color: theme.text, fontSize: 12 }}>
           {Object.values(KATEGORI).map(({ warna, nama }) => (
             <li key={nama} style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
               <span aria-hidden style={{ width: 12, height: 12, borderRadius: '50%', background: warna }} />{nama}
@@ -217,12 +217,12 @@ function App() {
         </ul>
       )}
       {!S11 && state && (cerita || tur) && (
-        <div role="status" aria-live="polite" style={{ borderTop: cerita ? `4px solid ${cerita.warna ?? theme.text}` : undefined, position: 'fixed', zIndex: 10, bottom: 64, left: '50%', transform: 'translateX(-50%)', width: 'min(760px, calc(100vw - 16px))', padding: '10px 14px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 15, lineHeight: 1.45, textAlign: 'center' }}>
+        <div role="status" aria-live="polite" className="rg-cerita" style={{ borderTop: cerita ? `4px solid ${cerita.warna ?? theme.text}` : undefined, position: 'fixed', zIndex: 10, bottom: 64, left: '50%', transform: 'translateX(-50%)', width: 'min(760px, calc(100vw - 16px))', padding: '10px 14px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 15, lineHeight: 1.45, textAlign: 'center' }}>
           {cerita ? cerita.teks : pos === 'ikhtisar' ? 'Ikhtisar: air mengalir dari sump → KP1–KP3 → KP4 → titik ukur S → gerbang → sungai.' : PRESET[pos].ket}
         </div>
       )}
       {!S11 && state && (
-        <nav aria-label="Preset kamera" style={{ position: 'fixed', zIndex: 10, bottom: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', whiteSpace: 'nowrap', overflowX: 'auto',
+        <nav aria-label="Preset kamera" className="rg-kamera" style={{ position: 'fixed', zIndex: 10, bottom: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', whiteSpace: 'nowrap', overflowX: 'auto',
           // panel samping terbuka: bar kamera dipersempit (bisa digulir) agar tidak tertutup panel
           maxWidth: panel && !pres ? `max(240px, calc(100vw - 2 * ${LEBAR_PANEL} - 48px))` : 'calc(100vw - 16px)', gap: 6, alignItems: 'center', padding: '6px 8px', borderRadius: 8, background: c.panel, color: theme.text, fontSize: 13 }}>
           <span title="Keyboard: ← → komponen hulu/hilir · 0 Ikhtisar · Esc hentikan tur">Kamera <span style={{ opacity: 0.75 }}>(← → 0)</span>:</span>
@@ -238,7 +238,7 @@ function App() {
 
       {pres && !S11 && state && <Ringkasan c={c} s={state} putar={rekaman} pitch={!!LANGKAH} />}
       {panel && !pres && !S11 && state && (
-        <>
+        <div className="rg-panel">
           <aside style={{ position: 'fixed', zIndex: 10, top: 'calc(var(--kepala, 46px) + 2px)', left: 8, width: LEBAR_PANEL, maxHeight: 'calc(100vh - var(--kepala, 46px) - 10px)', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
             {live ? <Kendali c={c} demo={state.demo} pilih={pilih} kecepatan={kecepatan} sibuk={sibuk} jeda={jeda} />
               : <Rekaman c={c} demo={state.demo} putar={rekaman} t={state.t} />}
@@ -249,7 +249,7 @@ function App() {
             <Status c={c} s={state} />
             <KameraVirtual state={state} api={live ? API : null} lokasi={LOKASI} theme={c} hasil={state.lapis?.L2?.kamera} />
           </aside>
-        </>
+        </div>
       )}
       {(panel || pres) && S11 && state?.s11 && <TitrasiPanel state={state} theme={theme} />}
       {S11 && state?.s11 && <JudulS11 theme={theme} />}
